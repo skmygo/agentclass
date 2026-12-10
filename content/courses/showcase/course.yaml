@@ -24,4 +24,4 @@ chapters:
   - id: practice
     title: 練習與自訂互動
     summary: 測驗、即時預覽、預錄多組輸入與單元專屬 widget。
-    units: [practice]
+    units: [practice, widget-kit]

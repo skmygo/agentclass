@@ -142,6 +142,122 @@ export function mount(el, ctx) {
 | `ctx.signal` | `AbortSignal`，卸載時 abort（可傳給 `addEventListener` 或 `fetch`） |
 | `ctx.reducedMotion` | 讀者偏好減少動態效果時為 `true`：動畫改成直接切換 |
 | `ctx.preview` | 是否為預覽建置 |
+| `ctx.loadRuns(names)`、`ctx.persist()`、`ctx.stepper()`、`ctx.css()`、`ctx.on()` | 選用的共用工具，見 6.4 |
+
+### 6.4 widget 共用工具（選用）
+
+各課 widget 反覆自己寫的東西（讀實跑紀錄、情境切換、逐步播放器、終端機輸出框、說明框、狀態保存、SVG）
+已經做成共用工具。**全部是選用的**：用了可以只寫「這個主題特有的邏輯」；要完全不同的樣子，照樣用 `h()` 自己組。
+完整的示範在「互動元件展示」課的〈widget 共用工具〉單元（`content/courses/showcase/units/widget-kit/`）。
+
+**讀實跑紀錄**
+
+```js
+const runs = await ctx.loadRuns(['ping-ok', 'ping-fail']);   // {名稱: 紀錄 | null}，讀不到給 null、不會讓 mount 失敗
+const { runStep, findStep, outputLines, fmtDuration } = ctx.lib;
+const s2 = runStep(runs['ping-ok'], 2);                       // 第 2 步（從 1 開始，和內文「第 2 步」一致；超出範圍給 null）
+const hit = findStep(runs['ping-ok'], /^ip route/);           // 依指令找：{step, n} 或 null（重錄後不怕步驟編號錯位）
+const lines = outputLines(s2.output);                         // 去 ANSI、去結尾空行後拆行
+fmtDuration(s2.duration_ms);                                  // '230 ms'、'1.53 秒'
+```
+
+只想要「一定要有、沒有就顯示替代說明」時，照舊用 `await ctx.runs('x')`（讀不到會丟錯，widget 顯示作者寫的說明）。
+
+**終端機樣式的輸出框**：`term(blocks, opts)`／`termFromStep(step, opts)`
+
+```js
+const { term, termFromStep } = ctx.lib;
+el.append(termFromStep(s2, { prompt: 'client$', tail: 12, showDuration: true, copy: true }));
+el.append(term([{ cmd: 'ss -tlnp', prompt: '#' }, { out: '…輸出…' }, { note: '# 只聽 127.0.0.1' }]));
+// 回傳的元素有 .update(blocks)，換內容不用重建
+```
+
+`blocks`：`{cmd, prompt}`（指令列）、`{out, ansi}`（輸出；`ansi: true` 保留顏色）、`{note}`（灰色說明）。
+`termFromStep` 的選項：`prompt`、`tail`（只留最後幾行）、`showExit`（預設 true，非 0 才顯示）、`showDuration`、`ansi`、`copy`。
+
+**情境切換按鈕組**：`choiceGroup(items, opts)`
+
+```js
+const pick = ctx.lib.choiceGroup([{ id: 'ok', label: '正常' }, { id: 'dns', label: 'DNS 壞掉' }], {
+  label: '選擇情境', value: 'ok', onChange: (id) => render(id),
+});
+el.append(pick.el);       // pick.value、pick.set(id)、pick.setItems(items)
+```
+
+`aria-pressed`、方向鍵／Home／End 切換都做好了。`variant: 'seg'` 是相連的分段按鈕；`toggle: true` 再按一次取消選取；項目可加 `disabled`、`badge`。
+
+**逐步播放器**：`ctx.stepper(opts)`
+
+```js
+const player = ctx.stepper({
+  count: packets.length,
+  render: (i, { animate }) => drawPacket(i, animate),   // 畫第 i 步（從 0 開始）；animate＝這次要不要播動畫
+  interval: 1200,                                        // 自動播放每步間隔（ms）
+});
+el.append(player.el);     // player.go(i)、next()、prev()、play()、pause()、reset()、setCount(n)、index、playing
+```
+
+播放／暫停、上一步、下一步、重來、「第 i／n 步」都在 `player.el` 裡；widget 內按 ←／→／Home／End 換步；
+讀者偏好減少動態時 `animate` 一律是 `false`；卸載時計時器自動清掉。窄螢幕只顯示圖示。
+
+**說明／回饋框、鍵值列表**
+
+```js
+const { note, dl } = ctx.lib;
+const msg = note({ tone: 'info', text: '選一個情境開始' });   // tone：info｜ok｜warn｜bad
+msg.say('<strong>連不上</strong>：DNS 查不到名字', 'bad');   // 字串當 HTML（自己 escapeHtml／inlineMd）
+el.append(msg, dl([['網路位址', '192.168.10.0/26'], ['廣播位址', '192.168.10.63']]));
+```
+
+**保存狀態**：`ctx.persist(key, {default, validate, version})`
+
+```js
+const cfg = ctx.persist('cfg', { default: { port: 8080, host: '0.0.0.0' }, validate: (v) => Number.isInteger(v?.port), version: 1 });
+cfg.get();                       // 讀回來的值不合法或版本不同 → 預設值的副本
+cfg.set({ ...cfg.get(), port: 80 });
+cfg.reset();                     // 回到預設並清掉存檔（「重來」按鈕用）
+if (cfg.restored) msg.say('接續你上次的設定');
+```
+
+資料形狀改了就把 `version` 加 1，舊存檔自動作廢。`ctx.state` 照舊可用（簡單的值不必用 persist）。
+
+**SVG**：`svg(tag, attrs, ...children)`、`svgArrow(svgEl)`、`textWidth(str, size)`、`clipText(str, maxW, size)`
+
+```js
+const { svg, svgArrow, clipText } = ctx.lib;
+const root = svg('svg', { viewBox: '0 0 320 120', role: 'img', 'aria-label': '封包從 client 到 server' });
+const arrow = svgArrow(root);                                   // 'url(#…)'，顏色跟著線
+root.append(
+  svg('line', { x1: 20, y1: 60, x2: 300, y2: 60, class: 'pk-line', 'marker-end': arrow }),
+  svg('text', { x: 20, y: 40 }, clipText('feature/very-long-branch-name', 120, 12)),
+);
+```
+
+顏色用 class＋CSS 變數（`.pk-line { stroke: var(--ac-accent); }`），切換深淺色會自動生效，不必重畫。
+`textWidth` 把中日韓字算成全形，排版文字框時用它估寬度。
+
+**樣式與事件**
+
+```js
+ctx.css(`.pk-line { stroke: var(--ac-accent); stroke-width: 2; }`);   // 同一個模組只插一次，卸載時移除
+ctx.on(window, 'keydown', onKey);                                     // 自動帶 ctx.signal，卸載時移除
+```
+
+**其他**：`shellSplit('docker run -e "A=b c" nginx')` → `['docker', 'run', '-e', 'A=b c', 'nginx']`、`shellQuote('A=b c')` → `'A=b c'`（做指令產生器時用）。
+
+全站樣式也有：`.ac-sr-only`（只給螢幕閱讀器的文字）、`.ac-btn`／`.ac-btn--sm`／`.ac-btn--primary`（按鈕）。
+
+### 6.5 同一門課的 widget 共用程式碼（`_shared/`）
+
+好幾個單元用同一個模擬器時，**不要每個單元複製一份**：把它放在 `content/courses/<course>/_shared/`，
+單元的 widget 只寫一行轉出：
+
+```js
+// units/rebase/widgets/gitsim.js
+export { mount } from '../../_shared/gitsim.js';
+```
+
+`_shared/` 會發布到 `/c/<course>/_shared/`，check 會檢查它的語法與外部 import。各單元的差異放在 `<ac-widget>` 內嵌的 JSON（`ctx.data`）或 `data-*`（`ctx.props`）。
 
 ### 6.3 widget 的品質要求
 

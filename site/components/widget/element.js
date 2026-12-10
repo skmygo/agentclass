@@ -13,6 +13,118 @@ function propsOf(el) {
   return out;
 }
 
+/**
+ * ctx.persist(key, {default, validate, version})：有預設值與形狀驗證的狀態。
+ * 讀回來的值驗證失敗或版本不同 → 回到預設值（深拷貝）。restored＝這次是否接續上次的狀態。
+ */
+function persistFor(state, key, { default: def = null, validate = null, version = 1 } = {}) {
+  const clone = (v) => (v == null ? v : structuredClone(v));
+  const raw = state.get(`p:${key}`, null);
+  let ok = false;
+  try { ok = raw != null && raw.v === version && (!validate || validate(raw.d) !== false); } catch { ok = false; }
+  let value = ok ? raw.d : clone(def);
+  const save = () => state.set(`p:${key}`, { v: version, d: value });
+  return {
+    restored: ok,
+    get: () => value,
+    set(v) { value = typeof v === 'function' ? v(value) ?? value : v; save(); return value; },
+    save,
+    reset() { value = clone(def); state.set(`p:${key}`, undefined); return value; },
+  };
+}
+
+/** 每個模組的樣式只插一次（document.head），最後一個實例卸載時移除 */
+const cssRefs = new Map();
+function cssFor(modUrl, text, track) {
+  const key = `${modUrl}\u0000${text.length}:${text.slice(0, 64)}`;
+  let ref = cssRefs.get(key);
+  if (!ref) {
+    const el = document.createElement('style');
+    el.dataset.acWidget = modUrl.split('?')[0].split('/').slice(-3).join('/');
+    el.textContent = text;
+    document.head.append(el);
+    ref = { el, n: 0 };
+    cssRefs.set(key, ref);
+  }
+  ref.n += 1;
+  track(() => { ref.n -= 1; if (ref.n <= 0) { ref.el.remove(); cssRefs.delete(key); } });
+  return ref.el;
+}
+
+/**
+ * ctx.stepper(opts)：逐步播放器（播放／暫停、上一步、下一步、重來、步數）。
+ * render(i, {animate, via}) 由 widget 畫出第 i 步（從 0 開始）。回傳 {el, go, next, prev, play, pause, reset, setCount, index, playing}
+ */
+function makeStepper(ctx, { count, render, start = 0, interval = 1200, loop = false, keys = ctx.el, showReset = true, showPrev = true,
+  counter = (i, n) => `第 ${i + 1}／${n} 步`, labels = {} } = {}) {
+  const { h, icons } = lib;
+  const L = { play: '播放', pause: '暫停', prev: '上一步', next: '下一步', reset: '重來', ...labels };
+  let n = Math.max(1, Number(count) || 1);
+  let i = Math.min(Math.max(0, start), n - 1);
+  let playing = false;
+  let timer = null;
+  const btn = (cls, icon, text, onclick) => h('button', { type: 'button', class: `ac-btn ac-btn--sm ac-stepper__${cls}`, onclick },
+    h('span', { class: 'ac-stepper__icon', html: icon, 'aria-hidden': 'true' }), h('span', { class: 'ac-stepper__label' }, text));
+  const bPlay = btn('play', icons.play, L.play, () => (playing ? api.pause() : api.play()));
+  const bPrev = showPrev ? btn('prev', icons.prev, L.prev, () => api.prev()) : null;
+  const bNext = btn('next', icons.next, L.next, () => api.next());
+  const bReset = showReset ? btn('reset', icons.restart, L.reset, () => api.reset()) : null;
+  const countEl = h('span', { class: 'ac-stepper__count', 'aria-live': 'polite' });
+  const el = h('div', { class: 'ac-stepper', role: 'group', 'aria-label': '逐步播放' }, bPlay, bPrev, bNext, bReset, countEl);
+  const sync = () => {
+    const focused = el.contains(document.activeElement) ? document.activeElement : null;
+    bPlay.querySelector('.ac-stepper__icon').innerHTML = playing ? icons.pause : icons.play;
+    bPlay.querySelector('.ac-stepper__label').textContent = playing ? L.pause : L.play;
+    bPlay.setAttribute('aria-pressed', String(playing));
+    if (bPrev) bPrev.disabled = i <= 0 && !loop;
+    bNext.disabled = i >= n - 1 && !loop;
+    // 播放中不要每一步都朗讀
+    countEl.setAttribute('aria-live', playing ? 'off' : 'polite');
+    countEl.textContent = counter(i, n);
+    if (focused && focused.disabled) (bNext.disabled ? (bPrev && !bPrev.disabled ? bPrev : bPlay) : bNext).focus();
+  };
+  const show = (via) => {
+    sync();
+    try { render?.(i, { animate: !ctx.reducedMotion && via !== 'reset' && via !== 'init', via }); } catch (e) { api.pause(); throw e; }
+  };
+  const tick = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (!playing) return;
+      if (i < n - 1 || loop) { i = (i + 1) % n; show('play'); }
+      if (i >= n - 1 && !loop) { api.pause(); return; }
+      tick();
+    }, ctx.reducedMotion ? Math.max(interval, 1800) : interval);
+  };
+  const api = {
+    el,
+    get index() { return i; },
+    get playing() { return playing; },
+    go(k, via = 'go') { i = Math.min(Math.max(0, Number(k) || 0), n - 1); show(via); },
+    next() { if (i < n - 1) api.go(i + 1, 'next'); else if (loop) api.go(0, 'next'); },
+    prev() { if (i > 0) api.go(i - 1, 'prev'); else if (loop) api.go(n - 1, 'prev'); },
+    play() {
+      if (i >= n - 1 && !loop) { i = 0; show('play'); }
+      playing = true; sync(); tick();
+    },
+    pause() { playing = false; clearTimeout(timer); sync(); },
+    reset() { api.pause(); api.go(Math.min(Math.max(0, start), n - 1), 'reset'); },
+    setCount(c, { keep = false } = {}) { n = Math.max(1, Number(c) || 1); api.pause(); api.go(keep ? Math.min(i, n - 1) : 0, 'reset'); },
+  };
+  if (keys) {
+    keys.addEventListener('keydown', (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+      const t = e.target;
+      if (t.closest?.('input, textarea, select, [contenteditable], [role="group"]:not(.ac-stepper), [role="tablist"]')) return;
+      const act = { ArrowRight: api.next, ArrowLeft: api.prev, Home: () => api.go(0), End: () => api.go(n - 1) }[e.key];
+      if (act) { e.preventDefault(); api.pause(); act(); }
+    }, { signal: ctx.signal });
+  }
+  ctx.signal.addEventListener('abort', () => clearTimeout(timer));
+  show('init');
+  return api;
+}
+
 function stateFor(store) {
   const prefix = `ac:${store.key}:w:`;
   return {
@@ -84,14 +196,29 @@ class AcWidget extends AcElement {
       },
       state: stateFor(this.store),
       signal: ac.signal,
+      // ---- 以下是選用的共用工具（見 docs/AUTHORING.md「widget 共用工具」） ----
+      /** 一次讀多份實跑紀錄：{name: run | null}（讀不到給 null，不會讓 mount 失敗） */
+      loadRuns: async (names) => {
+        const out = {};
+        await Promise.all([].concat(names).map(async (n) => {
+          try { out[n] = await ctx.runs(n); } catch { out[n] = null; }
+        }));
+        return out;
+      },
+      persist: (key, opts) => persistFor(ctx.state, key, opts),
+      stepper: (opts) => makeStepper(ctx, opts),
+      css: (text) => cssFor(url, String(text), track),
+      on: (target, type, fn, opts = {}) => target.addEventListener(type, fn, { ...opts, signal: ac.signal }),
       reducedMotion: prefersReducedMotion(),
       preview: document.documentElement.hasAttribute('data-ac-preview'),
     };
     this.ctx = ctx;
 
     // 執行期錯誤：只認 stack／檔名指向這個模組的
-    const mine = (err, filename) => (filename && filename.split('?')[0] === url.split('?')[0])
-      || (err && typeof err.stack === 'string' && err.stack.includes(url.split('?')[0]));
+    // 課程層級的共用模組（content/courses/<c>/_shared/ → /c/<c>/_shared/）丟的錯也算這個 widget 的
+    const shared = new URL('../_shared/', document.baseURI).href;
+    const mine = (err, filename) => (filename && (filename.split('?')[0] === url.split('?')[0] || filename.startsWith(shared)))
+      || (err && typeof err.stack === 'string' && (err.stack.includes(url.split('?')[0]) || err.stack.includes(shared)));
     this.listen(window, 'error', (e) => { if (mine(e.error, e.filename)) this.widgetError(e.error || new Error(e.message)); });
     this.listen(window, 'unhandledrejection', (e) => { if (mine(e.reason)) this.widgetError(e.reason); });
 

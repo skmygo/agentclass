@@ -186,3 +186,63 @@ kbd, .ac-kbd {
 @media (prefers-reduced-motion: reduce) {
   .ac-panel *, .ac-codeblock * { transition: none !important; animation: none !important; }
 }
+
+/* ---- widget 共用工具的樣式（site/components/lib/widget-kit.js、ctx.stepper） ---- */
+/* 終端機樣式的輸出框：lib.term() / lib.termFromStep() */
+.ac-wterm-wrap { position: relative; margin: .5rem 0; min-width: 0; }
+.ac-wterm {
+  margin: 0; padding: .6rem .75rem; border-radius: var(--ac-radius-sm); overflow: auto;
+  background: var(--ac-term-bg); color: var(--ac-term-fg);
+  font-family: var(--ac-font-mono); font-size: .8rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.ac-wterm:focus-visible { outline: none; box-shadow: var(--ac-focus-ring); }
+.ac-wterm__p { color: var(--ac-term-prompt); user-select: none; }
+.ac-wterm__cmd { color: var(--ac-term-fg); font-weight: 600; }
+.ac-wterm__muted { color: var(--ac-term-muted); }
+.ac-wterm-wrap > .ac-copy { position: absolute; top: .25rem; right: .25rem; color: var(--ac-term-fg); }
+.ac-wterm-wrap:has(> .ac-copy) .ac-wterm { padding-right: 2.6rem; }
+/* 情境切換按鈕組：lib.choiceGroup() */
+.ac-choice { display: flex; flex-wrap: wrap; gap: .4rem; }
+.ac-choice__btn {
+  -webkit-appearance: none; appearance: none; display: inline-flex; align-items: center; gap: .35rem;
+  min-height: 36px; padding: .3rem .8rem; border: 1px solid var(--ac-border-strong); border-radius: 999px;
+  background: var(--ac-bg); color: var(--ac-fg); font: inherit; font-size: .875rem; line-height: 1.3; cursor: pointer; text-align: left;
+}
+.ac-choice__btn:hover:not(:disabled) { border-color: var(--ac-accent); }
+.ac-choice__btn[aria-pressed="true"] { background: var(--ac-accent); border-color: var(--ac-accent); color: var(--ac-accent-fg); font-weight: 600; }
+.ac-choice__btn:disabled { opacity: .45; cursor: default; }
+.ac-choice__btn:focus-visible { outline: none; box-shadow: var(--ac-focus-ring); }
+.ac-choice__badge { font-size: .72rem; padding: 0 .4rem; border-radius: 999px; background: var(--ac-surface-2); color: var(--ac-fg-muted); }
+.ac-choice__btn[aria-pressed="true"] .ac-choice__badge { background: color-mix(in srgb, var(--ac-accent-fg) 25%, transparent); color: inherit; }
+.ac-choice--seg { gap: 0; display: inline-flex; border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm); overflow: hidden; }
+.ac-choice--seg .ac-choice__btn { border: 0; border-radius: 0; min-height: 2.25rem; }
+.ac-choice--seg .ac-choice__btn + .ac-choice__btn { border-left: 1px solid var(--ac-border); }
+.ac-choice--seg .ac-choice__btn[aria-pressed="true"] { background: var(--ac-accent-soft); color: var(--ac-accent); }
+/* 說明／回饋框：lib.note() */
+.ac-wnote {
+  margin: .5rem 0; padding: .55rem .8rem; border-left: 3px solid var(--ac-info); border-radius: 0 var(--ac-radius-sm) var(--ac-radius-sm) 0;
+  background: var(--ac-info-soft); font-size: .9rem; line-height: 1.65; overflow-wrap: anywhere;
+}
+.ac-wnote[hidden] { display: none; }
+.ac-wnote[data-tone="ok"] { border-color: var(--ac-ok); background: var(--ac-ok-soft); }
+.ac-wnote[data-tone="warn"] { border-color: var(--ac-warn); background: var(--ac-warn-soft); }
+.ac-wnote[data-tone="bad"] { border-color: var(--ac-danger); background: var(--ac-danger-soft); }
+.ac-wnote > :first-child { margin-top: 0; } .ac-wnote > :last-child { margin-bottom: 0; }
+/* 鍵值列表：lib.dl() */
+.ac-dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .3rem .9rem; margin: .5rem 0; font-size: .9rem; }
+.ac-dl > div { display: contents; }
+.ac-dl dt { color: var(--ac-fg-muted); }
+.ac-dl dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+@container (max-width: 300px) { .ac-dl { grid-template-columns: minmax(0, 1fr); } .ac-dl dd { margin-bottom: .3rem; } }
+/* 逐步播放器：ctx.stepper() */
+.ac-stepper { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: .5rem 0; }
+.ac-stepper .ac-btn { min-height: 36px; gap: .3rem; }
+.ac-stepper__icon { display: inline-flex; }
+.ac-stepper__icon svg { width: 16px; height: 16px; }
+.ac-stepper__count { margin-left: auto; font-family: var(--ac-font-mono); font-size: .8rem; color: var(--ac-fg-muted); }
+@container (max-width: 420px) {
+  .ac-stepper__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ac-stepper .ac-btn { min-width: 40px; justify-content: center; }
+}
+/* 只給螢幕閱讀器的文字 */
+.ac-sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }

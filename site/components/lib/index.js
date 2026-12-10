@@ -8,3 +8,4 @@ export { getTheme, onThemeChange, cssVar, themeColors } from './theme.js';
 export { copyText, copyButton } from './clipboard.js';
 export { setupTablist } from './keys.js';
 export { icons } from './icons.js';
+export { svg, svgArrow, textWidth, clipText, runStep, findStep, outputLines, fmtDuration, term, stepBlocks, termFromStep, choiceGroup, note, dl, shellSplit, shellQuote } from './widget-kit.js';

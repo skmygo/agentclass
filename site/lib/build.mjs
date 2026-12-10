@@ -160,6 +160,9 @@ export async function build({ root, out, base = '/', preview = false, clean = tr
   const sitemapUrls = ['', 'search/', ...site.categories.map((c) => `category/${c.id}/`)];
   for (const course of courses) {
     await write(`c/${course.id}/index.html`, coursePage(ctx, { course }));
+    // 課程層級的共用 widget 模組：content/courses/<c>/_shared/ → c/<c>/_shared/（單元的 widget 用 ../../_shared/x.js import）
+    const shared = path.join(course.dir, '_shared');
+    if (existsSync(shared)) await cp(shared, path.join(outDir, `c/${course.id}/_shared`), { recursive: true, filter: (f) => !path.basename(f).startsWith('.') });
     sitemapUrls.push(`c/${course.id}/`);
     const units = [];
     course.orderedUnits.forEach((unit, i) => { unit.prev = course.orderedUnits[i - 1]; unit.next = course.orderedUnits[i + 1]; });

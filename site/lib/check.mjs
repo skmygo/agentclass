@@ -45,6 +45,7 @@ export async function analyze(root, { preview = false, includeDrafts = true, onl
   const allCourses = onlyCourse ? (await loadContent(root)).courses : loaded.courses;
 
   for (const course of courses) {
+    if (!unitFilter) await checkSharedDir(course, { problems, root });
     for (const unit of course.orderedUnits) {
       if (unitFilter && unit.id !== unitFilter) continue;
       const unitProblems = [];
@@ -391,27 +392,39 @@ function checkWidgetRef(unit, attrs, index, report) {
   if (!existsSync(f)) report('error', 'widget-missing', index, `widget 模組不存在：${src}`);
 }
 
+/** 課程層級的共用 widget 模組（_shared/*.js）：語法與外部網址 */
+async function checkSharedDir(course, { problems, root }) {
+  const rel = (f) => path.relative(root, f).split(path.sep).join('/');
+  for (const f of (await walk(path.join(course.dir, '_shared'))).filter((x) => /\.m?js$/.test(x))) {
+    await checkWidgetModule(f, rel(f), problems, { requireMount: false });
+  }
+}
+
+async function checkWidgetModule(f, relf, problems, { requireMount }) {
+  const code = await readFile(f, 'utf8');
+  try {
+    await esbuild.transform(code, { loader: 'js', format: 'esm', target: 'es2022', sourcefile: relf });
+  } catch (e) {
+    const er = e.errors?.[0];
+    problems.push({ level: 'error', rule: 'widget-syntax', file: relf, line: er?.location?.line, message: `widget 語法錯誤：${er?.text || e.message}` });
+    return;
+  }
+  if (requireMount && !/export\s+(async\s+)?function\s+mount\b|export\s+(const|let|var)\s+mount\b|export\s*\{[^}]*\bmount\b/.test(code)) {
+    // 被其他 widget import 的輔助模組可以沒有 mount，所以只給警告
+    problems.push({ level: 'warning', rule: 'widget-export', file: relf, message: 'widget 模組沒有 export function mount(el, ctx)（若是輔助模組可忽略）' });
+  }
+  const ext = /(?:from\s*|import\s*\(\s*)['"]((?:https?:)?\/\/[^'"]+)['"]/.exec(code);
+  if (ext) problems.push({ level: 'error', rule: 'external-resource', file: relf, line: lineAt(code, ext.index), message: `widget 不能 import 外部網址：${ext[1]}` });
+  const fetchExt = /fetch\(\s*['"`](https?:\/\/[^'"`]+)/.exec(code);
+  if (fetchExt) problems.push({ level: 'warning', rule: 'external-resource', file: relf, line: lineAt(code, fetchExt.index), message: `widget 讀取外部網址（${fetchExt[1].slice(0, 50)}）：正式站可能被 CORS 擋或失效，資料請放進單元目錄` });
+}
+
 /** 單元目錄：widgets/*.js 語法與 export、runs/*.json schema */
 async function checkUnitDir(unit, { problems, root, runValidator }) {
   const rel = (f) => path.relative(root, f).split(path.sep).join('/');
   const wdir = path.join(unit.dir, 'widgets');
   for (const f of (await walk(wdir)).filter((x) => /\.m?js$/.test(x))) {
-    const code = await readFile(f, 'utf8');
-    try {
-      await esbuild.transform(code, { loader: 'js', format: 'esm', target: 'es2022', sourcefile: rel(f) });
-    } catch (e) {
-      const er = e.errors?.[0];
-      problems.push({ level: 'error', rule: 'widget-syntax', file: rel(f), line: er?.location?.line, message: `widget 語法錯誤：${er?.text || e.message}` });
-      continue;
-    }
-    if (/(^|\/)widgets\/[^/]+\.m?js$/.test(rel(f)) && !/export\s+(async\s+)?function\s+mount\b|export\s+(const|let|var)\s+mount\b|export\s*\{[^}]*\bmount\b/.test(code)) {
-      // 被其他 widget import 的輔助模組可以沒有 mount，所以只給警告
-      problems.push({ level: 'warning', rule: 'widget-export', file: rel(f), message: 'widget 模組沒有 export function mount(el, ctx)（若是輔助模組可忽略）' });
-    }
-    const ext = /(?:from\s*|import\s*\(\s*)['"]((?:https?:)?\/\/[^'"]+)['"]/.exec(code);
-    if (ext) problems.push({ level: 'error', rule: 'external-resource', file: rel(f), line: lineAt(code, ext.index), message: `widget 不能 import 外部網址：${ext[1]}` });
-    const fetchExt = /fetch\(\s*['"`](https?:\/\/[^'"`]+)/.exec(code);
-    if (fetchExt) problems.push({ level: 'warning', rule: 'external-resource', file: rel(f), line: lineAt(code, fetchExt.index), message: `widget 讀取外部網址（${fetchExt[1].slice(0, 50)}）：正式站可能被 CORS 擋或失效，資料請放進單元目錄` });
+    await checkWidgetModule(f, rel(f), problems, { requireMount: /(^|\/)widgets\/[^/]+\.m?js$/.test(rel(f)) });
   }
   const rdir = path.join(unit.dir, 'runs');
   for (const f of (await walk(rdir)).filter((x) => x.endsWith('.json'))) {
