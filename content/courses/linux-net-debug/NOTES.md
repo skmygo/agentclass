@@ -33,7 +33,7 @@
 
 ## 實跑紀錄一覽（全部 sbx 真機實跑）
 - debug-map：`lab-tour`（正常時導覽，上一個願望錄的）、`symptoms`（七種故障，上一個願望錄的；封包旅程 widget 讀它）、`triage`（症狀分流器：10 題 × 故障／症狀／證據，30 步；31–33 步是反向題用的 /etc/hosts 過時（3089 ms）；curl 加了 `-w 'HTTP %{http_code}  time_total=…'`）
-- link-addr-route：`link`（網卡 down/up，預設路由不回來）、`route`（ip route／get／neigh，route-lookup widget 讀第 1、6、8 步的路由表）、`gateway`（閘道 .253，neigh FAILED）、`return`（web 刪預設路由）
+- link-addr-route：`link`（網卡 down/up，預設路由不回來；第 4–13 步已不在頁面上用，由 link-cycle 取代）、`route`（ip route／get／neigh，route-lookup widget 讀第 1、6、8 步的路由表）、`gateway`（閘道 .253，neigh FAILED）、`return`（web 刪預設路由）。2026-12-11 第 3 輪新增（有 sbx 簽章）：`link-cycle`（client 上 18 步：正常 1–4、down 5–9、up 10–15、補預設路由 16–18）、`route-get`（43 步：client 正常／閘道 .253／無預設路由／eth0 down、router 正常、web 正常／無預設路由，各 5 個常用目的地的 `ip route get`；client 正常另有 192.168.77.99）、`return-lab`（`sbx docker exec` 錄的 docker-host 紀錄，145 步：5 條可拿掉的路由 cdef／rlan／rdmz／rdef／wdef 的 32 種組合，每種＝`docker exec <機器> ip route del …` → `docker exec client ping -c 3 -W 1 192.168.88.20` →〔ping 失敗且 client 有預設路由時〕`client ip neigh`、`router nstat`、`web nstat`；每個組合前用 heal 復原並在 router、web 上 `nstat -n`，這兩件事沒有錄）、`neigh-states`（REACHABLE → sleep 50 → STALE → DELAY → REACHABLE；同網段不存在的 .77.99：INCOMPLETE → FAILED）
 - ports-tcp：`listen`（第 2 輪：web 上 `python3 -m http.server 9000 --bind` 0.0.0.0／127.0.0.1／192.168.88.20，各 6 步：起服務、ss、web→127.0.0.1、web→192.168.88.20、client→192.168.88.20、關服務）、`race`（第 2 輪：`watch80` 包著 `nc -zv -w 3 web.lab 80`，正常／nginx 停／DROP／REJECT／web 刪預設路由）、`ss`、`refused`（服務停／DROP／REJECT）、`handshake`（client 上 tcpdump：正常 10 包、RST 2 包、DROP 3 個 SYN）、`handshake-curl`（同時的 curl）、`synretry`（tcp_syn_retries=6、tcp_syn_linear_timeouts=4）
 - dns：`dig`、`faults`（NXDOMAIN、dnsmasq 停、resolv.conf 指錯、/etc/hosts 過時）、`resolve-cases`（24 步＝4 狀況 × getent/dig × web.lab/web/wbe.lab，給 playground cases）、`dns-stopped`（2026-12-11 第 2 輪：dnsmasq 停掉後用 `watch53` 包著 dig／getent／curl／連續 3 次 dig，各間隔 8 秒讓 ICMP 額度回滿，每個之後在 router 看 `nstat -z IcmpOutDestUnreachs IcmpOutRateLimitHost`）、`search`（search／ndots／絕對名稱／hosts 短名字／沒有 search／`search example.com lab` 被 Refused 中止）
 - http-curl：`verbose`、`gateway`（504、502 與 error.log）、`curlv`（8 種情況的 curl -v，給 curlv-reader）、`timing`（curl -w；ac-chart 的數字由此相減而來）
@@ -41,7 +41,7 @@
 
 ## 互動設計
 - `debug-map/widgets/packet-journey.js`：七種故障的封包旅程 SVG 動畫，停在哪一格、curl 真機輸出（讀 symptoms.json）、該查哪一層。
-- `link-addr-route/widgets/route-lookup.js`：路由查詢模擬器。路由表解析自 route.json 的真機 `ip route`；可套故障（閘道 .253、刪預設路由、eth0 down）；逐行顯示位元比對與最長前綴勝出、模擬 `ip route get`，有錄到的組合附真機對照（REAL 表）。
+- `link-addr-route/widgets/route-lookup.js`：路由查詢模擬器。路由表解析自 route.json 的真機 `ip route`；可套故障（閘道 .253、刪預設路由、eth0 down）；逐行顯示位元比對與最長前綴勝出、模擬 `ip route get`。第 3 輪：真機對照改讀 route-get.json（`REAL_SEGMENTS` 標出每段步驟是哪台機器、哪個狀態），常用位址在每個狀態都有真機輸出；去自己的位址改成 local 表（`local X dev lo`，eth0 down 時也一樣，36 筆真機在 node 比對全部一致）；上方加 5 個任務挑戰（`ctx.persist('challenges')`）：①client 上找出「去 .77.254 通、去 .88.20 不通」的兩個狀態（gw、nodef 都要找到）②在 web 上做出 Network is unreachable ③有路由但送不出去（下一站不存在）④兩行同時符合 ⑤router 用到自己的 default。讀者調好模擬器再按「檢查」，`evaluate()` 判定並給回饋。`evaluate`／`parseRoute`／`tableFor` 有 export。
 - `ports-tcp/widgets/handshake.js`：TCP 三向交握逐步圖解，解析 handshake.json 的真實 tcpdump 行，畫時序圖、推算兩端 TCP 狀態、驗算 ack＝ISN＋1；三情境（正常／RST／DROP）；結尾附同時的 curl 輸出。
 - `dns`：`ac-playground mode="cases"`（狀況 × 工具 × 名字），加上 ac-diagram 的解析路徑。
 - `http-curl/widgets/curlv-reader.js`：curl -v 逐行分類（DNS／TCP／送出／收到／各種 ✗）、五關判定、點行看解釋、下一步指令。純函式 `classifyLine`、`stages`、`diagnose` 有 export。
@@ -75,6 +75,15 @@
 - `ports-tcp/widgets/syn-retry.js`（先猜 SYN 個數）、`pkt-judge.js`（看 client 端 tcpdump 判斷故障，DROP／回程路由兩題都接受兩個答案），兩者 import `conn-race.js` 的 `parseWatch80`。
 - conn-race 初始畫面不再先顯示 t=0 的封包；ports-tcp 的 ac-compare 換成一句總結；練習改成 `-D` 再 `-A`、加監聽位址練習；dns 練習給出 dnsmasq 完整指令、加 `time getent` 項目；新測驗 `dns-icmp-quiz`；playground 前加 reveal。
 
+## 第 3 輪（2026-12-11，願望 w2612110604463f49）：link-addr-route 加深
+審稿意見：「把網卡關掉，再打開」「去得了、回不來」只有回放加條列；route-lookup 缺任務；手機上「看哪裡／意思」表格第二欄被推出畫面；鄰居表沒說 STALE／DELAY 正常。這一輪只改 link-addr-route。
+- `widgets/link-cycle.js`：四站時間線（正常／down／up／補路由），每站 2–3 題先猜（位址在不在、路由表剩幾行、ping、curl 的錯誤），揭曉後顯示真機輸出，路由表的兩行標出「被核心移除／沒有回來／回來了」。共 8 題，`ctx.persist('cycle')`。取代原本的 `ac-terminal link.json 4-13`＋條列。
+- `widgets/return-lab.js`：回程路由實驗台。5 條路由可拿掉（client／web 的 default、router 的 lan、dmz 直連與 default；client、web 的直連鎖住），先猜 client 看到什麼（通／立刻 unreachable／From router … Net Unreachable／沒回應）與擋在哪一台，揭曉後 ctx.stepper 逐站走去程與回程（路徑圖兩列，同一欄同一台機器），附真機 ping 與證據（ARP 情況給 client 的 ip neigh、web 丟包給 web 的 nstat）。「你看過的結果」6 種（正常、自己沒路、中途站沒路、web 收下前就丟、router 不回 ARP、繞經 Docker 主機）。`simulate()`、`parseCombos()` 有 export，32 種組合在 node 比對真機全部一致（症狀、ttl、證據）。`ctx.persist('lab')`。
+- **實測發現**：①router 沒有任何回 192.168.77.10 的路（拿掉 lan 直連＋default）時，**連 client 的 ARP 都不回**——ARP 處理（`arp_process` → `ip_route_input_noref`）也做反向路徑檢查，rp_filter=2 時沒路就不回；這種丟棄不會增加 `TcpExtIPReversePathFilter`（那個計數只算 IP 封包）。client 端看到 `192.168.77.254 dev eth0 FAILED`，症狀和「閘道寫錯」相同。②只拿掉 router 的直連路由（default 還在）不會斷：router 改走 `default via 192.168.88.1` 交給 Docker 主機，主機再轉回對的網段；回程繞路時 ping 的 `ttl=62`（正常 63），去程繞路 ttl 看不出來。③web 沒有預設路由時，3 個 ping 全部在 web 入口被 rp_filter 丟掉（`TcpExtIPReversePathFilter 3`），不是「收下後回不去」。④eth0 down 時 local 表的 `local 192.168.77.10` 還在，`ip route get` 自己的位址照樣回 `local … dev lo`；curl 在 down 時印 `Could not resolve host`（12 ms），up 之後才是 `after 0 ms`。
+- unit.md：「看哪裡／意思」表格改成粗體開頭的條列（手機看得到全部）；鄰居表加 `### 鄰居表的狀態：哪些要處理`（STALE、DELAY、PROBE 正常；FAILED 與長期 INCOMPLETE 才處理）＋ neigh-states 回放＋reveal；去得了回不來的 reveal 補 rp_filter；key callout 改成「立刻報錯／From 某站／沒回應」三種判讀。測驗 `link-route-quiz`（id 不變）加 3 題（ICMP 寄件人、ttl 62、STALE），練習 `link-route-practice`（id 不變）在最後加 2 項。
+- **錄製環境變了**：這次的 sbx 不允許 `sbx docker network create -o …`，lab-up.sh 的 `trusted_host_interfaces` 用不了；沒有它時 Docker 29 的 raw 規則（`-d <容器 IP> ! -i <bridge> -j DROP`，per 容器位址）會擋掉跨 bridge 的封包。做法：client、web 用 Docker 位址 .110、.120 建立，再在容器裡 `ip addr flush dev eth0 && ip addr add 192.168.77.10/24 brd + dev eth0`（web 同理）並補預設路由——Docker 不認得的位址就不會被擋。router 的兩個位址維持 Docker 指定。腳本在願望暫存目錄 `labup-sbx2.sh`（由 lab-up.sh 轉換）、`heal.sh`、`rec-return.sh`、`rec-routeget.sh`。學習者的 lab-up.sh 不受影響。新紀錄裡的 MAC、`eth0@ifNNN` 與舊紀錄不同（不同次建立的實驗室）。
+- 注意：這台主機的 shell 是 zsh，`for d in $LIST` 不會斷字；錄製迴圈要寫成 bash 腳本再 `bash x.sh`。
+
 ## 已知限制
 - `rp_filter=0` 時「回程路由不見」的計數器沒有實測（容器 /proc/sys 唯讀），文中只寫行為、不寫計數器名稱。
 - 實驗室只用 IPv4、HTTP（沒有 TLS）。
@@ -82,6 +91,8 @@
 - 課程目前 `status: draft`；課內互相連結會有 `link-draft` 警告（草稿課程的正常現象），改 published 後消失。
 
 ## 可以加深的方向
+- return-lab 的「繞經 Docker 主機」是這台實驗主機的行為（主機把封包轉回對的 bridge、沒有 NAT）；學習者的主機防火牆設定不同時可能直接丟掉，教材已註明。可以再加一個真的「上游路由器」容器，讓繞路的結果不依賴 Docker 主機。
+- rp_filter=0／1 的對照（`docker run --sysctl net.ipv4.conf.all.rp_filter=…` 在建立容器時設定），看 web 沒有預設路由時「收下但回不去」與「入口就丟」的差別。
 - 全站的表格在窄螢幕的呈現（審稿建議全站處理）是 site 層級，這門課只把自己的多欄表格改成條列。
 - ICMP 限速可以再做一個「調 icmp_ratelimit」的實驗，但容器的 /proc/sys 唯讀，需要能改 sysctl 的環境。
 - TLS：`curl -v https://` 的憑證錯誤、SNI、`openssl s_client`；時間拆解多一段 `time_appconnect`。

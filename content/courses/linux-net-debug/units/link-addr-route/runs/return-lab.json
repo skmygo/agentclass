@@ -1,0 +1,1860 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "return-lab",
+ "title": "回程路由實驗台：拿掉路由的 32 種組合",
+ "recorded_at": "2026-12-11T06:16:53+08:00",
+ "env": {
+  "kind": "docker-host",
+  "image": null,
+  "image_digest": null,
+  "os": "Ubuntu 24.04.3 LTS",
+  "kernel": "7.0",
+  "arch": "x86_64",
+  "cpus": null,
+  "memory": null,
+  "gpu": null,
+  "tools": {
+   "docker": "29.1.3"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "docker exec client ping -c 3 -W 1 192.168.88.20",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 2142,
+   "output": "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n64 bytes from 192.168.88.20: icmp_seq=1 ttl=63 time=0.143 ms\n64 bytes from 192.168.88.20: icmp_seq=2 ttl=63 time=0.094 ms\n64 bytes from 192.168.88.20: icmp_seq=3 ttl=63 time=0.232 ms\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2061ms\nrtt min/avg/max/mdev = 0.094/0.156/0.232/0.057 ms\n",
+   "chunks": [
+    [
+     73,
+     "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n64 bytes from 192.168.88.20: icmp_seq=1 ttl=63 time=0.143 ms\n"
+    ],
+    [
+     1110,
+     "64 bytes from 192.168.88.20: icmp_seq=2 ttl=63 time=0.094 ms\n"
+    ],
+    [
+     2135,
+     "64 bytes from 192.168.88.20: icmp_seq=3 ttl=63 time=0.232 ms\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2061ms\nrtt min/avg/max/mdev = 0.094/0.156/0.232/0.057 ms\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 0（全部正常）：從 client ping web（每個組合開始前先復原所有路由，並在 router、web 上 `nstat -n` 記下計數器基準）"
+  },
+  {
+   "cmd": "docker exec client ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 88,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 1：拿掉 client 的預設路由"
+  },
+  {
+   "cmd": "docker exec client ping -c 3 -W 1 192.168.88.20",
+   "cwd": "~",
+   "exit_code": 2,
+   "duration_ms": 66,
+   "output": "ping: connect: Network is unreachable\n",
+   "chunks": [
+    [
+     64,
+     "ping: connect: Network is unreachable\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 1（cdef）：從 client ping web（每個組合開始前先復原所有路由，並在 router、web 上 `nstat -n` 記下計數器基準）"
+  },
+  {
+   "cmd": "docker exec router ip route del 192.168.77.0/24",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 68,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 2：拿掉 router 往 lan（192.168.77.0/24）的路由"
+  },
+  {
+   "cmd": "docker exec client ping -c 3 -W 1 192.168.88.20",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 2134,
+   "output": "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n64 bytes from 192.168.88.20: icmp_seq=1 ttl=62 time=0.217 ms\n64 bytes from 192.168.88.20: icmp_seq=2 ttl=62 time=0.284 ms\n64 bytes from 192.168.88.20: icmp_seq=3 ttl=62 time=0.297 ms\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2049ms\nrtt min/avg/max/mdev = 0.217/0.266/0.297/0.035 ms\n",
+   "chunks": [
+    [
+     77,
+     "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n64 bytes from 192.168.88.20: icmp_seq=1 ttl=62 time=0.217 ms\n"
+    ],
+    [
+     1102,
+     "64 bytes from 192.168.88.20: icmp_seq=2 ttl=62 time=0.284 ms\n"
+    ],
+    [
+     2126,
+     "64 bytes from 192.168.88.20: icmp_seq=3 ttl=62 time=0.297 ms\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2049ms\nrtt min/avg/max/mdev = 0.217/0.266/0.297/0.035 ms\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 2（rlan）：從 client ping web（每個組合開始前先復原所有路由，並在 router、web 上 `nstat -n` 記下計數器基準）"
+  },
+  {
+   "cmd": "docker exec client ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 55,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 3：拿掉 client 的預設路由"
+  },
+  {
+   "cmd": "docker exec router ip route del 192.168.77.0/24",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 45,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 3：拿掉 router 往 lan（192.168.77.0/24）的路由"
+  },
+  {
+   "cmd": "docker exec client ping -c 3 -W 1 192.168.88.20",
+   "cwd": "~",
+   "exit_code": 2,
+   "duration_ms": 44,
+   "output": "ping: connect: Network is unreachable\n",
+   "chunks": [
+    [
+     42,
+     "ping: connect: Network is unreachable\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 3（cdef rlan）：從 client ping web（每個組合開始前先復原所有路由，並在 router、web 上 `nstat -n` 記下計數器基準）"
+  },
+  {
+   "cmd": "docker exec router ip route del 192.168.88.0/24",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 80,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 4：拿掉 router 往 dmz（192.168.88.0/24）的路由"
+  },
+  {
+   "cmd": "docker exec client ping -c 3 -W 1 192.168.88.20",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 2179,
+   "output": "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n64 bytes from 192.168.88.20: icmp_seq=1 ttl=63 time=0.421 ms\n64 bytes from 192.168.88.20: icmp_seq=2 ttl=63 time=0.231 ms\n64 bytes from 192.168.88.20: icmp_seq=3 ttl=63 time=0.243 ms\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2079ms\nrtt min/avg/max/mdev = 0.231/0.298/0.421/0.086 ms\n",
+   "chunks": [
+    [
+     93,
+     "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n64 bytes from 192.168.88.20: icmp_seq=1 ttl=63 time=0.421 ms\n"
+    ],
+    [
+     1148,
+     "64 bytes from 192.168.88.20: icmp_seq=2 ttl=63 time=0.231 ms\n"
+    ],
+    [
+     2172,
+     "64 bytes from 192.168.88.20: icmp_seq=3 ttl=63 time=0.243 ms\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2079ms\nrtt min/avg/max/mdev = 0.231/0.298/0.421/0.086 ms\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 4（rdmz）：從 client ping web（每個組合開始前先復原所有路由，並在 router、web 上 `nstat -n` 記下計數器基準）"
+  },
+  {
+   "cmd": "docker exec client ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 94,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 5：拿掉 client 的預設路由"
+  },
+  {
+   "cmd": "docker exec router ip route del 192.168.88.0/24",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 63,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 5：拿掉 router 往 dmz（192.168.88.0/24）的路由"
+  },
+  {
+   "cmd": "docker exec client ping -c 3 -W 1 192.168.88.20",
+   "cwd": "~",
+   "exit_code": 2,
+   "duration_ms": 65,
+   "output": "ping: connect: Network is unreachable\n",
+   "chunks": [
+    [
+     62,
+     "ping: connect: Network is unreachable\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 5（cdef rdmz）：從 client ping web（每個組合開始前先復原所有路由，並在 router、web 上 `nstat -n` 記下計數器基準）"
+  },
+  {
+   "cmd": "docker exec router ip route del 192.168.77.0/24",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 74,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 6：拿掉 router 往 lan（192.168.77.0/24）的路由"
+  },
+  {
+   "cmd": "docker exec router ip route del 192.168.88.0/24",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 72,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 6：拿掉 router 往 dmz（192.168.88.0/24）的路由"
+  },
+  {
+   "cmd": "docker exec client ping -c 3 -W 1 192.168.88.20",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 2090,
+   "output": "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n64 bytes from 192.168.88.20: icmp_seq=1 ttl=62 time=0.148 ms\n64 bytes from 192.168.88.20: icmp_seq=2 ttl=62 time=0.250 ms\n64 bytes from 192.168.88.20: icmp_seq=3 ttl=62 time=0.262 ms\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2037ms\nrtt min/avg/max/mdev = 0.148/0.220/0.262/0.051 ms\n",
+   "chunks": [
+    [
+     44,
+     "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n64 bytes from 192.168.88.20: icmp_seq=1 ttl=62 time=0.148 ms\n"
+    ],
+    [
+     1057,
+     "64 bytes from 192.168.88.20: icmp_seq=2 ttl=62 time=0.250 ms\n"
+    ],
+    [
+     2081,
+     "64 bytes from 192.168.88.20: icmp_seq=3 ttl=62 time=0.262 ms\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2037ms\nrtt min/avg/max/mdev = 0.148/0.220/0.262/0.051 ms\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 6（rlan rdmz）：從 client ping web（每個組合開始前先復原所有路由，並在 router、web 上 `nstat -n` 記下計數器基準）"
+  },
+  {
+   "cmd": "docker exec client ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 53,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 7：拿掉 client 的預設路由"
+  },
+  {
+   "cmd": "docker exec router ip route del 192.168.77.0/24",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 63,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 7：拿掉 router 往 lan（192.168.77.0/24）的路由"
+  },
+  {
+   "cmd": "docker exec router ip route del 192.168.88.0/24",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 63,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 7：拿掉 router 往 dmz（192.168.88.0/24）的路由"
+  },
+  {
+   "cmd": "docker exec client ping -c 3 -W 1 192.168.88.20",
+   "cwd": "~",
+   "exit_code": 2,
+   "duration_ms": 74,
+   "output": "ping: connect: Network is unreachable\n",
+   "chunks": [
+    [
+     72,
+     "ping: connect: Network is unreachable\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 7（cdef rlan rdmz）：從 client ping web（每個組合開始前先復原所有路由，並在 router、web 上 `nstat -n` 記下計數器基準）"
+  },
+  {
+   "cmd": "docker exec router ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 63,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 8：拿掉 router 的預設路由"
+  },
+  {
+   "cmd": "docker exec client ping -c 3 -W 1 192.168.88.20",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 2173,
+   "output": "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n64 bytes from 192.168.88.20: icmp_seq=1 ttl=63 time=0.130 ms\n64 bytes from 192.168.88.20: icmp_seq=2 ttl=63 time=0.214 ms\n64 bytes from 192.168.88.20: icmp_seq=3 ttl=63 time=0.215 ms\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2085ms\nrtt min/avg/max/mdev = 0.130/0.186/0.215/0.039 ms\n",
+   "chunks": [
+    [
+     79,
+     "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n64 bytes from 192.168.88.20: icmp_seq=1 ttl=63 time=0.130 ms\n"
+    ],
+    [
+     1141,
+     "64 bytes from 192.168.88.20: icmp_seq=2 ttl=63 time=0.214 ms\n"
+    ],
+    [
+     2165,
+     "64 bytes from 192.168.88.20: icmp_seq=3 ttl=63 time=0.215 ms\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2085ms\nrtt min/avg/max/mdev = 0.130/0.186/0.215/0.039 ms\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 8（rdef）：從 client ping web（每個組合開始前先復原所有路由，並在 router、web 上 `nstat -n` 記下計數器基準）"
+  },
+  {
+   "cmd": "docker exec client ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 71,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 9：拿掉 client 的預設路由"
+  },
+  {
+   "cmd": "docker exec router ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 75,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 9：拿掉 router 的預設路由"
+  },
+  {
+   "cmd": "docker exec client ping -c 3 -W 1 192.168.88.20",
+   "cwd": "~",
+   "exit_code": 2,
+   "duration_ms": 67,
+   "output": "ping: connect: Network is unreachable\n",
+   "chunks": [
+    [
+     65,
+     "ping: connect: Network is unreachable\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 9（cdef rdef）：從 client ping web（每個組合開始前先復原所有路由，並在 router、web 上 `nstat -n` 記下計數器基準）"
+  },
+  {
+   "cmd": "docker exec router ip route del 192.168.77.0/24",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 45,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 10：拿掉 router 往 lan（192.168.77.0/24）的路由"
+  },
+  {
+   "cmd": "docker exec router ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 87,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 10：拿掉 router 的預設路由"
+  },
+  {
+   "cmd": "docker exec client ping -c 3 -W 1 192.168.88.20",
+   "cwd": "~",
+   "exit_code": 1,
+   "duration_ms": 3166,
+   "output": "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 2079ms\n\n",
+   "chunks": [
+    [
+     3158,
+     "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 2079ms\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 10（rlan rdef）：從 client ping web（每個組合開始前先復原所有路由，並在 router、web 上 `nstat -n` 記下計數器基準）"
+  },
+  {
+   "cmd": "docker exec client ip neigh",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 66,
+   "output": "192.168.77.254 dev eth0 FAILED \n",
+   "chunks": [
+    [
+     64,
+     "192.168.77.254 dev eth0 FAILED \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 10（rlan rdef）：client 的鄰居表——閘道的 MAC 問到了沒"
+  },
+  {
+   "cmd": "docker exec router nstat TcpExtIPReversePathFilter",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 90,
+   "output": "#kernel\n",
+   "chunks": [
+    [
+     87,
+     "#kernel\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 10（rlan rdef）：router 的反向路徑過濾計數器"
+  },
+  {
+   "cmd": "docker exec web nstat TcpExtIPReversePathFilter",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 64,
+   "output": "#kernel\n",
+   "chunks": [
+    [
+     62,
+     "#kernel\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 10（rlan rdef）：web 的反向路徑過濾計數器"
+  },
+  {
+   "cmd": "docker exec client ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 83,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 11：拿掉 client 的預設路由"
+  },
+  {
+   "cmd": "docker exec router ip route del 192.168.77.0/24",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 75,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 11：拿掉 router 往 lan（192.168.77.0/24）的路由"
+  },
+  {
+   "cmd": "docker exec router ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 76,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 11：拿掉 router 的預設路由"
+  },
+  {
+   "cmd": "docker exec client ping -c 3 -W 1 192.168.88.20",
+   "cwd": "~",
+   "exit_code": 2,
+   "duration_ms": 63,
+   "output": "ping: connect: Network is unreachable\n",
+   "chunks": [
+    [
+     62,
+     "ping: connect: Network is unreachable\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 11（cdef rlan rdef）：從 client ping web（每個組合開始前先復原所有路由，並在 router、web 上 `nstat -n` 記下計數器基準）"
+  },
+  {
+   "cmd": "docker exec router ip route del 192.168.88.0/24",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 70,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 12：拿掉 router 往 dmz（192.168.88.0/24）的路由"
+  },
+  {
+   "cmd": "docker exec router ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 54,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 12：拿掉 router 的預設路由"
+  },
+  {
+   "cmd": "docker exec client ping -c 3 -W 1 192.168.88.20",
+   "cwd": "~",
+   "exit_code": 1,
+   "duration_ms": 2128,
+   "output": "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\nFrom 192.168.77.254 icmp_seq=1 Destination Net Unreachable\nFrom 192.168.77.254 icmp_seq=2 Destination Net Unreachable\nFrom 192.168.77.254 icmp_seq=3 Destination Net Unreachable\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 0 received, +3 errors, 100% packet loss, time 2050ms\n\n",
+   "chunks": [
+    [
+     71,
+     "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\nFrom 192.168.77.254 icmp_seq=1 Destination Net Unreachable\n"
+    ],
+    [
+     1098,
+     "From 192.168.77.254 icmp_seq=2 Destination Net Unreachable\n"
+    ],
+    [
+     2122,
+     "From 192.168.77.254 icmp_seq=3 Destination Net Unreachable\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 0 received, +3 errors, 100% packet loss, time 2050ms\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 12（rdmz rdef）：從 client ping web（每個組合開始前先復原所有路由，並在 router、web 上 `nstat -n` 記下計數器基準）"
+  },
+  {
+   "cmd": "docker exec client ip neigh",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 81,
+   "output": "192.168.77.254 dev eth0 lladdr 5a:c6:be:25:d6:47 REACHABLE \n",
+   "chunks": [
+    [
+     79,
+     "192.168.77.254 dev eth0 lladdr 5a:c6:be:25:d6:47 REACHABLE \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 12（rdmz rdef）：client 的鄰居表——閘道的 MAC 問到了沒"
+  },
+  {
+   "cmd": "docker exec router nstat TcpExtIPReversePathFilter",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 57,
+   "output": "#kernel\n",
+   "chunks": [
+    [
+     55,
+     "#kernel\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 12（rdmz rdef）：router 的反向路徑過濾計數器"
+  },
+  {
+   "cmd": "docker exec web nstat TcpExtIPReversePathFilter",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 79,
+   "output": "#kernel\n",
+   "chunks": [
+    [
+     76,
+     "#kernel\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 12（rdmz rdef）：web 的反向路徑過濾計數器"
+  },
+  {
+   "cmd": "docker exec client ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 82,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 13：拿掉 client 的預設路由"
+  },
+  {
+   "cmd": "docker exec router ip route del 192.168.88.0/24",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 98,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 13：拿掉 router 往 dmz（192.168.88.0/24）的路由"
+  },
+  {
+   "cmd": "docker exec router ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 77,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 13：拿掉 router 的預設路由"
+  },
+  {
+   "cmd": "docker exec client ping -c 3 -W 1 192.168.88.20",
+   "cwd": "~",
+   "exit_code": 2,
+   "duration_ms": 78,
+   "output": "ping: connect: Network is unreachable\n",
+   "chunks": [
+    [
+     76,
+     "ping: connect: Network is unreachable\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 13（cdef rdmz rdef）：從 client ping web（每個組合開始前先復原所有路由，並在 router、web 上 `nstat -n` 記下計數器基準）"
+  },
+  {
+   "cmd": "docker exec router ip route del 192.168.77.0/24",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 75,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 14：拿掉 router 往 lan（192.168.77.0/24）的路由"
+  },
+  {
+   "cmd": "docker exec router ip route del 192.168.88.0/24",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 68,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 14：拿掉 router 往 dmz（192.168.88.0/24）的路由"
+  },
+  {
+   "cmd": "docker exec router ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 76,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 14：拿掉 router 的預設路由"
+  },
+  {
+   "cmd": "docker exec client ping -c 3 -W 1 192.168.88.20",
+   "cwd": "~",
+   "exit_code": 1,
+   "duration_ms": 3158,
+   "output": "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 2072ms\n\n",
+   "chunks": [
+    [
+     3151,
+     "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 2072ms\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 14（rlan rdmz rdef）：從 client ping web（每個組合開始前先復原所有路由，並在 router、web 上 `nstat -n` 記下計數器基準）"
+  },
+  {
+   "cmd": "docker exec client ip neigh",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 66,
+   "output": "192.168.77.254 dev eth0 FAILED \n",
+   "chunks": [
+    [
+     64,
+     "192.168.77.254 dev eth0 FAILED \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 14（rlan rdmz rdef）：client 的鄰居表——閘道的 MAC 問到了沒"
+  },
+  {
+   "cmd": "docker exec router nstat TcpExtIPReversePathFilter",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 66,
+   "output": "#kernel\n",
+   "chunks": [
+    [
+     63,
+     "#kernel\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 14（rlan rdmz rdef）：router 的反向路徑過濾計數器"
+  },
+  {
+   "cmd": "docker exec web nstat TcpExtIPReversePathFilter",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 56,
+   "output": "#kernel\n",
+   "chunks": [
+    [
+     54,
+     "#kernel\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 14（rlan rdmz rdef）：web 的反向路徑過濾計數器"
+  },
+  {
+   "cmd": "docker exec client ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 84,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 15：拿掉 client 的預設路由"
+  },
+  {
+   "cmd": "docker exec router ip route del 192.168.77.0/24",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 66,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 15：拿掉 router 往 lan（192.168.77.0/24）的路由"
+  },
+  {
+   "cmd": "docker exec router ip route del 192.168.88.0/24",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 77,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 15：拿掉 router 往 dmz（192.168.88.0/24）的路由"
+  },
+  {
+   "cmd": "docker exec router ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 77,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 15：拿掉 router 的預設路由"
+  },
+  {
+   "cmd": "docker exec client ping -c 3 -W 1 192.168.88.20",
+   "cwd": "~",
+   "exit_code": 2,
+   "duration_ms": 75,
+   "output": "ping: connect: Network is unreachable\n",
+   "chunks": [
+    [
+     73,
+     "ping: connect: Network is unreachable\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 15（cdef rlan rdmz rdef）：從 client ping web（每個組合開始前先復原所有路由，並在 router、web 上 `nstat -n` 記下計數器基準）"
+  },
+  {
+   "cmd": "docker exec web ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 69,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 16：拿掉 web 的預設路由"
+  },
+  {
+   "cmd": "docker exec client ping -c 3 -W 1 192.168.88.20",
+   "cwd": "~",
+   "exit_code": 1,
+   "duration_ms": 3128,
+   "output": "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 2043ms\n\n",
+   "chunks": [
+    [
+     3121,
+     "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 2043ms\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 16（wdef）：從 client ping web（每個組合開始前先復原所有路由，並在 router、web 上 `nstat -n` 記下計數器基準）"
+  },
+  {
+   "cmd": "docker exec client ip neigh",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 59,
+   "output": "192.168.77.254 dev eth0 lladdr 5a:c6:be:25:d6:47 REACHABLE \n",
+   "chunks": [
+    [
+     57,
+     "192.168.77.254 dev eth0 lladdr 5a:c6:be:25:d6:47 REACHABLE \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 16（wdef）：client 的鄰居表——閘道的 MAC 問到了沒"
+  },
+  {
+   "cmd": "docker exec router nstat TcpExtIPReversePathFilter",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 55,
+   "output": "#kernel\n",
+   "chunks": [
+    [
+     53,
+     "#kernel\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 16（wdef）：router 的反向路徑過濾計數器"
+  },
+  {
+   "cmd": "docker exec web nstat TcpExtIPReversePathFilter",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 59,
+   "output": "#kernel\nTcpExtIPReversePathFilter       3                  0.0\n",
+   "chunks": [
+    [
+     56,
+     "#kernel\nTcpExtIPReversePathFilter       3                  0.0\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 16（wdef）：web 的反向路徑過濾計數器"
+  },
+  {
+   "cmd": "docker exec client ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 48,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 17：拿掉 client 的預設路由"
+  },
+  {
+   "cmd": "docker exec web ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 52,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 17：拿掉 web 的預設路由"
+  },
+  {
+   "cmd": "docker exec client ping -c 3 -W 1 192.168.88.20",
+   "cwd": "~",
+   "exit_code": 2,
+   "duration_ms": 48,
+   "output": "ping: connect: Network is unreachable\n",
+   "chunks": [
+    [
+     46,
+     "ping: connect: Network is unreachable\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 17（cdef wdef）：從 client ping web（每個組合開始前先復原所有路由，並在 router、web 上 `nstat -n` 記下計數器基準）"
+  },
+  {
+   "cmd": "docker exec router ip route del 192.168.77.0/24",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 64,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 18：拿掉 router 往 lan（192.168.77.0/24）的路由"
+  },
+  {
+   "cmd": "docker exec web ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 86,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 18：拿掉 web 的預設路由"
+  },
+  {
+   "cmd": "docker exec client ping -c 3 -W 1 192.168.88.20",
+   "cwd": "~",
+   "exit_code": 1,
+   "duration_ms": 3143,
+   "output": "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 2083ms\n\n",
+   "chunks": [
+    [
+     3135,
+     "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 2083ms\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 18（rlan wdef）：從 client ping web（每個組合開始前先復原所有路由，並在 router、web 上 `nstat -n` 記下計數器基準）"
+  },
+  {
+   "cmd": "docker exec client ip neigh",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 71,
+   "output": "192.168.77.254 dev eth0 lladdr 5a:c6:be:25:d6:47 REACHABLE \n",
+   "chunks": [
+    [
+     69,
+     "192.168.77.254 dev eth0 lladdr 5a:c6:be:25:d6:47 REACHABLE \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 18（rlan wdef）：client 的鄰居表——閘道的 MAC 問到了沒"
+  },
+  {
+   "cmd": "docker exec router nstat TcpExtIPReversePathFilter",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 84,
+   "output": "#kernel\n",
+   "chunks": [
+    [
+     82,
+     "#kernel\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 18（rlan wdef）：router 的反向路徑過濾計數器"
+  },
+  {
+   "cmd": "docker exec web nstat TcpExtIPReversePathFilter",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 67,
+   "output": "#kernel\nTcpExtIPReversePathFilter       3                  0.0\n",
+   "chunks": [
+    [
+     63,
+     "#kernel\nTcpExtIPReversePathFilter       3                  0.0\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 18（rlan wdef）：web 的反向路徑過濾計數器"
+  },
+  {
+   "cmd": "docker exec client ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 70,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 19：拿掉 client 的預設路由"
+  },
+  {
+   "cmd": "docker exec router ip route del 192.168.77.0/24",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 77,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 19：拿掉 router 往 lan（192.168.77.0/24）的路由"
+  },
+  {
+   "cmd": "docker exec web ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 49,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 19：拿掉 web 的預設路由"
+  },
+  {
+   "cmd": "docker exec client ping -c 3 -W 1 192.168.88.20",
+   "cwd": "~",
+   "exit_code": 2,
+   "duration_ms": 91,
+   "output": "ping: connect: Network is unreachable\n",
+   "chunks": [
+    [
+     86,
+     "ping: connect: Network is unreachable\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 19（cdef rlan wdef）：從 client ping web（每個組合開始前先復原所有路由，並在 router、web 上 `nstat -n` 記下計數器基準）"
+  },
+  {
+   "cmd": "docker exec router ip route del 192.168.88.0/24",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 71,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 20：拿掉 router 往 dmz（192.168.88.0/24）的路由"
+  },
+  {
+   "cmd": "docker exec web ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 84,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 20：拿掉 web 的預設路由"
+  },
+  {
+   "cmd": "docker exec client ping -c 3 -W 1 192.168.88.20",
+   "cwd": "~",
+   "exit_code": 1,
+   "duration_ms": 3142,
+   "output": "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 2078ms\n\n",
+   "chunks": [
+    [
+     3135,
+     "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 2078ms\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 20（rdmz wdef）：從 client ping web（每個組合開始前先復原所有路由，並在 router、web 上 `nstat -n` 記下計數器基準）"
+  },
+  {
+   "cmd": "docker exec client ip neigh",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 60,
+   "output": "192.168.77.254 dev eth0 lladdr 5a:c6:be:25:d6:47 REACHABLE \n",
+   "chunks": [
+    [
+     58,
+     "192.168.77.254 dev eth0 lladdr 5a:c6:be:25:d6:47 REACHABLE \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 20（rdmz wdef）：client 的鄰居表——閘道的 MAC 問到了沒"
+  },
+  {
+   "cmd": "docker exec router nstat TcpExtIPReversePathFilter",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 65,
+   "output": "#kernel\n",
+   "chunks": [
+    [
+     58,
+     "#kernel\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 20（rdmz wdef）：router 的反向路徑過濾計數器"
+  },
+  {
+   "cmd": "docker exec web nstat TcpExtIPReversePathFilter",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 80,
+   "output": "#kernel\nTcpExtIPReversePathFilter       3                  0.0\n",
+   "chunks": [
+    [
+     76,
+     "#kernel\nTcpExtIPReversePathFilter       3                  0.0\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 20（rdmz wdef）：web 的反向路徑過濾計數器"
+  },
+  {
+   "cmd": "docker exec client ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 69,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 21：拿掉 client 的預設路由"
+  },
+  {
+   "cmd": "docker exec router ip route del 192.168.88.0/24",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 76,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 21：拿掉 router 往 dmz（192.168.88.0/24）的路由"
+  },
+  {
+   "cmd": "docker exec web ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 74,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 21：拿掉 web 的預設路由"
+  },
+  {
+   "cmd": "docker exec client ping -c 3 -W 1 192.168.88.20",
+   "cwd": "~",
+   "exit_code": 2,
+   "duration_ms": 98,
+   "output": "ping: connect: Network is unreachable\n",
+   "chunks": [
+    [
+     97,
+     "ping: connect: Network is unreachable\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 21（cdef rdmz wdef）：從 client ping web（每個組合開始前先復原所有路由，並在 router、web 上 `nstat -n` 記下計數器基準）"
+  },
+  {
+   "cmd": "docker exec router ip route del 192.168.77.0/24",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 63,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 22：拿掉 router 往 lan（192.168.77.0/24）的路由"
+  },
+  {
+   "cmd": "docker exec router ip route del 192.168.88.0/24",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 53,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 22：拿掉 router 往 dmz（192.168.88.0/24）的路由"
+  },
+  {
+   "cmd": "docker exec web ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 75,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 22：拿掉 web 的預設路由"
+  },
+  {
+   "cmd": "docker exec client ping -c 3 -W 1 192.168.88.20",
+   "cwd": "~",
+   "exit_code": 1,
+   "duration_ms": 3123,
+   "output": "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 2046ms\n\n",
+   "chunks": [
+    [
+     3116,
+     "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 2046ms\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 22（rlan rdmz wdef）：從 client ping web（每個組合開始前先復原所有路由，並在 router、web 上 `nstat -n` 記下計數器基準）"
+  },
+  {
+   "cmd": "docker exec client ip neigh",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 71,
+   "output": "192.168.77.254 dev eth0 lladdr 5a:c6:be:25:d6:47 REACHABLE \n",
+   "chunks": [
+    [
+     65,
+     "192.168.77.254 dev eth0 lladdr 5a:c6:be:25:d6:47 REACHABLE \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 22（rlan rdmz wdef）：client 的鄰居表——閘道的 MAC 問到了沒"
+  },
+  {
+   "cmd": "docker exec router nstat TcpExtIPReversePathFilter",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 71,
+   "output": "#kernel\n",
+   "chunks": [
+    [
+     69,
+     "#kernel\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 22（rlan rdmz wdef）：router 的反向路徑過濾計數器"
+  },
+  {
+   "cmd": "docker exec web nstat TcpExtIPReversePathFilter",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 70,
+   "output": "#kernel\nTcpExtIPReversePathFilter       3                  0.0\n",
+   "chunks": [
+    [
+     68,
+     "#kernel\nTcpExtIPReversePathFilter       3                  0.0\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 22（rlan rdmz wdef）：web 的反向路徑過濾計數器"
+  },
+  {
+   "cmd": "docker exec client ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 40,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 23：拿掉 client 的預設路由"
+  },
+  {
+   "cmd": "docker exec router ip route del 192.168.77.0/24",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 44,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 23：拿掉 router 往 lan（192.168.77.0/24）的路由"
+  },
+  {
+   "cmd": "docker exec router ip route del 192.168.88.0/24",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 58,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 23：拿掉 router 往 dmz（192.168.88.0/24）的路由"
+  },
+  {
+   "cmd": "docker exec web ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 77,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 23：拿掉 web 的預設路由"
+  },
+  {
+   "cmd": "docker exec client ping -c 3 -W 1 192.168.88.20",
+   "cwd": "~",
+   "exit_code": 2,
+   "duration_ms": 77,
+   "output": "ping: connect: Network is unreachable\n",
+   "chunks": [
+    [
+     75,
+     "ping: connect: Network is unreachable\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 23（cdef rlan rdmz wdef）：從 client ping web（每個組合開始前先復原所有路由，並在 router、web 上 `nstat -n` 記下計數器基準）"
+  },
+  {
+   "cmd": "docker exec router ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 74,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 24：拿掉 router 的預設路由"
+  },
+  {
+   "cmd": "docker exec web ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 64,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 24：拿掉 web 的預設路由"
+  },
+  {
+   "cmd": "docker exec client ping -c 3 -W 1 192.168.88.20",
+   "cwd": "~",
+   "exit_code": 1,
+   "duration_ms": 3106,
+   "output": "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 2038ms\n\n",
+   "chunks": [
+    [
+     3099,
+     "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 2038ms\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 24（rdef wdef）：從 client ping web（每個組合開始前先復原所有路由，並在 router、web 上 `nstat -n` 記下計數器基準）"
+  },
+  {
+   "cmd": "docker exec client ip neigh",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 70,
+   "output": "192.168.77.254 dev eth0 lladdr 5a:c6:be:25:d6:47 REACHABLE \n",
+   "chunks": [
+    [
+     68,
+     "192.168.77.254 dev eth0 lladdr 5a:c6:be:25:d6:47 REACHABLE \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 24（rdef wdef）：client 的鄰居表——閘道的 MAC 問到了沒"
+  },
+  {
+   "cmd": "docker exec router nstat TcpExtIPReversePathFilter",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 83,
+   "output": "#kernel\n",
+   "chunks": [
+    [
+     80,
+     "#kernel\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 24（rdef wdef）：router 的反向路徑過濾計數器"
+  },
+  {
+   "cmd": "docker exec web nstat TcpExtIPReversePathFilter",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 62,
+   "output": "#kernel\nTcpExtIPReversePathFilter       3                  0.0\n",
+   "chunks": [
+    [
+     60,
+     "#kernel\nTcpExtIPReversePathFilter       3                  0.0\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 24（rdef wdef）：web 的反向路徑過濾計數器"
+  },
+  {
+   "cmd": "docker exec client ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 78,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 25：拿掉 client 的預設路由"
+  },
+  {
+   "cmd": "docker exec router ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 72,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 25：拿掉 router 的預設路由"
+  },
+  {
+   "cmd": "docker exec web ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 70,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 25：拿掉 web 的預設路由"
+  },
+  {
+   "cmd": "docker exec client ping -c 3 -W 1 192.168.88.20",
+   "cwd": "~",
+   "exit_code": 2,
+   "duration_ms": 79,
+   "output": "ping: connect: Network is unreachable\n",
+   "chunks": [
+    [
+     76,
+     "ping: connect: Network is unreachable\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 25（cdef rdef wdef）：從 client ping web（每個組合開始前先復原所有路由，並在 router、web 上 `nstat -n` 記下計數器基準）"
+  },
+  {
+   "cmd": "docker exec router ip route del 192.168.77.0/24",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 70,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 26：拿掉 router 往 lan（192.168.77.0/24）的路由"
+  },
+  {
+   "cmd": "docker exec router ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 82,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 26：拿掉 router 的預設路由"
+  },
+  {
+   "cmd": "docker exec web ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 79,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 26：拿掉 web 的預設路由"
+  },
+  {
+   "cmd": "docker exec client ping -c 3 -W 1 192.168.88.20",
+   "cwd": "~",
+   "exit_code": 1,
+   "duration_ms": 3105,
+   "output": "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 2048ms\n\n",
+   "chunks": [
+    [
+     3097,
+     "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 2048ms\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 26（rlan rdef wdef）：從 client ping web（每個組合開始前先復原所有路由，並在 router、web 上 `nstat -n` 記下計數器基準）"
+  },
+  {
+   "cmd": "docker exec client ip neigh",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 71,
+   "output": "192.168.77.254 dev eth0 FAILED \n",
+   "chunks": [
+    [
+     69,
+     "192.168.77.254 dev eth0 FAILED \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 26（rlan rdef wdef）：client 的鄰居表——閘道的 MAC 問到了沒"
+  },
+  {
+   "cmd": "docker exec router nstat TcpExtIPReversePathFilter",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 55,
+   "output": "#kernel\n",
+   "chunks": [
+    [
+     53,
+     "#kernel\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 26（rlan rdef wdef）：router 的反向路徑過濾計數器"
+  },
+  {
+   "cmd": "docker exec web nstat TcpExtIPReversePathFilter",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 72,
+   "output": "#kernel\n",
+   "chunks": [
+    [
+     70,
+     "#kernel\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 26（rlan rdef wdef）：web 的反向路徑過濾計數器"
+  },
+  {
+   "cmd": "docker exec client ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 60,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 27：拿掉 client 的預設路由"
+  },
+  {
+   "cmd": "docker exec router ip route del 192.168.77.0/24",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 73,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 27：拿掉 router 往 lan（192.168.77.0/24）的路由"
+  },
+  {
+   "cmd": "docker exec router ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 71,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 27：拿掉 router 的預設路由"
+  },
+  {
+   "cmd": "docker exec web ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 85,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 27：拿掉 web 的預設路由"
+  },
+  {
+   "cmd": "docker exec client ping -c 3 -W 1 192.168.88.20",
+   "cwd": "~",
+   "exit_code": 2,
+   "duration_ms": 68,
+   "output": "ping: connect: Network is unreachable\n",
+   "chunks": [
+    [
+     65,
+     "ping: connect: Network is unreachable\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 27（cdef rlan rdef wdef）：從 client ping web（每個組合開始前先復原所有路由，並在 router、web 上 `nstat -n` 記下計數器基準）"
+  },
+  {
+   "cmd": "docker exec router ip route del 192.168.88.0/24",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 72,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 28：拿掉 router 往 dmz（192.168.88.0/24）的路由"
+  },
+  {
+   "cmd": "docker exec router ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 78,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 28：拿掉 router 的預設路由"
+  },
+  {
+   "cmd": "docker exec web ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 91,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 28：拿掉 web 的預設路由"
+  },
+  {
+   "cmd": "docker exec client ping -c 3 -W 1 192.168.88.20",
+   "cwd": "~",
+   "exit_code": 1,
+   "duration_ms": 2120,
+   "output": "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\nFrom 192.168.77.254 icmp_seq=1 Destination Net Unreachable\nFrom 192.168.77.254 icmp_seq=2 Destination Net Unreachable\nFrom 192.168.77.254 icmp_seq=3 Destination Net Unreachable\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 0 received, +3 errors, 100% packet loss, time 2035ms\n\n",
+   "chunks": [
+    [
+     76,
+     "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\nFrom 192.168.77.254 icmp_seq=1 Destination Net Unreachable\n"
+    ],
+    [
+     1087,
+     "From 192.168.77.254 icmp_seq=2 Destination Net Unreachable\n"
+    ],
+    [
+     2111,
+     "From 192.168.77.254 icmp_seq=3 Destination Net Unreachable\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 0 received, +3 errors, 100% packet loss, time 2035ms\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 28（rdmz rdef wdef）：從 client ping web（每個組合開始前先復原所有路由，並在 router、web 上 `nstat -n` 記下計數器基準）"
+  },
+  {
+   "cmd": "docker exec client ip neigh",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 79,
+   "output": "192.168.77.254 dev eth0 lladdr 5a:c6:be:25:d6:47 REACHABLE \n",
+   "chunks": [
+    [
+     73,
+     "192.168.77.254 dev eth0 lladdr 5a:c6:be:25:d6:47 REACHABLE \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 28（rdmz rdef wdef）：client 的鄰居表——閘道的 MAC 問到了沒"
+  },
+  {
+   "cmd": "docker exec router nstat TcpExtIPReversePathFilter",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 76,
+   "output": "#kernel\n",
+   "chunks": [
+    [
+     74,
+     "#kernel\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 28（rdmz rdef wdef）：router 的反向路徑過濾計數器"
+  },
+  {
+   "cmd": "docker exec web nstat TcpExtIPReversePathFilter",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 75,
+   "output": "#kernel\n",
+   "chunks": [
+    [
+     73,
+     "#kernel\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 28（rdmz rdef wdef）：web 的反向路徑過濾計數器"
+  },
+  {
+   "cmd": "docker exec client ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 49,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 29：拿掉 client 的預設路由"
+  },
+  {
+   "cmd": "docker exec router ip route del 192.168.88.0/24",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 73,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 29：拿掉 router 往 dmz（192.168.88.0/24）的路由"
+  },
+  {
+   "cmd": "docker exec router ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 74,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 29：拿掉 router 的預設路由"
+  },
+  {
+   "cmd": "docker exec web ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 59,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 29：拿掉 web 的預設路由"
+  },
+  {
+   "cmd": "docker exec client ping -c 3 -W 1 192.168.88.20",
+   "cwd": "~",
+   "exit_code": 2,
+   "duration_ms": 78,
+   "output": "ping: connect: Network is unreachable\n",
+   "chunks": [
+    [
+     76,
+     "ping: connect: Network is unreachable\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 29（cdef rdmz rdef wdef）：從 client ping web（每個組合開始前先復原所有路由，並在 router、web 上 `nstat -n` 記下計數器基準）"
+  },
+  {
+   "cmd": "docker exec router ip route del 192.168.77.0/24",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 90,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 30：拿掉 router 往 lan（192.168.77.0/24）的路由"
+  },
+  {
+   "cmd": "docker exec router ip route del 192.168.88.0/24",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 64,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 30：拿掉 router 往 dmz（192.168.88.0/24）的路由"
+  },
+  {
+   "cmd": "docker exec router ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 70,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 30：拿掉 router 的預設路由"
+  },
+  {
+   "cmd": "docker exec web ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 73,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 30：拿掉 web 的預設路由"
+  },
+  {
+   "cmd": "docker exec client ping -c 3 -W 1 192.168.88.20",
+   "cwd": "~",
+   "exit_code": 1,
+   "duration_ms": 3112,
+   "output": "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 2035ms\n\n",
+   "chunks": [
+    [
+     3108,
+     "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 2035ms\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 30（rlan rdmz rdef wdef）：從 client ping web（每個組合開始前先復原所有路由，並在 router、web 上 `nstat -n` 記下計數器基準）"
+  },
+  {
+   "cmd": "docker exec client ip neigh",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 74,
+   "output": "192.168.77.254 dev eth0 FAILED \n",
+   "chunks": [
+    [
+     72,
+     "192.168.77.254 dev eth0 FAILED \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 30（rlan rdmz rdef wdef）：client 的鄰居表——閘道的 MAC 問到了沒"
+  },
+  {
+   "cmd": "docker exec router nstat TcpExtIPReversePathFilter",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 73,
+   "output": "#kernel\n",
+   "chunks": [
+    [
+     71,
+     "#kernel\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 30（rlan rdmz rdef wdef）：router 的反向路徑過濾計數器"
+  },
+  {
+   "cmd": "docker exec web nstat TcpExtIPReversePathFilter",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 100,
+   "output": "#kernel\n",
+   "chunks": [
+    [
+     98,
+     "#kernel\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 30（rlan rdmz rdef wdef）：web 的反向路徑過濾計數器"
+  },
+  {
+   "cmd": "docker exec client ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 72,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 31：拿掉 client 的預設路由"
+  },
+  {
+   "cmd": "docker exec router ip route del 192.168.77.0/24",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 70,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 31：拿掉 router 往 lan（192.168.77.0/24）的路由"
+  },
+  {
+   "cmd": "docker exec router ip route del 192.168.88.0/24",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 82,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 31：拿掉 router 往 dmz（192.168.88.0/24）的路由"
+  },
+  {
+   "cmd": "docker exec router ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 72,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 31：拿掉 router 的預設路由"
+  },
+  {
+   "cmd": "docker exec web ip route del default",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 74,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "組合 31：拿掉 web 的預設路由"
+  },
+  {
+   "cmd": "docker exec client ping -c 3 -W 1 192.168.88.20",
+   "cwd": "~",
+   "exit_code": 2,
+   "duration_ms": 54,
+   "output": "ping: connect: Network is unreachable\n",
+   "chunks": [
+    [
+     52,
+     "ping: connect: Network is unreachable\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "組合 31（cdef rlan rdmz rdef wdef）：從 client ping web（每個組合開始前先復原所有路由，並在 router、web 上 `nstat -n` 記下計數器基準）"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110604463f49",
+  "signed_at": "2026-12-11T06:18:27+08:00",
+  "sig": "hmac-sha256:e075ecd3c4e4c6ac1fe21976995afad21b32c9656643df7b293b4f702a0aba0d"
+ }
+}

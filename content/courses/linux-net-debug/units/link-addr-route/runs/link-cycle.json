@@ -1,0 +1,285 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "link-cycle",
+ "title": "關網卡、開網卡、補路由：每一站的真機狀態",
+ "recorded_at": "2026-12-11T06:13:10+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "netlab:24.04",
+  "image_digest": "sha256:8b3e50271b6d29ddcfca4010a6ce81ce3b6f1f0c0fdc735c32ebe5ae43ab433e",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "ip -br addr show eth0",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 75,
+   "output": "eth0@if1031      UP             192.168.77.10/24 \n",
+   "chunks": [
+    [
+     72,
+     "eth0@if1031      UP             192.168.77.10/24 \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "① 正常：在 **client** 上看 eth0 的狀態與位址"
+  },
+  {
+   "cmd": "ip route",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 73,
+   "output": "default via 192.168.77.254 dev eth0 \n192.168.77.0/24 dev eth0 proto kernel scope link src 192.168.77.10 \n",
+   "chunks": [
+    [
+     69,
+     "default via 192.168.77.254 dev eth0 \n192.168.77.0/24 dev eth0 proto kernel scope link src 192.168.77.10 \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "① 正常：路由表兩行"
+  },
+  {
+   "cmd": "ping -c 1 -W 1 192.168.77.254",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 65,
+   "output": "PING 192.168.77.254 (192.168.77.254) 56(84) bytes of data.\n64 bytes from 192.168.77.254: icmp_seq=1 ttl=64 time=0.080 ms\n\n--- 192.168.77.254 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 0.080/0.080/0.080/0.000 ms\n",
+   "chunks": [
+    [
+     63,
+     "PING 192.168.77.254 (192.168.77.254) 56(84) bytes of data.\n"
+    ],
+    [
+     63,
+     "64 bytes from 192.168.77.254: icmp_seq=1 ttl=64 time=0.080 ms\n\n--- 192.168.77.254 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 0.080/0.080/0.080/0.000 ms\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "① 正常：同網段的 router"
+  },
+  {
+   "cmd": "curl -sS --connect-timeout 5 http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 68,
+   "output": "hello from web.lab\n",
+   "chunks": [
+    [
+     64,
+     "hello from web.lab\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "① 正常：連 web"
+  },
+  {
+   "cmd": "ip link set eth0 down",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 64,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "② 把 eth0 關掉"
+  },
+  {
+   "cmd": "ip -br addr show eth0",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 68,
+   "output": "eth0@if1031      DOWN           192.168.77.10/24 \n",
+   "chunks": [
+    [
+     66,
+     "eth0@if1031      DOWN           192.168.77.10/24 \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "② 關掉後：狀態 DOWN，位址還在"
+  },
+  {
+   "cmd": "ip route",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 56,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "② 關掉後：路由表一行都沒有"
+  },
+  {
+   "cmd": "ping -c 1 -W 1 192.168.77.254",
+   "cwd": "/root",
+   "exit_code": 2,
+   "duration_ms": 75,
+   "output": "ping: connect: Network is unreachable\n",
+   "chunks": [
+    [
+     73,
+     "ping: connect: Network is unreachable\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "② 關掉後：同網段的 router 也送不出去"
+  },
+  {
+   "cmd": "curl -sS --connect-timeout 5 http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 6,
+   "duration_ms": 80,
+   "output": "curl: (6) Could not resolve host: web.lab\n",
+   "chunks": [
+    [
+     76,
+     "curl: (6) Could not resolve host: web.lab\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "② 關掉後：連 web——錯誤訊息說的是 DNS，因為連 DNS 伺服器（router）都問不到"
+  },
+  {
+   "cmd": "ip link set eth0 up",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 82,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "③ 把 eth0 打開"
+  },
+  {
+   "cmd": "ip -br addr show eth0",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 71,
+   "output": "eth0@if1031      UP             192.168.77.10/24 \n",
+   "chunks": [
+    [
+     67,
+     "eth0@if1031      UP             192.168.77.10/24 \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "③ 打開後：狀態回到 UP"
+  },
+  {
+   "cmd": "ip route",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 54,
+   "output": "192.168.77.0/24 dev eth0 proto kernel scope link src 192.168.77.10 \n",
+   "chunks": [
+    [
+     52,
+     "192.168.77.0/24 dev eth0 proto kernel scope link src 192.168.77.10 \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "③ 打開後：路由表只回來一行"
+  },
+  {
+   "cmd": "ping -c 1 -W 1 192.168.77.254",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 100,
+   "output": "PING 192.168.77.254 (192.168.77.254) 56(84) bytes of data.\n64 bytes from 192.168.77.254: icmp_seq=1 ttl=64 time=0.105 ms\n\n--- 192.168.77.254 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 0.105/0.105/0.105/0.000 ms\n",
+   "chunks": [
+    [
+     97,
+     "PING 192.168.77.254 (192.168.77.254) 56(84) bytes of data.\n"
+    ],
+    [
+     97,
+     "64 bytes from 192.168.77.254: icmp_seq=1 ttl=64 time=0.105 ms\n\n--- 192.168.77.254 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 0.105/0.105/0.105/0.000 ms\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "③ 打開後：同網段的 router 通了"
+  },
+  {
+   "cmd": "curl -sS --connect-timeout 5 http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 7,
+   "duration_ms": 89,
+   "output": "curl: (7) Failed to connect to web.lab port 80 after 0 ms: Couldn't connect to server\n",
+   "chunks": [
+    [
+     86,
+     "curl: (7) Failed to connect to web.lab port 80 after 0 ms: Couldn't connect to server\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "③ 打開後：連 web，0 ms 就失敗"
+  },
+  {
+   "cmd": "ip route get 192.168.88.20",
+   "cwd": "/root",
+   "exit_code": 2,
+   "duration_ms": 76,
+   "output": "RTNETLINK answers: Network is unreachable\n",
+   "chunks": [
+    [
+     74,
+     "RTNETLINK answers: Network is unreachable\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "③ 打開後：問核心去 web 走哪條路"
+  },
+  {
+   "cmd": "ip route add default via 192.168.77.254",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 78,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "④ 把預設路由加回去"
+  },
+  {
+   "cmd": "ip route",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 60,
+   "output": "default via 192.168.77.254 dev eth0 \n192.168.77.0/24 dev eth0 proto kernel scope link src 192.168.77.10 \n",
+   "chunks": [
+    [
+     57,
+     "default via 192.168.77.254 dev eth0 \n192.168.77.0/24 dev eth0 proto kernel scope link src 192.168.77.10 \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "④ 加回去之後：路由表兩行"
+  },
+  {
+   "cmd": "curl -sS --connect-timeout 5 http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 58,
+   "output": "hello from web.lab\n",
+   "chunks": [
+    [
+     55,
+     "hello from web.lab\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "④ 加回去之後：連 web"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110604463f49",
+  "signed_at": "2026-12-11T06:13:14+08:00",
+  "sig": "hmac-sha256:7c34a1f5414fc8bcad93a578996d9ecc16886f5be505f101ba2b1e1ce13bf1d9"
+ }
+}

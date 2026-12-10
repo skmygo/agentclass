@@ -1,0 +1,637 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "route-get",
+ "title": "ip route get：三台機器、各種狀態、各個目的地",
+ "recorded_at": "2026-12-11T06:13:39+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "netlab:24.04",
+  "image_digest": "sha256:8b3e50271b6d29ddcfca4010a6ce81ce3b6f1f0c0fdc735c32ebe5ae43ab433e",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "ip route get 192.168.88.20",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 78,
+   "output": "192.168.88.20 via 192.168.77.254 dev eth0 src 192.168.77.10 uid 0 \n    cache \n",
+   "chunks": [
+    [
+     74,
+     "192.168.88.20 via 192.168.77.254 dev eth0 src 192.168.77.10 uid 0 \n    cache \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上（正常）：去 192.168.88.20"
+  },
+  {
+   "cmd": "ip route get 192.168.77.254",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 67,
+   "output": "192.168.77.254 dev eth0 src 192.168.77.10 uid 0 \n    cache \n",
+   "chunks": [
+    [
+     65,
+     "192.168.77.254 dev eth0 src 192.168.77.10 uid 0 \n    cache \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上（正常）：去 192.168.77.254"
+  },
+  {
+   "cmd": "ip route get 192.168.77.10",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 70,
+   "output": "local 192.168.77.10 dev lo src 192.168.77.10 uid 0 \n    cache <local> \n",
+   "chunks": [
+    [
+     67,
+     "local 192.168.77.10 dev lo src 192.168.77.10 uid 0 \n    cache <local> \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上（正常）：去 192.168.77.10"
+  },
+  {
+   "cmd": "ip route get 192.168.88.254",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 65,
+   "output": "192.168.88.254 via 192.168.77.254 dev eth0 src 192.168.77.10 uid 0 \n    cache \n",
+   "chunks": [
+    [
+     63,
+     "192.168.88.254 via 192.168.77.254 dev eth0 src 192.168.77.10 uid 0 \n    cache \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上（正常）：去 192.168.88.254"
+  },
+  {
+   "cmd": "ip route get 8.8.8.8",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 62,
+   "output": "8.8.8.8 via 192.168.77.254 dev eth0 src 192.168.77.10 uid 0 \n    cache \n",
+   "chunks": [
+    [
+     61,
+     "8.8.8.8 via 192.168.77.254 dev eth0 src 192.168.77.10 uid 0 \n    cache \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上（正常）：去 8.8.8.8"
+  },
+  {
+   "cmd": "ip route get 192.168.77.99",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 59,
+   "output": "192.168.77.99 dev eth0 src 192.168.77.10 uid 0 \n    cache \n",
+   "chunks": [
+    [
+     56,
+     "192.168.77.99 dev eth0 src 192.168.77.10 uid 0 \n    cache \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上（正常）：去 192.168.77.99"
+  },
+  {
+   "cmd": "ip route replace default via 192.168.77.253",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 76,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "故障：在 **client** 上把預設閘道改成不存在的 192.168.77.253"
+  },
+  {
+   "cmd": "ip route get 192.168.88.20",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 61,
+   "output": "192.168.88.20 via 192.168.77.253 dev eth0 src 192.168.77.10 uid 0 \n    cache \n",
+   "chunks": [
+    [
+     59,
+     "192.168.88.20 via 192.168.77.253 dev eth0 src 192.168.77.10 uid 0 \n    cache \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上（閘道寫成 .253）：去 192.168.88.20"
+  },
+  {
+   "cmd": "ip route get 192.168.77.254",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 81,
+   "output": "192.168.77.254 dev eth0 src 192.168.77.10 uid 0 \n    cache \n",
+   "chunks": [
+    [
+     79,
+     "192.168.77.254 dev eth0 src 192.168.77.10 uid 0 \n    cache \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上（閘道寫成 .253）：去 192.168.77.254"
+  },
+  {
+   "cmd": "ip route get 192.168.77.10",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 91,
+   "output": "local 192.168.77.10 dev lo src 192.168.77.10 uid 0 \n    cache <local> \n",
+   "chunks": [
+    [
+     85,
+     "local 192.168.77.10 dev lo src 192.168.77.10 uid 0 \n    cache <local> \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上（閘道寫成 .253）：去 192.168.77.10"
+  },
+  {
+   "cmd": "ip route get 192.168.88.254",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 86,
+   "output": "192.168.88.254 via 192.168.77.253 dev eth0 src 192.168.77.10 uid 0 \n    cache \n",
+   "chunks": [
+    [
+     81,
+     "192.168.88.254 via 192.168.77.253 dev eth0 src 192.168.77.10 uid 0 \n    cache \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上（閘道寫成 .253）：去 192.168.88.254"
+  },
+  {
+   "cmd": "ip route get 8.8.8.8",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 93,
+   "output": "8.8.8.8 via 192.168.77.253 dev eth0 src 192.168.77.10 uid 0 \n    cache \n",
+   "chunks": [
+    [
+     91,
+     "8.8.8.8 via 192.168.77.253 dev eth0 src 192.168.77.10 uid 0 \n    cache \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上（閘道寫成 .253）：去 8.8.8.8"
+  },
+  {
+   "cmd": "ip route del default",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 90,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "故障：在 **client** 上刪掉預設路由"
+  },
+  {
+   "cmd": "ip route get 192.168.88.20",
+   "cwd": "/root",
+   "exit_code": 2,
+   "duration_ms": 76,
+   "output": "RTNETLINK answers: Network is unreachable\n",
+   "chunks": [
+    [
+     74,
+     "RTNETLINK answers: Network is unreachable\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上（預設路由不見）：去 192.168.88.20"
+  },
+  {
+   "cmd": "ip route get 192.168.77.254",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 77,
+   "output": "192.168.77.254 dev eth0 src 192.168.77.10 uid 0 \n    cache \n",
+   "chunks": [
+    [
+     74,
+     "192.168.77.254 dev eth0 src 192.168.77.10 uid 0 \n    cache \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上（預設路由不見）：去 192.168.77.254"
+  },
+  {
+   "cmd": "ip route get 192.168.77.10",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 74,
+   "output": "local 192.168.77.10 dev lo src 192.168.77.10 uid 0 \n    cache <local> \n",
+   "chunks": [
+    [
+     69,
+     "local 192.168.77.10 dev lo src 192.168.77.10 uid 0 \n    cache <local> \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上（預設路由不見）：去 192.168.77.10"
+  },
+  {
+   "cmd": "ip route get 192.168.88.254",
+   "cwd": "/root",
+   "exit_code": 2,
+   "duration_ms": 85,
+   "output": "RTNETLINK answers: Network is unreachable\n",
+   "chunks": [
+    [
+     83,
+     "RTNETLINK answers: Network is unreachable\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上（預設路由不見）：去 192.168.88.254"
+  },
+  {
+   "cmd": "ip route get 8.8.8.8",
+   "cwd": "/root",
+   "exit_code": 2,
+   "duration_ms": 72,
+   "output": "RTNETLINK answers: Network is unreachable\n",
+   "chunks": [
+    [
+     70,
+     "RTNETLINK answers: Network is unreachable\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上（預設路由不見）：去 8.8.8.8"
+  },
+  {
+   "cmd": "ip link set eth0 down",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 70,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "故障：在 **client** 上把 eth0 關掉"
+  },
+  {
+   "cmd": "ip route get 192.168.88.20",
+   "cwd": "/root",
+   "exit_code": 2,
+   "duration_ms": 74,
+   "output": "RTNETLINK answers: Network is unreachable\n",
+   "chunks": [
+    [
+     72,
+     "RTNETLINK answers: Network is unreachable\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上（eth0 關掉）：去 192.168.88.20"
+  },
+  {
+   "cmd": "ip route get 192.168.77.254",
+   "cwd": "/root",
+   "exit_code": 2,
+   "duration_ms": 86,
+   "output": "RTNETLINK answers: Network is unreachable\n",
+   "chunks": [
+    [
+     85,
+     "RTNETLINK answers: Network is unreachable\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上（eth0 關掉）：去 192.168.77.254"
+  },
+  {
+   "cmd": "ip route get 192.168.77.10",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 71,
+   "output": "local 192.168.77.10 dev lo src 192.168.77.10 uid 0 \n    cache <local> \n",
+   "chunks": [
+    [
+     68,
+     "local 192.168.77.10 dev lo src 192.168.77.10 uid 0 \n    cache <local> \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上（eth0 關掉）：去 192.168.77.10"
+  },
+  {
+   "cmd": "ip route get 192.168.88.254",
+   "cwd": "/root",
+   "exit_code": 2,
+   "duration_ms": 78,
+   "output": "RTNETLINK answers: Network is unreachable\n",
+   "chunks": [
+    [
+     76,
+     "RTNETLINK answers: Network is unreachable\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上（eth0 關掉）：去 192.168.88.254"
+  },
+  {
+   "cmd": "ip route get 8.8.8.8",
+   "cwd": "/root",
+   "exit_code": 2,
+   "duration_ms": 73,
+   "output": "RTNETLINK answers: Network is unreachable\n",
+   "chunks": [
+    [
+     70,
+     "RTNETLINK answers: Network is unreachable\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上（eth0 關掉）：去 8.8.8.8"
+  },
+  {
+   "cmd": "ip link set eth0 up",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 54,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "復原：把 eth0 打開"
+  },
+  {
+   "cmd": "ip route add default via 192.168.77.254",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 59,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "復原：把預設路由加回去"
+  },
+  {
+   "cmd": "ip route get 192.168.88.20",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 75,
+   "output": "192.168.88.20 dev eth1 src 192.168.88.254 uid 0 \n    cache \n",
+   "chunks": [
+    [
+     71,
+     "192.168.88.20 dev eth1 src 192.168.88.254 uid 0 \n    cache \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **router** 上（正常）：去 192.168.88.20"
+  },
+  {
+   "cmd": "ip route get 192.168.77.254",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 72,
+   "output": "local 192.168.77.254 dev lo src 192.168.77.254 uid 0 \n    cache <local> \n",
+   "chunks": [
+    [
+     69,
+     "local 192.168.77.254 dev lo src 192.168.77.254 uid 0 \n    cache <local> \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **router** 上（正常）：去 192.168.77.254"
+  },
+  {
+   "cmd": "ip route get 192.168.77.10",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 68,
+   "output": "192.168.77.10 dev eth0 src 192.168.77.254 uid 0 \n    cache \n",
+   "chunks": [
+    [
+     65,
+     "192.168.77.10 dev eth0 src 192.168.77.254 uid 0 \n    cache \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **router** 上（正常）：去 192.168.77.10"
+  },
+  {
+   "cmd": "ip route get 192.168.88.254",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 60,
+   "output": "local 192.168.88.254 dev lo src 192.168.88.254 uid 0 \n    cache <local> \n",
+   "chunks": [
+    [
+     57,
+     "local 192.168.88.254 dev lo src 192.168.88.254 uid 0 \n    cache <local> \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **router** 上（正常）：去 192.168.88.254"
+  },
+  {
+   "cmd": "ip route get 8.8.8.8",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 73,
+   "output": "8.8.8.8 via 192.168.88.1 dev eth1 src 192.168.88.254 uid 0 \n    cache \n",
+   "chunks": [
+    [
+     68,
+     "8.8.8.8 via 192.168.88.1 dev eth1 src 192.168.88.254 uid 0 \n    cache \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **router** 上（正常）：去 8.8.8.8"
+  },
+  {
+   "cmd": "ip route get 192.168.88.20",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 77,
+   "output": "local 192.168.88.20 dev lo src 192.168.88.20 uid 0 \n    cache <local> \n",
+   "chunks": [
+    [
+     74,
+     "local 192.168.88.20 dev lo src 192.168.88.20 uid 0 \n    cache <local> \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **web** 上（正常）：去 192.168.88.20"
+  },
+  {
+   "cmd": "ip route get 192.168.77.254",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 76,
+   "output": "192.168.77.254 via 192.168.88.254 dev eth0 src 192.168.88.20 uid 0 \n    cache \n",
+   "chunks": [
+    [
+     74,
+     "192.168.77.254 via 192.168.88.254 dev eth0 src 192.168.88.20 uid 0 \n    cache \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **web** 上（正常）：去 192.168.77.254"
+  },
+  {
+   "cmd": "ip route get 192.168.77.10",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 87,
+   "output": "192.168.77.10 via 192.168.88.254 dev eth0 src 192.168.88.20 uid 0 \n    cache \n",
+   "chunks": [
+    [
+     85,
+     "192.168.77.10 via 192.168.88.254 dev eth0 src 192.168.88.20 uid 0 \n    cache \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **web** 上（正常）：去 192.168.77.10"
+  },
+  {
+   "cmd": "ip route get 192.168.88.254",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 44,
+   "output": "192.168.88.254 dev eth0 src 192.168.88.20 uid 0 \n    cache \n",
+   "chunks": [
+    [
+     43,
+     "192.168.88.254 dev eth0 src 192.168.88.20 uid 0 \n    cache \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **web** 上（正常）：去 192.168.88.254"
+  },
+  {
+   "cmd": "ip route get 8.8.8.8",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 89,
+   "output": "8.8.8.8 via 192.168.88.254 dev eth0 src 192.168.88.20 uid 0 \n    cache \n",
+   "chunks": [
+    [
+     86,
+     "8.8.8.8 via 192.168.88.254 dev eth0 src 192.168.88.20 uid 0 \n    cache \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **web** 上（正常）：去 8.8.8.8"
+  },
+  {
+   "cmd": "ip route del default",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 77,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "故障：在 **web** 上刪掉預設路由"
+  },
+  {
+   "cmd": "ip route get 192.168.88.20",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 77,
+   "output": "local 192.168.88.20 dev lo src 192.168.88.20 uid 0 \n    cache <local> \n",
+   "chunks": [
+    [
+     74,
+     "local 192.168.88.20 dev lo src 192.168.88.20 uid 0 \n    cache <local> \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **web** 上（預設路由不見）：去 192.168.88.20"
+  },
+  {
+   "cmd": "ip route get 192.168.77.254",
+   "cwd": "/root",
+   "exit_code": 2,
+   "duration_ms": 67,
+   "output": "RTNETLINK answers: Network is unreachable\n",
+   "chunks": [
+    [
+     63,
+     "RTNETLINK answers: Network is unreachable\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **web** 上（預設路由不見）：去 192.168.77.254"
+  },
+  {
+   "cmd": "ip route get 192.168.77.10",
+   "cwd": "/root",
+   "exit_code": 2,
+   "duration_ms": 67,
+   "output": "RTNETLINK answers: Network is unreachable\n",
+   "chunks": [
+    [
+     65,
+     "RTNETLINK answers: Network is unreachable\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **web** 上（預設路由不見）：去 192.168.77.10"
+  },
+  {
+   "cmd": "ip route get 192.168.88.254",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 64,
+   "output": "192.168.88.254 dev eth0 src 192.168.88.20 uid 0 \n    cache \n",
+   "chunks": [
+    [
+     61,
+     "192.168.88.254 dev eth0 src 192.168.88.20 uid 0 \n    cache \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **web** 上（預設路由不見）：去 192.168.88.254"
+  },
+  {
+   "cmd": "ip route get 8.8.8.8",
+   "cwd": "/root",
+   "exit_code": 2,
+   "duration_ms": 76,
+   "output": "RTNETLINK answers: Network is unreachable\n",
+   "chunks": [
+    [
+     74,
+     "RTNETLINK answers: Network is unreachable\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **web** 上（預設路由不見）：去 8.8.8.8"
+  },
+  {
+   "cmd": "ip route add default via 192.168.88.254",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 69,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "復原：把預設路由加回去"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110604463f49",
+  "signed_at": "2026-12-11T06:13:48+08:00",
+  "sig": "hmac-sha256:36e2d0edb50c11e1f561db1a1c06820e1f04bef9dfe3db8797a717d6e4165ca4"
+ }
+}

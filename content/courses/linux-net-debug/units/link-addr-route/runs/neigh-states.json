@@ -1,0 +1,117 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "neigh-states",
+ "title": "鄰居表的各種狀態",
+ "recorded_at": "2026-12-11T06:18:43+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "netlab:24.04",
+  "image_digest": "sha256:8b3e50271b6d29ddcfca4010a6ce81ce3b6f1f0c0fdc735c32ebe5ae43ab433e",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "ip neigh flush dev eth0; ping -c 1 -W 1 192.168.77.254 >/dev/null; ip neigh",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 72,
+   "output": "192.168.77.254 dev eth0 lladdr 5a:c6:be:25:d6:47 REACHABLE \n",
+   "chunks": [
+    [
+     69,
+     "192.168.77.254 dev eth0 lladdr 5a:c6:be:25:d6:47 REACHABLE \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：清空鄰居表，ping 一次 router，剛問到的鄰居是 REACHABLE"
+  },
+  {
+   "cmd": "sleep 50; ip neigh",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 50080,
+   "output": "192.168.77.254 dev eth0 lladdr 5a:c6:be:25:d6:47 STALE \n",
+   "chunks": [
+    [
+     50073,
+     "192.168.77.254 dev eth0 lladdr 5a:c6:be:25:d6:47 STALE \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "什麼都不送，等 50 秒：超過確認期限，變成 STALE（正常）"
+  },
+  {
+   "cmd": "ping -c 1 -W 1 192.168.77.254 >/dev/null; ip neigh",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 88,
+   "output": "192.168.77.254 dev eth0 lladdr 5a:c6:be:25:d6:47 DELAY \n",
+   "chunks": [
+    [
+     85,
+     "192.168.77.254 dev eth0 lladdr 5a:c6:be:25:d6:47 DELAY \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "再送一個封包：STALE 的鄰居照樣直接用，同時進入 DELAY 等待確認（正常）"
+  },
+  {
+   "cmd": "sleep 6; ip neigh",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 6120,
+   "output": "192.168.77.254 dev eth0 lladdr 5a:c6:be:25:d6:47 REACHABLE \n",
+   "chunks": [
+    [
+     6113,
+     "192.168.77.254 dev eth0 lladdr 5a:c6:be:25:d6:47 REACHABLE \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "幾秒後核心單播 ARP 確認完，回到 REACHABLE"
+  },
+  {
+   "cmd": "ping -c 1 -W 1 192.168.77.99 >/dev/null & sleep 0.5; ip neigh",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 588,
+   "output": "192.168.77.254 dev eth0 lladdr 5a:c6:be:25:d6:47 REACHABLE \n192.168.77.99 dev eth0 INCOMPLETE \n",
+   "chunks": [
+    [
+     580,
+     "192.168.77.254 dev eth0 lladdr 5a:c6:be:25:d6:47 REACHABLE \n192.168.77.99 dev eth0 INCOMPLETE \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "ping 一個同網段、但沒有機器的位址：正在問，INCOMPLETE"
+  },
+  {
+   "cmd": "sleep 4; ip neigh",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 4067,
+   "output": "192.168.77.254 dev eth0 lladdr 5a:c6:be:25:d6:47 REACHABLE \n192.168.77.99 dev eth0 FAILED \n",
+   "chunks": [
+    [
+     4060,
+     "192.168.77.254 dev eth0 lladdr 5a:c6:be:25:d6:47 REACHABLE \n192.168.77.99 dev eth0 FAILED \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "問了約 3 秒沒人回答：FAILED（要處理）"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110604463f49",
+  "signed_at": "2026-12-11T06:19:45+08:00",
+  "sig": "hmac-sha256:0dd52df9b4f1cae31b3b4c3a2cb8ef800c7e8ffe347b3b33a2e153183ffb3cb7"
+ }
+}
