@@ -1,0 +1,187 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "codes",
+ "title": "各種狀態碼的實跑",
+ "recorded_at": "2026-12-10T23:27:33+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "alpine:3.20",
+  "image_digest": "sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc",
+  "os": "Alpine Linux v3.20",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {
+   "curl": "8.14.1"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "curl -s -o /dev/null -w '%{http_code}\\n' http://localhost:8080/ok",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 76,
+   "output": "200\n",
+   "chunks": [
+    [
+     71,
+     "200\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "200：一切正常"
+  },
+  {
+   "cmd": "curl -s -o /dev/null -w '%{http_code}\\n' http://localhost:8080/created",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 86,
+   "output": "201\n",
+   "chunks": [
+    [
+     83,
+     "201\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "201：已建立"
+  },
+  {
+   "cmd": "curl -s -o /dev/null -w '%{http_code}\\n' http://localhost:8080/empty",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 111,
+   "output": "204\n",
+   "chunks": [
+    [
+     105,
+     "204\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "204：成功但沒有本文"
+  },
+  {
+   "cmd": "curl -s -o /dev/null -w '%{http_code}\\n' http://localhost:8080/moved",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 42,
+   "output": "301\n",
+   "chunks": [
+    [
+     40,
+     "301\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "301：永久搬家"
+  },
+  {
+   "cmd": "curl -s -o /dev/null -w '%{http_code}\\n' http://localhost:8080/found",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 50,
+   "output": "302\n",
+   "chunks": [
+    [
+     49,
+     "302\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "302：暫時轉址"
+  },
+  {
+   "cmd": "curl -s -o /dev/null -w '%{http_code}\\n' http://localhost:8080/secret",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 56,
+   "output": "403\n",
+   "chunks": [
+    [
+     54,
+     "403\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "403：沒有權限"
+  },
+  {
+   "cmd": "curl -s -o /dev/null -w '%{http_code}\\n' http://localhost:8080/missing",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 64,
+   "output": "404\n",
+   "chunks": [
+    [
+     62,
+     "404\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "404：找不到"
+  },
+  {
+   "cmd": "curl -s -o /dev/null -w '%{http_code}\\n' http://localhost:8080/boom",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 57,
+   "output": "500\n",
+   "chunks": [
+    [
+     55,
+     "500\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "500：伺服器內部錯誤"
+  },
+  {
+   "cmd": "curl -sI http://localhost:8080/busy",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 38,
+   "output": "HTTP/1.0 503 Service Unavailable\r\nServer: BaseHTTP/0.6 Python/3.12.13\r\nDate: Thu, 10 Dec 2026 15:27:34 GMT\r\nRetry-After: 30\r\nContent-Length: 12\r\n\r\n",
+   "chunks": [
+    [
+     36,
+     "HTTP/1.0 503 Service Unavailable\r\nServer: BaseHTTP/0.6 Python/3.12.13\r\nDate: Thu, 10 Dec 2026 15:27:34 GMT\r\nRetry-After: 30\r\nContent-Length: 12\r\n\r\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "503：暫時無法服務，附 Retry-After"
+  },
+  {
+   "cmd": "curl -s -o /dev/null http://localhost:8080/missing; echo \"exit=$?\"",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 45,
+   "output": "exit=0\n",
+   "chunks": [
+    [
+     43,
+     "exit=0\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "404 時 curl 結束碼仍是 0"
+  },
+  {
+   "cmd": "curl -s --fail -o /dev/null http://localhost:8080/missing; echo \"exit=$?\"",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 57,
+   "output": "exit=22\n",
+   "chunks": [
+    [
+     56,
+     "exit=22\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "加 --fail：4xx/5xx 變成非 0 結束碼"
+  }
+ ]
+}
