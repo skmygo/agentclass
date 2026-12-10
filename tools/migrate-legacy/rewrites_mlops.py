@@ -67,6 +67,11 @@ EXTRA_CSS = {
         _dark('.ac-legacy #pl-demo .verdict.ok', 'color: var(--c3);'),
         _dark('.ac-legacy #pl-demo .verdict.no', 'color: var(--cut);'),
     ]),
+    'dagster-assets': (
+        # 窄螢幕改直排時，箭頭被拉成整列寬再旋轉 90 度，變成一條疊在上下節點上的直條，吃掉點擊（舊版就有）。
+        # 箭頭縮成自身大小置中，並且不接收點擊
+        '@media (max-width: 620px) { .ac-legacy #dg-demo .arrow { align-self: center; width: 14px; pointer-events: none; } }'
+    ),
     'optuna-hpo': (
         # 熱圖格子的底色是固定色階（不隨主題變），淺色格子上的試驗編號要固定用深色字；
         # 原本的 var(--ink) 在深色模式是淺色，字會消失
