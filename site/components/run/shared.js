@@ -177,7 +177,7 @@ export function transcriptHtml(run, { title, step, maxLines = 20, focus = null }
   const steps = selectSteps(run, step);
   const items = parseFocus(focus).items;
   return `<div class="ac-run__frame ac-run--static">`
-    + `<div class="ac-run__head"><span class="ac-run__stamp">實跑</span><span class="ac-run__title">${escapeHtml(t)}</span>`
+    + `<div class="ac-run__head"><span class="ac-run__stamp">實跑</span><span class="ac-run__title">${inlineMd(t)}</span>`
     + (sum.length ? `<span class="ac-run__envbtn is-static">${escapeHtml(sum.join(' · '))}</span>` : '')
     + `</div>`
     + `<ol class="ac-run__steps">${steps.map(({ step: s, n }) => stepHtml(s, { maxLines, n, focus: items })).join('')}</ol>`

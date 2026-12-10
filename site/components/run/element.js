@@ -1,5 +1,5 @@
 // <ac-run src="./runs/x.json" step="1,3-4" max-lines="20" title="…">：真機實跑紀錄（終端機樣式、靜態）。
-import { AcElement, define, h, uid, numAttr, copyButton, icons } from '../lib/index.js';
+import { AcElement, define, h, uid, numAttr, copyButton, icons, inlineMd, inlineText } from '../lib/index.js';
 import { setupWideFrame, revealFocus } from '../lib/wide.js';
 import { envSummary, envDlHtml, selectSteps, stepHtml, parseFocus } from './shared.js';
 import './style.css';
@@ -59,11 +59,11 @@ export function wireRunFrame(frame, steps, { host = null, label = '實跑紀錄'
   return wide;
 }
 
-/** 標頭（印章＋標題＋環境徽章）與環境明細的 HTML */
-export function runHeadHtml(run, title, envId) {
+/** 標頭（印章＋標題＋環境徽章）與環境明細的 HTML；標題支援行內 Markdown（plain: true 時當純文字） */
+export function runHeadHtml(run, title, envId, { plain = false } = {}) {
   const sum = envSummary(run);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  return `<div class="ac-run__head"><span class="ac-run__stamp">實跑</span><span class="ac-run__title">${esc(title)}</span>`
+  return `<div class="ac-run__head"><span class="ac-run__stamp">實跑</span><span class="ac-run__title">${plain ? esc(title) : inlineMd(title)}</span>`
     + (sum.length ? `<button type="button" class="ac-run__envbtn" aria-expanded="false" aria-controls="${envId}" title="實跑環境（點開看完整資訊）"><span class="ac-run__envtext">${sum.map((s, i) => `${i ? '<span class="ac-run__sep" aria-hidden="true">·</span>' : ''}<span class="ac-run__envpart">${esc(s)}</span>`).join('')}</span>${icons.chevronDown}</button>` : '')
     + `</div><dl class="ac-run__env" id="${envId}" hidden>${envDlHtml(run)}</dl>`;
 }
@@ -77,12 +77,12 @@ class AcRun extends AcElement {
     const maxLines = Math.max(0, Math.floor(numAttr(this, 'max-lines', 20)));
     const picked = selectSteps(run, this.getAttribute('step'));
     const focus = parseFocus(this.getAttribute('focus')).items;
-    const frame = h('div', { class: 'ac-run__frame', role: 'group', 'aria-label': `實跑紀錄：${title}` });
+    const frame = h('div', { class: 'ac-run__frame', role: 'group', 'aria-label': `實跑紀錄：${inlineText(title)}` });
     frame.innerHTML = runHeadHtml(run, title, uid('ac-run-env'))
       + `<ol class="ac-run__steps">${picked.map(({ step, n }) => stepHtml(step, { maxLines, interactive: true, n, focus })).join('')}</ol>`;
     this.hideFallback();
     this.append(frame);
-    wireRunFrame(frame, picked.map((p) => p.step), { host: this, label: title });
+    wireRunFrame(frame, picked.map((p) => p.step), { host: this, label: inlineText(title) });
   }
 }
 define('ac-run', AcRun);

@@ -5,6 +5,7 @@ ac-widget { margin: 1.75rem 0; }
   margin: 0 0 .5rem; font-family: var(--ac-font-sans); font-size: .8125rem; font-weight: 600;
   color: var(--ac-fg-muted); letter-spacing: .02em; text-align: left;
 }
+.ac-widget__frame .ac-widget__title code { font-size: .95em; }
 .ac-widget__frame .ac-widget__title::before { content: "互動"; margin-right: .5rem; padding: .05rem .4rem; border-radius: 3px; background: var(--ac-accent-soft); color: var(--ac-accent); font-size: .6875rem; letter-spacing: .1em; }
 .ac-widget__root {
   container-type: inline-size;

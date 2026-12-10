@@ -159,6 +159,7 @@ def main():
    - **JSON 資料**（run、terminal、quiz、diagram、flow、chart…）：資料放在 `src="./runs/x.json"` 指向的檔案，
      或元素裡的 `<script type="application/json">…</script>`。**JSON 裡不能有註解、結尾逗號**；
      文字欄位支援行內 Markdown（`` `code` ``、`**粗體**`、`[連結](網址)`），不支援區塊 Markdown。
+   - 元件的標題／說明屬性（`title`、`label`、`prompt`、`labels`）也支援行內 Markdown：`` title="用 `git rebase` 整理" `` 的 `git rebase` 會顯示成程式碼。
 4. 只能用下面「元件參考」列出的元件與屬性；寫錯名字或屬性 check 會擋。需要的互動不在清單裡 → 寫 `<ac-widget>`。
 5. **有狀態的元件要給 `id`**（quiz、checklist…），作答紀錄才不會因為內容調整而錯位。id 在同一頁內唯一。
 6. 每個元件在沒有 JS 時都會顯示靜態內容（建置期產生），所以資料要完整、文字要能獨立閱讀。

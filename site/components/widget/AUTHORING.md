@@ -5,8 +5,8 @@
 | 屬性 | 說明 |
 |---|---|
 | `src` | 必填，相對單元目錄：`./widgets/subnet.js`（只能 `.js`／`.mjs`，不能外部網址） |
-| `height` | 預留高度（像素），載入前佔位避免版面跳動；widget 可以比它高 |
-| `title` | 顯示在上方的標題 |
+| `height` | 預留高度（像素），**只在載入前**佔位避免版面跳動；掛載完成後高度由 widget 自己的內容決定（可以比它高，也可以比它矮，不會留白）。需要固定最小高度（例如畫布）請在 widget 自己的樣式設定 |
+| `title` | 顯示在上方的標題（行內 Markdown） |
 | `data-*` | 變成 `ctx.props`（`data-start-port="80"` → `ctx.props.startPort === "80"`，值都是字串） |
 | 內嵌 JSON | `<script type="application/json">` → `ctx.data`（沒有就是 `null`） |
 

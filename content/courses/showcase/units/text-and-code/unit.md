@@ -151,7 +151,7 @@ sudo apt-get install docker-ce docker-ce-cli containerd.io
 ## 對照：錯誤與正確
 
 <ac-compare>
-<ac-pane label="每次都重裝套件" tone="bad">
+<ac-pane label="先 `COPY . .`：每次都重裝套件" tone="bad">
 
 ```dockerfile
 COPY . .
@@ -161,7 +161,7 @@ RUN pip install -r requirements.txt
 任何一個檔案改動都讓 `COPY . .` 這層失效，後面的 `pip install` 跟著重跑。
 
 </ac-pane>
-<ac-pane label="善用層快取" tone="good">
+<ac-pane label="先 `COPY requirements.txt`：善用層快取" tone="good">
 
 ```dockerfile
 COPY requirements.txt .

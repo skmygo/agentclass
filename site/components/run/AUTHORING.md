@@ -8,7 +8,7 @@
 | （內嵌） | 二選一 | 元素內放 `<script type="application/json">…</script>` |
 | `step` | | 只顯示其中幾步，1 起算：`"2"`、`"1,3-4"` |
 | `max-lines` | | 每步輸出超過幾行就摺疊（預設 `20`；`0`＝不摺疊） |
-| `title` | | 覆寫紀錄裡的 `title` |
+| `title` | | 覆寫紀錄裡的 `title`（行內 Markdown） |
 | `focus` | | 重點：符合的輸出文字加上醒目底色，第一個重點在顯示時自動橫向捲進可視範圍。一段文字 `focus="Index Cond"`、正規式 `focus="/rows=\d+/"`、多個用 JSON 陣列 `focus='["Seq Scan", "/Rows Removed.*/"]'` |
 
 **資料格式**（`agentclass.run/1`，由錄製工具產生，不要手寫輸出）：

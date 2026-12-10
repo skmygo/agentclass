@@ -1,6 +1,6 @@
 // <ac-terminal src="./runs/x.json" speed="1" autoplay step="1-3" rows="16" title="…">：實跑紀錄的終端機回放。
 // 逐字打出指令，再依 chunks 的節奏（過長停頓壓縮到 1.2 秒）出現輸出；每一步的 note 顯示在終端機下方。
-import { AcElement, define, h, uid, numAttr, boolAttr, ansiToHtml, inlineMd, prefersReducedMotion, icons, escapeHtml } from '../lib/index.js';
+import { AcElement, define, h, uid, numAttr, boolAttr, ansiToHtml, inlineMd, inlineText, prefersReducedMotion, icons, escapeHtml } from '../lib/index.js';
 import { selectSteps, statusHtml, stepFailed, parseFocus, outputHtml } from '../run/shared.js';
 import { revealFocus } from '../lib/wide.js';
 import { runHeadHtml, wireRunFrame } from '../run/element.js';
@@ -67,7 +67,7 @@ class AcTerminal extends AcElement {
     const hasNotes = this.steps.some((s) => s.note);
 
     // ---- 介面 ----
-    const frame = h('div', { class: 'ac-run__frame ac-term', role: 'group', 'aria-label': `終端機回放：${title}` });
+    const frame = h('div', { class: 'ac-run__frame ac-term', role: 'group', 'aria-label': `終端機回放：${inlineText(title)}` });
     frame.innerHTML = runHeadHtml(run, title, uid('ac-term-env'));
     this.log = h('div', { class: 'ac-term__log' });
     this.startBtn = h('button', { type: 'button', class: 'ac-term__start', onclick: () => this.play() },
@@ -135,7 +135,7 @@ class AcTerminal extends AcElement {
 
     this.hideFallback();
     this.append(frame);
-    this.wide = wireRunFrame(frame, [], { host: this, label: title });
+    this.wide = wireRunFrame(frame, [], { host: this, label: inlineText(title) });
     this.reset();
 
     if (boolAttr(this, 'autoplay') && 'IntersectionObserver' in window) {

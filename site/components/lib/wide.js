@@ -56,6 +56,22 @@ export function overflowHint(scroller) {
   return ctl;
 }
 
+/**
+ * overflowHint ＋ 尺寸變化時自動更新（例如從 hidden 變成顯示、容器變窄）。
+ * host：元件（卸載時停止觀察），可省略。重複呼叫同一個 scroller 只觀察一次。
+ */
+export function watchOverflow(scroller, host = null) {
+  const ctl = overflowHint(scroller);
+  if (!ctl.watched && 'ResizeObserver' in window) {
+    ctl.watched = true;
+    const ro = new ResizeObserver(() => ctl.schedule());
+    ro.observe(scroller);
+    host?.onDispose?.(() => { ro.disconnect(); ctl.watched = false; });
+  }
+  ctl.schedule();
+  return ctl;
+}
+
 /** 有沒有橫向溢出（以「不換行」的狀態量；wrapHost 有 is-wrap 時暫時拿掉再量） */
 export function isWide(scrollers, wrapHost = null) {
   const wrapped = wrapHost?.classList.contains('is-wrap');

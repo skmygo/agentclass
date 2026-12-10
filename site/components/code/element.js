@@ -1,7 +1,7 @@
 // <ac-code [labels="A|B"] [group="lang"] [wrap]>：包住一個或多個 Markdown 程式碼區塊。
 // 多個 → 分頁（同 group 的一起切換並記住）；單個 → 標頭列（檔名／語言＋複製）。
 // 共同：複製目前分頁、行內註解收成編號圓點（點或 focus 顯示說明泡泡）、長行換行切換。
-import { AcElement, define, h, uid, boolAttr, copyButton, setupTablist, getJSON, setJSON, icons } from '../lib/index.js';
+import { AcElement, define, h, uid, boolAttr, copyButton, setupTablist, getJSON, setJSON, icons, inlineMd, escapeHtml } from '../lib/index.js';
 import { codeTextOf } from '../../client/codeblock.js';
 import { WRAP_ICON, overflowHint, revealFocus, getWrapPref, setWrapPref, onWrapPref } from '../lib/wide.js';
 import './style.css';
@@ -82,6 +82,8 @@ class AcCode extends AcElement {
     }
     const custom = (this.getAttribute('labels') || '').split('|').map((s) => s.trim());
     const labels = figs.map((f, i) => custom[i] || f.dataset.title || langName(f.dataset.lang));
+    // 作者自訂的名稱（labels）支援行內 Markdown；檔名與語言名照原樣
+    const labelHtml = (i) => (custom[i] ? inlineMd(custom[i]) : escapeHtml(labels[i]));
     // 同組連動的鍵：自訂名稱或語言（不用檔名，同一種語言在不同區塊的檔名可以不同）
     const keys = figs.map((f, i) => (custom[i] || langName(f.dataset.lang)).toLowerCase());
     const group = (this.getAttribute('group') || '').trim();
@@ -92,7 +94,7 @@ class AcCode extends AcElement {
 
     if (figs.length > 1) {
       const list = h('div', { class: 'ac-code__tabs', 'aria-label': '程式碼版本' });
-      const tabs = labels.map((l) => h('button', { type: 'button', class: 'ac-code__tab' }, l));
+      const tabs = labels.map((l, i) => h('button', { type: 'button', class: 'ac-code__tab', html: labelHtml(i) }));
       list.append(...tabs);
       figs.forEach((f) => { if (!f.id) f.id = uid('ac-code-panel'); });
       tablist = setupTablist(list, tabs, figs, (i, { silent } = {}) => {
@@ -106,7 +108,7 @@ class AcCode extends AcElement {
       const name = f.dataset.title;
       bar.append(h('div', { class: 'ac-code__label' },
         h('span', { class: 'ac-code__fileicon', html: name ? icons.file : icons.terminal }),
-        h('span', { class: 'ac-code__name' }, name || labels[0]),
+        h('span', { class: 'ac-code__name', html: name ? escapeHtml(name) : labelHtml(0) }),
         name && !custom[0] ? h('span', { class: 'ac-code__lang' }, langName(f.dataset.lang)) : null));
     }
 

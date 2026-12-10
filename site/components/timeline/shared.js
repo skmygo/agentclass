@@ -1,6 +1,6 @@
 // ac-timeline 的資料正規化、驗證與靜態 HTML（建置期 fallback 與瀏覽器共用；不能碰 document）。
 import { escapeHtml } from '../lib/dom.js';
-import { inlineMd } from '../lib/inline-md.js';
+import { inlineMd, inlineText } from '../lib/inline-md.js';
 
 /** 接受 {items:[…]} 或直接一個陣列 */
 export function normalize(data) {
@@ -46,8 +46,8 @@ export function timelineHtml(data, { title, layout = 'auto' } = {}) {
       + '</div></li>';
   }).join('');
   return `<div class="ac-tl" data-layout="${layout === 'vertical' ? 'vertical' : 'auto'}">`
-    + (t ? `<p class="ac-tl__title">${escapeHtml(t)}</p>` : '')
-    + `<ol class="ac-tl__list"${t ? ` aria-label="${escapeHtml(t)}"` : ''}>${items}</ol>`
+    + (t ? `<p class="ac-tl__title">${inlineMd(t)}</p>` : '')
+    + `<ol class="ac-tl__list"${t ? ` aria-label="${escapeHtml(inlineText(t))}"` : ''}>${items}</ol>`
     + (d.note ? `<p class="ac-tl__note">${inlineMd(d.note)}</p>` : '')
     + '</div>';
 }

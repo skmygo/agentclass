@@ -12,7 +12,7 @@ objectives:
 
 ## 實跑紀錄回放器
 
-<ac-widget src="./widgets/replay.js" title="實跑紀錄回放器" height="420">
+<ac-widget src="./widgets/replay.js" title="實跑紀錄回放器（`ctx.lib.termFromStep`＋`ctx.stepper`）" height="420">
 
 （沒有 JavaScript 時：這個回放器逐步顯示「互動元件展示」課〈真機實跑〉單元的兩份紀錄——
 `git-branch.json`（建立 repository、開分支、合併、看線圖，共 5 步）與 `http-headers.json`（用 `wget -S` 看 200 與 404 的回應標頭，共 2 步）。

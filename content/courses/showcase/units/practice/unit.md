@@ -35,7 +35,7 @@ objectives:
 
 改左邊的程式碼，右邊會即時更新；`console.log` 的輸出出現在下方。
 
-<ac-playground title="Flexbox 置中" height="220">
+<ac-playground title="Flexbox 置中：`justify-content` 與 `align-items`" height="220">
 
 ```html
 <div class="box">

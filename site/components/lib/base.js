@@ -17,7 +17,16 @@ export class AcElement extends HTMLElement {
     // 等 parser 把子節點都放進來（元素在 bundle 載入前就在 DOM 裡時不需要；動態插入時保險）
     const run = async () => {
       try {
+        // 再次掛上（元素被移出文件又放回）時還原 title，讓 setup 讀得到
+        if (this._acTitleMoved && !this.hasAttribute('title')) this.setAttribute('title', this.dataset.title);
         await this.setup();
+        // title 屬性是元件的標題（setup 已經畫進元件、支援行內 Markdown）；留在元素上的話，
+        // 滑鼠移到整個元件上都會跳出原始文字（含 ` 等記號）的瀏覽器提示。保留在 data-title。
+        if (this.hasAttribute('title')) {
+          if (!this.dataset.title) this.dataset.title = this.getAttribute('title');
+          this.removeAttribute('title');
+          this._acTitleMoved = true;
+        }
         this.setAttribute('data-ac-ready', '');
         this.dispatchEvent(new CustomEvent('ac:ready', { bubbles: true }));
       } catch (err) {

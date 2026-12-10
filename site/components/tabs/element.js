@@ -1,5 +1,5 @@
 // <ac-tabs [group]>：把子元素 <ac-tab label> 變成分頁。同一個 group 的分頁（整站）一起切換並記住選擇。
-import { AcElement, AcPassive, define, h, uid, setupTablist, getJSON, setJSON } from '../lib/index.js';
+import { AcElement, AcPassive, define, h, uid, setupTablist, getJSON, setJSON, inlineMd, inlineText } from '../lib/index.js';
 import './style.css';
 
 const EVENT = 'ac:tabs-group';
@@ -10,8 +10,9 @@ class AcTabs extends AcElement {
     if (!panels.length) throw new Error('<ac-tabs> 裡沒有 <ac-tab>');
     const labels = panels.map((p, i) => (p.getAttribute('label') || `分頁 ${i + 1}`).trim());
     const list = h('div', { class: 'ac-tabs__list' });
-    if (this.getAttribute('label')) list.setAttribute('aria-label', this.getAttribute('label'));
-    const tabs = labels.map((label) => h('button', { type: 'button', class: 'ac-tabs__tab' }, label));
+    if (this.getAttribute('label')) list.setAttribute('aria-label', inlineText(this.getAttribute('label')));
+    // 分頁名稱支援行內 Markdown（`程式碼`、**粗體**）；同組連動仍用原始字串比對
+    const tabs = labels.map((label) => h('button', { type: 'button', class: 'ac-tabs__tab', html: inlineMd(label) }));
     panels.forEach((p) => { if (!p.id) p.id = uid('tab'); p.classList.add('ac-tabs__panel'); });
     list.append(...tabs);
     const bar = h('div', { class: 'ac-tabs__bar' }, list);

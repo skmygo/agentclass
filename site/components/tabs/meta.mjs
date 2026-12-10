@@ -1,6 +1,6 @@
 // <ac-tabs [group]> + <ac-tab label="…">：一般內容分頁（程式碼分頁請用 ac-code）。
 // 沒有 JS 時每個分頁依序顯示，前面有建置期產生的分頁名稱。
-import { escapeHtml } from '../lib/dom.js';
+import { inlineMd } from '../lib/inline-md.js';
 
 export default [
   {
@@ -33,7 +33,7 @@ export default [
       return [];
     },
     head({ attrs }) {
-      return `<p class="ac-tab__label">${escapeHtml(attrs.label || '')}</p>\n`;
+      return `<p class="ac-tab__label">${inlineMd(attrs.label || '')}</p>\n`;
     },
   },
 ];

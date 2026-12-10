@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // 冒煙測試：預覽建置 → 起本機靜態伺服器（127.0.0.1:3241–3249）→ 逐頁檢查 → 截圖到 shots/。
 //   npm run smoke [-- --no-build] [--only <路徑片段>] [--prod]
-// 檢查：沒有 console error、所有 ac-* 都升級完成（data-ac-ready）、390／1280 寬沒有橫向捲動、主要互動點得動。
+// 檢查：沒有 console error、所有 ac-* 都升級完成（data-ac-ready）、390／1280 寬沒有橫向捲動、主要互動點得動、
+//       畫面上沒有露出行內 Markdown 的反引號（`程式碼` 沒被渲染，或多出一對空的 ``）。
 import path from 'node:path';
 import { mkdir, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -19,6 +20,8 @@ const WIDTHS = [1280, 390];
 
 const failures = [];
 const fail = (page, msg) => { failures.push(`${page}: ${msg}`); console.log(`  ✗ ${msg}`); };
+const warnings = [];
+const warn = (page, msg) => { warnings.push(`${page}: ${msg}`); console.log(`  ! ${msg}`); };
 
 console.log('建置（預覽模式）…');
 const result = await build({ root: ROOT, out: OUT, preview: !flag('--prod'), base: '/' });
@@ -77,7 +80,22 @@ async function inspect(page, url) {
         }
       }
     }
-    return { count: els.length, tags: [...new Set(els.map((e) => e.tagName.toLowerCase()))], undef, notReady, errored, sw, iw: innerWidth, wide };
+    // 露出來的反引號：看得到的文字節點（程式碼、輸入框以外）裡有成對的 `…` 或空的 ``。
+    // 單元 widget 自己畫的內容與舊課的互動示範不是元件庫產生的，只列為警告。
+    const ticks = [];
+    const visible = (el) => { for (let e = el; e && e !== document.body; e = e.parentElement) { if (e.hidden) return false; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') return false; } return true; };
+    const main = document.querySelector('main') || document.body;
+    const tw = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+    for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+      if (!/`[^`\n]+`|``/.test(n.nodeValue)) continue;
+      const p = n.parentElement;
+      if (!p || p.closest('pre, code, kbd, samp, textarea, script, style, .ac-sr-only') || !visible(p)) continue;
+      const host = p.closest('.ac-widget__root, ac-legacy') ? 'warn' : 'fail';
+      const where = p.closest('[class*="ac-"]');
+      ticks.push({ host, text: `${where ? `.${String(where.className).split(' ')[0]}` : p.tagName.toLowerCase()}「${n.nodeValue.trim().slice(0, 60)}」` });
+      if (ticks.length > 8) break;
+    }
+    return { count: els.length, tags: [...new Set(els.map((e) => e.tagName.toLowerCase()))], undef, notReady, errored, sw, iw: innerWidth, wide, ticks };
   });
 }
 
@@ -235,6 +253,12 @@ for (const url of list) {
       if (!ready) fail(url, `${tag} 未完成升級：${[...new Set(info.notReady)].join(', ')}`);
       if (info.errored.length) fail(url, `${tag} 元件錯誤：${info.errored.join(' | ')}`);
       if (info.sw > info.iw + 1) fail(url, `${tag} 橫向捲動 scrollWidth=${info.sw} > ${info.iw}：${info.wide.join(' ; ')}`);
+      if (width === 1280 && theme === 'light') {
+        const bad = info.ticks.filter((t) => t.host === 'fail').map((t) => t.text);
+        const soft = info.ticks.filter((t) => t.host === 'warn').map((t) => t.text);
+        if (bad.length) fail(url, `${tag} 畫面上露出反引號：${bad.join(' ; ')}`);
+        if (soft.length) warn(url, `${tag} widget／舊課示範的文字露出反引號（內容自己的問題）：${soft.join(' ; ')}`);
+      }
       let done = [];
       if (theme === 'light') done = await interactions(page, url);
       // 404 頁本身的資源載入錯誤（瀏覽器對 404 狀態印的訊息）不算
@@ -280,6 +304,10 @@ for (const url of list.filter((u) => /^\/c\/[^/]+\/[^/]+\/$/.test(u))) {
 await browser.close();
 server.close();
 console.log(`\n頁面 ${list.length}、截圖 ${shotCount} 張 → shots/`);
+if (warnings.length) {
+  console.log(`\n警告（${warnings.length}，不算失敗）：`);
+  for (const w of warnings) console.log(`  - ${w}`);
+}
 if (failures.length) {
   console.log(`\n冒煙測試失敗（${failures.length}）：`);
   for (const f of failures) console.log(`  - ${f}`);

@@ -1,6 +1,6 @@
 // <ac-quiz id="…" src="./quiz.json">：測驗（single／multi／fill／order／match），即時回饋、計分、記住作答。
-import { AcElement, define, h, uid, inlineMd, icons } from '../lib/index.js';
-import { blanksOf, isCorrect, seededOrder, TYPE_LABEL, normalizeAnswer, hashStr } from './shared.js';
+import { AcElement, define, h, uid, inlineMd, inlineText, escapeHtml, icons } from '../lib/index.js';
+import { blanksOf, clozeSegments, isCorrect, seededOrder, TYPE_LABEL, normalizeAnswer, hashStr } from './shared.js';
 import './style.css';
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -117,7 +117,7 @@ class AcQuiz extends AcElement {
       }
       inputs.forEach((x) => x.addEventListener('change', () => { checkBtn.disabled = type === 'multi' && !getV().length; }));
     } else if (type === 'fill') {
-      const parts = String(q.q || '').split(/_{3,}/);
+      const segs = clozeSegments(q.q);
       const nBlanks = blanksOf(q).length;
       const inputs = [];
       const mkInput = (k) => {
@@ -129,15 +129,11 @@ class AcQuiz extends AcElement {
         inputs.push(input);
         return input;
       };
-      if (parts.length > 1) {
-        // 空格可能在 `程式碼` 裡：補上反引號讓兩側各自成為完整的程式碼片段，輸入框改用等寬樣式
-        let inCode = false;
-        parts.forEach((p, k) => {
-          let text = inCode ? `\`${p}` : p;
-          inCode = ((text.match(/`/g) || []).length % 2) === 1;
-          if (inCode) text += '`';
-          qtext.append(h('span', md(text)));
-          if (k < parts.length - 1) { const inp = mkInput(k); if (inCode) inp.classList.add('is-code'); qtext.append(inp); }
+      if (segs.length > 1) {
+        // 空格可能在 `程式碼` 裡：clozeSegments 已把兩側補成完整的程式碼片段，輸入框改用等寬樣式
+        segs.forEach((seg, k) => {
+          if (seg.text) qtext.append(h('span', md(seg.text)));
+          if (k < segs.length - 1) { const inp = mkInput(k); if (seg.code) inp.classList.add('is-code'); qtext.append(inp); }
         });
         body = null;
       } else {
@@ -164,8 +160,8 @@ class AcQuiz extends AcElement {
       const draw = (focusIdx, focusDir) => {
         body.textContent = '';
         order.forEach((orig, pos) => {
-          const up = h('button', { type: 'button', class: 'ac-quiz__mv', 'aria-label': `上移：${items[orig]}`, html: icons.chevronDown, disabled: locked || pos === 0 });
-          const down = h('button', { type: 'button', class: 'ac-quiz__mv', 'aria-label': `下移：${items[orig]}`, html: icons.chevronDown, disabled: locked || pos === order.length - 1 });
+          const up = h('button', { type: 'button', class: 'ac-quiz__mv', 'aria-label': `上移：${inlineText(items[orig])}`, html: icons.chevronDown, disabled: locked || pos === 0 });
+          const down = h('button', { type: 'button', class: 'ac-quiz__mv', 'aria-label': `下移：${inlineText(items[orig])}`, html: icons.chevronDown, disabled: locked || pos === order.length - 1 });
           up.classList.add('is-up');
           up.addEventListener('click', () => move(pos, -1));
           down.addEventListener('click', () => move(pos, 1));
@@ -213,9 +209,9 @@ class AcQuiz extends AcElement {
       const selects = [];
       body = h('div', { class: 'ac-quiz__match' });
       pairs.forEach(([left], k) => {
-        const sel = h('select', { class: 'ac-quiz__select', 'aria-label': `${String(left).replace(/`/g, '')} 對應到` },
+        const sel = h('select', { class: 'ac-quiz__select', 'aria-label': `${inlineText(left)} 對應到` },
           h('option', { value: '' }, '請選擇…'),
-          rightOrder.map((r) => h('option', { value: String(r) }, String(pairs[r][1]).replace(/`/g, ''))));
+          rightOrder.map((r) => h('option', { value: String(r) }, inlineText(pairs[r][1]))));
         sel.addEventListener('change', () => { const s = st(); s.v = getV(); this.save(); });
         selects.push(sel);
         body.append(h('div', { class: 'ac-quiz__pair' },
@@ -248,8 +244,8 @@ class AcQuiz extends AcElement {
       feedback.innerHTML = '';
       feedback.append(h('div', { class: 'ac-quiz__verdict' }, h('span', { html: ok ? icons.check : icons.x }), ok ? '答對了' : '還不對'));
       if (!ok) {
-        const ans = this.answerText(q);
-        if (ans) feedback.append(h('div', { class: 'ac-quiz__answer' }, h('span', {}, '正確答案：'), h('span', md(ans))));
+        const ans = this.answerHtml(q);
+        if (ans) feedback.append(h('div', { class: 'ac-quiz__answer' }, h('span', {}, '正確答案：'), h('span', { html: ans })));
       }
       if (q.explain) feedback.append(h('div', { class: 'ac-quiz__explain', ...md(q.explain) }));
     };
@@ -298,11 +294,21 @@ class AcQuiz extends AcElement {
     return { el: li };
   }
 
+  /** 「正確答案」的 HTML（選項等文字照行內 Markdown；填空的答案原樣放進 <code>，不經 Markdown） */
+  answerHtml(q) {
+    if ((q.type || 'single') === 'fill') {
+      const blanks = blanksOf(q);
+      return blanks.map((a, k) => `${blanks.length > 1 ? `第 ${k + 1} 格：` : ''}${a.map((x) => `<code>${escapeHtml(x)}</code>`).join(' 或 ')}`).join('；');
+    }
+    const t = this.answerText(q);
+    return t ? inlineMd(t) : '';
+  }
+
   answerText(q) {
     const type = q.type || 'single';
     if (type === 'single') return q.options?.[q.answer] != null ? `${LETTERS[q.answer]}. ${q.options[q.answer]}` : '';
     if (type === 'multi') return (q.answer || []).map((k) => `${LETTERS[k]}. ${q.options?.[k] ?? ''}`).join('；');
-    if (type === 'fill') return blanksOf(q).map((a) => a.map((x) => `\`${x}\``).join(' 或 ')).join('；');
+    if (type === 'fill') return blanksOf(q).map((a) => a.join(' 或 ')).join('；');
     if (type === 'order') return (q.items || []).map((x, k) => `${k + 1}. ${x}`).join('　');
     if (type === 'match') return (q.pairs || []).map(([l, r]) => `${l} → ${r}`).join('；');
     return '';

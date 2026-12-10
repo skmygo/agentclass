@@ -7,7 +7,7 @@
 |---|---|---|
 | `<ac-tabs>` | `group` | 選填。同 `group` 的分頁（整個網站）一起切換並記住讀者的選擇，例如 `group="os"`。只能用英數字、`-`、`_` |
 | `<ac-tabs>` | `label` | 選填。分頁列的無障礙名稱 |
-| `<ac-tab>` | `label` | **必填**。分頁名稱，12 字以內 |
+| `<ac-tab>` | `label` | **必填**。分頁名稱（行內 Markdown），12 字以內 |
 
 ````markdown
 <ac-tabs group="os">

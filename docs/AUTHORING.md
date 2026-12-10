@@ -159,6 +159,7 @@ def main():
    - **JSON 資料**（run、terminal、quiz、diagram、flow、chart…）：資料放在 `src="./runs/x.json"` 指向的檔案，
      或元素裡的 `<script type="application/json">…</script>`。**JSON 裡不能有註解、結尾逗號**；
      文字欄位支援行內 Markdown（`` `code` ``、`**粗體**`、`[連結](網址)`），不支援區塊 Markdown。
+   - 元件的標題／說明屬性（`title`、`label`、`prompt`、`labels`）也支援行內 Markdown：`` title="用 `git rebase` 整理" `` 的 `git rebase` 會顯示成程式碼。
 4. 只能用下面「元件參考」列出的元件與屬性；寫錯名字或屬性 check 會擋。需要的互動不在清單裡 → 寫 `<ac-widget>`。
 5. **有狀態的元件要給 `id`**（quiz、checklist…），作答紀錄才不會因為內容調整而錯位。id 在同一頁內唯一。
 6. 每個元件在沒有 JS 時都會顯示靜態內容（建置期產生），所以資料要完整、文字要能獨立閱讀。
@@ -270,7 +271,7 @@ console.log("hello");
 | （內嵌） | 二選一 | 元素內放 `<script type="application/json">…</script>` |
 | `step` | | 只顯示其中幾步，1 起算：`"2"`、`"1,3-4"` |
 | `max-lines` | | 每步輸出超過幾行就摺疊（預設 `20`；`0`＝不摺疊） |
-| `title` | | 覆寫紀錄裡的 `title` |
+| `title` | | 覆寫紀錄裡的 `title`（行內 Markdown） |
 | `focus` | | 重點：符合的輸出文字加上醒目底色，第一個重點在顯示時自動橫向捲進可視範圍。一段文字 `focus="Index Cond"`、正規式 `focus="/rows=\d+/"`、多個用 JSON 陣列 `focus='["Seq Scan", "/Rows Removed.*/"]'` |
 
 **資料格式**（`agentclass.run/1`，由錄製工具產生，不要手寫輸出）：
@@ -309,7 +310,7 @@ node site/dev/record-run.mjs --image ubuntu:24.04 --out <單元>/runs/etc.json -
 | `speed` | | 初始速度 `0.5`／`1`（預設）／`2`／`4` |
 | `autoplay` | | 捲到畫面中才自動開始（只播一次） |
 | `rows` | | 終端機高度行數（4–60，預設 `16`），內容超過會自動捲到底 |
-| `title` | | 覆寫紀錄的 `title` |
+| `title` | | 覆寫紀錄的 `title`（行內 Markdown） |
 | `focus` | | 重點標記（寫法同 `<ac-run>`）：回放出現的輸出裡符合的文字加上底色，每一步跑完時第一個重點捲進可視範圍 |
 
 讀者操作：播放／暫停、上一步、下一步（直接完成目前這步）、重來、速度、步驟清單（跳到某步，前面的步驟直接顯示完成）。終端機有焦點時：空白鍵播放／暫停、← →。偏好減少動態效果的讀者會看到整步直接出現。沒有 JS 時顯示與 `<ac-run>` 相同的靜態逐字稿。
@@ -334,7 +335,7 @@ node site/dev/record-run.mjs --image ubuntu:24.04 --out <單元>/runs/etc.json -
 
 | 屬性 | 說明 |
 |---|---|
-| `title` | 標題（預設「動手改改看」） |
+| `title` | 標題（行內 Markdown，預設「動手改改看」） |
 | `height` | 預覽高度（像素，預設 `300`） |
 | `autorun` | 預設開（停打 0.3 秒自動更新）；`autorun="false"` → 顯示「執行」按鈕（Ctrl＋Enter） |
 
@@ -480,7 +481,7 @@ def binary_search(nums, target):
 |---|---|---|
 | `<ac-tabs>` | `group` | 選填。同 `group` 的分頁（整個網站）一起切換並記住讀者的選擇，例如 `group="os"`。只能用英數字、`-`、`_` |
 | `<ac-tabs>` | `label` | 選填。分頁列的無障礙名稱 |
-| `<ac-tab>` | `label` | **必填**。分頁名稱，12 字以內 |
+| `<ac-tab>` | `label` | **必填**。分頁名稱（行內 Markdown），12 字以內 |
 
 ````markdown
 <ac-tabs group="os">
@@ -517,7 +518,7 @@ brew install --cask docker
 | 屬性 | 必填 | 說明 |
 |---|---|---|
 | `prompt` | 建議 | 問題（行內 Markdown） |
-| `label` | | 按鈕文字，預設「看答案」 |
+| `label` | | 按鈕文字（行內 Markdown），預設「看答案」 |
 
 元素內容（Markdown）是答案。
 
@@ -960,8 +961,8 @@ OAuth 登入、TLS 握手。靜態的架構關係（誰連誰）改用 `ac-diagr
 | 屬性 | 說明 |
 |---|---|
 | `src` | 必填，相對單元目錄：`./widgets/subnet.js`（只能 `.js`／`.mjs`，不能外部網址） |
-| `height` | 預留高度（像素），載入前佔位避免版面跳動；widget 可以比它高 |
-| `title` | 顯示在上方的標題 |
+| `height` | 預留高度（像素），**只在載入前**佔位避免版面跳動；掛載完成後高度由 widget 自己的內容決定（可以比它高，也可以比它矮，不會留白）。需要固定最小高度（例如畫布）請在 widget 自己的樣式設定 |
+| `title` | 顯示在上方的標題（行內 Markdown） |
 | `data-*` | 變成 `ctx.props`（`data-start-port="80"` → `ctx.props.startPort === "80"`，值都是字串） |
 | 內嵌 JSON | `<script type="application/json">` → `ctx.data`（沒有就是 `null`） |
 

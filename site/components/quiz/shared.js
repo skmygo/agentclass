@@ -13,6 +13,23 @@ export function blankCount(q) {
   return Math.max(0, String(q?.q ?? '').split(/_{3,}/).length - 1);
 }
 
+/**
+ * 填空題題目切成片段：[{text, code}]，片段之間是空格（片段數＝空格數＋1）；code＝片段後面那一格是否在 `程式碼` 裡。
+ * 空格落在程式碼裡時，在空格兩側補上反引號，讓兩邊各自成為完整的程式碼片段（輸入框改用等寬樣式）。
+ * 空格緊貼著反引號時（`git ___`、`___`）不補，直接拿掉那個反引號，否則會多出一對空的反引號（``）顯示在畫面上。
+ */
+export function clozeSegments(text) {
+  const parts = String(text ?? '').split(/_{3,}/);
+  let inCode = false;
+  return parts.map((p, k) => {
+    let t = p;
+    if (inCode) t = t.startsWith('`') ? t.slice(1) : `\`${t}`;
+    inCode = ((t.match(/`/g) || []).length % 2) === 1;
+    if (inCode) t = t.endsWith('`') ? t.slice(0, -1) : `${t}\``;
+    return { text: t, code: k < parts.length - 1 && inCode };
+  });
+}
+
 /** 每一格的可接受答案：[[…], […]]。接受 answers（每格一個陣列）或 answer（單格：字串或字串陣列） */
 export function blanksOf(q) {
   if (Array.isArray(q?.answers)) return q.answers.map((a) => (Array.isArray(a) ? a.map(String) : [String(a)]));

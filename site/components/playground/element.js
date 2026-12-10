@@ -1,7 +1,7 @@
 // <ac-playground>：
 //   mode="web"（預設）：```html／```css／```js 變成可編輯的編輯器＋即時預覽（sandbox iframe）＋console。
 //   mode="cases"：其他語言用預錄的多組輸入→輸出（agentclass.run/1）切換顯示。
-import { AcElement, define, h, uid, numAttr, boolAttr, copyButton, setupTablist, icons, escapeHtml } from '../lib/index.js';
+import { AcElement, define, h, uid, numAttr, boolAttr, copyButton, setupTablist, icons, escapeHtml, inlineMd } from '../lib/index.js';
 import { codeTextOf } from '../../client/codeblock.js';
 import { stepHtml } from '../run/shared.js';
 import { runHeadHtml, wireRunFrame } from '../run/element.js';
@@ -160,7 +160,7 @@ class AcPlayground extends AcElement {
       h('span', { html: icons.play }), '執行');
     const head = h('div', { class: 'ac-pg__head' },
       h('span', { class: 'ac-pg__badge' }, '可編輯'),
-      h('span', { class: 'ac-pg__title' }, this.titleText || '動手改改看'),
+      h('span', { class: 'ac-pg__title', html: inlineMd(this.titleText || '動手改改看') }),
       h('span', { class: 'ac-pg__headactions' }, resetBtn, this.autorun ? null : runBtn));
 
     // 編輯器
@@ -335,7 +335,7 @@ class AcPlayground extends AcElement {
     }
     const head = h('div', { class: 'ac-pg__head' },
       h('span', { class: 'ac-pg__badge' }, '換參數'),
-      h('span', { class: 'ac-pg__title' }, this.titleText || cfg.title || '換個輸入看看'));
+      h('span', { class: 'ac-pg__title', html: inlineMd(this.titleText || cfg.title || '換個輸入看看') }));
     frame.append(head, paramBar);
     if (fig) {
       fig.setAttribute('data-ac-enhanced', '');
@@ -369,7 +369,8 @@ class AcPlayground extends AcElement {
     }
     const frame = h('div', { class: 'ac-run__frame' });
     const desc = this.params.map((p) => `${p.label} = ${this.labelOf(p)}`).join('，');
-    frame.innerHTML = runHeadHtml(this.record, c.label || desc, uid('ac-pg-env'))
+    // 自動組出的參數說明（desc）可能含 * 之類的字元，當純文字；作者寫的 label 才當行內 Markdown
+    frame.innerHTML = runHeadHtml(this.record, c.label || desc, uid('ac-pg-env'), { plain: !c.label })
       + `<ol class="ac-run__steps">${stepHtml(step, { maxLines: this.maxLines, interactive: true })}</ol>`;
     wireRunFrame(frame, [step]);
     this.result.append(frame);

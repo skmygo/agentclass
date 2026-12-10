@@ -260,6 +260,12 @@ kbd, .ac-kbd {
 .ac-ox::after { right: 0; justify-content: flex-end; padding-right: .3rem; background: linear-gradient(to left, var(--ac-ox-bg) 25%, transparent); content: "›"; }
 .ac-ox.is-ox-l::before, .ac-ox.is-ox-r::after { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .ac-ox::before, .ac-ox::after { transition: none; } }
+/* Markdown 表格（client/tables.js）：提示畫在表格框線內側，底色是表格的底色 */
+.ac-ox--table { --ac-ox-bg: var(--ac-bg-elev); margin: 1.5em 0; }
+.ac-ox--table > .ac-table-wrap { margin: 0; }
+.ac-ox--table::before, .ac-ox--table::after { top: 1px; bottom: 1px; }
+.ac-ox--table::before { left: 1px; border-radius: var(--ac-radius-sm) 0 0 var(--ac-radius-sm); }
+.ac-ox--table::after { right: 1px; border-radius: 0 var(--ac-radius-sm) var(--ac-radius-sm) 0; }
 
 /* 程式碼區塊：換行切換（codeblock.js 加的按鈕；ac-code 的框也用同一個 class） */
 .ac-codeblock.is-wrap pre, .is-wrap > .ac-codeblock pre { white-space: pre-wrap; overflow-wrap: anywhere; }

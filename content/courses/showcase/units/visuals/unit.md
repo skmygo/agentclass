@@ -106,7 +106,7 @@ objectives:
 
 在排序好的陣列 `[3, 8, 15, 21, 34, 55, 89]` 找 `34`。每一步標出正在執行的程式行與變數的值。
 
-<ac-steps title="binary_search(nums, 34)">
+<ac-steps title="`binary_search(nums, 34)` 逐步追蹤">
 
 ```python ln
 def binary_search(nums, target):
@@ -122,7 +122,7 @@ def binary_search(nums, target):
     return -1
 ```
 
-<ac-step title="初始化" lines="2" vars="target=34; lo=0; hi=6">
+<ac-step title="初始化 `lo`、`hi`" lines="2" vars="target=34; lo=0; hi=6">
 
 搜尋範圍是整個陣列：索引 0 到 6。
 

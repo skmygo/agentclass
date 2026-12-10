@@ -1,5 +1,6 @@
 // <ac-filetree>：把 ```tree 區塊變成可展開的檔案樹；帶 title 的程式碼區塊變成點檔名才顯示的檔案內容。
-import { AcElement, define, h, icons } from '../lib/index.js';
+import { AcElement, define, h, icons, inlineText } from '../lib/index.js';
+import { watchOverflow } from '../lib/wide.js';
 import { parseTree, matchPath } from './tree.js';
 import './style.css';
 
@@ -22,7 +23,7 @@ class AcFiletree extends AcElement {
       if (e && !files.has(e.path)) files.set(e.path, f);
     }
 
-    const tree = h('ul', { class: 'ac-filetree__tree', role: 'tree', 'aria-label': this.getAttribute('title') || '檔案樹' });
+    const tree = h('ul', { class: 'ac-filetree__tree', role: 'tree', 'aria-label': inlineText(this.getAttribute('title') || '檔案樹') });
     const view = h('div', { class: 'ac-filetree__view' });
     const grid = h('div', { class: 'ac-filetree__grid' }, h('div', { class: 'ac-filetree__side' }, tree));
     if (files.size) grid.append(view); else grid.classList.add('is-tree-only');
@@ -67,8 +68,12 @@ class AcFiletree extends AcElement {
       if (focus) this.rowOf(path)?.row.focus();
     };
 
-    // 把檔案內容搬進檢視區
-    for (const f of files.values()) view.append(f);
+    // 把檔案內容搬進檢視區；長行有橫向溢出提示（切換檔案、從隱藏變顯示時自動更新）
+    for (const f of files.values()) {
+      view.append(f);
+      const pre = f.querySelector('pre');
+      if (pre) watchOverflow(pre, this);
+    }
     treeFig.hidden = true;
     this.append(frame);
     // 對不到檔案的程式碼區塊照原樣放在框的下方

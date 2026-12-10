@@ -1,6 +1,7 @@
 // <ac-steps>：一次顯示一個步驟；共用程式碼亮起該步驟的行，旁邊列出變數（與上一步不同的會標出來）。
 // 鍵盤：元件內 ←/→ 上一步／下一步，Home／End 跳到頭尾。
-import { AcElement, AcPassive, define, h, icons, parseLineRanges, inlineMd } from '../lib/index.js';
+import { AcElement, AcPassive, define, h, icons, parseLineRanges, inlineMd, inlineText } from '../lib/index.js';
+import { watchOverflow } from '../lib/wide.js';
 import './style.css';
 
 function parseVars(spec) {
@@ -14,6 +15,13 @@ function parseVars(spec) {
   return out;
 }
 
+/** 讀出 <ac-step> 的 title 並移到 data-title（避免滑鼠移過步驟內容時跳出含 ` 記號的原生提示） */
+function takeTitle(el) {
+  const t = el.getAttribute('title');
+  if (t != null) { el.dataset.title = t; el.removeAttribute('title'); }
+  return t ?? el.dataset.title ?? '';
+}
+
 class AcSteps extends AcElement {
   setup() {
     const steps = [...this.querySelectorAll(':scope > ac-step')];
@@ -25,7 +33,7 @@ class AcSteps extends AcElement {
     this.lines = code ? [...code.querySelectorAll('.line')] : [];
     this.steps = steps.map((el, i) => ({
       el,
-      title: el.getAttribute('title') || `步驟 ${i + 1}`,
+      title: takeTitle(el) || `步驟 ${i + 1}`,
       lines: parseLineRanges(el.getAttribute('lines')),
       vars: parseVars(el.getAttribute('vars')),
     }));
@@ -38,7 +46,7 @@ class AcSteps extends AcElement {
       count);
     const dots = h('ol', { class: 'ac-steps__dots', 'aria-label': '步驟' });
     this.dotBtns = this.steps.map((s, i) => {
-      const b = h('button', { type: 'button', class: 'ac-steps__dot', 'aria-label': `第 ${i + 1} 步：${s.title}` }, String(i + 1));
+      const b = h('button', { type: 'button', class: 'ac-steps__dot', 'aria-label': `第 ${i + 1} 步：${inlineText(s.title)}` }, String(i + 1));
       dots.append(h('li', {}, b));
       return b;
     });
@@ -60,6 +68,9 @@ class AcSteps extends AcElement {
     const frame = h('div', { class: 'ac-steps__frame', tabindex: '-1' }, head, grid, ctrl);
     staticTitle?.remove();
     this.append(frame);
+    // 程式碼區塊的橫向溢出提示：不依賴 enhanceCodeblocks 先執行（上面已標成 data-ac-enhanced）
+    const pre = code?.querySelector('pre');
+    if (pre) watchOverflow(pre, this);
     Object.assign(this, { count, stepTitle, varsEl: vars, prev, next, progressBar: progress.firstChild, codeEl: code });
 
     // 事件

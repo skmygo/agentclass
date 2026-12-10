@@ -1,5 +1,5 @@
 // <ac-reveal>：答案先收起來，讀者按下按鈕才顯示；可以先在輸入框寫下自己的想法（不儲存、不上傳）。
-import { AcElement, define, h, uid, icons } from '../lib/index.js';
+import { AcElement, define, h, uid, icons, inlineMd } from '../lib/index.js';
 import './style.css';
 
 class AcReveal extends AcElement {
@@ -14,7 +14,7 @@ class AcReveal extends AcElement {
     label?.remove();
     const btnText = this.getAttribute('label') || '看答案';
     const btn = h('button', { type: 'button', class: 'ac-btn ac-btn--primary ac-reveal__btn', 'aria-expanded': 'false', 'aria-controls': body.id },
-      h('span', { class: 'ac-reveal__btn-icon', html: icons.eye }), h('span', { class: 'ac-reveal__btn-text' }, btnText));
+      h('span', { class: 'ac-reveal__btn-icon', html: icons.eye }), h('span', { class: 'ac-reveal__btn-text', html: inlineMd(btnText) }));
     const guess = h('textarea', {
       class: 'ac-reveal__guess', rows: '2', placeholder: '先寫下你的想法（只留在這個頁面，不會儲存）',
       'aria-label': '你的想法',
@@ -25,7 +25,7 @@ class AcReveal extends AcElement {
     const set = (open, { focus = false } = {}) => {
       body.hidden = !open;
       btn.setAttribute('aria-expanded', String(open));
-      btn.querySelector('.ac-reveal__btn-text').textContent = open ? '收起答案' : btnText;
+      btn.querySelector('.ac-reveal__btn-text').innerHTML = open ? '收起答案' : inlineMd(btnText);
       btn.classList.toggle('ac-btn--primary', !open);
       this.toggleAttribute('data-open', open);
       if (open && focus) body.focus({ preventScroll: true });

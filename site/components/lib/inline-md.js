@@ -21,3 +21,20 @@ export function inlineMd(src) {
     .replace(/\n/g, '<br>');
   return s.replace(/\u0000(\d+)\u0000/g, (m, i) => `<code>${escapeHtml(codes[Number(i)])}</code>`);
 }
+
+/**
+ * 行內 Markdown 轉成純文字（給 aria-label、title 屬性、<option> 這類不能放 HTML 的地方）：
+ * 去掉反引號、粗體／斜體記號，連結只留文字。
+ */
+export function inlineText(src) {
+  const codes = [];
+  const s = String(src ?? '').replace(/`([^`]+)`/g, (m, c) => {
+    codes.push(c);
+    return `\u0000${codes.length - 1}\u0000`;
+  })
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1$2')
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '$1')
+    .replace(/<\/?kbd>/g, '');
+  return s.replace(/\u0000(\d+)\u0000/g, (m, i) => codes[Number(i)]);
+}

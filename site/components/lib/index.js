@@ -2,7 +2,7 @@
 export { AcElement, AcPassive, define } from './base.js';
 export { h, frag, uid, escapeHtml, numAttr, boolAttr, parseLineRanges, prefersReducedMotion } from './dom.js';
 export { ansiToHtml, stripAnsi } from './ansi.js';
-export { inlineMd } from './inline-md.js';
+export { inlineMd, inlineText } from './inline-md.js';
 export { getJSON, setJSON, remove, elementStore, pageKey } from './storage.js';
 export { getTheme, onThemeChange, cssVar, themeColors } from './theme.js';
 export { copyText, copyButton } from './clipboard.js';

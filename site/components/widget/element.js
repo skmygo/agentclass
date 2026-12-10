@@ -2,7 +2,7 @@
 // 模組 export function mount(el, ctx)（可回傳清理函式），可選 export function unmount(el, ctx)。
 // 錯誤邊界：載入或 mount 失敗、執行期未捕捉錯誤（stack 指向該模組）→ 只有這一塊顯示錯誤，不影響其他部分。
 import * as lib from '../lib/index.js';
-import { AcElement, define, h, numAttr, getTheme, themeColors, cssVar, onThemeChange, prefersReducedMotion } from '../lib/index.js';
+import { AcElement, define, h, numAttr, getTheme, themeColors, cssVar, onThemeChange, prefersReducedMotion, inlineMd } from '../lib/index.js';
 import './style.css';
 
 const RESERVED = new Set(['src', 'acReady', 'title']);
@@ -155,8 +155,9 @@ class AcWidget extends AcElement {
     const root = h('div', { class: 'ac-widget__root', style: height ? { minHeight: `${height}px` } : null });
     const loading = h('div', { class: 'ac-widget__loading', role: 'status' }, h('span', { class: 'ac-widget__spinner', 'aria-hidden': 'true' }), '載入互動元件…');
     root.append(loading);
+    // 標題支援行內 Markdown（`程式碼`、**粗體**…），和其他元件的 title 一致
     const frame = h('div', { class: 'ac-widget__frame' },
-      title ? h('div', { class: 'ac-widget__title' }, title) : null, root);
+      title ? h('div', { class: 'ac-widget__title', html: inlineMd(title) }) : null, root);
     this.append(frame);
     this.frame = frame;
 
@@ -243,6 +244,9 @@ class AcWidget extends AcElement {
     });
     for (const c of authored) c.hidden = true;
     this.hideFallback();
+    // height 只是載入前的佔位（避免版面跳動）；掛載完成後高度交給 widget 自己的內容決定，
+    // 否則內容比 height 矮時下方會留一片空白。需要固定最小高度的 widget 請在自己的樣式設定。
+    if (height) root.style.minHeight = '';
     this.mounted = true;
   }
 
