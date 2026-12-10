@@ -566,7 +566,7 @@ export function mount(el, ctx) {
       ...shown.flatMap((x) => [x.cls ? h('span', { class: x.cls }, x.t) : x.t, '\n']));
     real.append(
       h('h4', {}, `實跑：${rk[0]}.json 第 ${rk[1]} 步・整個指令耗時 ${fmtMs(step.duration_ms)}`),
-      step.note ? h('p', { html: inlineMd(step.note) }) : null,
+      ...(step.note ? [h('p', { html: inlineMd(step.note) })] : []),
       pre,
       h('p', {}, '只擷取 [k/n] 步驟、它們的結果行與 load build context 那幾行，其餘照原樣省略。CACHED 的步驟 BuildKit 不一定照 [k/n] 的順序印出來。'));
   }

@@ -396,7 +396,7 @@ export async function mount(el, ctx) {
       h('ul', { class: 'rg-checks-list', 'aria-label': '條件' }, ...results.map(([label, ok]) => h('li', { class: ok ? 'is-ok' : '' },
         h('span', { class: 'mk', 'aria-hidden': 'true' }, ok ? '✓' : '○'),
         h('span', {}, h('span', { html: inlineMd(label) }), h('span', { class: 'rg-sr' }, ok ? '（已符合）' : '（還沒符合）'))))),
-      all ? h('p', { html: inlineMd('條件都符合了。按指令右邊的複製按鈕，到自己的電腦跑一次，再用 `docker ps` 看結果。') }) : null);
+      ...(all ? [h('p', { html: inlineMd('條件都符合了。按指令右邊的複製按鈕，到自己的電腦跑一次，再用 `docker ps` 看結果。') })] : []));
   }
 
   function setMode(i) {
