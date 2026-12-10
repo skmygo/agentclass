@@ -68,6 +68,34 @@ sbx down demo
 
 文中引用輸出內容時（例如「注意第二行的 `Status: Downloaded newer image`」），要和紀錄裡的字一模一樣。
 
+### 5.4 很寬的輸出：標重點、摘錄、裁切
+
+`EXPLAIN ANALYZE` 的計畫、`docker ps`、`ip route`、`dpkg -l` 這類表格式輸出常比版面寬（桌機約 85 字元、手機約 40 字元）。
+頁面會自動處理「看得到」：框的左右緣有漸層與箭頭表示那一邊還有內容，讀者可以切換自動換行（會記住選擇），
+寬螢幕還能展開成全螢幕檢視。作者要處理的是「看哪裡」：
+
+1. **用 `focus` 標出內文要讀者看的字**。內文說「注意 `Index Cond: (customer_id = 3)`」，就在元件上寫同一段字：
+
+   ```html
+   <ac-run src="./runs/plan.json" step="2" focus="Index Cond: (customer_id = 3)"></ac-run>
+   <ac-run src="./runs/plan.json" focus='["Seq Scan", "/Rows Removed by Filter: \\d+/"]'></ac-run>
+   ```
+
+   符合的文字加上醒目底色，**第一個重點在顯示時自動橫向捲進可視範圍**（手機上也看得到），沒有 JS 時底色照樣有。
+   `<ac-terminal>` 也有同樣的屬性（每一步跑完時捲過去）。文字要和輸出一字不差，找不到時 check 會警告。
+   `focus` 只能寫在標籤上，不要加進 `runs/*.json`：實跑紀錄有簽章（`provenance`），改了內容就驗證不過。
+2. **用 `step` 只顯示需要的步驟**，一個 `<ac-run>` 講一件事；重點在不同步驟時拆成幾個 `<ac-run step="…" focus="…">`，
+   每個後面接一句說明。
+3. **摘錄：錄製時就只取需要的欄位或列**（紀錄必須是真的輸出，不能事後刪改 `output`）。例如
+   `docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'`、`ps -o pid,rss,cmd`、`ip -br addr`、
+   `EXPLAIN (ANALYZE, COSTS OFF)`、`COLUMNS=100 dpkg -l …`，或用 `| head -20`、`| grep …` 篩選。
+   讀者照著打也會得到同樣精簡的結果；指令本身就說明了你篩掉什麼。
+4. **裁切：輸出很長（上百行）時用 `max-lines` 摺疊**（預設 20 行），讀者可以按「展開全部」。
+   第一個 `focus` 落在摺疊範圍外時，摺疊行數會自動放寬到看得到它。錄製時被截斷的輸出要有 `truncated: true`。
+
+不要為了版面把寬輸出改貼成程式碼區塊、或手動刪掉欄位：那就不是實跑結果了。並排對照（`<ac-compare>`）每欄只有一半寬，
+寬輸出不要放進並排的窗格，改成上下兩段 `<ac-run>`。
+
 ## 6. 單元專屬 widget（`<ac-widget>`）
 
 元件庫涵蓋常見情境；**每個主題都有它最適合的互動**——子網路計算器、TCP 狀態機、B-tree 插入動畫、

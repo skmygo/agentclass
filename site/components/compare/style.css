@@ -30,3 +30,16 @@ ac-pane > .ac-pane__head + * { margin-top: 0; }
 ac-pane > :last-child { margin-bottom: 0; }
 ac-pane :where(p, li) { font-size: .9375rem; line-height: 1.75; }
 ac-pane :where(.ac-codeblock) { margin: .5rem 0 .75rem; }
+
+/* 含程式碼或實跑紀錄的對照：容器窄於 40rem 時一律上下排列（並排時每欄太窄，寬程式碼一定被切），
+   窄欄時窗格內距縮小、程式碼貼齊窗格左右緣，讓程式碼多一點寬度。 */
+ac-compare { container-type: inline-size; }
+@container (max-width: 40rem) {
+  ac-compare:has(.ac-codeblock, ac-run, ac-terminal, ac-code) > ac-pane { flex-basis: 100%; }
+}
+@container (max-width: 30rem) {
+  ac-compare > ac-pane { padding: .7rem .75rem .8rem; }
+  ac-pane > :where(.ac-codeblock, ac-code, ac-run, ac-terminal) { margin-left: -.75rem; margin-right: -.75rem; }
+  ac-pane > .ac-codeblock, ac-pane > ac-code .ac-code__frame { border-left: 0; border-right: 0; border-radius: 0; }
+  ac-pane > :where(ac-run, ac-terminal) .ac-run__frame { border-left: 0; border-right: 0; border-radius: 0; }
+}

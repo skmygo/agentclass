@@ -172,8 +172,8 @@ def main():
 | `<ac-legacy>` | 原樣 | — |
 | `<ac-callout>` | Markdown | `type` `title` `collapsed` |
 | `<ac-code>` | Markdown | `labels` `group` `wrap` |
-| `<ac-run>` | JSON | `src` `step` `max-lines` `title` |
-| `<ac-terminal>` | JSON | `src` `speed` `autoplay` `step` `title` `rows` |
+| `<ac-run>` | JSON | `src` `step` `max-lines` `title` `focus` |
+| `<ac-terminal>` | JSON | `src` `speed` `autoplay` `step` `title` `rows` `focus` |
 | `<ac-playground>` | Markdown | `mode` `src` `height` `title` `autorun` `max-lines` |
 | `<ac-quiz>` | JSON | `src` `title` |
 | `<ac-step>` | Markdown（放在 `<ac-steps>` 裡） | `title` `lines` `vars` |
@@ -271,6 +271,7 @@ console.log("hello");
 | `step` | | 只顯示其中幾步，1 起算：`"2"`、`"1,3-4"` |
 | `max-lines` | | 每步輸出超過幾行就摺疊（預設 `20`；`0`＝不摺疊） |
 | `title` | | 覆寫紀錄裡的 `title` |
+| `focus` | | 重點：符合的輸出文字加上醒目底色，第一個重點在顯示時自動橫向捲進可視範圍。一段文字 `focus="Index Cond"`、正規式 `focus="/rows=\d+/"`、多個用 JSON 陣列 `focus='["Seq Scan", "/Rows Removed.*/"]'` |
 
 **資料格式**（`agentclass.run/1`，由錄製工具產生，不要手寫輸出）：
 `schema`（固定 `"agentclass.run/1"`）、`id`、`title`、`recorded_at`（ISO 8601 含時區）、`env`（`image`、`image_digest`、`os`、`kernel`、`arch`、`cpus`、`memory`、`tools`）、
@@ -294,6 +295,8 @@ node site/dev/record-run.mjs --image ubuntu:24.04 --out <單元>/runs/etc.json -
 - `step` 從 **1** 開始；超出步數會被 check 擋下。
 - 想要有顏色的 `ls`／`grep` 輸出，錄製時加 `--color=always`（管線裡預設不上色）。
 - 不要把輸出貼成 Markdown 程式碼區塊假裝是實跑結果；也不要手改 JSON 的 `output`。
+- `focus` 的文字要和輸出一字不差（大小寫、空白）；找不到時 check 會警告。`focus` 是標籤屬性，**不要**寫進 runs JSON（紀錄有簽章）。
+  JSON 陣列寫法外層用單引號，正規式裡的反斜線要寫兩次（`"/\\d+ rows/"`）。
 
 ### `<ac-terminal>` 終端機回放
 
@@ -307,6 +310,7 @@ node site/dev/record-run.mjs --image ubuntu:24.04 --out <單元>/runs/etc.json -
 | `autoplay` | | 捲到畫面中才自動開始（只播一次） |
 | `rows` | | 終端機高度行數（4–60，預設 `16`），內容超過會自動捲到底 |
 | `title` | | 覆寫紀錄的 `title` |
+| `focus` | | 重點標記（寫法同 `<ac-run>`）：回放出現的輸出裡符合的文字加上底色，每一步跑完時第一個重點捲進可視範圍 |
 
 讀者操作：播放／暫停、上一步、下一步（直接完成目前這步）、重來、速度、步驟清單（跳到某步，前面的步驟直接顯示完成）。終端機有焦點時：空白鍵播放／暫停、← →。偏好減少動態效果的讀者會看到整步直接出現。沒有 JS 時顯示與 `<ac-run>` 相同的靜態逐字稿。
 
@@ -530,7 +534,7 @@ brew install --cask docker
 
 ### `<ac-compare>` ＋ `<ac-pane>` 並排對照
 
-**用途**：錯誤 vs 正確、舊寫法 vs 新寫法、A 方案 vs B 方案。寬螢幕左右並排、窄螢幕上下排列（不需要 JS）。
+**用途**：錯誤 vs 正確、舊寫法 vs 新寫法、A 方案 vs B 方案。寬螢幕左右並排、窄螢幕上下排列（不需要 JS）。窗格裡有程式碼或實跑紀錄時，版面寬度不到 40rem（手機、平板直向）就一律上下排列，程式碼貼齊窗格左右緣。這是靜態對照，不算「互動」元件（課程卡的互動數不計入）。
 
 | 元素 | 屬性 | 說明 |
 |---|---|---|
@@ -568,6 +572,8 @@ COPY . .
 - 兩欄的內容結構要對稱（都是「程式碼＋一句說明」），讀者才比得出差異。
 - 超過 3 欄太擠，改用表格或 `<ac-tabs>`。
 - `tone` 只表示對錯；兩個做法各有取捨時不要標 `bad`／`good`。
+- 並排時每欄只有版面的一半寬：窗格裡的程式碼一行不要超過約 40 字元，實跑輸出很寬（`EXPLAIN ANALYZE`、`docker ps`）時不要並排，
+  改成上下兩段 `<ac-run>`（各自加 `focus` 標出要比較的那一行），或用 `<ac-tabs>`。
 
 ### `<ac-checklist>` 動手清單
 
@@ -1083,6 +1089,34 @@ sbx down demo
 | 在 widget 裡用實跑數據畫圖 | `ctx.runs('first-run')` 讀進來自己處理 |
 
 文中引用輸出內容時（例如「注意第二行的 `Status: Downloaded newer image`」），要和紀錄裡的字一模一樣。
+
+### 5.4 很寬的輸出：標重點、摘錄、裁切
+
+`EXPLAIN ANALYZE` 的計畫、`docker ps`、`ip route`、`dpkg -l` 這類表格式輸出常比版面寬（桌機約 85 字元、手機約 40 字元）。
+頁面會自動處理「看得到」：框的左右緣有漸層與箭頭表示那一邊還有內容，讀者可以切換自動換行（會記住選擇），
+寬螢幕還能展開成全螢幕檢視。作者要處理的是「看哪裡」：
+
+1. **用 `focus` 標出內文要讀者看的字**。內文說「注意 `Index Cond: (customer_id = 3)`」，就在元件上寫同一段字：
+
+   ```html
+   <ac-run src="./runs/plan.json" step="2" focus="Index Cond: (customer_id = 3)"></ac-run>
+   <ac-run src="./runs/plan.json" focus='["Seq Scan", "/Rows Removed by Filter: \\d+/"]'></ac-run>
+   ```
+
+   符合的文字加上醒目底色，**第一個重點在顯示時自動橫向捲進可視範圍**（手機上也看得到），沒有 JS 時底色照樣有。
+   `<ac-terminal>` 也有同樣的屬性（每一步跑完時捲過去）。文字要和輸出一字不差，找不到時 check 會警告。
+   `focus` 只能寫在標籤上，不要加進 `runs/*.json`：實跑紀錄有簽章（`provenance`），改了內容就驗證不過。
+2. **用 `step` 只顯示需要的步驟**，一個 `<ac-run>` 講一件事；重點在不同步驟時拆成幾個 `<ac-run step="…" focus="…">`，
+   每個後面接一句說明。
+3. **摘錄：錄製時就只取需要的欄位或列**（紀錄必須是真的輸出，不能事後刪改 `output`）。例如
+   `docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'`、`ps -o pid,rss,cmd`、`ip -br addr`、
+   `EXPLAIN (ANALYZE, COSTS OFF)`、`COLUMNS=100 dpkg -l …`，或用 `| head -20`、`| grep …` 篩選。
+   讀者照著打也會得到同樣精簡的結果；指令本身就說明了你篩掉什麼。
+4. **裁切：輸出很長（上百行）時用 `max-lines` 摺疊**（預設 20 行），讀者可以按「展開全部」。
+   第一個 `focus` 落在摺疊範圍外時，摺疊行數會自動放寬到看得到它。錄製時被截斷的輸出要有 `truncated: true`。
+
+不要為了版面把寬輸出改貼成程式碼區塊、或手動刪掉欄位：那就不是實跑結果了。並排對照（`<ac-compare>`）每欄只有一半寬，
+寬輸出不要放進並排的窗格，改成上下兩段 `<ac-run>`。
 
 ## 6. 單元專屬 widget（`<ac-widget>`）
 

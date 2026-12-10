@@ -3,6 +3,7 @@
 // 共同：複製目前分頁、行內註解收成編號圓點（點或 focus 顯示說明泡泡）、長行換行切換。
 import { AcElement, define, h, uid, boolAttr, copyButton, setupTablist, getJSON, setJSON, icons } from '../lib/index.js';
 import { codeTextOf } from '../../client/codeblock.js';
+import { WRAP_ICON, overflowHint, revealFocus, getWrapPref, setWrapPref, onWrapPref } from '../lib/wide.js';
 import './style.css';
 
 export const LANG_NAMES = {
@@ -18,8 +19,6 @@ export const LANG_NAMES = {
   graphql: 'GraphQL', proto: 'Protobuf', text: '純文字', txt: '純文字', plain: '純文字', output: '輸出', log: '紀錄',
 };
 export const langName = (lang) => LANG_NAMES[String(lang || '').toLowerCase()] || lang || '程式碼';
-
-const WRAP_ICON = '<svg class="ac-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h13a3 3 0 0 1 0 6h-4"/><path d="M15 16l-2 2 2 2M4 18h5"/></svg>';
 
 /** 把 figure 內的 .ac-anno 換成可點的編號圓點，說明顯示在 container 內的泡泡裡 */
 export function setupAnnotations(host, container, figs) {
@@ -98,6 +97,7 @@ class AcCode extends AcElement {
       figs.forEach((f) => { if (!f.id) f.id = uid('ac-code-panel'); });
       tablist = setupTablist(list, tabs, figs, (i, { silent } = {}) => {
         current = i;
+        requestAnimationFrame(() => this._acHints?.());
         if (group && !silent) this.syncGroup(keys[i], tabs[i]);
       });
       bar.append(list);
@@ -114,15 +114,37 @@ class AcCode extends AcElement {
       type: 'button', class: 'ac-btn ac-btn--icon ac-btn--sm ac-code__wrap', 'aria-pressed': 'false',
       'aria-label': '長行自動換行', title: '長行自動換行', html: WRAP_ICON,
     });
-    const setWrap = (on) => { frame.classList.toggle('is-wrap', on); wrapBtn.setAttribute('aria-pressed', String(on)); };
-    wrapBtn.addEventListener('click', () => setWrap(!frame.classList.contains('is-wrap')));
-    setWrap(boolAttr(this, 'wrap'));
+    // 溢出提示：每個程式碼區塊的 <pre> 左右緣；換行偏好與一般程式碼區塊共用（ac:wrap:code）
+    const hints = figs.map((f) => f.querySelector('pre')).filter(Boolean).map((pre) => overflowHint(pre));
+    const updateHints = () => hints.forEach((c) => c.update());
+    this._acHints = updateHints;
+    const setWrap = (on) => {
+      frame.classList.toggle('is-wrap', on);
+      wrapBtn.setAttribute('aria-pressed', String(on));
+      updateHints();
+    };
+    wrapBtn.addEventListener('click', () => {
+      const on = !frame.classList.contains('is-wrap');
+      setWrap(on);
+      setWrapPref('code', on, this);
+    });
+    setWrap(getWrapPref('code') ?? boolAttr(this, 'wrap'));
+    this.onDispose(onWrapPref('code', setWrap, this));
     const copy = copyButton(() => codeTextOf(figs[current]), { label: '複製程式碼', className: 'ac-btn--sm' });
     bar.append(h('div', { class: 'ac-code__actions' }, wrapBtn, copy));
 
     figs[0].before(frame);
     frame.append(bar, ...figs);
     setupAnnotations(this, frame, figs);
+    if ('ResizeObserver' in window) {
+      const ro = new ResizeObserver(() => requestAnimationFrame(updateHints));
+      ro.observe(frame);
+      this.onDispose(() => ro.disconnect());
+    }
+    requestAnimationFrame(() => {
+      updateHints();
+      for (const h of hints) if (h.box.querySelector('.highlighted-word')) revealFocus(h.box.querySelector('pre'), '.highlighted-word');
+    });
 
     if (tablist) {
       let start = 0;

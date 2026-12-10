@@ -1,7 +1,8 @@
 // <ac-terminal src="./runs/x.json" speed="1" autoplay step="1-3" rows="16" title="…">：實跑紀錄的終端機回放。
 // 逐字打出指令，再依 chunks 的節奏（過長停頓壓縮到 1.2 秒）出現輸出；每一步的 note 顯示在終端機下方。
 import { AcElement, define, h, uid, numAttr, boolAttr, ansiToHtml, inlineMd, prefersReducedMotion, icons, escapeHtml } from '../lib/index.js';
-import { selectSteps, statusHtml, stepFailed } from '../run/shared.js';
+import { selectSteps, statusHtml, stepFailed, parseFocus, outputHtml } from '../run/shared.js';
+import { revealFocus } from '../lib/wide.js';
 import { runHeadHtml, wireRunFrame } from '../run/element.js';
 import './style.css';
 
@@ -49,6 +50,7 @@ class AcTerminal extends AcElement {
     const title = this.getAttribute('title') || run.title || '終端機回放';
     if (this.hasAttribute('title')) { this.dataset.title = title; this.removeAttribute('title'); }
     const picked = selectSteps(run, this.getAttribute('step'));
+    this.focus = parseFocus(this.getAttribute('focus')).items;
     this.steps = picked.map((p) => p.step);
     this.events = this.steps.map(buildEvents);
     this.n = this.steps.length;
@@ -67,7 +69,6 @@ class AcTerminal extends AcElement {
     // ---- 介面 ----
     const frame = h('div', { class: 'ac-run__frame ac-term', role: 'group', 'aria-label': `終端機回放：${title}` });
     frame.innerHTML = runHeadHtml(run, title, uid('ac-term-env'));
-    wireRunFrame(frame, []);
     this.log = h('div', { class: 'ac-term__log' });
     this.startBtn = h('button', { type: 'button', class: 'ac-term__start', onclick: () => this.play() },
       h('span', { class: 'ac-term__starticon', html: icons.play }),
@@ -115,9 +116,11 @@ class AcTerminal extends AcElement {
       h('div', { class: 'ac-term__transport' }, this.playBtn, this.prevBtn, this.nextBtn, this.restartBtn, this.progressText),
       h('div', { class: 'ac-term__options' }, speedSeg, this.listBtn));
     frame.append(this.screen, this.noteBar, bar, controls, this.list);
+    this.frame = frame;
 
     // 鍵盤：元件內有焦點時 空白鍵＝播放/暫停、←/→＝上一步/下一步
-    this.listen(this, 'keydown', (e) => {
+    // （掛在 frame 上：全螢幕檢視時 frame 會移進 <dialog>）
+    this.listen(frame, 'keydown', (e) => {
       const t = e.target;
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (t.closest('input, select, textarea, [contenteditable]')) return;
@@ -127,11 +130,12 @@ class AcTerminal extends AcElement {
         e.preventDefault(); this.toggle();
       } else if (e.key === 'ArrowRight') { e.preventDefault(); this.next(); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); this.prev(); }
-      else if (e.key === 'Escape' && !this.list.hidden) { this.toggleList(false); this.listBtn.focus(); }
+      else if (e.key === 'Escape' && !this.list.hidden) { e.preventDefault(); this.toggleList(false); this.listBtn.focus(); }
     });
 
     this.hideFallback();
     this.append(frame);
+    this.wide = wireRunFrame(frame, [], { host: this, label: title });
     this.reset();
 
     if (boolAttr(this, 'autoplay') && 'IntersectionObserver' in window) {
@@ -167,11 +171,30 @@ class AcTerminal extends AcElement {
     const b = this.blockFor(i);
     if (ev.t === 'char') b.typed.textContent += ev.s;
     else if (ev.t === 'enter') { b.cursor.remove(); if (this.steps[i].output) b.out.hidden = false; }
-    else if (ev.t === 'out') { b.acc += ev.s; b.code.innerHTML = ansiToHtml(b.acc.replace(/\n$/, '')); }
+    else if (ev.t === 'out') { b.acc += ev.s; this.paint(b); }
     else if (ev.t === 'end') {
       b.el.classList.add('is-done');
       if (stepFailed(this.steps[i])) b.el.classList.add('is-fail');
+      this.revealBlock(b);
     }
+  }
+
+  /** 把累積的輸出畫進區塊（ANSI 上色＋重點標記），並更新寬輸出提示 */
+  paint(b) {
+    if (this.focus.length) {
+      const { html, firstLine } = outputHtml(b.acc, this.focus);
+      b.code.innerHTML = html;
+      b.out.classList.toggle('has-focus', firstLine >= 0);
+    } else {
+      b.code.innerHTML = ansiToHtml(b.acc.replace(/\n$/, ''));
+    }
+    if (!b.out.hidden) this.wide?.refresh(b.out);
+  }
+
+  /** 一步完成時：第一個重點橫向捲進可視範圍 */
+  revealBlock(b) {
+    if (!b.out.hidden && b.out.classList.contains('has-focus')) revealFocus(b.out);
+    this.wide?.refresh(b.out);
   }
 
   /** 把第 i 步直接畫成完成狀態 */
@@ -184,7 +207,8 @@ class AcTerminal extends AcElement {
       if (evs[k].t === 'out') { b.acc += evs[k].s; continue; }
       this.apply(i, evs[k]);
     }
-    b.code.innerHTML = ansiToHtml(b.acc.replace(/\n$/, ''));
+    this.paint(b);
+    this.revealBlock(b);
     if (i === this.cur) this.pos = evs.length;
   }
 

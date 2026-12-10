@@ -1,10 +1,14 @@
 // <ac-run src="./runs/x.json" step="1,3-4" max-lines="20" title="…">：真機實跑紀錄（終端機樣式、靜態）。
 import { AcElement, define, h, uid, numAttr, copyButton, icons } from '../lib/index.js';
-import { envSummary, envDlHtml, selectSteps, stepHtml } from './shared.js';
+import { setupWideFrame, revealFocus } from '../lib/wide.js';
+import { envSummary, envDlHtml, selectSteps, stepHtml, parseFocus } from './shared.js';
 import './style.css';
 
-/** 在 frame 內接上：環境徽章展開、指令複製、長輸出展開／收合 */
-export function wireRunFrame(frame, steps) {
+/**
+ * 在 frame 內接上：環境徽章展開、指令複製、長輸出展開／收合、寬輸出（溢出提示、換行、全螢幕）、重點捲進可視範圍。
+ * opts.host：元件本身（卸載時清掉事件）；opts.label：全螢幕檢視的名稱。回傳 setupWideFrame 的控制物件。
+ */
+export function wireRunFrame(frame, steps, { host = null, label = '實跑紀錄' } = {}) {
   const envBtn = frame.querySelector('.ac-run__envbtn');
   const envDl = frame.querySelector(':scope > .ac-run__env');
   if (envBtn && envDl) {
@@ -34,6 +38,25 @@ export function wireRunFrame(frame, steps) {
       });
     }
   });
+  const head = frame.querySelector(':scope > .ac-run__head');
+  const tools = h('div', { class: 'ac-run__tools' });
+  head?.append(tools);
+  const wide = setupWideFrame(frame, tools, { pres: () => frame.querySelectorAll('.ac-run__out, .ac-term__out'), host, label });
+  // 重點：第一次排版完成（元素可見、有寬度）時把每段輸出的第一個重點橫向捲進來
+  const outs = Array.from(frame.querySelectorAll('.ac-run__out.has-focus'));
+  if (outs.length) {
+    const tryReveal = () => {
+      if (frame.isConnected && outs[0].clientWidth) { outs.forEach((pre) => revealFocus(pre)); return true; }
+      return false;
+    };
+    if (!tryReveal()) {
+      if ('ResizeObserver' in window) {
+        const ro = new ResizeObserver(() => { if (tryReveal()) ro.disconnect(); });
+        ro.observe(frame);
+      } else requestAnimationFrame(() => tryReveal());
+    }
+  }
+  return wide;
 }
 
 /** 標頭（印章＋標題＋環境徽章）與環境明細的 HTML */
@@ -53,12 +76,13 @@ class AcRun extends AcElement {
     if (this.hasAttribute('title')) { this.dataset.title = title; this.removeAttribute('title'); }
     const maxLines = Math.max(0, Math.floor(numAttr(this, 'max-lines', 20)));
     const picked = selectSteps(run, this.getAttribute('step'));
+    const focus = parseFocus(this.getAttribute('focus')).items;
     const frame = h('div', { class: 'ac-run__frame', role: 'group', 'aria-label': `實跑紀錄：${title}` });
     frame.innerHTML = runHeadHtml(run, title, uid('ac-run-env'))
-      + `<ol class="ac-run__steps">${picked.map(({ step, n }) => stepHtml(step, { maxLines, interactive: true, n })).join('')}</ol>`;
-    wireRunFrame(frame, picked.map((p) => p.step));
+      + `<ol class="ac-run__steps">${picked.map(({ step, n }) => stepHtml(step, { maxLines, interactive: true, n, focus })).join('')}</ol>`;
     this.hideFallback();
     this.append(frame);
+    wireRunFrame(frame, picked.map((p) => p.step), { host: this, label: title });
   }
 }
 define('ac-run', AcRun);

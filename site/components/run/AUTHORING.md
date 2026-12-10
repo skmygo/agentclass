@@ -9,6 +9,7 @@
 | `step` | | 只顯示其中幾步，1 起算：`"2"`、`"1,3-4"` |
 | `max-lines` | | 每步輸出超過幾行就摺疊（預設 `20`；`0`＝不摺疊） |
 | `title` | | 覆寫紀錄裡的 `title` |
+| `focus` | | 重點：符合的輸出文字加上醒目底色，第一個重點在顯示時自動橫向捲進可視範圍。一段文字 `focus="Index Cond"`、正規式 `focus="/rows=\d+/"`、多個用 JSON 陣列 `focus='["Seq Scan", "/Rows Removed.*/"]'` |
 
 **資料格式**（`agentclass.run/1`，由錄製工具產生，不要手寫輸出）：
 `schema`（固定 `"agentclass.run/1"`）、`id`、`title`、`recorded_at`（ISO 8601 含時區）、`env`（`image`、`image_digest`、`os`、`kernel`、`arch`、`cpus`、`memory`、`tools`）、
@@ -32,3 +33,5 @@ node site/dev/record-run.mjs --image ubuntu:24.04 --out <單元>/runs/etc.json -
 - `step` 從 **1** 開始；超出步數會被 check 擋下。
 - 想要有顏色的 `ls`／`grep` 輸出，錄製時加 `--color=always`（管線裡預設不上色）。
 - 不要把輸出貼成 Markdown 程式碼區塊假裝是實跑結果；也不要手改 JSON 的 `output`。
+- `focus` 的文字要和輸出一字不差（大小寫、空白）；找不到時 check 會警告。`focus` 是標籤屬性，**不要**寫進 runs JSON（紀錄有簽章）。
+  JSON 陣列寫法外層用單引號，正規式裡的反斜線要寫兩次（`"/\\d+ rows/"`）。

@@ -111,6 +111,11 @@ ANSI 色 `.ansi-fg-N`／`.ansi-bg-N`、程式碼區塊 `.ac-codeblock`（見下�
 client 端（`site/client/codeblock.js`）會自動替每個 `.ac-codeblock` 加複製按鈕；`codeTextOf(figure)` 取回原始程式碼。
 元件若自己處理程式碼區塊（例如 ac-code 做分頁），在 figure 上設 `data-ac-enhanced` 就不會被重複加按鈕。
 
+寬內容（程式碼、實跑輸出）共用 `site/components/lib/wide.js`：`overflowHint(pre)` 加左右溢出提示、
+`getWrapPref／setWrapPref／onWrapPref(範圍)` 是讀者的換行偏好（`ac:wrap:code`、`ac:wrap:out`，同頁同範圍一起切換）、
+`revealFocus(pre, selector)` 把重點橫向捲進可視範圍。實跑框（ac-run／ac-terminal／ac-playground）由 `wireRunFrame()`
+一起接上換行與全螢幕按鈕；`focus` 屬性的解析與標記在 `lib/focus.js`（同構，建置期 fallback 也有標記）。
+
 ## 開發與檢查
 
 ```bash

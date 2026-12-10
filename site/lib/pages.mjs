@@ -100,9 +100,9 @@ function siteFooter(ctx) {
 </footer>`;
 }
 
-// 「互動」：讀者可以操作的元件（純排版的 callout、code、tabs… 不算）
-const INTERACTIVE = new Set(['ac-widget', 'ac-quiz', 'ac-playground', 'ac-terminal', 'ac-flow', 'ac-diagram', 'ac-chart',
-  'ac-steps', 'ac-checklist', 'ac-compare', 'ac-timeline', 'ac-reveal', 'ac-regex', 'ac-calc']);
+// 「互動」：讀者可以操作的元件（純排版的 callout、code、tabs、compare（靜態並排對照）… 不算）
+export const INTERACTIVE = new Set(['ac-widget', 'ac-quiz', 'ac-playground', 'ac-terminal', 'ac-flow', 'ac-diagram', 'ac-chart',
+  'ac-steps', 'ac-checklist', 'ac-timeline', 'ac-reveal', 'ac-regex', 'ac-calc']);
 const RUN_TAGS = new Set(['ac-run', 'ac-terminal', 'ac-playground']);
 
 /** 課程統計：單元數、分鐘數、互動元件數、是否含真機實跑（從渲染後的 token 數） */

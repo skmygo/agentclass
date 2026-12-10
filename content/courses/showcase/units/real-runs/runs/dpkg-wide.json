@@ -1,0 +1,35 @@
+{
+  "schema": "agentclass.run/1",
+  "id": "dpkg-wide",
+  "title": "dpkg -l：已安裝套件的寬表格",
+  "recorded_at": "2026-12-11T02:09:17+08:00",
+  "env": {
+    "kind": "docker-sandbox",
+    "image": "ubuntu:24.04",
+    "image_digest": "sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391",
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "7.0.0-34-generic",
+    "arch": "x86_64",
+    "cpus": 2,
+    "memory": "2g",
+    "gpu": null,
+    "tools": {}
+  },
+  "steps": [
+    {
+      "cmd": "COLUMNS=170 dpkg -l bash coreutils libc6 'libpam*' tar",
+      "cwd": "/root",
+      "exit_code": 0,
+      "duration_ms": 81,
+      "output": "Desired=Unknown/Install/Remove/Purge/Hold\n| Status=Not/Inst/Conf-files/Unpacked/halF-conf/Half-inst/trig-aWait/Trig-pend\n|/ Err?=(none)/Reinst-required (Status,Err: uppercase=bad)\n||/ Name                 Version              Architecture Description\n+++-====================-====================-============-==========================================================\nii  bash                 5.2.21-2ubuntu4      amd64        GNU Bourne Again SHell\nii  coreutils            9.4-3ubuntu6.3       amd64        GNU core utilities\nii  libc6:amd64          2.39-0ubuntu8.12     amd64        GNU C Library: Shared libraries\nun  libpam-doc           <none>               <none>       (no description available)\nun  libpam-mkhomedir     <none>               <none>       (no description available)\nii  libpam-modules:amd64 1.5.3-5ubuntu5.7     amd64        Pluggable Authentication Modules for PAM\nii  libpam-modules-bin   1.5.3-5ubuntu5.7     amd64        Pluggable Authentication Modules for PAM - helper binaries\nun  libpam-motd          <none>               <none>       (no description available)\nii  libpam-runtime       1.5.3-5ubuntu5.7     all          Runtime support for the PAM library\nun  libpam-umask         <none>               <none>       (no description available)\nii  libpam0g:amd64       1.5.3-5ubuntu5.7     amd64        Pluggable Authentication Modules library\nun  libpam0g-dev         <none>               <none>       (no description available)\nun  libpam0g-util        <none>               <none>       (no description available)\nun  libpam0t64           <none>               <none>       (no description available)\nii  tar                  1.35+dfsg-3ubuntu0.4 amd64        GNU version of the tar archiving utility\n",
+      "chunks": [
+        [
+          77,
+          "Desired=Unknown/Install/Remove/Purge/Hold\n| Status=Not/Inst/Conf-files/Unpacked/halF-conf/Half-inst/trig-aWait/Trig-pend\n|/ Err?=(none)/Reinst-required (Status,Err: uppercase=bad)\n||/ Name                 Version              Architecture Description\n+++-====================-====================-============-==========================================================\nii  bash                 5.2.21-2ubuntu4      amd64        GNU Bourne Again SHell\nii  coreutils            9.4-3ubuntu6.3       amd64        GNU core utilities\nii  libc6:amd64          2.39-0ubuntu8.12     amd64        GNU C Library: Shared libraries\nun  libpam-doc           <none>               <none>       (no description available)\nun  libpam-mkhomedir     <none>               <none>       (no description available)\nii  libpam-modules:amd64 1.5.3-5ubuntu5.7     amd64        Pluggable Authentication Modules for PAM\nii  libpam-modules-bin   1.5.3-5ubuntu5.7     amd64        Pluggable Authentication Modules for PAM - helper binaries\nun  libpam-motd          <none>               <none>       (no description available)\nii  libpam-runtime       1.5.3-5ubuntu5.7     all          Runtime support for the PAM library\nun  libpam-umask         <none>               <none>       (no description available)\nii  libpam0g:amd64       1.5.3-5ubuntu5.7     amd64        Pluggable Authentication Modules library\nun  libpam0g-dev         <none>               <none>       (no description available)\nun  libpam0g-util        <none>               <none>       (no description available)\nun  libpam0t64           <none>               <none>       (no description available)\nii  tar                  1.35+dfsg-3ubuntu0.4 amd64        GNU version of the tar archiving utility\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "列出幾個核心套件的狀態、名稱、版本、架構與說明（把終端機寬度設成 170 欄）"
+    }
+  ]
+}

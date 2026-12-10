@@ -246,3 +246,46 @@ kbd, .ac-kbd {
 }
 /* 只給螢幕閱讀器的文字 */
 .ac-sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
+/* ---- 寬內容：橫向溢出提示（site/components/lib/wide.js 的 .ac-ox 外框） ----
+   左右緣的漸層表示「這邊還有內容」；顏色取 --ac-ox-bg（各容器自己設成底色）。 */
+.ac-ox { position: relative; min-width: 0; --ac-ox-bg: var(--ac-code-bg); --ac-ox-fg: var(--ac-fg-muted); }
+.ac-ox::before, .ac-ox::after {
+  content: ""; position: absolute; top: 0; bottom: 0; z-index: 2; width: 2.75rem;
+  display: flex; align-items: center;
+  pointer-events: none; opacity: 0; transition: opacity .15s var(--ac-ease);
+  font: 700 1.05rem/1 var(--ac-font-sans); color: var(--ac-ox-fg);
+}
+.ac-ox::before { left: 0; justify-content: flex-start; padding-left: .2rem; background: linear-gradient(to right, var(--ac-ox-bg) 25%, transparent); content: "‹"; }
+.ac-ox::after { right: 0; justify-content: flex-end; padding-right: .3rem; background: linear-gradient(to left, var(--ac-ox-bg) 25%, transparent); content: "›"; }
+.ac-ox.is-ox-l::before, .ac-ox.is-ox-r::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .ac-ox::before, .ac-ox::after { transition: none; } }
+
+/* 程式碼區塊：換行切換（codeblock.js 加的按鈕；ac-code 的框也用同一個 class） */
+.ac-codeblock.is-wrap pre, .is-wrap > .ac-codeblock pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ac-codeblock.is-wrap code, .is-wrap > .ac-codeblock code { min-width: 0; }
+.ac-codeblock.is-wrap .line, .is-wrap > .ac-codeblock .line { width: 100%; }
+.ac-codeblock > .ac-codeblock__wrap {
+  position: absolute; top: .3rem; right: 2.65rem; z-index: 3;
+  background: var(--ac-code-bg); border-color: var(--ac-border);
+  opacity: 0; transition: opacity .15s;
+}
+.ac-codeblock > .ac-codeblock__wrap[hidden] { display: none; }
+.ac-codeblock:hover > .ac-codeblock__wrap, .ac-codeblock > .ac-codeblock__wrap:focus-visible,
+.ac-codeblock > .ac-codeblock__wrap[aria-pressed="true"] { opacity: 1; }
+.ac-codeblock > .ac-codeblock__wrap[aria-pressed="true"] { color: var(--ac-accent); background: var(--ac-accent-soft); }
+@media (hover: none) { .ac-codeblock > .ac-codeblock__wrap { opacity: 1; } }
+.ac-codeblock[data-title] > .ac-codeblock__wrap { top: .2rem; background: transparent; border-color: transparent; }
+.ac-codeblock[data-title] > .ac-codeblock__wrap[aria-pressed="true"] { background: var(--ac-accent-soft); }
+.ac-codeblock.is-nocopy > .ac-codeblock__wrap { right: .35rem; }
+.ac-codeblock > .ac-copy { z-index: 3; }
+
+/* 實跑框的全螢幕檢視（<dialog>） */
+.ac-wide-dialog {
+  width: min(calc(100vw - 2rem), 120rem); max-width: none; max-height: calc(100dvh - 2rem);
+  margin: auto; padding: 0; border: 0; background: transparent; overflow: auto;
+  container-type: inline-size;
+}
+.ac-wide-dialog::backdrop { background: rgba(10, 12, 16, .72); }
+.ac-wide-dialog > .ac-run__frame { box-shadow: var(--ac-shadow-2, 0 20px 50px rgba(0, 0, 0, .45)); }
+html.ac-noscroll { overflow: hidden; }

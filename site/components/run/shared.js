@@ -4,6 +4,16 @@ import { escapeHtml } from '../lib/dom.js';
 import { ansiToHtml } from '../lib/ansi.js';
 import { inlineMd } from '../lib/inline-md.js';
 import { icons } from '../lib/icons.js';
+import { parseFocus, markHtml } from '../lib/focus.js';
+
+export { parseFocus };
+
+/** 輸出的 HTML（ANSI 上色＋重點標記）。focus 是 parseFocus() 的 items。回傳 {html, firstLine} */
+export function outputHtml(output, focus = null) {
+  const html = ansiToHtml(String(output ?? '').replace(/\n$/, ''));
+  if (!focus?.length) return { html, firstLine: -1 };
+  return markHtml(html, focus);
+}
 
 /** "1,3-4" → 0 起算的索引陣列（依出現順序、不重複、超出範圍的略過）；空字串＝全部 */
 export function parseStepSpec(spec, count) {
@@ -132,15 +142,20 @@ export function statusHtml(step) {
 /** 這一步算失敗（結束碼非 0 或逾時） */
 export const stepFailed = (step) => step.exit_code !== 0 || step.timed_out === true;
 
-/** 一步的 HTML（指令列、輸出、狀態）。interactive=true 時由 element.js 補上複製與摺疊行為。 */
-export function stepHtml(step, { maxLines = 20, interactive = false, n = null } = {}) {
+/**
+ * 一步的 HTML（指令列、輸出、狀態）。interactive=true 時由 element.js 補上複製與摺疊行為。
+ * focus：parseFocus() 的 items，符合的輸出文字加上 <mark class="ac-focus">；第一個重點落在摺疊範圍外時摺疊行數自動放寬。
+ */
+export function stepHtml(step, { maxLines = 20, interactive = false, n = null, focus = null } = {}) {
   const lines = lineCount(step.output);
-  const clamp = interactive && maxLines > 0 && lines > maxLines + 2;
+  const out = String(step.output ?? '');
+  const { html: codeHtml, firstLine } = out ? outputHtml(out, focus) : { html: '', firstLine: -1 };
+  const keep = firstLine >= 0 ? Math.max(maxLines, firstLine + 4) : maxLines;
+  const clamp = interactive && maxLines > 0 && lines > keep + 2;
   const note = step.note ? `<div class="ac-run__note">${inlineMd(step.note)}</div>` : '';
   const cwd = step.cwd ? `<span class="ac-run__cwd">${escapeHtml(step.cwd)}</span>` : '';
-  const out = String(step.output ?? '');
   const outHtml = out
-    ? `<pre class="ac-run__out${clamp ? ' is-clamped' : ''}"${clamp ? ` style="--ac-run-lines:${maxLines}"` : ''} tabindex="0"><code>${ansiToHtml(out.replace(/\n$/, ''))}</code></pre>`
+    ? `<pre class="ac-run__out${clamp ? ' is-clamped' : ''}${firstLine >= 0 ? ' has-focus' : ''}"${clamp ? ` style="--ac-run-lines:${keep}"` : ''} tabindex="0"><code>${codeHtml}</code></pre>`
     : '<div class="ac-run__empty">（沒有輸出）</div>';
   const more = clamp
     ? `<button type="button" class="ac-run__expand" aria-expanded="false" data-lines="${lines}">${icons.chevronDown}<span>展開全部 ${lines} 行</span></button>`
@@ -153,18 +168,19 @@ export function stepHtml(step, { maxLines = 20, interactive = false, n = null } 
 
 /**
  * 整份實跑紀錄的靜態 HTML（fallback 用；沒有 JS 也完整可讀）。
- * opts: {title, step, maxLines}
+ * opts: {title, step, maxLines, focus}（focus：focus 屬性的原始字串）
  */
-export function transcriptHtml(run, { title, step, maxLines = 20 } = {}) {
+export function transcriptHtml(run, { title, step, maxLines = 20, focus = null } = {}) {
   if (!run || !Array.isArray(run.steps)) return '<p>（找不到實跑紀錄）</p>';
   const t = title || run.title || '實跑紀錄';
   const sum = envSummary(run);
   const steps = selectSteps(run, step);
+  const items = parseFocus(focus).items;
   return `<div class="ac-run__frame ac-run--static">`
     + `<div class="ac-run__head"><span class="ac-run__stamp">實跑</span><span class="ac-run__title">${escapeHtml(t)}</span>`
     + (sum.length ? `<span class="ac-run__envbtn is-static">${escapeHtml(sum.join(' · '))}</span>` : '')
     + `</div>`
-    + `<ol class="ac-run__steps">${steps.map(({ step: s, n }) => stepHtml(s, { maxLines, n })).join('')}</ol>`
+    + `<ol class="ac-run__steps">${steps.map(({ step: s, n }) => stepHtml(s, { maxLines, n, focus: items })).join('')}</ol>`
     + `<details class="ac-run__envmore"><summary>完整實跑環境</summary><dl class="ac-run__env">${envDlHtml(run)}</dl></details>`
     + `</div>`;
 }

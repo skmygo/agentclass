@@ -160,6 +160,38 @@ ac-run { margin: 1.75rem 0; container-type: inline-size; }
 .ac-run__frame .ac-run__trunc { color: var(--ac-ansi-3); }
 .ac-run__frame .ac-run__trunc::before { content: "⋯"; }
 
+/* ---- 寬輸出：溢出提示、換行、重點、全螢幕（site/components/lib/wide.js） ---- */
+.ac-run__frame .ac-ox { --ac-ox-bg: var(--ac-term-bg); --ac-ox-fg: var(--ac-term-prompt); margin-top: .4rem; }
+.ac-run__frame .ac-ox > .ac-run__out { margin-top: 0; }
+.ac-term .ac-ox { margin-top: .2rem; }
+.ac-term .ac-ox > .ac-term__out { margin-top: 0; }
+.ac-run__frame.is-wrap :where(.ac-run__out, .ac-term__out) { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ac-run__frame mark.ac-focus {
+  background: color-mix(in srgb, var(--ac-ansi-3) 26%, transparent);
+  color: var(--ac-ansi-15);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ac-ansi-3) 80%, transparent);
+  border-radius: 2px; font-weight: 600;
+}
+/* 工具按鈕排在標題後、環境徽章前：標頭放不下時，換到下一列的是環境徽章 */
+.ac-run__frame .ac-run__tools { display: flex; align-items: center; gap: .15rem; flex: none; order: 2; margin-left: auto; }
+.ac-run__frame .ac-run__head > .ac-run__envbtn { order: 3; }
+.ac-run__frame .ac-run__tools:not(:has(> :not([hidden]))) { display: none; }
+.ac-run__frame .ac-run__tool {
+  -webkit-appearance: none; appearance: none;
+  display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; padding: 0;
+  border: 1px solid transparent; border-radius: var(--ac-radius-sm);
+  background: transparent; color: var(--ac-term-muted); cursor: pointer;
+}
+.ac-run__frame .ac-run__tool[hidden] { display: none; }
+.ac-run__frame .ac-run__tool:hover { background: color-mix(in srgb, var(--ac-term-fg) 10%, transparent); color: var(--ac-term-fg); }
+.ac-run__frame .ac-run__tool:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac-term-prompt) 45%, transparent); }
+.ac-run__frame .ac-run__tool[aria-pressed="true"] { color: var(--ac-term-prompt); background: color-mix(in srgb, var(--ac-term-prompt) 16%, transparent); }
+/* 全螢幕只在寬螢幕有意義 */
+@media (max-width: 47.99rem) { .ac-run__frame:not(.is-full) .ac-run__fullbtn { display: none; } }
+.ac-run__frame.is-full { margin: 0; }
+.ac-run__frame.is-full .ac-term__screen { height: calc(100dvh - 15rem); min-height: 12rem; }
+.ac-run__holder { border-radius: var(--ac-radius); background: var(--ac-surface); }
+
 /* ---- 靜態版（fallback）：沒有摺疊，長輸出在框內捲動；環境資訊用 <details> ---- */
 .ac-run--static .ac-run__out { max-height: 32em; overflow: auto; }
 .ac-run__frame .ac-run__envmore { border-top: 1px solid color-mix(in srgb, var(--ac-term-fg) 9%, transparent); }

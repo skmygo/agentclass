@@ -5,7 +5,7 @@ const SPEEDS = ['0.5', '1', '2', '4'];
 
 export default {
   name: 'ac-terminal',
-  attrs: ['src', 'speed', 'autoplay', 'step', 'title', 'rows'],
+  attrs: ['src', 'speed', 'autoplay', 'step', 'title', 'rows', 'focus'],
   content: 'json',
   dataSrc: true,
   validate({ attrs, data }) {
@@ -20,6 +20,6 @@ export default {
   },
   fallback({ attrs, data }) {
     if (!data) return '';
-    return transcriptHtml(data, { title: attrs.title, step: attrs.step });
+    return transcriptHtml(data, { title: attrs.title, step: attrs.step, focus: attrs.focus });
   },
 };
