@@ -192,7 +192,7 @@ def main():
 | `<ac-timeline>` | JSON | `src` `title` `layout` |
 | `<ac-glossary>` | Markdown | `title` |
 | `<ac-term>` | 行內 | `def` `ref` |
-| `<ac-widget>` | Markdown | `src` `height` `title` |
+| `<ac-widget>` | Markdown | `src` `height` `title` `pad` |
 
 ### `<ac-callout>` 提示框
 
