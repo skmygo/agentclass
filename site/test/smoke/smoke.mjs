@@ -24,7 +24,9 @@ console.log('建置（預覽模式）…');
 const result = await build({ root: ROOT, out: OUT, preview: !flag('--prod'), base: '/' });
 if (!result.ok) {
   for (const e of result.errors) console.log(`  建置錯誤 ${e.file}:${e.line ?? ''} ${e.message}`);
-  process.exit(1);
+  // --allow-build-errors：內容有錯（例如別門課的佔位單元）時仍檢查指定的頁面
+  if (!flag('--allow-build-errors')) process.exit(1);
+  console.log('  （--allow-build-errors：繼續檢查頁面）');
 }
 await rm(SHOTS, { recursive: true, force: true });
 await mkdir(SHOTS, { recursive: true });
@@ -42,8 +44,10 @@ for (const c of result.courses) {
 }
 for (const f of (await import('node:fs')).readdirSync(path.join(OUT, 'category'))) cats.add(`/category/${f}/`);
 pages.push(...cats);
-const only = opt('--only');
-const list = only ? pages.filter((p) => p.includes(only)) : pages;
+// --only 可以給多次；值是網址的一部分（結尾加 $ 表示整個網址完全相同，例如 --only '/$' 只跑首頁）
+const onlys = args.flatMap((a, i) => (a === '--only' && args[i + 1] != null ? [args[i + 1]] : []));
+const matchOnly = (p) => onlys.some((o) => (o.endsWith('$') ? p === o.slice(0, -1) : p.includes(o)));
+const list = onlys.length ? pages.filter(matchOnly) : pages;
 
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 

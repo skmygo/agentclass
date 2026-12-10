@@ -18,6 +18,7 @@ npm run build -- --preview --out /tmp/preview   # 預覽建置（含 draft 課�
 npm run serve -- dist --port 3241               # 本機預覽（只綁 127.0.0.1）
 npm test                                        # 單元測試
 npm run smoke                                   # Playwright 冒煙測試（截圖到 shots/）
+npm run smoke -- --only '/$' --only /c/showcase/  # 只跑部分頁面（--only 可重複；結尾 $ 表示完全相同）
 ```
 
 需求：Node.js 20 以上。冒煙測試用系統的 Google Chrome（`channel: 'chrome'`）。
@@ -60,6 +61,25 @@ npm run check -- [--json] [--course <id>] [--unit <course>/<unit>]
 - 禁用字：repo 是公開的，check 內建 token 形狀（含閘道 virtual key）與 Tailscale／CGNAT IP 規則；主機名、內網網段等環境專屬的禁用字
   由呼叫端用環境變數 `AC_FORBIDDEN_WORDS`（逗號分隔）或 repo 根的 `.forbidden-words`（不進版控，每行一個）提供，
   `/…/` 寫法是正規式（例如 `/\b10\.0\.\d+\.\d+\b/`）。執行者的家目錄路徑一律禁止。
+
+## 體積
+
+2026-12-11 正式建置（`npm run build -- --out dist`）量到的大小（gzip -9；Cloudflare Pages 實際用 brotli，會再小一些）：
+
+| 檔案 | 原始 | gzip | 說明 |
+|---|---:|---:|---|
+| 首頁 `index.html` | 22 KB | 5 KB | |
+| 單元頁 `c/git-branching/rebase/` | 95 KB | 17 KB | 含建置期的程式碼上色與元件靜態內容（沒有 JS 也可讀） |
+| 單元頁 `c/linux-net-debug/ports-tcp/` | 64 KB | 12 KB | 其中約一半是實跑紀錄的靜態版本 |
+| `_ac/ac.js`（全部元件＋站台行為） | 163 KB | 58 KB | 每頁都載入（`defer`），一年快取 |
+| `_ac/ac.css` | 138 KB | 24 KB | 每頁都載入，一年快取 |
+| widget `gitsim.js` | 48 KB | 15 KB | 只有用到的單元載入 |
+| widget `handshake.js` | 42 KB | 14 KB | 同上 |
+| `_ac/search.json` | 540 KB | 208 KB | 只有搜尋頁載入，快取 5 分鐘 |
+
+第一次開一個典型單元頁約 100 KB（gzip），之後換頁只剩 HTML 與該頁的 widget／實跑紀錄。
+可以再省的地方（還沒做）：`ac.js` 依頁面用到的元件拆分載入（需要改成 ES module 與 code splitting）；
+`search.json` 的內文欄位（每單元最多 6000 字）可改成分段載入。實跑紀錄 JSON 只在元件讀 `src` 時下載一次，沒有重複內嵌。
 
 ## 加一門課
 

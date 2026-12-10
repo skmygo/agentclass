@@ -19,6 +19,7 @@ npm test                                      # 單元測試（node:test）
 npm run check -- [--json] [--course <id>] [--unit <c>/<u>]
 npm run build -- --out dist [--base /x/] [--preview] [--json]
 npm run smoke                                 # 預覽建置＋本機伺服器（127.0.0.1:3241–3249）＋Playwright 逐頁檢查＋截圖 shots/
+npm run smoke -- --only '/$' --only /c/showcase/   # 只跑部分頁面（--only 可重複）；--allow-build-errors 內容有錯仍繼續
 npm run demo -- <component>                   # 元件展示頁 .tmp/demo/<name>/（npm run serve -- .tmp/demo --port 3242）
 npm run docs                                  # 重新組合 docs/AUTHORING.md（改了 docs/authoring/ 或元件的 AUTHORING.md 之後）
 node site/dev/record-run.mjs --image ubuntu:24.04 --out <runs/x.json> -- "<指令>"…   # 在拋棄式容器錄實跑紀錄
@@ -33,6 +34,9 @@ node site/dev/record-run.mjs --image ubuntu:24.04 --out <runs/x.json> -- "<指�
 - 元件自動發現：`site/components/<name>/{element.js, meta.mjs, style.css}`；打包成一支 `_ac/ac.js` ＋ `_ac/ac.css`。
 - 網址：`/`、`/category/<id>/`、`/c/<course>/`、`/c/<course>/<unit>/`、`/search/`、`404.html`。站內連結一律經 `ctx.url()` 加 base。
 - 學習進度與元件狀態存在 localStorage（前綴 `ac:`）。
+- 單元 widget 的 `ctx`（`site/components/widget/element.js`）與 `ctx.lib`（`site/components/lib/index.js`＋`widget-kit.js`）
+  是給工作室 AI 用的介面：**只增不改**（現有課程的 widget 依賴 `h()`、`ctx.reducedMotion` 是布林、`ctx.runs` 讀不到會丟錯等行為）。
+  課程層級共用模組放 `content/courses/<c>/_shared/`，建置發布到 `/c/<c>/_shared/`。
 
 ## 約束
 

@@ -7,7 +7,8 @@
 
 ```
 site/components/
-  lib/                 共用函式庫（base.js、dom.js、ansi.js、inline-md.js、storage.js、theme.js、clipboard.js、keys.js、icons.js）
+  lib/                 共用函式庫（base.js、dom.js、ansi.js、inline-md.js、storage.js、theme.js、clipboard.js、keys.js、icons.js、
+                       widget-kit.js＝給單元 widget 的選用工具：svg、term、choiceGroup、note、runStep…，經 ctx.lib 提供）
   <name>/              一個元件（或一組父子元件）一個資料夾，資料夾名＝標籤去掉 ac- 前綴
     element.js         瀏覽器端：自訂元素，import './style.css'；由 bundle 自動收進 ac.js
     style.css          這個元件的樣式（只用 tokens.css 的 --ac-* 變數取色，class 一律 .ac-<name>__… 開頭）
