@@ -4,7 +4,8 @@
 // 「那個埠沒有程式在聽」的真機輸出取自 runs/wrong-port.json 第 2 步；主機埠衝突在錄製環境無法重現，只用文字標為示意。
 
 const CSS = `
-.pm { display: grid; gap: .8rem; font-size: .92rem; }
+.pm { display: grid; gap: .8rem; font-size: .92rem; padding: .85rem; }
+@container (max-width: 420px) { .pm { padding: .6rem; } }
 .pm-modes { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
 .pm-modes > span { font-size: .82rem; color: var(--ac-fg-muted); margin-right: .2rem; }
 .pm-modes .ac-btn { min-height: 36px; font-size: .82rem; }
@@ -18,7 +19,7 @@ const CSS = `
 .pm-task details > summary { cursor: pointer; min-height: 36px; display: inline-flex; align-items: center; color: var(--ac-accent); font-size: .86rem; }
 .pm-task details > summary:focus-visible { outline: none; box-shadow: var(--ac-focus-ring); border-radius: 4px; }
 .pm-ctrs { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); }
-.pm-ctr { border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm); padding: .5rem .6rem; display: grid; gap: .4rem; align-content: start; background: var(--ac-surface); min-width: 0; }
+.pm-ctr { border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm); padding: .5rem; display: grid; gap: .4rem; align-content: start; background: var(--ac-surface); min-width: 0; }
 .pm-ctr.is-fail { border-color: var(--ac-danger); background: var(--ac-danger-soft); }
 .pm-ctr.is-hit { outline: 2px solid var(--ac-accent); outline-offset: 1px; }
 .pm-ctr h4 { margin: 0; font-size: .9rem; display: flex; gap: .4rem; flex-wrap: wrap; align-items: baseline; }
@@ -28,7 +29,8 @@ const CSS = `
 .pm-listen.is-bad { color: var(--ac-danger); }
 .pm-chk { display: inline-flex; gap: .4rem; align-items: center; min-height: 36px; cursor: pointer; font-family: var(--ac-font-mono); font-size: .84rem; }
 .pm-chk input { width: 1.1rem; height: 1.1rem; accent-color: var(--ac-accent); }
-.pm-map { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: .3rem; align-items: center; }
+.pm-map { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: .25rem; align-items: center; }
+.pm .pm-map select { padding: 0 .2rem; }
 .pm-map .sep { font-family: var(--ac-font-mono); color: var(--ac-fg-muted); }
 .pm select { min-height: 36px; padding: 0 .3rem; font: inherit; font-size: .82rem; background: var(--ac-bg-elev); color: var(--ac-fg); border: 1px solid var(--ac-border-strong); border-radius: 6px; min-width: 0; width: 100%; }
 .pm select:focus-visible { outline: none; box-shadow: var(--ac-focus-ring); }

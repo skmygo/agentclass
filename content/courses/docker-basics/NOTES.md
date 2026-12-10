@@ -53,6 +53,7 @@
 - `volumes/widgets/mounts.js`：「資料去哪了」。同一支程式兩種用法（`data-variant`）：`basic` 三種掛法（不掛／`-v html:`／`-v ./site:`），刪容器前先猜檔案還在不在；`full` 七種寫法（./site、./empty、html、少寫 ./、./nope、--mount ./nope、:ro），docker run 前先猜首頁是什麼。主機／volume／容器三個區塊顯示檔案落在哪裡，對得上實跑就顯示紀錄輸出。
 - `networks/widgets/netlab.js`：容器網路實驗台。勾選四個容器（db、db2、app、stranger）接在哪些網路（bridge、app-net、other-net）、db2 聽哪個位址，選來源／目標／方式（名字、IP、localhost）先猜結果再揭曉；每次改動顯示對應的 `docker network connect/disconnect` 指令；三個挑戰任務。實跑過的 IP 用實際值（db：bridge 172.17.0.4、app-net 172.23.0.2；app：172.23.0.3），其他標「示意」。
 - 另外用到的共用元件：每單元開場都是 `ac-terminal`；`ac-reveal` 先猜再看（每單元 3～6 個）；第 3 單元 `ac-tabs`（四個工具）、`ac-compare`（stop vs kill）；第 4 單元 `ac-filetree`、`ac-steps`（Dockerfile 行 ↔ BuildKit 輸出 ↔ history）、`ac-chart`（實測建置耗時）、`ac-compare`；第 6 單元 `ac-diagram`（app-net 拓撲，5 步）、`ac-flow`（名稱解析時序）。
+- widget 內距：`.ac-widget__root` 只有外框、沒有內距，widget 根節點要自己留白。這門課的寫法是根節點 `padding: .85rem`，容器窄於 420px 時 `.6rem`（`mounts.js`、`portmap.js`、`rungen.js`；2026-12-11 補上後兩個）。`portmap.js` 為了在 1280 寬三欄並排時不切掉「主機 8080」「容器 8000」選單的字，容器卡片的左右內距與 `-p` 那一列的選單內距也縮小了一些。`layers.js`、`lifecycle.js`、`whystop.js`、`cache.js`、`netlab.js` 還是貼齊外框。
 - 有狀態元件 id：`<unit>-quiz`、`<unit>-practice`；第 4 單元另有 `dockerfile-cache-predict`（先猜的小測驗，第一題必須是單選題：冒煙測試會點頁面上第一個 ac-quiz 的單選題）。
 
 ## 已知限制

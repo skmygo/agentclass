@@ -4,7 +4,8 @@
 // 四個練習題：讀者組出符合需求的指令，條件逐項即時打勾（完成紀錄存在 ctx.state）。
 
 const CSS = `
-.rg { display: grid; gap: .8rem; font-size: .92rem; }
+.rg { display: grid; gap: .8rem; font-size: .92rem; padding: .85rem; }
+@container (max-width: 420px) { .rg { padding: .6rem; } }
 .rg-modes, .rg-presets { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
 .rg-modes > span, .rg-presets > label { font-size: .82rem; color: var(--ac-fg-muted); margin-right: .2rem; }
 .rg .ac-btn { min-height: 36px; }
