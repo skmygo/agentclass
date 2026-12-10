@@ -1,7 +1,27 @@
 {
   "name": "agentclass",
   "private": true,
-  "description": "AI 互動教室 — 冒煙測試用 devDependencies（playwright headless 驗證 WASM 課程）",
+  "type": "module",
+  "description": "AI 互動教室：通用資訊技術課程的靜態網站產生器與互動元件庫",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node site/cli/build.mjs",
+    "check": "node site/cli/check.mjs",
+    "test": "node --test --test-concurrency=4 \"site/test/*.test.mjs\"",
+    "smoke": "node site/test/smoke/smoke.mjs",
+    "serve": "node site/cli/serve.mjs",
+    "docs": "node site/dev/compose-authoring.mjs",
+    "demo": "node site/dev/demo.mjs"
+  },
+  "dependencies": {
+    "@shikijs/transformers": "^3.0.0",
+    "esbuild": "^0.25.0",
+    "js-yaml": "^4.1.0",
+    "markdown-it": "^14.1.0",
+    "shiki": "^3.0.0"
+  },
   "devDependencies": {
     "playwright": "1.61.1"
   }

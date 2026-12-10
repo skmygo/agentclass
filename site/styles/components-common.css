@@ -1,0 +1,188 @@
+/*
+ * 元件共用的基本元素。各元件自己的樣式放在 site/components/<name>/style.css，
+ * 只能用 tokens.css 的變數取色，class 一律以 .ac- 開頭避免和內容衝突。
+ */
+
+/* ---- 元件外框 ---- */
+.ac-panel {
+  display: block;
+  margin: 1.75rem 0;
+  border: 1px solid var(--ac-border);
+  border-radius: var(--ac-radius);
+  background: var(--ac-bg-elev);
+  box-shadow: var(--ac-shadow-1);
+  overflow: hidden;
+  min-width: 0;
+}
+.ac-panel__head {
+  display: flex; align-items: center; gap: .5rem; flex-wrap: wrap;
+  padding: .55rem .85rem;
+  border-bottom: 1px solid var(--ac-border);
+  background: var(--ac-surface);
+  font-size: .875rem; color: var(--ac-fg-muted);
+}
+.ac-panel__title { font-weight: 600; color: var(--ac-fg); margin-right: auto; }
+.ac-panel__body { padding: 1rem 1.1rem; }
+
+/* 所有 ac-* 預設是區塊、不撐破容器 */
+:where(ac-run, ac-terminal, ac-code, ac-playground, ac-quiz, ac-steps, ac-tabs, ac-callout, ac-reveal,
+  ac-compare, ac-filetree, ac-diagram, ac-flow, ac-timeline, ac-chart, ac-checklist, ac-widget) {
+  display: block; min-width: 0; max-width: 100%;
+}
+
+/* ---- 按鈕 ---- */
+.ac-btn {
+  -webkit-appearance: none; appearance: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: .4em;
+  min-height: 2.25rem; padding: .35rem .8rem;
+  border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm);
+  background: var(--ac-bg-elev); color: var(--ac-fg);
+  font: inherit; font-size: .875rem; line-height: 1.2; font-weight: 500;
+  cursor: pointer; user-select: none; white-space: nowrap;
+  transition: background-color .15s var(--ac-ease), border-color .15s var(--ac-ease), color .15s var(--ac-ease);
+}
+.ac-btn:hover { background: var(--ac-surface); border-color: var(--ac-fg-subtle); }
+.ac-btn:active { background: var(--ac-surface-2); }
+.ac-btn:focus-visible { outline: none; box-shadow: var(--ac-focus-ring); }
+.ac-btn[disabled], .ac-btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+.ac-btn--primary { background: var(--ac-accent); border-color: var(--ac-accent); color: var(--ac-accent-fg); }
+.ac-btn--primary:hover { background: var(--ac-accent-hover); border-color: var(--ac-accent-hover); color: var(--ac-accent-fg); }
+.ac-btn--ghost { background: transparent; border-color: transparent; color: var(--ac-fg-muted); }
+.ac-btn--ghost:hover { background: var(--ac-surface); color: var(--ac-fg); border-color: transparent; }
+.ac-btn--icon { padding: 0; width: 2.25rem; min-width: 2.25rem; }
+.ac-btn--sm { min-height: 1.9rem; padding: .2rem .6rem; font-size: .8125rem; }
+.ac-btn--sm.ac-btn--icon { width: 1.9rem; min-width: 1.9rem; }
+.ac-btn.is-done { color: var(--ac-ok); }
+.ac-icon { display: block; flex: none; }
+
+/* 分段切換（速度、模式） */
+.ac-seg { display: inline-flex; border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm); overflow: hidden; }
+.ac-seg > button { border: 0; border-radius: 0; background: transparent; color: var(--ac-fg-muted); font: inherit; font-size: .8125rem; padding: .3rem .6rem; cursor: pointer; min-height: 1.9rem; }
+.ac-seg > button + button { border-left: 1px solid var(--ac-border); }
+.ac-seg > button[aria-pressed="true"], .ac-seg > button[aria-selected="true"] { background: var(--ac-accent-soft); color: var(--ac-accent); font-weight: 600; }
+.ac-seg > button:focus-visible { outline: none; box-shadow: inset var(--ac-focus-ring); }
+
+/* ---- 小標籤 ---- */
+.ac-badge {
+  display: inline-flex; align-items: center; gap: .3em;
+  padding: .1em .55em; border-radius: 999px;
+  border: 1px solid var(--ac-border); background: var(--ac-surface);
+  font-size: .75rem; line-height: 1.6; color: var(--ac-fg-muted); white-space: nowrap;
+}
+.ac-badge--ok { color: var(--ac-ok); background: var(--ac-ok-soft); border-color: transparent; }
+.ac-badge--danger { color: var(--ac-danger); background: var(--ac-danger-soft); border-color: transparent; }
+.ac-badge--warn { color: var(--ac-warn); background: var(--ac-warn-soft); border-color: transparent; }
+.ac-badge--accent { color: var(--ac-accent); background: var(--ac-accent-soft); border-color: transparent; }
+
+kbd, .ac-kbd {
+  font-family: var(--ac-font-mono); font-size: .8em;
+  padding: .1em .4em; border-radius: 4px;
+  border: 1px solid var(--ac-border-strong); border-bottom-width: 2px;
+  background: var(--ac-bg-elev); color: var(--ac-fg);
+}
+
+/* ---- 錯誤框（元件載入失敗） ---- */
+.ac-error {
+  display: flex; flex-direction: column; gap: .25rem;
+  margin: .75rem 0; padding: .75rem 1rem;
+  border: 1px dashed var(--ac-danger); border-radius: var(--ac-radius-sm);
+  background: var(--ac-danger-soft); color: var(--ac-danger);
+  font-size: .875rem;
+}
+.ac-error__msg { color: var(--ac-fg-muted); font-family: var(--ac-font-mono); font-size: .8125rem; overflow-wrap: anywhere; }
+
+/* ---- 建置期產生的靜態後備內容 ---- */
+.ac-fallback { display: block; }
+.ac-fallback[hidden] { display: none !important; }
+.ac-fallback > :first-child { margin-top: 0; }
+.ac-fallback > :last-child { margin-bottom: 0; }
+
+/* ---- ANSI 色碼 ---- */
+.ansi-fg-0 { color: var(--ac-ansi-0); } .ansi-fg-1 { color: var(--ac-ansi-1); } .ansi-fg-2 { color: var(--ac-ansi-2); }
+.ansi-fg-3 { color: var(--ac-ansi-3); } .ansi-fg-4 { color: var(--ac-ansi-4); } .ansi-fg-5 { color: var(--ac-ansi-5); }
+.ansi-fg-6 { color: var(--ac-ansi-6); } .ansi-fg-7 { color: var(--ac-ansi-7); } .ansi-fg-8 { color: var(--ac-ansi-8); }
+.ansi-fg-9 { color: var(--ac-ansi-9); } .ansi-fg-10 { color: var(--ac-ansi-10); } .ansi-fg-11 { color: var(--ac-ansi-11); }
+.ansi-fg-12 { color: var(--ac-ansi-12); } .ansi-fg-13 { color: var(--ac-ansi-13); } .ansi-fg-14 { color: var(--ac-ansi-14); }
+.ansi-fg-15 { color: var(--ac-ansi-15); }
+.ansi-bg-0 { background: var(--ac-ansi-0); } .ansi-bg-1 { background: var(--ac-ansi-1); } .ansi-bg-2 { background: var(--ac-ansi-2); }
+.ansi-bg-3 { background: var(--ac-ansi-3); } .ansi-bg-4 { background: var(--ac-ansi-4); } .ansi-bg-5 { background: var(--ac-ansi-5); }
+.ansi-bg-6 { background: var(--ac-ansi-6); } .ansi-bg-7 { background: var(--ac-ansi-7); } .ansi-bg-8 { background: var(--ac-ansi-8); }
+.ansi-bg-9 { background: var(--ac-ansi-9); } .ansi-bg-10 { background: var(--ac-ansi-10); } .ansi-bg-11 { background: var(--ac-ansi-11); }
+.ansi-bg-12 { background: var(--ac-ansi-12); } .ansi-bg-13 { background: var(--ac-ansi-13); } .ansi-bg-14 { background: var(--ac-ansi-14); }
+.ansi-bg-15 { background: var(--ac-ansi-15); }
+.ansi-bg-1, .ansi-bg-2, .ansi-bg-3, .ansi-bg-6, .ansi-bg-7, .ansi-bg-9, .ansi-bg-10, .ansi-bg-11, .ansi-bg-14, .ansi-bg-15 { color: var(--ac-term-bg); }
+.ansi-inv-fg { color: var(--ac-term-bg); } .ansi-inv-bg { background: var(--ac-term-fg); }
+.ansi-bold { font-weight: 700; } .ansi-dim { opacity: .7; } .ansi-italic { font-style: italic; } .ansi-underline { text-decoration: underline; }
+
+/* ---- 程式碼區塊（建置期 shiki 上色，見 site/lib/markdown.mjs） ---- */
+.ac-codeblock {
+  position: relative; margin: 1.5rem 0; min-width: 0;
+  border: 1px solid var(--ac-border); border-radius: var(--ac-radius);
+  background: var(--ac-code-bg); overflow: hidden;
+}
+.ac-codeblock__title {
+  display: flex; align-items: center; gap: .5rem;
+  padding: .45rem .9rem; padding-right: 3rem;
+  border-bottom: 1px solid var(--ac-border);
+  background: var(--ac-surface);
+  font-family: var(--ac-font-mono); font-size: .8125rem; color: var(--ac-fg-muted);
+}
+.ac-codeblock pre {
+  margin: 0; padding: .9rem 0; overflow-x: auto;
+  background: transparent !important;
+  font-family: var(--ac-font-mono); font-size: .875rem; line-height: 1.65;
+  tab-size: 2; -moz-tab-size: 2;
+}
+.ac-codeblock pre:focus-visible { outline: none; box-shadow: inset var(--ac-focus-ring); }
+.ac-codeblock code { display: block; min-width: max-content; font: inherit; background: none; padding: 0; }
+.ac-codeblock .line { display: inline-block; min-width: 100%; padding: 0 1rem; box-sizing: border-box; }
+.ac-codeblock .line:empty::after { content: " "; }
+/* 空行：::after 被行號占用時仍要有一行高 */
+.ac-codeblock .line:empty { min-height: 1.65em; vertical-align: top; }
+.shiki span { color: var(--shiki-light); }
+:root[data-theme="dark"] .shiki span { color: var(--shiki-dark); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .shiki span { color: var(--shiki-dark); } }
+.ac-codeblock .ac-anno__text, .ac-codeblock .ac-anno { color: inherit; }
+.ac-codeblock .line.highlighted { background: var(--ac-code-line-hl); box-shadow: inset 3px 0 0 var(--ac-accent); }
+.ac-codeblock .line.diff.add { background: var(--ac-code-add); }
+.ac-codeblock .line.diff.remove { background: var(--ac-code-remove); opacity: .85; }
+.ac-codeblock .line.diff.add::before { content: "+"; position: absolute; margin-left: -.8rem; color: var(--ac-ok); }
+.ac-codeblock .line.diff.remove::before { content: "−"; position: absolute; margin-left: -.8rem; color: var(--ac-danger); }
+.ac-codeblock .has-focused .line:not(.focused) { opacity: .45; filter: blur(.3px); transition: opacity .2s, filter .2s; }
+.ac-codeblock .has-focused:hover .line:not(.focused) { opacity: 1; filter: none; }
+.ac-codeblock .highlighted-word { background: var(--ac-accent-soft); border-radius: 3px; padding: 0 2px; }
+/* 行號 */
+.ac-codeblock[data-ln] code { counter-reset: ac-ln var(--ac-ln-start, 0); }
+.ac-codeblock[data-ln] .line { padding-left: 3.6rem; position: relative; }
+.ac-codeblock[data-ln] .line::after {
+  counter-increment: ac-ln; content: counter(ac-ln);
+  position: absolute; left: 0; width: 2.6rem; text-align: right;
+  color: var(--ac-fg-subtle); opacity: .8; font-size: .9em;
+}
+/* 行內註解標記：沒有 JS 時直接把說明顯示在行尾 */
+.ac-anno {
+  display: inline-flex; align-items: center; gap: .4rem; margin-left: 1rem;
+  font-family: var(--ac-font-sans); font-size: .78rem; vertical-align: 1px;
+}
+.ac-anno::before {
+  content: attr(data-n);
+  display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%;
+  background: var(--ac-mark); color: #fff; font-weight: 700; font-size: .7rem;
+}
+.ac-anno__text { color: var(--ac-fg-muted) !important; font-style: italic; }
+/* 程式碼區塊右上角的複製按鈕（client/codeblock.js 加上） */
+.ac-codeblock > .ac-copy {
+  position: absolute; top: .3rem; right: .35rem; z-index: 1;
+  background: var(--ac-code-bg); border-color: var(--ac-border);
+  opacity: 0; transition: opacity .15s;
+}
+.ac-codeblock:hover > .ac-copy, .ac-codeblock > .ac-copy:focus-visible, .ac-codeblock > .ac-copy.is-done { opacity: 1; }
+@media (hover: none) { .ac-codeblock > .ac-copy { opacity: 1; } }
+.ac-codeblock[data-title] > .ac-copy { top: .2rem; background: transparent; border-color: transparent; }
+
+/* 尚未升級的 ac-* 元素：保持可讀 */
+:where([class^="ac-"], [class*=" ac-"]) { box-sizing: border-box; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ac-panel *, .ac-codeblock * { transition: none !important; animation: none !important; }
+}

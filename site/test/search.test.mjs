@@ -1,0 +1,45 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { prepare, search, bigrams, highlight, makeSnippet } from '../client/search-core.js';
+
+const index = {
+  v: 1,
+  docs: [
+    { k: 'c', u: 'c/docker/', t: 'Docker 入門', s: '從映像到容器', g: ['docker', '容器'], p: 'Docker 與 Kubernetes', h: [], x: '' },
+    { k: 'u', u: 'c/docker/net/', t: '容器的網路', s: 'bridge 與 host 網路模式', g: [], p: 'Docker 入門', h: [['port-mapping', '連接埠對應']], x: '容器之間透過 bridge 網路互相連線，對外則要做連接埠對應。' },
+    { k: 'u', u: 'c/net/subnet/', t: '子網路切割', s: 'CIDR 與遮罩', g: [], p: '網路基礎', h: [['cidr', 'CIDR 表示法']], x: '192.168.1.0/24 代表前 24 位元是網路位址。' },
+  ],
+};
+const idx = prepare(index);
+
+test('中文子字串：只打部分詞也找得到', () => {
+  const r = search(idx, '網路');
+  assert.deepEqual(r.map((x) => x.doc.u).sort(), ['c/docker/net/', 'c/net/subnet/']);
+  // 標題符合的排前面
+  assert.equal(search(idx, '子網')[0].doc.u, 'c/net/subnet/');
+});
+
+test('多個詞要全部符合（AND），大小寫不分', () => {
+  assert.deepEqual(search(idx, 'BRIDGE 容器').map((x) => x.doc.u), ['c/docker/net/']);
+  assert.equal(search(idx, 'bridge 子網路').length, 0);
+});
+
+test('bigram：詞中間多了字也能部分符合', () => {
+  // 「容器網路」不是任何欄位的子字串，但「容器」「器網」「網路」大多出現
+  const r = search(idx, '容器網路');
+  assert.ok(r.length >= 1);
+  assert.equal(r[0].doc.u, 'c/docker/net/');
+});
+
+test('命中小標時回傳錨點，摘錄包含關鍵字並可標記', () => {
+  const r = search(idx, '連接埠');
+  assert.equal(r[0].heading.id, 'port-mapping');
+  assert.match(r[0].snippet, /連接埠/);
+  assert.equal(highlight('a &lt;b&gt; 連接埠', ['連接埠']), 'a &lt;b&gt; <mark>連接埠</mark>');
+  assert.match(makeSnippet('x'.repeat(100) + '關鍵' + 'y'.repeat(100), ['關鍵']), /^….*關鍵.*…$/);
+  assert.deepEqual([...bigrams('容器網路')], ['容器', '器網', '網路']);
+});
+
+test('空查詢沒有結果', () => {
+  assert.deepEqual(search(idx, '   '), []);
+});

@@ -1,0 +1,390 @@
+// 頁面模板（純字串樣板，沒有前端框架）。所有站內網址都經過 ctx.url()，才能掛在 --base 子路徑下。
+import { escapeHtml as e } from '../components/lib/dom.js';
+import { youtubeId, legacyLabUrl } from './content.mjs';
+import { categoryIcon } from './icons.mjs';
+import { ansiToHtml } from '../components/lib/ansi.js';
+
+const BRAND_SVG = `<svg class="brand__mark" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true"><rect x="4" y="4" width="56" height="56" rx="12" fill="none" stroke="currentColor" stroke-width="5"/><path d="M19 19h26v26z" fill="var(--ac-accent)"/></svg>`;
+const ICON = {
+  search: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+  theme: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>',
+  menu: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>',
+  close: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  arrowL: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
+  arrowR: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  check: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  play: '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>',
+  ext: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+  toc: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M8 12h12M8 18h12"/></svg>',
+};
+
+export const fmtMinutes = (m) => {
+  if (!m) return '';
+  if (m < 60) return `${m} 分鐘`;
+  const h = Math.floor(m / 60);
+  const r = m % 60;
+  return r ? `${h} 小時 ${r} 分` : `${h} 小時`;
+};
+const pad2 = (n) => String(n).padStart(2, '0');
+
+/** 共同外框 */
+export function layout(ctx, { title, description, path, bodyClass = '', main, head = '', header = '', ogType = 'website', noindex = false }) {
+  const { site, preview } = ctx;
+  const fullTitle = title ? `${title}｜${site.title}` : `${site.title}${site.tagline ? `｜${site.tagline}` : ''}`;
+  const desc = description || site.description || '';
+  const abs = site.url && !preview ? `${site.url.replace(/\/$/, '')}${ctx.url(path)}` : null;
+  const og = site.url ? `${site.url.replace(/\/$/, '')}${ctx.url('og-cover.png')}` : ctx.url('og-cover.png');
+  return `<!doctype html>
+<html lang="${e(site.lang || 'zh-Hant')}"${preview ? ' data-ac-preview' : ''}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${e(fullTitle)}</title>
+<meta name="description" content="${e(desc)}">
+${abs ? `<link rel="canonical" href="${e(abs)}">\n` : ''}<meta property="og:site_name" content="${e(site.title)}">
+<meta property="og:title" content="${e(title || site.title)}">
+<meta property="og:description" content="${e(desc)}">
+<meta property="og:type" content="${ogType}">
+${abs ? `<meta property="og:url" content="${e(abs)}">\n` : ''}<meta property="og:image" content="${e(og)}">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+${noindex || preview ? '<meta name="robots" content="noindex">\n' : ''}<meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121315" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="${ctx.url('favicon.svg')}" type="image/svg+xml">
+<script>(function(){try{var t=JSON.parse(localStorage.getItem('ac:theme')||'"system"')}catch(_){t='system'}var d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light');document.documentElement.setAttribute('data-theme-pref',t);document.documentElement.classList.add('js')})()</script>
+<link rel="stylesheet" href="${ctx.asset('ac.css')}">
+<script src="${ctx.asset('ac.js')}" defer></script>
+<meta name="ac-base" content="${e(ctx.base)}">
+${head}</head>
+<body class="${e(bodyClass)}">
+<a class="skip-link" href="#main">跳到主要內容</a>
+${siteHeader(ctx, header)}
+${main}
+${siteFooter(ctx)}
+</body>
+</html>
+`;
+}
+
+function siteHeader(ctx, extra) {
+  return `<header class="site-header">
+  <div class="site-header__inner">
+    ${extra}
+    <a class="brand" href="${ctx.url('')}">${BRAND_SVG}<span class="brand__name">${e(ctx.site.title)}</span></a>
+    <form class="header-search" action="${ctx.url('search/')}" method="get" role="search">
+      <label class="visually-hidden" for="header-q">搜尋課程與單元</label>
+      ${ICON.search}
+      <input id="header-q" name="q" type="search" placeholder="搜尋課程、指令、觀念…" autocomplete="off" enterkeyhint="search">
+      <kbd class="header-search__key" aria-hidden="true">/</kbd>
+    </form>
+    <a class="icon-btn header-search-link" href="${ctx.url('search/')}" aria-label="搜尋">${ICON.search}</a>
+    <button type="button" class="icon-btn theme-toggle" data-theme-toggle aria-label="切換深淺色（目前：跟隨系統）" title="切換深淺色">${ICON.theme}<span class="theme-toggle__label">系統</span></button>
+  </div>
+</header>`;
+}
+
+function siteFooter(ctx) {
+  const { site } = ctx;
+  const year = (ctx.buildDate || '').slice(0, 4);
+  return `<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__brand">${BRAND_SVG}<div><strong>${e(site.title)}</strong><p>${e(site.footer || site.description || '')}</p></div></div>
+    <nav class="site-footer__nav" aria-label="頁尾">
+      <a href="${ctx.url('')}">首頁</a>
+      <a href="${ctx.url('search/')}">搜尋</a>
+      ${(ctx.footerCategories || []).map((c) => `<a href="${ctx.url(`category/${c.id}/`)}">${e(c.name)}</a>`).join('\n      ')}
+    </nav>
+    <p class="site-footer__meta">最後更新 ${e(ctx.buildDate || '')}${year ? ` · © ${year}` : ''}</p>
+  </div>
+</footer>`;
+}
+
+function courseStats(course) {
+  const units = course.orderedUnits.length;
+  const minutes = course.orderedUnits.reduce((s, u) => s + (Number(u.fm.duration) || 0), 0);
+  return { units, minutes };
+}
+
+export function courseCard(ctx, course, { showCategory = true } = {}) {
+  const cat = ctx.site.categories.find((c) => c.id === course.category);
+  const { units, minutes } = courseStats(course);
+  const d = course.data;
+  return `<a class="course-card${course.status === 'draft' ? ' is-draft' : ''}" href="${ctx.url(`c/${course.id}/`)}" data-course="${e(course.id)}">
+  <div class="course-card__top">
+    ${showCategory && cat ? `<span class="course-card__cat">${categoryIcon(cat.icon)}${e(cat.name)}</span>` : ''}
+    ${d.level ? `<span class="course-card__level">${e(d.level)}</span>` : ''}
+    ${course.status === 'draft' ? '<span class="ac-badge ac-badge--warn">草稿</span>' : ''}
+    ${d.legacy ? '<span class="ac-badge">舊版課程</span>' : ''}
+  </div>
+  <h3 class="course-card__title">${e(d.title)}</h3>
+  <p class="course-card__summary">${e(d.summary || '')}</p>
+  <div class="course-card__meta">
+    <span>${units} 個單元</span>${minutes ? `<span>${fmtMinutes(minutes)}</span>` : ''}${d.updated ? `<span>更新 ${e(d.updated)}</span>` : ''}
+  </div>
+  <div class="course-card__progress" data-course-progress="${e(course.id)}" data-total="${units}" hidden><span class="course-card__bar"><i></i></span><span class="course-card__pct"></span></div>
+</a>`;
+}
+
+/** 首頁的實跑紀錄卡（site.yaml 的 hero_run 指向某單元的 runs/*.json；建置期渲染成靜態終端機） */
+function heroRun(ctx) {
+  const r = ctx.heroRun;
+  if (!r) return '';
+  const steps = r.run.steps.slice(0, 4);
+  const env = r.run.env || {};
+  const date = String(r.run.recorded_at || '').slice(0, 10);
+  return `<figure class="hero-term" aria-label="真機實跑紀錄範例">
+        <div class="hero-term__bar"><span class="hero-term__dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="hero-term__env">${e([env.image, date].filter(Boolean).join(' · '))}</span></div>
+        <pre class="hero-term__body">${steps.map((st) => `<span class="hero-term__cmd"><span class="hero-term__ps">$</span> ${e(st.cmd)}</span>\n${ansiToHtml(st.output || '')}${st.exit_code ? `<span class="hero-term__exit">exit ${e(st.exit_code)}</span>\n` : ''}`).join('')}</pre>
+        <figcaption class="hero-term__cap">${e(r.caption || '每段輸出都來自拋棄式容器裡的實際執行')}${r.href ? ` · <a href="${ctx.url(r.href)}">看完整紀錄</a>` : ''}</figcaption>
+      </figure>`;
+}
+
+// ---------------------------------------------------------------------------
+export function homePage(ctx, { courses }) {
+  const { site } = ctx;
+  const byCat = new Map(site.categories.map((c) => [c.id, []]));
+  for (const c of courses) byCat.get(c.category)?.push(c);
+  const cats = [...site.categories].sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+  const active = cats.filter((c) => byCat.get(c.id).length);
+  const upcoming = cats.filter((c) => !byCat.get(c.id).length);
+  const featured = courses.filter((c) => c.data.featured).slice(0, 6);
+  // 最新課程不重複列出精選課
+  const latest = [...courses].filter((c) => !featured.includes(c)).sort((a, b) => String(b.data.updated || '').localeCompare(String(a.data.updated || ''))).slice(0, 9);
+  const unitCount = courses.reduce((s, c) => s + c.orderedUnits.length, 0);
+  const main = `<main id="main" class="home">
+  <section class="hero">
+    <div class="hero__inner">
+      <p class="hero__eyebrow">${e(site.eyebrow || '資訊技術 · 互動課程')}</p>
+      <h1 class="hero__title">${Array.isArray(site.headline) ? site.headline.map((l) => `<span class="hero__line">${e(l)}</span>`).join('') : e(site.headline || site.title)}</h1>
+      <p class="hero__lead">${e(site.description || '')}</p>
+      <form class="hero-search" action="${ctx.url('search/')}" method="get" role="search">
+        <label class="visually-hidden" for="hero-q">搜尋</label>
+        ${ICON.search}
+        <input id="hero-q" name="q" type="search" placeholder="想學什麼？例如：docker volume、子網路、git rebase" autocomplete="off" enterkeyhint="search">
+        <button class="ac-btn ac-btn--primary" type="submit">搜尋</button>
+      </form>
+      <dl class="hero__stats">
+        <div><dt>課程</dt><dd>${courses.length}</dd></div>
+        <div><dt>單元</dt><dd>${unitCount}</dd></div>
+        <div><dt>分類</dt><dd>${active.length}</dd></div>
+      </dl>
+      ${heroRun(ctx)}
+    </div>
+  </section>
+
+  ${active.length ? `<section class="section" aria-labelledby="cats-h">
+    <div class="section__head"><h2 id="cats-h" class="section__title">分類</h2></div>
+    <ul class="cat-grid">
+      ${active.map((c) => `<li><a class="cat-tile" href="${ctx.url(`category/${c.id}/`)}">
+        <span class="cat-tile__icon">${categoryIcon(c.icon)}</span>
+        <span class="cat-tile__body"><span class="cat-tile__name">${e(c.name)}</span><span class="cat-tile__desc">${e(c.description || '')}</span></span>
+        <span class="cat-tile__count">${byCat.get(c.id).length}<small> 門</small></span>
+      </a></li>`).join('\n      ')}
+    </ul>
+    ${upcoming.length ? `<p class="cat-upcoming"><span>規劃中：</span>${upcoming.map((c) => `<span class="cat-upcoming__item">${e(c.name)}</span>`).join('')}</p>` : ''}
+  </section>` : ''}
+
+  ${featured.length ? `<section class="section" aria-labelledby="featured-h">
+    <div class="section__head"><h2 id="featured-h" class="section__title">精選課程</h2></div>
+    <div class="course-grid">${featured.map((c) => courseCard(ctx, c)).join('\n')}</div>
+  </section>` : ''}
+
+  ${latest.length || !featured.length ? `<section class="section" aria-labelledby="latest-h">
+    <div class="section__head"><h2 id="latest-h" class="section__title">最新課程</h2></div>
+    ${latest.length ? `<div class="course-grid">${latest.map((c) => courseCard(ctx, c)).join('\n')}</div>` : '<p class="empty">課程準備中。</p>'}
+  </section>` : ''}
+</main>`;
+  return layout(ctx, { title: '', path: '', bodyClass: 'page-home', main });
+}
+
+export function categoryPage(ctx, { category, courses }) {
+  const main = `<main id="main" class="page-narrow">
+  <nav class="crumbs" aria-label="麵包屑"><a href="${ctx.url('')}">首頁</a><span aria-hidden="true">/</span><span>分類</span></nav>
+  <header class="page-head">
+    <span class="page-head__icon">${categoryIcon(category.icon)}</span>
+    <h1 class="page-head__title">${e(category.name)}</h1>
+    ${category.description ? `<p class="page-head__lead">${e(category.description)}</p>` : ''}
+    <p class="page-head__meta">${courses.length} 門課程</p>
+  </header>
+  ${courses.length ? `<div class="course-grid">${courses.map((c) => courseCard(ctx, c, { showCategory: false })).join('\n')}</div>` : '<p class="empty">這個分類的課程還在準備中。</p>'}
+</main>`;
+  return layout(ctx, { title: category.name, description: category.description, path: `category/${category.id}/`, bodyClass: 'page-category', main });
+}
+
+// ---------------------------------------------------------------------------
+export function coursePage(ctx, { course }) {
+  const d = course.data;
+  const cat = ctx.site.categories.find((c) => c.id === course.category);
+  const { units, minutes } = courseStats(course);
+  const first = course.orderedUnits[0];
+  const main = `<main id="main" class="page-course" data-course="${e(course.id)}" data-units="${e(course.orderedUnits.map((u) => u.id).join(' '))}">
+  <header class="course-hero">
+    <div class="course-hero__inner">
+      <nav class="crumbs" aria-label="麵包屑"><a href="${ctx.url('')}">首頁</a><span aria-hidden="true">/</span>${cat ? `<a href="${ctx.url(`category/${cat.id}/`)}">${e(cat.name)}</a>` : ''}</nav>
+      <div class="course-hero__badges">
+        ${d.level ? `<span class="ac-badge ac-badge--accent">${e(d.level)}</span>` : ''}
+        ${course.status === 'draft' ? '<span class="ac-badge ac-badge--warn">草稿（只在預覽出現）</span>' : ''}
+        ${d.legacy ? '<span class="ac-badge">舊版課程</span>' : ''}
+      </div>
+      <h1 class="course-hero__title">${e(d.title)}</h1>
+      <p class="course-hero__lead">${e(d.summary || '')}</p>
+      <ul class="course-hero__meta">
+        <li><strong>${course.chapters.length}</strong> 章 · <strong>${units}</strong> 個單元</li>
+        ${minutes ? `<li>${ICON.clock}約 ${fmtMinutes(minutes)}</li>` : ''}
+        ${d.updated ? `<li>更新於 ${e(d.updated)}</li>` : ''}
+      </ul>
+      ${d.tags?.length ? `<ul class="tag-list" aria-label="標籤">${d.tags.map((t) => `<li><a href="${ctx.url(`search/?q=${encodeURIComponent(t)}`)}">${e(t)}</a></li>`).join('')}</ul>` : ''}
+      <div class="course-hero__cta">
+        ${first ? `<a class="ac-btn ac-btn--primary btn-lg" href="${ctx.url(`c/${course.id}/${first.id}/`)}" data-continue>開始學習 ${ICON.arrowR}</a>` : ''}
+        <div class="course-progress" data-course-progress="${e(course.id)}" data-total="${units}">
+          <span class="course-progress__bar"><i></i></span>
+          <span class="course-progress__text">尚未開始</span>
+        </div>
+      </div>
+    </div>
+  </header>
+  <div class="course-body">
+    ${course.introHtml ? `<section class="course-intro ac-prose">${course.introHtml}</section>` : ''}
+    <ol class="chapters">
+      ${course.chapters.map((ch, ci) => `<li class="chapter" id="ch-${e(ch.id)}">
+        <div class="chapter__head">
+          <span class="chapter__num" aria-hidden="true">${pad2(ci + 1)}</span>
+          <div><h2 class="chapter__title"><span class="visually-hidden">第 ${ci + 1} 章 </span>${e(ch.title)}</h2>${ch.summary ? `<p class="chapter__summary">${e(ch.summary)}</p>` : ''}</div>
+        </div>
+        <ol class="unit-list">
+          ${ch.units.map((u, ui) => `<li><a class="unit-row" href="${ctx.url(`c/${course.id}/${u.id}/`)}" data-unit="${e(u.id)}">
+            <span class="unit-row__num">${ci + 1}.${ui + 1}</span>
+            <span class="unit-row__body"><span class="unit-row__title">${e(u.title)}</span>${u.fm.summary ? `<span class="unit-row__summary">${e(u.fm.summary)}</span>` : ''}</span>
+            <span class="unit-row__meta">${u.fm.video ? '<span class="unit-row__tag">影片</span>' : ''}${u.fm.duration ? `<span>${e(u.fm.duration)} 分</span>` : ''}<span class="unit-row__state" aria-hidden="true"></span></span>
+          </a></li>`).join('\n          ')}
+        </ol>
+      </li>`).join('\n      ')}
+    </ol>
+  </div>
+</main>`;
+  return layout(ctx, { title: d.title, description: d.summary, path: `c/${course.id}/`, bodyClass: 'page-course-body', main, ogType: 'website' });
+}
+
+// ---------------------------------------------------------------------------
+function chapterNav(ctx, course, current) {
+  return `<nav class="unit-nav" aria-label="課程章節">
+    <a class="unit-nav__course" href="${ctx.url(`c/${course.id}/`)}">
+      <span class="unit-nav__label">課程</span>
+      <span class="unit-nav__title">${e(course.data.title)}</span>
+      <span class="unit-nav__progress" data-course-progress="${e(course.id)}" data-total="${course.orderedUnits.length}"><span class="course-progress__bar"><i></i></span><span class="course-progress__text"></span></span>
+    </a>
+    <ol class="unit-nav__chapters">
+      ${course.chapters.map((ch, ci) => `<li>
+        <p class="unit-nav__chapter"><span>${pad2(ci + 1)}</span>${e(ch.title)}</p>
+        <ol>
+          ${ch.units.map((u) => `<li><a href="${ctx.url(`c/${course.id}/${u.id}/`)}" data-unit="${e(u.id)}"${u.id === current.id ? ' aria-current="page"' : ''}><span class="unit-nav__dot" aria-hidden="true"></span><span>${e(u.title)}</span></a></li>`).join('\n          ')}
+        </ol>
+      </li>`).join('\n      ')}
+    </ol>
+  </nav>`;
+}
+
+function tocHtml(headings) {
+  if (headings.length < 2) return '';
+  return `<ol class="toc__list">${headings.map((h) => `<li class="toc__item toc__item--h${h.level}"><a href="#${e(h.id)}">${e(h.text)}</a></li>`).join('')}</ol>`;
+}
+
+export function unitPage(ctx, { course, unit, prev, next }) {
+  const fm = unit.fm;
+  // 預覽建置：frontmatter 來的元素也帶 data-src（指到 frontmatter 的行）
+  const src = (key) => {
+    const r = ctx.preview && unit.fmRanges?.[key];
+    return r ? ` data-src="${e(unit.file)}:${r[0]}-${r[1]}"` : '';
+  };
+  const vid = youtubeId(fm.video);
+  const lab = legacyLabUrl(fm.legacy_lab);
+  const chapterNo = unit.chapterIndex + 1;
+  const unitNo = course.chapters[unit.chapterIndex].units.indexOf(unit) + 1;
+  const toc = tocHtml(unit.rendered.headings);
+  const headerExtra = `<button type="button" class="icon-btn drawer-btn" data-drawer-open aria-controls="unit-drawer" aria-expanded="false" aria-label="開啟課程章節">${ICON.menu}</button>`;
+  const main = `<div class="reading-progress" aria-hidden="true"><i></i></div>
+<div class="unit-layout" data-course="${e(course.id)}" data-unit="${e(unit.id)}" data-units="${e(course.orderedUnits.map((u) => u.id).join(' '))}">
+  <aside class="unit-drawer" id="unit-drawer" aria-label="課程章節">
+    <div class="unit-drawer__head"><span>課程章節</span><button type="button" class="icon-btn" data-drawer-close aria-label="關閉">${ICON.close}</button></div>
+    ${chapterNav(ctx, course, unit)}
+  </aside>
+  <div class="drawer-scrim" data-drawer-close hidden></div>
+  <main id="main" class="unit-main">
+    <article class="unit">
+      <header class="unit-head">
+        <nav class="crumbs" aria-label="麵包屑"><a href="${ctx.url(`c/${course.id}/`)}">${e(course.data.title)}</a><span aria-hidden="true">/</span><span>第 ${chapterNo} 章 ${e(unit.chapterTitle)}</span></nav>
+        ${course.status === 'draft' ? '<p class="draft-flag"><span class="ac-badge ac-badge--warn">草稿</span> 這門課只在預覽建置出現</p>' : ''}
+        <p class="unit-head__no">單元 ${chapterNo}.${unitNo}</p>
+        <h1 class="unit-head__title"${src('title')}>${e(unit.title)}</h1>
+        ${fm.summary ? `<p class="unit-head__lead"${src('summary')}>${e(fm.summary)}</p>` : ''}
+        <ul class="unit-head__meta">
+          ${fm.duration ? `<li>${ICON.clock}約 ${e(fm.duration)} 分鐘</li>` : ''}
+          ${vid ? '<li>含影片</li>' : ''}
+          <li class="unit-head__state" data-unit-state hidden></li>
+        </ul>
+      </header>
+      ${fm.objectives?.length || fm.prereqs?.length ? `<section class="objectives" aria-label="學習目標">
+        ${fm.objectives?.length ? `<div${src('objectives')}><h2 class="objectives__title">這個單元你會學到</h2><ul>${fm.objectives.map((o) => `<li>${ctx.inline(o)}</li>`).join('')}</ul></div>` : ''}
+        ${fm.prereqs?.length ? `<div class="objectives__pre"${src('prereqs')}><h2 class="objectives__title">先備知識</h2><ul>${fm.prereqs.map((o) => `<li>${ctx.inline(o)}</li>`).join('')}</ul></div>` : ''}
+      </section>` : ''}
+      ${toc ? `<details class="toc toc--inline"><summary>${ICON.toc}本頁目錄</summary>${toc}</details>` : ''}
+      ${vid ? `<div class="video-embed" data-yt="${e(vid)}">
+        <button type="button" class="video-embed__btn" aria-label="播放影片：${e(unit.title)}（會載入 YouTube）">
+          <span class="video-embed__play">${ICON.play}</span>
+          <span class="video-embed__text"><strong>播放本單元影片</strong><small>按下後才會連到 YouTube 載入</small></span>
+        </button>
+        <noscript><a href="https://www.youtube.com/watch?v=${e(vid)}">在 YouTube 觀看本單元影片</a></noscript>
+      </div>` : ''}
+      ${lab ? `<aside class="legacy-lab"><div><strong>實作 notebook</strong><p>這個單元的動手實作是舊版的 marimo notebook，在 molab（marimo 官方雲端）開啟就能直接執行。</p></div><a class="ac-btn" href="${e(lab.url)}" target="_blank" rel="noopener noreferrer">${e(lab.label)} ${ICON.ext}</a></aside>` : ''}
+      <div class="ac-prose unit-body">
+${unit.rendered.html}
+      </div>
+      <footer class="unit-foot">
+        <div class="complete-box">
+          <button type="button" class="ac-btn complete-btn" data-complete aria-pressed="false">${ICON.check}<span>標記為已完成</span></button>
+          <p class="complete-box__hint">進度只存在這台裝置的瀏覽器裡。</p>
+        </div>
+        <nav class="pager" aria-label="上一個與下一個單元">
+          ${prev ? `<a class="pager__link pager__link--prev" href="${ctx.url(`c/${course.id}/${prev.id}/`)}" rel="prev"><span class="pager__dir">${ICON.arrowL}上一個單元</span><span class="pager__title">${e(prev.title)}</span></a>` : '<span></span>'}
+          ${next ? `<a class="pager__link pager__link--next" href="${ctx.url(`c/${course.id}/${next.id}/`)}" rel="next"><span class="pager__dir">下一個單元${ICON.arrowR}</span><span class="pager__title">${e(next.title)}</span></a>` : `<a class="pager__link pager__link--next" href="${ctx.url(`c/${course.id}/`)}"><span class="pager__dir">課程完成${ICON.arrowR}</span><span class="pager__title">回到課程總覽</span></a>`}
+        </nav>
+      </footer>
+    </article>
+  </main>
+  ${toc ? `<aside class="toc toc--side" aria-label="本頁目錄"><p class="toc__title">本頁目錄</p>${toc}</aside>` : '<div class="toc--side toc--empty"></div>'}
+</div>`;
+  return layout(ctx, {
+    title: `${unit.title}｜${course.data.title}`, description: fm.summary || course.data.summary,
+    path: `c/${course.id}/${unit.id}/`, bodyClass: 'page-unit', main, header: headerExtra, ogType: 'article',
+  });
+}
+
+export function searchPage(ctx) {
+  const main = `<main id="main" class="page-narrow page-search">
+  <header class="page-head page-head--compact"><h1 class="page-head__title">搜尋</h1></header>
+  <form class="search-box" action="" method="get" role="search" data-search-form>
+    <label class="visually-hidden" for="search-q">搜尋課程、單元與內文</label>
+    ${ICON.search}
+    <input id="search-q" name="q" type="search" placeholder="輸入關鍵字，例如：容器、DNS、git rebase" autocomplete="off" enterkeyhint="search" autofocus>
+  </form>
+  <p class="search-status" data-search-status aria-live="polite">${'輸入關鍵字開始搜尋。中文可以只打部分詞，例如「網路」。'}</p>
+  <ol class="search-results" data-search-results></ol>
+  <noscript><p class="empty">搜尋需要 JavaScript。也可以從<a href="${ctx.url('')}">首頁</a>依分類瀏覽。</p></noscript>
+</main>`;
+  return layout(ctx, { title: '搜尋', path: 'search/', bodyClass: 'page-search-body', main, noindex: true });
+}
+
+export function notFoundPage(ctx) {
+  const main = `<main id="main" class="page-narrow page-404">
+  <p class="page-404__code">404</p>
+  <h1 class="page-head__title">找不到這個頁面</h1>
+  <p class="page-head__lead">網址可能打錯了，或這個單元已經搬家。試試搜尋，或回到首頁從分類找起。</p>
+  <form class="search-box" action="${ctx.url('search/')}" method="get" role="search">
+    <label class="visually-hidden" for="nf-q">搜尋</label>${ICON.search}
+    <input id="nf-q" name="q" type="search" placeholder="搜尋課程與單元">
+  </form>
+  <p><a class="ac-btn" href="${ctx.url('')}">${ICON.arrowL}回到首頁</a></p>
+</main>`;
+  return layout(ctx, { title: '找不到頁面', path: '404.html', bodyClass: 'page-404-body', main, noindex: true });
+}

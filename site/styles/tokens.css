@@ -1,0 +1,117 @@
+/*
+ * 設計 token：全站與所有 ac-* 元件只用這些變數取色、取字型。
+ * 淺色是預設；<html data-theme="dark"> 或（沒有 JS 時）系統深色偏好會切到深色。
+ * widget 可經由 ctx.theme.colors() 讀到計算後的值。
+ */
+:root {
+  color-scheme: light;
+  --ac-bg: #faf9f6;            /* 紙色底 */
+  --ac-bg-elev: #ffffff;       /* 卡片、浮起的面 */
+  --ac-surface: #f2f0eb;       /* 次要填色（表頭、工具列） */
+  --ac-surface-2: #e9e6df;     /* 再深一階（按下、選取） */
+  --ac-fg: #1b1e22;            /* 主要文字（墨色） */
+  --ac-fg-muted: #565b63;      /* 次要文字 */
+  --ac-fg-subtle: #80858d;     /* 註記、placeholder */
+  --ac-border: #e2ded5;
+  --ac-border-strong: #cbc5b9;
+
+  --ac-accent: #0b6b66;        /* 互動色（青）：連結、按鈕、選取 */
+  --ac-accent-hover: #08524e;
+  --ac-accent-fg: #ffffff;     /* 放在 accent 底上的文字 */
+  --ac-accent-soft: #e1efed;   /* accent 的淡底 */
+  --ac-mark: #c0432a;          /* 品牌朱色：印章、重點標記（少量使用） */
+  --ac-mark-soft: #f7e6e1;
+
+  --ac-info: #1f5fa3;   --ac-info-soft: #e5eef8;
+  --ac-ok: #2b7a3f;     --ac-ok-soft: #e4f1e7;
+  --ac-warn: #9a5b00;   --ac-warn-soft: #f9eed9;
+  --ac-danger: #b42318; --ac-danger-soft: #f8e4e1;
+
+  --ac-code-bg: #f4f2ed;
+  --ac-code-fg: #24292f;
+  --ac-code-line-hl: rgba(11, 107, 102, 0.10);
+  --ac-code-add: rgba(43, 122, 63, 0.13);
+  --ac-code-remove: rgba(180, 35, 24, 0.11);
+  --ac-inline-code-bg: #eeebe4;
+
+  /* 終端機在兩種主題都是深底 */
+  --ac-term-bg: #15171b;
+  --ac-term-bar: #1f2228;
+  --ac-term-fg: #d7dce2;
+  --ac-term-muted: #8b929c;
+  --ac-term-prompt: #6fd3c4;
+  --ac-ansi-0: #3b4048;  --ac-ansi-1: #f07178; --ac-ansi-2: #a5d68a; --ac-ansi-3: #f2c46d;
+  --ac-ansi-4: #7cb4f5;  --ac-ansi-5: #d49af0; --ac-ansi-6: #6fd3c4; --ac-ansi-7: #d7dce2;
+  --ac-ansi-8: #6b737f;  --ac-ansi-9: #ff8f95; --ac-ansi-10: #c3e88d; --ac-ansi-11: #ffd88a;
+  --ac-ansi-12: #9ccbff; --ac-ansi-13: #e5b5ff; --ac-ansi-14: #95eadc; --ac-ansi-15: #ffffff;
+
+  /* 圖表／圖解的分類色（依序取用），淺深色都通過對比 */
+  --ac-cat-1: #0b6b66; --ac-cat-2: #c0432a; --ac-cat-3: #1f5fa3; --ac-cat-4: #9a5b00;
+  --ac-cat-5: #6b4fa3; --ac-cat-6: #2b7a3f; --ac-cat-7: #8a3b6b; --ac-cat-8: #56606b;
+
+  --ac-font-sans: system-ui, -apple-system, "Segoe UI", "PingFang TC", "Hiragino Sans TC",
+    "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", "Heiti TC", sans-serif;
+  --ac-font-serif: "Noto Serif TC", "Noto Serif CJK TC", "Source Han Serif TC", "Songti TC",
+    "PMingLiU", "MingLiU", Georgia, serif;
+  --ac-font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "JetBrains Mono", Menlo,
+    Consolas, "Liberation Mono", "Noto Sans Mono CJK TC", "Noto Sans Mono", monospace;
+
+  --ac-radius: 10px;
+  --ac-radius-sm: 6px;
+  --ac-radius-lg: 14px;
+  --ac-shadow-1: 0 1px 2px rgba(27, 30, 34, 0.06), 0 1px 1px rgba(27, 30, 34, 0.04);
+  --ac-shadow-2: 0 6px 24px -8px rgba(27, 30, 34, 0.18), 0 2px 6px rgba(27, 30, 34, 0.06);
+  --ac-focus-ring: 0 0 0 3px color-mix(in srgb, var(--ac-accent) 38%, transparent);
+  --ac-ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ac-bg: #121315;
+  --ac-bg-elev: #1a1b1e;
+  --ac-surface: #1f2124;
+  --ac-surface-2: #292b30;
+  --ac-fg: #e7e5e0;
+  --ac-fg-muted: #a9a69f;
+  --ac-fg-subtle: #7f7c76;
+  --ac-border: #2c2e33;
+  --ac-border-strong: #3d4047;
+  --ac-accent: #5cc6ba;
+  --ac-accent-hover: #7fd6cc;
+  --ac-accent-fg: #0b1716;
+  --ac-accent-soft: #17302e;
+  --ac-mark: #e7765c;
+  --ac-mark-soft: #3a211b;
+  --ac-info: #82b4ec;   --ac-info-soft: #172435;
+  --ac-ok: #7cc98c;     --ac-ok-soft: #16281b;
+  --ac-warn: #e3b25a;   --ac-warn-soft: #2e2413;
+  --ac-danger: #f28b82; --ac-danger-soft: #35191a;
+  --ac-code-bg: #18191c;
+  --ac-code-fg: #e1e4e8;
+  --ac-code-line-hl: rgba(92, 198, 186, 0.12);
+  --ac-code-add: rgba(124, 201, 140, 0.14);
+  --ac-code-remove: rgba(242, 139, 130, 0.13);
+  --ac-inline-code-bg: #25272b;
+  --ac-term-bg: #0d0e10;
+  --ac-term-bar: #18191d;
+  --ac-cat-1: #5cc6ba; --ac-cat-2: #e7765c; --ac-cat-3: #82b4ec; --ac-cat-4: #e3b25a;
+  --ac-cat-5: #b69cf0; --ac-cat-6: #7cc98c; --ac-cat-7: #e58fc3; --ac-cat-8: #9aa4af;
+  --ac-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --ac-shadow-2: 0 8px 28px -8px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* 沒有 JS（data-theme 未設定）時跟隨系統 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --ac-bg: #121315; --ac-bg-elev: #1a1b1e; --ac-surface: #1f2124; --ac-surface-2: #292b30;
+    --ac-fg: #e7e5e0; --ac-fg-muted: #a9a69f; --ac-fg-subtle: #7f7c76;
+    --ac-border: #2c2e33; --ac-border-strong: #3d4047;
+    --ac-accent: #5cc6ba; --ac-accent-hover: #7fd6cc; --ac-accent-fg: #0b1716; --ac-accent-soft: #17302e;
+    --ac-mark: #e7765c; --ac-mark-soft: #3a211b;
+    --ac-info: #82b4ec; --ac-info-soft: #172435; --ac-ok: #7cc98c; --ac-ok-soft: #16281b;
+    --ac-warn: #e3b25a; --ac-warn-soft: #2e2413; --ac-danger: #f28b82; --ac-danger-soft: #35191a;
+    --ac-code-bg: #18191c; --ac-code-fg: #e1e4e8; --ac-inline-code-bg: #25272b;
+    --ac-term-bg: #0d0e10; --ac-term-bar: #18191d;
+  }
+}

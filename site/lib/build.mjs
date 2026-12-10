@@ -1,0 +1,203 @@
+// 建置：content/ → 靜態網站。
+import path from 'node:path';
+import { mkdir, writeFile, readFile, cp, rm, readdir, stat } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import yaml from 'js-yaml';
+import { analyze, PAGES_MAX_FILES, PAGES_MAX_FILE_BYTES, sortProblems } from './check.mjs';
+import { bundle } from './bundle.mjs';
+import { homePage, categoryPage, coursePage, unitPage, searchPage, notFoundPage } from './pages.mjs';
+import { buildSearchIndex } from './search-index.mjs';
+import { inlineMd } from '../components/lib/inline-md.js';
+
+export function normalizeBase(base) {
+  let b = String(base || '/').trim();
+  if (!b.startsWith('/')) b = `/${b}`;
+  if (!b.endsWith('/')) b = `${b}/`;
+  return b.replace(/\/{2,}/g, '/');
+}
+
+/** content/redirects.yaml → [{from, to, status}]；接受陣列或 {from: to} 對照表 */
+export async function loadRedirects(root, problems) {
+  const f = path.join(root, 'content/redirects.yaml');
+  if (!existsSync(f)) return [];
+  let data;
+  try {
+    data = yaml.load(await readFile(f, 'utf8'));
+  } catch (e) {
+    problems.push({ level: 'error', rule: 'yaml-parse', file: 'content/redirects.yaml', line: e.mark ? e.mark.line + 1 : undefined, message: `YAML 解析失敗：${e.reason || e.message}` });
+    return [];
+  }
+  if (data == null) return [];
+  let list = [];
+  if (Array.isArray(data)) list = data;
+  else if (Array.isArray(data.redirects)) list = data.redirects;
+  else if (typeof data === 'object') list = Object.entries(data).map(([from, to]) => ({ from, to }));
+  const out = [];
+  for (const [i, r] of list.entries()) {
+    const status = Number(r?.status || 301);
+    if (!r || typeof r.from !== 'string' || typeof r.to !== 'string' || !r.from.startsWith('/')) {
+      problems.push({ level: 'error', rule: 'redirect-format', file: 'content/redirects.yaml', message: `第 ${i + 1} 筆格式錯誤：需要 from（以 / 開頭）與 to` });
+      continue;
+    }
+    if (![301, 302, 303, 307, 308].includes(status)) {
+      problems.push({ level: 'error', rule: 'redirect-format', file: 'content/redirects.yaml', message: `第 ${i + 1} 筆 status 必須是 301/302/303/307/308` });
+      continue;
+    }
+    out.push({ from: r.from, to: r.to, status });
+  }
+  if (out.length > 2000) problems.push({ level: 'error', rule: 'redirect-limit', file: 'content/redirects.yaml', message: `轉址 ${out.length} 筆，超過 Cloudflare Pages 的 2000 筆上限` });
+  return out;
+}
+
+/** _redirects 檔內容（加上 base；to 是站內路徑時也加 base）。from 沒有結尾 / 時兩種都輸出 */
+export function renderRedirects(list, base) {
+  const pre = (p) => (p.startsWith('/') ? base.replace(/\/$/, '') + p : p);
+  const lines = [];
+  for (const r of list) {
+    const to = /^https?:\/\//.test(r.to) ? r.to : pre(r.to);
+    const from = pre(r.from);
+    lines.push(`${from} ${to} ${r.status}`);
+    if (from.endsWith('/') && !from.includes('*') && from !== `${base}`) lines.push(`${from.replace(/\/$/, '')} ${to} ${r.status}`);
+  }
+  return lines.join('\n') + (lines.length ? '\n' : '');
+}
+
+async function countFiles(dir) {
+  let n = 0;
+  const big = [];
+  const walk = async (d) => {
+    for (const e of await readdir(d, { withFileTypes: true })) {
+      const f = path.join(d, e.name);
+      if (e.isDirectory()) await walk(f);
+      else {
+        n++;
+        const st = await stat(f);
+        if (st.size > PAGES_MAX_FILE_BYTES) big.push({ f, size: st.size });
+      }
+    }
+  };
+  await walk(dir);
+  return { n, big };
+}
+
+/** 單元目錄裡要發布的檔案（unit.md、NOTES.md、隱藏檔不發布） */
+async function copyUnitAssets(unit, outDir) {
+  for (const e of await readdir(unit.dir, { withFileTypes: true })) {
+    if (e.name.startsWith('.') || e.name === 'unit.md' || e.name === 'NOTES.md') continue;
+    await cp(path.join(unit.dir, e.name), path.join(outDir, e.name), { recursive: true });
+  }
+}
+
+/**
+ * 主要入口。opts: {root, out, base, preview, clean}
+ * 回傳 {ok, courses, warnings, errors, outDir, stats}
+ */
+export async function build({ root, out, base = '/', preview = false, clean = true, log = () => {} }) {
+  base = normalizeBase(base);
+  const t0 = Date.now();
+  const res = await analyze(root, { preview, includeDrafts: preview });
+  const problems = res.problems;
+  const redirects = await loadRedirects(root, problems);
+  const { site, courses } = res;
+  const errors = () => problems.filter((p) => p.level === 'error');
+
+  const outDir = path.resolve(root, out);
+  if (clean && existsSync(outDir)) {
+    // 只清空輸出目錄的內容（不刪目錄本身），並防止誤刪 repo 根或 content/
+    if (outDir === path.resolve(root) || outDir === path.resolve(root, 'content') || outDir === '/') {
+      throw Object.assign(new Error(`拒絕清空 ${outDir}`), { usage: true });
+    }
+    for (const e of await readdir(outDir)) await rm(path.join(outDir, e), { recursive: true, force: true });
+  }
+  await mkdir(outDir, { recursive: true });
+
+  const assetDir = path.join(outDir, '_ac');
+  await mkdir(assetDir, { recursive: true });
+  const { hash } = await bundle({ outdir: assetDir, minify: true });
+
+  const buildDate = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' });
+  const sortedCats = [...site.categories].sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+  const ctx = {
+    site, base, preview, buildDate,
+    url: (p = '') => base + String(p).replace(/^\//, ''),
+    asset: (name) => `${base}_ac/${name}?v=${hash}`,
+    inline: (s) => inlineMd(s),
+    footerCategories: sortedCats.filter((c) => courses.some((x) => x.category === c.id)),
+  };
+
+  // 首頁實跑卡：hero_run: {course, unit, run, caption}
+  const hr = site.hero_run;
+  if (hr?.course && hr?.unit && hr?.run) {
+    const c = courses.find((x) => x.id === hr.course);
+    const u = c?.units.get(hr.unit);
+    const f = u && path.join(u.dir, 'runs', `${hr.run}.json`);
+    if (f && existsSync(f)) {
+      ctx.heroRun = { run: JSON.parse(await readFile(f, 'utf8')), caption: hr.caption, href: `c/${c.id}/${u.id}/` };
+    } else if (!preview || c) {
+      problems.push({ level: 'warning', rule: 'site-schema', file: 'content/site.yaml', message: `hero_run 指到的紀錄不存在或課程未發布：${hr.course}/${hr.unit}/runs/${hr.run}.json` });
+    }
+  }
+
+  // 課程簡介（course.yaml 的 description，Markdown）
+  for (const c of courses) {
+    c.introHtml = c.data.description ? res.mdr.md.render(String(c.data.description), {}) : '';
+  }
+
+  const write = async (rel, html) => {
+    const f = path.join(outDir, rel);
+    await mkdir(path.dirname(f), { recursive: true });
+    await writeFile(f, html);
+  };
+
+  const ordered = [...courses].sort((a, b) => String(b.data.updated || '').localeCompare(String(a.data.updated || '')) || a.id.localeCompare(b.id));
+  await write('index.html', homePage(ctx, { courses: ordered }));
+  for (const cat of site.categories) {
+    await write(`category/${cat.id}/index.html`, categoryPage(ctx, { category: cat, courses: ordered.filter((c) => c.category === cat.id) }));
+  }
+  const summary = [];
+  const sitemapUrls = ['', 'search/', ...site.categories.map((c) => `category/${c.id}/`)];
+  for (const course of courses) {
+    await write(`c/${course.id}/index.html`, coursePage(ctx, { course }));
+    sitemapUrls.push(`c/${course.id}/`);
+    const units = [];
+    course.orderedUnits.forEach((unit, i) => { unit.prev = course.orderedUnits[i - 1]; unit.next = course.orderedUnits[i + 1]; });
+    for (const unit of course.orderedUnits) {
+      const dir = `c/${course.id}/${unit.id}`;
+      await write(`${dir}/index.html`, unitPage(ctx, { course, unit, prev: unit.prev, next: unit.next }));
+      await copyUnitAssets(unit, path.join(outDir, dir));
+      sitemapUrls.push(`${dir}/`);
+      units.push({ id: unit.id, title: unit.title, path: ctx.url(`${dir}/`) });
+    }
+    summary.push({ id: course.id, title: course.data.title, status: course.status, path: ctx.url(`c/${course.id}/`), units });
+  }
+  await write('search/index.html', searchPage(ctx));
+  await write('404.html', notFoundPage(ctx));
+  await write('_ac/search.json', JSON.stringify(buildSearchIndex({ courses, site })));
+
+  // 靜態檔（favicon、og 圖…）
+  const staticDir = path.join(root, 'content/static');
+  if (existsSync(staticDir)) await cp(staticDir, outDir, { recursive: true });
+
+  // SEO
+  const origin = site.url ? site.url.replace(/\/$/, '') : '';
+  if (!preview && origin) {
+    await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapUrls.filter((u) => u !== 'search/').map((u) => `  <url><loc>${origin}${ctx.url(u)}</loc></url>`).join('\n')}\n</urlset>\n`);
+  }
+  await write('robots.txt', preview
+    ? 'User-agent: *\nDisallow: /\n'
+    : `User-agent: *\nAllow: /\n${origin ? `Sitemap: ${origin}${ctx.url('sitemap.xml')}\n` : ''}`);
+  await write('_redirects', renderRedirects(redirects, base));
+  // Cloudflare Pages：_headers 讓帶版本號的資產長期快取
+  await write('_headers', `${base}_ac/*\n  Cache-Control: public, max-age=31536000, immutable\n${base}_ac/search.json\n  Cache-Control: public, max-age=300\n`);
+
+  // Cloudflare Pages 上限
+  const { n, big } = await countFiles(outDir);
+  if (n > PAGES_MAX_FILES) problems.push({ level: 'error', rule: 'pages-limit', file: out, message: `輸出 ${n} 個檔案，超過 Cloudflare Pages 的 ${PAGES_MAX_FILES} 檔上限` });
+  for (const b of big) problems.push({ level: 'error', rule: 'pages-limit', file: path.relative(root, b.f), message: `輸出檔 ${(b.size / 1048576).toFixed(1)} MB 超過 25 MB 上限` });
+
+  sortProblems(problems);
+  const errs = errors();
+  const warnings = problems.filter((p) => p.level === 'warning');
+  log(`建置完成：${courses.length} 門課、${summary.reduce((s, c) => s + c.units.length, 0)} 個單元、${n} 個檔案、${Date.now() - t0} ms`);
+  return { ok: errs.length === 0, courses: summary, warnings, errors: errs, outDir, stats: { files: n, ms: Date.now() - t0 } };
+}
