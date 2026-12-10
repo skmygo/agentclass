@@ -3,7 +3,7 @@ summary: 在三台互連的沙盒容器裡真的弄壞網路，再用 ip、ss、
 category: networking
 tags: [linux, 網路, 除錯, ip, ss, dig, curl, tcpdump]
 level: 基礎
-status: draft
+status: published
 updated: 2026-12-11
 description: |
   「連不上」是最常見、也最模糊的回報。這門課用一個固定的實驗室——用戶端 `client`、路由器 `router`、伺服器 `web`——
