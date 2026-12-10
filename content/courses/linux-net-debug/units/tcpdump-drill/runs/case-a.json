@@ -1,0 +1,230 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "case-a",
+ "title": "診斷關卡：連線被拒絕",
+ "recorded_at": "2026-12-11T00:09:36+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "netlab:24.04",
+  "image_digest": "sha256:8b3e50271b6d29ddcfca4010a6ce81ce3b6f1f0c0fdc735c32ebe5ae43ab433e",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {
+   "iproute2": "6.1.0",
+   "curl": "8.5.0",
+   "dig": "9.18.39-0ubuntu0.24.04.9",
+   "tcpdump": "4.99.4",
+   "iptables": "1.8.10"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "curl -sS --connect-timeout 5 http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 7,
+   "duration_ms": 80,
+   "output": "curl: (7) Failed to connect to web.lab port 80 after 0 ms: Couldn't connect to server\n",
+   "chunks": [
+    [
+     76,
+     "curl: (7) Failed to connect to web.lab port 80 after 0 ms: Couldn't connect to server\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "症狀：在 **client** 上"
+  },
+  {
+   "cmd": "ip -br addr",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 60,
+   "output": "lo               UNKNOWN        127.0.0.1/8 ::1/128 \neth0@if413       UP             192.168.77.10/24 \n",
+   "chunks": [
+    [
+     58,
+     "lo               UNKNOWN        127.0.0.1/8 ::1/128 \neth0@if413       UP             192.168.77.10/24 \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上"
+  },
+  {
+   "cmd": "ip route get 192.168.88.20",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 53,
+   "output": "192.168.88.20 via 192.168.77.254 dev eth0 src 192.168.77.10 uid 0 \n    cache \n",
+   "chunks": [
+    [
+     51,
+     "192.168.88.20 via 192.168.77.254 dev eth0 src 192.168.77.10 uid 0 \n    cache \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上"
+  },
+  {
+   "cmd": "getent hosts web.lab",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 52,
+   "output": "192.168.88.20   web.lab\n",
+   "chunks": [
+    [
+     50,
+     "192.168.88.20   web.lab\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上"
+  },
+  {
+   "cmd": "ping -c 4 -W 1 web.lab",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 3172,
+   "output": "PING web.lab (192.168.88.20) 56(84) bytes of data.\n64 bytes from web.lab (192.168.88.20): icmp_seq=1 ttl=63 time=0.059 ms\n64 bytes from web.lab (192.168.88.20): icmp_seq=2 ttl=63 time=0.234 ms\n64 bytes from web.lab (192.168.88.20): icmp_seq=3 ttl=63 time=0.194 ms\n64 bytes from web.lab (192.168.88.20): icmp_seq=4 ttl=63 time=0.231 ms\n\n--- web.lab ping statistics ---\n4 packets transmitted, 4 received, 0% packet loss, time 3111ms\nrtt min/avg/max/mdev = 0.059/0.179/0.234/0.071 ms\n",
+   "chunks": [
+    [
+     53,
+     "PING web.lab (192.168.88.20) 56(84) bytes of data.\n"
+    ],
+    [
+     53,
+     "64 bytes from web.lab (192.168.88.20): icmp_seq=1 ttl=63 time=0.059 ms\n"
+    ],
+    [
+     1118,
+     "64 bytes from web.lab (192.168.88.20): icmp_seq=2 ttl=63 time=0.234 ms\n"
+    ],
+    [
+     2140,
+     "64 bytes from web.lab (192.168.88.20): icmp_seq=3 ttl=63 time=0.194 ms\n"
+    ],
+    [
+     3164,
+     "64 bytes from web.lab (192.168.88.20): icmp_seq=4 ttl=63 time=0.231 ms\n\n--- web.lab ping statistics ---\n4 packets transmitted, 4 received, 0% packet loss, time 3111ms\nrtt min/avg/max/mdev = 0.059/0.179/0.234/0.071 ms\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上"
+  },
+  {
+   "cmd": "nc -zv -w 3 web.lab 80",
+   "cwd": "/root",
+   "exit_code": 1,
+   "duration_ms": 57,
+   "output": "nc: connect to web.lab (192.168.88.20) port 80 (tcp) failed: Connection refused\n",
+   "chunks": [
+    [
+     54,
+     "nc: connect to web.lab (192.168.88.20) port 80 (tcp) failed: Connection refused\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上"
+  },
+  {
+   "cmd": "iptables -L FORWARD -n -v",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 90,
+   "output": "Chain FORWARD (policy ACCEPT 460 packets, 37536 bytes)\n pkts bytes target     prot opt in     out     source               destination         \n",
+   "chunks": [
+    [
+     88,
+     "Chain FORWARD (policy ACCEPT 460 packets, 37536 bytes)\n pkts bytes target     prot opt in     out     source               destination         \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **router** 上"
+  },
+  {
+   "cmd": "tc qdisc show dev eth1",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 66,
+   "output": "qdisc noqueue 0: root refcnt 2 \n",
+   "chunks": [
+    [
+     63,
+     "qdisc noqueue 0: root refcnt 2 \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **router** 上"
+  },
+  {
+   "cmd": "ss -tlnp",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 85,
+   "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                           \nLISTEN 0      5          127.0.0.1:8080       0.0.0.0:*    users:((\"python3\",pid=1255,fd=3))\nLISTEN 0      511        127.0.0.1:80         0.0.0.0:*    users:((\"nginx\",pid=2461,fd=5))  \nLISTEN 0      4096      127.0.0.11:38541      0.0.0.0:*                                     \n",
+   "chunks": [
+    [
+     83,
+     "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                           \nLISTEN 0      5          127.0.0.1:8080       0.0.0.0:*    users:((\"python3\",pid=1255,fd=3))\nLISTEN 0      511        127.0.0.1:80         0.0.0.0:*    users:((\"nginx\",pid=2461,fd=5))  \nLISTEN 0      4096      127.0.0.11:38541      0.0.0.0:*                                     \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **web** 上"
+  },
+  {
+   "cmd": "timeout 8 tcpdump -i eth0 -nn -c 3 'tcp port 80'",
+   "cwd": "/root",
+   "exit_code": 124,
+   "duration_ms": 8119,
+   "output": "tcpdump: verbose output suppressed, use -v[v]... for full protocol decode\nlistening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n16:09:43.352171 IP 192.168.77.10.48798 > 192.168.88.20.80: Flags [S], seq 113148507, win 64240, options [mss 1460,sackOK,TS val 4273975508 ecr 0,nop,wscale 10], length 0\n16:09:43.352186 IP 192.168.88.20.80 > 192.168.77.10.48798: Flags [R.], seq 0, ack 113148508, win 0, length 0\n\n2 packets captured\n2 packets received by filter\n0 packets dropped by kernel\n",
+   "chunks": [
+    [
+     104,
+     "tcpdump: verbose output suppressed, use -v[v]... for full protocol decode\nlistening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n"
+    ],
+    [
+     2186,
+     "16:09:43.352171 IP 192.168.77.10.48798 > 192.168.88.20.80: Flags [S], seq 113148507, win 64240, options [mss 1460,sackOK,TS val 4273975508 ecr 0,nop,wscale 10], length 0\n16:09:43.352186 IP 192.168.88.20.80 > 192.168.77.10.48798: Flags [R.], seq 0, ack 113148508, win 0, length 0\n"
+    ],
+    [
+     8083,
+     "\n2 packets captured\n2 packets received by filter\n0 packets dropped by kernel\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **web** 上抓封包，同時 client 執行 curl"
+  },
+  {
+   "cmd": "ip route get 192.168.77.10",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 46,
+   "output": "192.168.77.10 via 192.168.88.254 dev eth0 src 192.168.88.20 uid 0 \n    cache \n",
+   "chunks": [
+    [
+     44,
+     "192.168.77.10 via 192.168.88.254 dev eth0 src 192.168.88.20 uid 0 \n    cache \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **web** 上"
+  },
+  {
+   "cmd": "iptables -L INPUT -n -v",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 53,
+   "output": "Chain INPUT (policy ACCEPT 408 packets, 27887 bytes)\n pkts bytes target     prot opt in     out     source               destination         \n",
+   "chunks": [
+    [
+     50,
+     "Chain INPUT (policy ACCEPT 408 packets, 27887 bytes)\n pkts bytes target     prot opt in     out     source               destination         \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **web** 上"
+  }
+ ]
+}

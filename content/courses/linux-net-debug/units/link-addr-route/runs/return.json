@@ -1,0 +1,179 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "return",
+ "title": "去得了、回不來：回程路由不見",
+ "recorded_at": "2026-12-10T23:58:45+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "netlab:24.04",
+  "image_digest": "sha256:8b3e50271b6d29ddcfca4010a6ce81ce3b6f1f0c0fdc735c32ebe5ae43ab433e",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {
+   "iproute2": "6.1.0",
+   "curl": "8.5.0",
+   "dig": "9.18.39-0ubuntu0.24.04.9",
+   "tcpdump": "4.99.4",
+   "iptables": "1.8.10"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "ip route del default",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 59,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "故障：在 **web** 上刪掉預設路由"
+  },
+  {
+   "cmd": "ping -c 3 -W 1 192.168.88.20",
+   "cwd": "/root",
+   "exit_code": 1,
+   "duration_ms": 3115,
+   "output": "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 2054ms\n\n",
+   "chunks": [
+    [
+     58,
+     "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n"
+    ],
+    [
+     3112,
+     "\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 2054ms\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：ping web，沒有任何錯誤訊息，就是沒回應"
+  },
+  {
+   "cmd": "ip route get 192.168.88.20",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 49,
+   "output": "192.168.88.20 via 192.168.77.254 dev eth0 src 192.168.77.10 uid 0 \n    cache \n",
+   "chunks": [
+    [
+     47,
+     "192.168.88.20 via 192.168.77.254 dev eth0 src 192.168.77.10 uid 0 \n    cache \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：自己這邊的路由完全正常"
+  },
+  {
+   "cmd": "tracepath -n -m 3 192.168.88.20",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 6054,
+   "output": " 1?: [LOCALHOST]                      pmtu 1500\n 1:  192.168.77.254                                        0.087ms \n 1:  192.168.77.254                                        0.022ms \n 2:  no reply\n 3:  no reply\n     Too many hops: pmtu 1500\n     Resume: pmtu 1500 \n",
+   "chunks": [
+    [
+     45,
+     " 1?: [LOCALHOST]                      pmtu 1500\n 1:  192.168.77.254                                        0.087ms \n 1:  192.168.77.254                                        0.022ms \n"
+    ],
+    [
+     3048,
+     " 2:  no reply\n"
+    ],
+    [
+     6052,
+     " 3:  no reply\n     Too many hops: pmtu 1500\n     Resume: pmtu 1500 \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：沿路追，第 1 跳的 router 有回應，第 2 跳就沒了"
+  },
+  {
+   "cmd": "ping -c 2 -W 1 192.168.88.20",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 1105,
+   "output": "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n64 bytes from 192.168.88.20: icmp_seq=1 ttl=64 time=0.061 ms\n64 bytes from 192.168.88.20: icmp_seq=2 ttl=64 time=0.048 ms\n\n--- 192.168.88.20 ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1049ms\nrtt min/avg/max/mdev = 0.048/0.054/0.061/0.006 ms\n",
+   "chunks": [
+    [
+     53,
+     "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n"
+    ],
+    [
+     53,
+     "64 bytes from 192.168.88.20: icmp_seq=1 ttl=64 time=0.061 ms\n"
+    ],
+    [
+     1102,
+     "64 bytes from 192.168.88.20: icmp_seq=2 ttl=64 time=0.048 ms\n\n--- 192.168.88.20 ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1049ms\nrtt min/avg/max/mdev = 0.048/0.054/0.061/0.006 ms\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **router** 上：router 和 web 在同一個網段，ping 得通"
+  },
+  {
+   "cmd": "ip route",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 43,
+   "output": "192.168.88.0/24 dev eth0 proto kernel scope link src 192.168.88.20 \n",
+   "chunks": [
+    [
+     41,
+     "192.168.88.0/24 dev eth0 proto kernel scope link src 192.168.88.20 \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **web** 上：路由表只剩直連網段"
+  },
+  {
+   "cmd": "ip route get 192.168.77.10",
+   "cwd": "/root",
+   "exit_code": 2,
+   "duration_ms": 46,
+   "output": "RTNETLINK answers: Network is unreachable\n",
+   "chunks": [
+    [
+     44,
+     "RTNETLINK answers: Network is unreachable\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **web** 上：要回 client，核心找不到路"
+  },
+  {
+   "cmd": "ip route add default via 192.168.88.254",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 66,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "在 **web** 上：把預設路由加回去"
+  },
+  {
+   "cmd": "ping -c 2 -W 1 192.168.88.20",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 1087,
+   "output": "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n64 bytes from 192.168.88.20: icmp_seq=1 ttl=63 time=0.099 ms\n64 bytes from 192.168.88.20: icmp_seq=2 ttl=63 time=0.073 ms\n\n--- 192.168.88.20 ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1033ms\nrtt min/avg/max/mdev = 0.073/0.086/0.099/0.013 ms\n",
+   "chunks": [
+    [
+     51,
+     "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n"
+    ],
+    [
+     51,
+     "64 bytes from 192.168.88.20: icmp_seq=1 ttl=63 time=0.099 ms\n"
+    ],
+    [
+     1085,
+     "64 bytes from 192.168.88.20: icmp_seq=2 ttl=63 time=0.073 ms\n\n--- 192.168.88.20 ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1033ms\nrtt min/avg/max/mdev = 0.073/0.086/0.099/0.013 ms\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：恢復正常"
+  }
+ ]
+}

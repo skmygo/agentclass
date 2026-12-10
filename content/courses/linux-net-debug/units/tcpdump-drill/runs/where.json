@@ -1,0 +1,204 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "where",
+ "title": "同樣是逾時，封包停在哪裡",
+ "recorded_at": "2026-12-11T00:07:11+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "netlab:24.04",
+  "image_digest": "sha256:8b3e50271b6d29ddcfca4010a6ce81ce3b6f1f0c0fdc735c32ebe5ae43ab433e",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {
+   "iproute2": "6.1.0",
+   "curl": "8.5.0",
+   "dig": "9.18.39-0ubuntu0.24.04.9",
+   "tcpdump": "4.99.4",
+   "iptables": "1.8.10"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "tcpdump -i eth0 -nn -c 3 'tcp port 80'",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 4166,
+   "output": "tcpdump: verbose output suppressed, use -v[v]... for full protocol decode\nlistening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n16:07:09.023478 IP 192.168.77.10.33924 > 192.168.88.20.80: Flags [S], seq 1904052586, win 64240, options [mss 1460,sackOK,TS val 697588293 ecr 0,nop,wscale 10], length 0\n16:07:10.078114 IP 192.168.77.10.33924 > 192.168.88.20.80: Flags [S], seq 1904052586, win 64240, options [mss 1460,sackOK,TS val 697589348 ecr 0,nop,wscale 10], length 0\n16:07:11.102112 IP 192.168.77.10.33924 > 192.168.88.20.80: Flags [S], seq 1904052586, win 64240, options [mss 1460,sackOK,TS val 697590372 ecr 0,nop,wscale 10], length 0\n3 packets captured\n3 packets received by filter\n0 packets dropped by kernel\n",
+   "chunks": [
+    [
+     61,
+     "tcpdump: verbose output suppressed, use -v[v]... for full protocol decode\nlistening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n"
+    ],
+    [
+     2145,
+     "16:07:09.023478 IP 192.168.77.10.33924 > 192.168.88.20.80: Flags [S], seq 1904052586, win 64240, options [mss 1460,sackOK,TS val 697588293 ecr 0,nop,wscale 10], length 0\n"
+    ],
+    [
+     3145,
+     "16:07:10.078114 IP 192.168.77.10.33924 > 192.168.88.20.80: Flags [S], seq 1904052586, win 64240, options [mss 1460,sackOK,TS val 697589348 ecr 0,nop,wscale 10], length 0\n"
+    ],
+    [
+     4145,
+     "16:07:11.102112 IP 192.168.77.10.33924 > 192.168.88.20.80: Flags [S], seq 1904052586, win 64240, options [mss 1460,sackOK,TS val 697590372 ecr 0,nop,wscale 10], length 0\n3 packets captured\n3 packets received by filter\n0 packets dropped by kernel\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "情境甲（web 的防火牆 DROP 80 埠）：在 **web** 上抓封包，同時 client 執行 curl"
+  },
+  {
+   "cmd": "iptables -L INPUT -n -v",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 43,
+   "output": "Chain INPUT (policy ACCEPT 331 packets, 22617 bytes)\n pkts bytes target     prot opt in     out     source               destination         \n    5   300 DROP       6    --  *      *       0.0.0.0/0            0.0.0.0/0            tcp dpt:80\n",
+   "chunks": [
+    [
+     41,
+     "Chain INPUT (policy ACCEPT 331 packets, 22617 bytes)\n pkts bytes target     prot opt in     out     source               destination         \n"
+    ],
+    [
+     41,
+     "    5   300 DROP       6    --  *      *       0.0.0.0/0            0.0.0.0/0            tcp dpt:80\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "情境甲：在 **web** 上看防火牆計數器"
+  },
+  {
+   "cmd": "nstat -n",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 54,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "情境乙（web 的預設路由不見）：先記下核心計數器的基準（不印出）"
+  },
+  {
+   "cmd": "tcpdump -i eth0 -nn -c 3 'tcp port 80'",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 4174,
+   "output": "tcpdump: verbose output suppressed, use -v[v]... for full protocol decode\nlistening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n16:07:17.673132 IP 192.168.77.10.41914 > 192.168.88.20.80: Flags [S], seq 1505268599, win 64240, options [mss 1460,sackOK,TS val 1132589169 ecr 0,nop,wscale 10], length 0\n16:07:18.718118 IP 192.168.77.10.41914 > 192.168.88.20.80: Flags [S], seq 1505268599, win 64240, options [mss 1460,sackOK,TS val 1132590214 ecr 0,nop,wscale 10], length 0\n16:07:19.742109 IP 192.168.77.10.41914 > 192.168.88.20.80: Flags [S], seq 1505268599, win 64240, options [mss 1460,sackOK,TS val 1132591238 ecr 0,nop,wscale 10], length 0\n3 packets captured\n3 packets received by filter\n0 packets dropped by kernel\n",
+   "chunks": [
+    [
+     61,
+     "tcpdump: verbose output suppressed, use -v[v]... for full protocol decode\nlistening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n"
+    ],
+    [
+     2043,
+     "16:07:17.673132 IP 192.168.77.10.41914 > 192.168.88.20.80: Flags [S], seq 1505268599, win 64240, options [mss 1460,sackOK,TS val 1132589169 ecr 0,nop,wscale 10], length 0\n"
+    ],
+    [
+     3143,
+     "16:07:18.718118 IP 192.168.77.10.41914 > 192.168.88.20.80: Flags [S], seq 1505268599, win 64240, options [mss 1460,sackOK,TS val 1132590214 ecr 0,nop,wscale 10], length 0\n"
+    ],
+    [
+     4143,
+     "16:07:19.742109 IP 192.168.77.10.41914 > 192.168.88.20.80: Flags [S], seq 1505268599, win 64240, options [mss 1460,sackOK,TS val 1132591238 ecr 0,nop,wscale 10], length 0\n3 packets captured\n3 packets received by filter\n0 packets dropped by kernel\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "情境乙：在 **web** 上抓封包，同時 client 執行 curl"
+  },
+  {
+   "cmd": "nstat",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 50,
+   "output": "#kernel\nIpInReceives                    5                  0.0\nTcpExtIPReversePathFilter       5                  0.0\nIpExtInOctets                   300                0.0\nIpExtInNoECTPkts                5                  0.0\n",
+   "chunks": [
+    [
+     48,
+     "#kernel\nIpInReceives                    5                  0.0\nTcpExtIPReversePathFilter       5                  0.0\nIpExtInOctets                   300                0.0\nIpExtInNoECTPkts                5                  0.0\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "情境乙：在 **web** 上看這段時間多了哪些計數"
+  },
+  {
+   "cmd": "sysctl net.ipv4.conf.eth0.rp_filter",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 45,
+   "output": "net.ipv4.conf.eth0.rp_filter = 2\n",
+   "chunks": [
+    [
+     44,
+     "net.ipv4.conf.eth0.rp_filter = 2\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "情境乙：反向路徑過濾（rp_filter）是開著的"
+  },
+  {
+   "cmd": "ip route get 192.168.77.10",
+   "cwd": "/root",
+   "exit_code": 2,
+   "duration_ms": 51,
+   "output": "RTNETLINK answers: Network is unreachable\n",
+   "chunks": [
+    [
+     50,
+     "RTNETLINK answers: Network is unreachable\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "情境乙：在 **web** 上確認回 client 的路"
+  },
+  {
+   "cmd": "tcpdump -i any -nn -c 3 'tcp port 80'",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 4203,
+   "output": "tcpdump: data link type LINUX_SLL2\ntcpdump: verbose output suppressed, use -v[v]... for full protocol decode\nlistening on any, link-type LINUX_SLL2 (Linux cooked v2), snapshot length 262144 bytes\n16:07:26.446395 eth0  In  IP 192.168.77.10.34054 > 192.168.88.20.80: Flags [S], seq 3720585186, win 64240, options [mss 1460,sackOK,TS val 2440007237 ecr 0,nop,wscale 10], length 0\n16:07:27.486097 eth0  In  IP 192.168.77.10.34054 > 192.168.88.20.80: Flags [S], seq 3720585186, win 64240, options [mss 1460,sackOK,TS val 2440008277 ecr 0,nop,wscale 10], length 0\n16:07:28.510092 eth0  In  IP 192.168.77.10.34054 > 192.168.88.20.80: Flags [S], seq 3720585186, win 64240, options [mss 1460,sackOK,TS val 2440009301 ecr 0,nop,wscale 10], length 0\n3 packets captured\n3 packets received by filter\n0 packets dropped by kernel\n",
+   "chunks": [
+    [
+     88,
+     "tcpdump: data link type LINUX_SLL2\n"
+    ],
+    [
+     89,
+     "tcpdump: verbose output suppressed, use -v[v]... for full protocol decode\nlistening on any, link-type LINUX_SLL2 (Linux cooked v2), snapshot length 262144 bytes\n"
+    ],
+    [
+     2067,
+     "16:07:26.446395 eth0  In  IP 192.168.77.10.34054 > 192.168.88.20.80: Flags [S], seq 3720585186, win 64240, options [mss 1460,sackOK,TS val 2440007237 ecr 0,nop,wscale 10], length 0\n"
+    ],
+    [
+     3167,
+     "16:07:27.486097 eth0  In  IP 192.168.77.10.34054 > 192.168.88.20.80: Flags [S], seq 3720585186, win 64240, options [mss 1460,sackOK,TS val 2440008277 ecr 0,nop,wscale 10], length 0\n"
+    ],
+    [
+     4167,
+     "16:07:28.510092 eth0  In  IP 192.168.77.10.34054 > 192.168.88.20.80: Flags [S], seq 3720585186, win 64240, options [mss 1460,sackOK,TS val 2440009301 ecr 0,nop,wscale 10], length 0\n3 packets captured\n3 packets received by filter\n0 packets dropped by kernel\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "情境丙（router 的 FORWARD 鏈擋 80 埠）：在 **router** 上聽兩張網卡，同時 client 執行 curl"
+  },
+  {
+   "cmd": "iptables -L FORWARD -n -v",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 78,
+   "output": "Chain FORWARD (policy ACCEPT 276 packets, 22952 bytes)\n pkts bytes target     prot opt in     out     source               destination         \n    5   300 DROP       6    --  *      *       0.0.0.0/0            0.0.0.0/0            tcp dpt:80\n",
+   "chunks": [
+    [
+     75,
+     "Chain FORWARD (policy ACCEPT 276 packets, 22952 bytes)\n pkts bytes target     prot opt in     out     source               destination         \n"
+    ],
+    [
+     75,
+     "    5   300 DROP       6    --  *      *       0.0.0.0/0            0.0.0.0/0            tcp dpt:80\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "情境丙：在 **router** 上看轉送規則的計數器"
+  }
+ ]
+}

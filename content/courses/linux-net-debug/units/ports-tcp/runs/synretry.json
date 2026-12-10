@@ -1,0 +1,41 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "synretry",
+ "title": "SYN 重送的設定",
+ "recorded_at": "2026-12-11T00:17:45+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "netlab:24.04",
+  "image_digest": "sha256:8b3e50271b6d29ddcfca4010a6ce81ce3b6f1f0c0fdc735c32ebe5ae43ab433e",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {
+   "iproute2": "6.1.0",
+   "curl": "8.5.0",
+   "dig": "9.18.39-0ubuntu0.24.04.9",
+   "tcpdump": "4.99.4",
+   "iptables": "1.8.10"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "sysctl net.ipv4.tcp_syn_retries net.ipv4.tcp_syn_linear_timeouts",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 61,
+   "output": "net.ipv4.tcp_syn_retries = 6\nnet.ipv4.tcp_syn_linear_timeouts = 4\n",
+   "chunks": [
+    [
+     59,
+     "net.ipv4.tcp_syn_retries = 6\nnet.ipv4.tcp_syn_linear_timeouts = 4\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：SYN 最多重送幾次、前幾次用固定間隔"
+  }
+ ]
+}

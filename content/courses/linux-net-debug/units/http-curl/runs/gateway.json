@@ -1,0 +1,126 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "gateway",
+ "title": "502 與 504：nginx 後面的程式出事",
+ "recorded_at": "2026-12-11T00:03:53+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "netlab:24.04",
+  "image_digest": "sha256:8b3e50271b6d29ddcfca4010a6ce81ce3b6f1f0c0fdc735c32ebe5ae43ab433e",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {
+   "iproute2": "6.1.0",
+   "curl": "8.5.0",
+   "dig": "9.18.39-0ubuntu0.24.04.9",
+   "tcpdump": "4.99.4",
+   "iptables": "1.8.10"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "curl -sS -i http://web.lab/api/hello",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 58,
+   "output": "HTTP/1.1 200 OK\n\u001b[1mServer\u001b[0m: nginx/1.24.0 (Ubuntu)\n\u001b[1mDate\u001b[0m: Thu, 10 Dec 2026 16:03:53 GMT\n\u001b[1mContent-Type\u001b[0m: application/json\n\u001b[1mContent-Length\u001b[0m: 32\n\u001b[1mConnection\u001b[0m: keep-alive\n\n{\"path\": \"/hello\", \"waited\": 0}\n",
+   "chunks": [
+    [
+     54,
+     "HTTP/1.1 200 OK\n\u001b[1mServer\u001b[0m: nginx/1.24.0 (Ubuntu)\n\u001b[1mDate\u001b[0m: Thu, 10 Dec 2026 16:03:53 GMT\n\u001b[1mContent-Type\u001b[0m: application/json\n\u001b[1mContent-Length\u001b[0m: 32\n\u001b[1mConnection\u001b[0m: keep-alive\n\n{\"path\": \"/hello\", \"waited\": 0}\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：/api/ 由 nginx 轉給後端 Python，正常"
+  },
+  {
+   "cmd": "curl -sS -i http://web.lab/api/stuck",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 3082,
+   "output": "HTTP/1.1 504 Gateway Time-out\n\u001b[1mServer\u001b[0m: nginx/1.24.0 (Ubuntu)\n\u001b[1mDate\u001b[0m: Thu, 10 Dec 2026 16:03:56 GMT\n\u001b[1mContent-Type\u001b[0m: text/html\n\u001b[1mContent-Length\u001b[0m: 176\n\u001b[1mConnection\u001b[0m: keep-alive\n\n<html>\n<head><title>504 Gateway Time-out</title></head>\n<body>\n<center><h1>504 Gateway Time-out</h1></center>\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\n</body>\n</html>\n",
+   "chunks": [
+    [
+     3073,
+     "HTTP/1.1 504 Gateway Time-out\n\u001b[1mServer\u001b[0m: nginx/1.24.0 (Ubuntu)\n\u001b[1mDate\u001b[0m: Thu, 10 Dec 2026 16:03:56 GMT\n\u001b[1mContent-Type\u001b[0m: text/html\n\u001b[1mContent-Length\u001b[0m: 176\n\u001b[1mConnection\u001b[0m: keep-alive\n\n<html>\n<head><title>504 Gateway Time-out</title></head>\n<body>\n<center><h1>504 Gateway Time-out</h1></center>\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\n</body>\n</html>\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：`/api/stuck` 要 10 秒，但 nginx 只等 3 秒"
+  },
+  {
+   "cmd": "tail -n 1 /var/log/nginx/error.log",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 71,
+   "output": "2026/12/10 16:03:56 [error] 911#911: *14 upstream timed out (110: Connection timed out) while reading response header from upstream, client: 192.168.77.10, server: web.lab, request: \"GET /api/stuck HTTP/1.1\", upstream: \"http://127.0.0.1:8080/stuck\", host: \"web.lab\"\n",
+   "chunks": [
+    [
+     69,
+     "2026/12/10 16:03:56 [error] 911#911: *14 upstream timed out (110: Connection timed out) while reading response header from upstream, client: 192.168.77.10, server: web.lab, request: \"GET /api/stuck HTTP/1.1\", upstream: \"http://127.0.0.1:8080/stuck\", host: \"web.lab\"\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **web** 上：nginx 的錯誤日誌說明了原因"
+  },
+  {
+   "cmd": "kill $(pidof python3)",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 83,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "故障：在 **web** 上停掉後端程式"
+  },
+  {
+   "cmd": "curl -sS -i http://web.lab/api/hello",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 56,
+   "output": "HTTP/1.1 502 Bad Gateway\n\u001b[1mServer\u001b[0m: nginx/1.24.0 (Ubuntu)\n\u001b[1mDate\u001b[0m: Thu, 10 Dec 2026 16:03:57 GMT\n\u001b[1mContent-Type\u001b[0m: text/html\n\u001b[1mContent-Length\u001b[0m: 166\n\u001b[1mConnection\u001b[0m: keep-alive\n\n<html>\n<head><title>502 Bad Gateway</title></head>\n<body>\n<center><h1>502 Bad Gateway</h1></center>\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\n</body>\n</html>\n",
+   "chunks": [
+    [
+     51,
+     "HTTP/1.1 502 Bad Gateway\n\u001b[1mServer\u001b[0m: nginx/1.24.0 (Ubuntu)\n\u001b[1mDate\u001b[0m: Thu, 10 Dec 2026 16:03:57 GMT\n\u001b[1mContent-Type\u001b[0m: text/html\n\u001b[1mContent-Length\u001b[0m: 166\n\u001b[1mConnection\u001b[0m: keep-alive\n\n<html>\n<head><title>502 Bad Gateway</title></head>\n<body>\n<center><h1>502 Bad Gateway</h1></center>\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\n</body>\n</html>\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：nginx 還活著，但後端不在了"
+  },
+  {
+   "cmd": "tail -n 1 /var/log/nginx/error.log",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 76,
+   "output": "2026/12/10 16:03:57 [error] 910#910: *16 connect() failed (111: Connection refused) while connecting to upstream, client: 192.168.77.10, server: web.lab, request: \"GET /api/hello HTTP/1.1\", upstream: \"http://127.0.0.1:8080/hello\", host: \"web.lab\"\n",
+   "chunks": [
+    [
+     73,
+     "2026/12/10 16:03:57 [error] 910#910: *16 connect() failed (111: Connection refused) while connecting to upstream, client: 192.168.77.10, server: web.lab, request: \"GET /api/hello HTTP/1.1\", upstream: \"http://127.0.0.1:8080/hello\", host: \"web.lab\"\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **web** 上：錯誤日誌：連 127.0.0.1:8080 被拒絕"
+  },
+  {
+   "cmd": "ss -tlnp",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 84,
+   "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                        \nLISTEN 0      511          0.0.0.0:80         0.0.0.0:*    users:((\"nginx\",pid=571,fd=5))\nLISTEN 0      4096      127.0.0.11:38541      0.0.0.0:*                                  \n",
+   "chunks": [
+    [
+     81,
+     "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                        \nLISTEN 0      511          0.0.0.0:80         0.0.0.0:*    users:((\"nginx\",pid=571,fd=5))\nLISTEN 0      4096      127.0.0.11:38541      0.0.0.0:*                                  \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **web** 上：8080 確實沒人在聽"
+  }
+ ]
+}

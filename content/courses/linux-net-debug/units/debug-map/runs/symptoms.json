@@ -1,0 +1,221 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "symptoms",
+ "title": "同一個指令，七種結局",
+ "recorded_at": "2026-12-10T23:47:46+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "netlab:24.04",
+  "image_digest": "sha256:8b3e50271b6d29ddcfca4010a6ce81ce3b6f1f0c0fdc735c32ebe5ae43ab433e",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 1,
+  "memory": "512m",
+  "gpu": null,
+  "tools": {
+   "iproute2": "6.1.0",
+   "curl": "8.5.0",
+   "dig": "9.18.39-0ubuntu0.24.04.9",
+   "tcpdump": "4.99.4",
+   "iptables": "1.8.10"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "curl -sS --connect-timeout 5 http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 46,
+   "output": "hello from web.lab\n",
+   "chunks": [
+    [
+     43,
+     "hello from web.lab\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：一切正常時"
+  },
+  {
+   "cmd": "ip link set eth0 down",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 74,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "故障①：在 **client** 上把網卡關掉"
+  },
+  {
+   "cmd": "curl -sS --connect-timeout 5 http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 6,
+   "duration_ms": 60,
+   "output": "curl: (6) Could not resolve host: web.lab\n",
+   "chunks": [
+    [
+     57,
+     "curl: (6) Could not resolve host: web.lab\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：再連一次"
+  },
+  {
+   "cmd": "ip route replace default via 192.168.77.253",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 58,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "故障②：在 **client** 上把預設閘道改成不存在的 192.168.77.253"
+  },
+  {
+   "cmd": "curl -sS --connect-timeout 5 http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 7,
+   "duration_ms": 3128,
+   "output": "curl: (7) Failed to connect to web.lab port 80 after 3071 ms: Couldn't connect to server\n",
+   "chunks": [
+    [
+     3126,
+     "curl: (7) Failed to connect to web.lab port 80 after 3071 ms: Couldn't connect to server\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：再連一次"
+  },
+  {
+   "cmd": "printf 'nameserver 192.168.77.53\\nsearch lab\\n' > /etc/resolv.conf",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 45,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "故障③：在 **client** 上把 DNS 伺服器改成不存在的 192.168.77.53"
+  },
+  {
+   "cmd": "curl -sS --connect-timeout 5 http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 28,
+   "duration_ms": 5055,
+   "output": "curl: (28) Resolving timed out after 5000 milliseconds\n",
+   "chunks": [
+    [
+     5047,
+     "curl: (28) Resolving timed out after 5000 milliseconds\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：再連一次"
+  },
+  {
+   "cmd": "nginx -s stop",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 50,
+   "output": "2026/12/10 15:47:56 [notice] 247#247: signal process started\n",
+   "chunks": [
+    [
+     48,
+     "2026/12/10 15:47:56 [notice] 247#247: signal process started\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "故障④：在 **web** 上停掉 nginx"
+  },
+  {
+   "cmd": "curl -sS --connect-timeout 5 http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 7,
+   "duration_ms": 62,
+   "output": "curl: (7) Failed to connect to web.lab port 80 after 0 ms: Couldn't connect to server\n",
+   "chunks": [
+    [
+     59,
+     "curl: (7) Failed to connect to web.lab port 80 after 0 ms: Couldn't connect to server\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：再連一次"
+  },
+  {
+   "cmd": "iptables -A INPUT -p tcp --dport 80 -j DROP",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 52,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "故障⑤：在 **web** 上用防火牆丟掉送往 80 埠的封包"
+  },
+  {
+   "cmd": "curl -sS --connect-timeout 5 http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 28,
+   "duration_ms": 5068,
+   "output": "curl: (28) Failed to connect to web.lab port 80 after 5002 ms: Timeout was reached\n",
+   "chunks": [
+    [
+     5060,
+     "curl: (28) Failed to connect to web.lab port 80 after 5002 ms: Timeout was reached\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：再連一次"
+  },
+  {
+   "cmd": "ip route del default",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 50,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "故障⑥：在 **web** 上刪掉預設路由（回程路由不見）"
+  },
+  {
+   "cmd": "curl -sS --connect-timeout 5 http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 28,
+   "duration_ms": 5058,
+   "output": "curl: (28) Failed to connect to web.lab port 80 after 5002 ms: Timeout was reached\n",
+   "chunks": [
+    [
+     5055,
+     "curl: (28) Failed to connect to web.lab port 80 after 5002 ms: Timeout was reached\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：再連一次"
+  },
+  {
+   "cmd": "tc qdisc add dev eth1 root netem delay 300ms",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 57,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "故障⑦：在 **router** 往 web 的網卡加上 300ms 延遲"
+  },
+  {
+   "cmd": "curl -sS --connect-timeout 5 -w 'total: %{time_total}s\\n' http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 667,
+   "output": "hello from web.lab\ntotal: 0.601346s\n",
+   "chunks": [
+    [
+     662,
+     "hello from web.lab\ntotal: 0.601346s\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：再連一次，並印出總耗時"
+  }
+ ]
+}

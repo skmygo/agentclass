@@ -1,0 +1,141 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "gateway",
+ "title": "預設閘道寫錯",
+ "recorded_at": "2026-12-10T23:58:31+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "netlab:24.04",
+  "image_digest": "sha256:8b3e50271b6d29ddcfca4010a6ce81ce3b6f1f0c0fdc735c32ebe5ae43ab433e",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {
+   "iproute2": "6.1.0",
+   "curl": "8.5.0",
+   "dig": "9.18.39-0ubuntu0.24.04.9",
+   "tcpdump": "4.99.4",
+   "iptables": "1.8.10"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "ip route replace default via 192.168.77.253",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 66,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "故障：在 **client** 上把預設閘道改成不存在的 192.168.77.253"
+  },
+  {
+   "cmd": "ping -c 3 -W 1 192.168.88.20",
+   "cwd": "/root",
+   "exit_code": 1,
+   "duration_ms": 3107,
+   "output": "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 2044ms\n\n",
+   "chunks": [
+    [
+     54,
+     "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n"
+    ],
+    [
+     3099,
+     "\n--- 192.168.88.20 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 2044ms\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：ping web，看錯誤從哪裡來"
+  },
+  {
+   "cmd": "ip route get 192.168.88.20",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 68,
+   "output": "192.168.88.20 via 192.168.77.253 dev eth0 src 192.168.77.10 uid 0 \n    cache \n",
+   "chunks": [
+    [
+     66,
+     "192.168.88.20 via 192.168.77.253 dev eth0 src 192.168.77.10 uid 0 \n    cache \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：核心選了哪條路？"
+  },
+  {
+   "cmd": "ip neigh",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 67,
+   "output": "192.168.77.253 dev eth0 FAILED \n",
+   "chunks": [
+    [
+     65,
+     "192.168.77.253 dev eth0 FAILED \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：閘道的 MAC 問到了沒？"
+  },
+  {
+   "cmd": "ping -c 2 -W 1 192.168.77.254",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 1091,
+   "output": "PING 192.168.77.254 (192.168.77.254) 56(84) bytes of data.\n64 bytes from 192.168.77.254: icmp_seq=1 ttl=64 time=0.218 ms\n64 bytes from 192.168.77.254: icmp_seq=2 ttl=64 time=0.162 ms\n\n--- 192.168.77.254 ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1007ms\nrtt min/avg/max/mdev = 0.162/0.190/0.218/0.028 ms\n",
+   "chunks": [
+    [
+     80,
+     "PING 192.168.77.254 (192.168.77.254) 56(84) bytes of data.\n"
+    ],
+    [
+     80,
+     "64 bytes from 192.168.77.254: icmp_seq=1 ttl=64 time=0.218 ms\n"
+    ],
+    [
+     1087,
+     "64 bytes from 192.168.77.254: icmp_seq=2 ttl=64 time=0.162 ms\n\n--- 192.168.77.254 ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1007ms\nrtt min/avg/max/mdev = 0.162/0.190/0.218/0.028 ms\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：真正的 router 卻是通的——網卡與網段沒問題"
+  },
+  {
+   "cmd": "ip route replace default via 192.168.77.254",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 59,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "在 **client** 上：修正預設閘道"
+  },
+  {
+   "cmd": "ping -c 2 -W 1 192.168.88.20",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 1123,
+   "output": "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n64 bytes from 192.168.88.20: icmp_seq=1 ttl=63 time=0.134 ms\n64 bytes from 192.168.88.20: icmp_seq=2 ttl=63 time=0.201 ms\n\n--- 192.168.88.20 ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1058ms\nrtt min/avg/max/mdev = 0.134/0.167/0.201/0.033 ms\n",
+   "chunks": [
+    [
+     56,
+     "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n"
+    ],
+    [
+     57,
+     "64 bytes from 192.168.88.20: icmp_seq=1 ttl=63 time=0.134 ms\n"
+    ],
+    [
+     1116,
+     "64 bytes from 192.168.88.20: icmp_seq=2 ttl=63 time=0.201 ms\n\n--- 192.168.88.20 ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1058ms\nrtt min/avg/max/mdev = 0.134/0.167/0.201/0.033 ms\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：恢復正常"
+  }
+ ]
+}

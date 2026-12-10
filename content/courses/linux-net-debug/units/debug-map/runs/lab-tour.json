@@ -1,0 +1,135 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "lab-tour",
+ "title": "實驗室導覽：一切正常時",
+ "recorded_at": "2026-12-10T23:47:11+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "netlab:24.04",
+  "image_digest": "sha256:8b3e50271b6d29ddcfca4010a6ce81ce3b6f1f0c0fdc735c32ebe5ae43ab433e",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 1,
+  "memory": "512m",
+  "gpu": null,
+  "tools": {
+   "iproute2": "6.1.0",
+   "curl": "8.5.0",
+   "dig": "9.18.39-0ubuntu0.24.04.9",
+   "tcpdump": "4.99.4",
+   "iptables": "1.8.10"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "ip -br addr",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 51,
+   "output": "lo               UNKNOWN        127.0.0.1/8 ::1/128 \neth0@if400       UP             192.168.77.10/24 \n",
+   "chunks": [
+    [
+     49,
+     "lo               UNKNOWN        127.0.0.1/8 ::1/128 \neth0@if400       UP             192.168.77.10/24 \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：看介面與位址"
+  },
+  {
+   "cmd": "ip route",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 58,
+   "output": "default via 192.168.77.254 dev eth0 \n192.168.77.0/24 dev eth0 proto kernel scope link src 192.168.77.10 \n",
+   "chunks": [
+    [
+     56,
+     "default via 192.168.77.254 dev eth0 \n192.168.77.0/24 dev eth0 proto kernel scope link src 192.168.77.10 \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：路由表，預設閘道指向 router（192.168.77.254）"
+  },
+  {
+   "cmd": "cat /etc/resolv.conf",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 46,
+   "output": "nameserver 192.168.77.254\nsearch lab\n",
+   "chunks": [
+    [
+     44,
+     "nameserver 192.168.77.254\nsearch lab\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：DNS 伺服器設定，也是 router"
+  },
+  {
+   "cmd": "curl -sS http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 51,
+   "output": "hello from web.lab\n",
+   "chunks": [
+    [
+     48,
+     "hello from web.lab\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：用名稱連 web 的網頁，成功"
+  },
+  {
+   "cmd": "tracepath -n web.lab",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 50,
+   "output": " 1?: [LOCALHOST]                      pmtu 1500\n 1:  192.168.77.254                                        0.042ms \n 1:  192.168.77.254                                        0.021ms \n 2:  192.168.88.20                                         0.044ms reached\n     Resume: pmtu 1500 hops 2 back 2 \n",
+   "chunks": [
+    [
+     48,
+     " 1?: [LOCALHOST]                      pmtu 1500\n 1:  192.168.77.254                                        0.042ms \n 1:  192.168.77.254                                        0.021ms \n"
+    ],
+    [
+     48,
+     " 2:  192.168.88.20                                         0.044ms reached\n     Resume: pmtu 1500 hops 2 back 2 \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：沿路經過哪些路由器"
+  },
+  {
+   "cmd": "ip -br addr",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 62,
+   "output": "lo               UNKNOWN        127.0.0.1/8 ::1/128 \neth0@if398       UP             192.168.77.254/24 \neth1@if399       UP             192.168.88.254/24 \n",
+   "chunks": [
+    [
+     60,
+     "lo               UNKNOWN        127.0.0.1/8 ::1/128 \neth0@if398       UP             192.168.77.254/24 \neth1@if399       UP             192.168.88.254/24 \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **router** 上：兩張網卡各接一個網段"
+  },
+  {
+   "cmd": "ss -tlnp",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 64,
+   "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                        \nLISTEN 0      511          0.0.0.0:80         0.0.0.0:*    users:((\"nginx\",pid=151,fd=5))\nLISTEN 0      4096      127.0.0.11:35733      0.0.0.0:*                                  \nLISTEN 0      5          127.0.0.1:8080       0.0.0.0:*    users:((\"python3\",pid=91,fd=3))\n",
+   "chunks": [
+    [
+     62,
+     "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                        \nLISTEN 0      511          0.0.0.0:80         0.0.0.0:*    users:((\"nginx\",pid=151,fd=5))\nLISTEN 0      4096      127.0.0.11:35733      0.0.0.0:*                                  \nLISTEN 0      5          127.0.0.1:8080       0.0.0.0:*    users:((\"python3\",pid=91,fd=3))\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **web** 上：誰在聽哪個埠"
+  }
+ ]
+}

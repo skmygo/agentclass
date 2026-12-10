@@ -1,0 +1,169 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "route",
+ "title": "讀路由表：ip route 與 ip route get",
+ "recorded_at": "2026-12-10T23:58:26+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "netlab:24.04",
+  "image_digest": "sha256:8b3e50271b6d29ddcfca4010a6ce81ce3b6f1f0c0fdc735c32ebe5ae43ab433e",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {
+   "iproute2": "6.1.0",
+   "curl": "8.5.0",
+   "dig": "9.18.39-0ubuntu0.24.04.9",
+   "tcpdump": "4.99.4",
+   "iptables": "1.8.10"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "ip route",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 89,
+   "output": "default via 192.168.77.254 dev eth0 \n192.168.77.0/24 dev eth0 proto kernel scope link src 192.168.77.10 \n",
+   "chunks": [
+    [
+     86,
+     "default via 192.168.77.254 dev eth0 \n192.168.77.0/24 dev eth0 proto kernel scope link src 192.168.77.10 \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：路由表只有兩行"
+  },
+  {
+   "cmd": "ip route get 192.168.88.20",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 70,
+   "output": "192.168.88.20 via 192.168.77.254 dev eth0 src 192.168.77.10 uid 0 \n    cache \n",
+   "chunks": [
+    [
+     67,
+     "192.168.88.20 via 192.168.77.254 dev eth0 src 192.168.77.10 uid 0 \n    cache \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：去 web 要經過哪裡？"
+  },
+  {
+   "cmd": "ip route get 192.168.77.254",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 84,
+   "output": "192.168.77.254 dev eth0 src 192.168.77.10 uid 0 \n    cache \n",
+   "chunks": [
+    [
+     78,
+     "192.168.77.254 dev eth0 src 192.168.77.10 uid 0 \n    cache \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：去 router 呢？（同一個網段）"
+  },
+  {
+   "cmd": "ping -c 2 192.168.88.20",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 1123,
+   "output": "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n64 bytes from 192.168.88.20: icmp_seq=1 ttl=63 time=0.123 ms\n64 bytes from 192.168.88.20: icmp_seq=2 ttl=63 time=0.189 ms\n\n--- 192.168.88.20 ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1039ms\nrtt min/avg/max/mdev = 0.123/0.156/0.189/0.033 ms\n",
+   "chunks": [
+    [
+     76,
+     "PING 192.168.88.20 (192.168.88.20) 56(84) bytes of data.\n"
+    ],
+    [
+     76,
+     "64 bytes from 192.168.88.20: icmp_seq=1 ttl=63 time=0.123 ms\n"
+    ],
+    [
+     1116,
+     "64 bytes from 192.168.88.20: icmp_seq=2 ttl=63 time=0.189 ms\n\n--- 192.168.88.20 ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1039ms\nrtt min/avg/max/mdev = 0.123/0.156/0.189/0.033 ms\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：剛清空鄰居表，先 ping 一次 web"
+  },
+  {
+   "cmd": "ip neigh",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 70,
+   "output": "192.168.77.254 dev eth0 lladdr a6:b4:fe:68:d0:03 REACHABLE \n",
+   "chunks": [
+    [
+     68,
+     "192.168.77.254 dev eth0 lladdr a6:b4:fe:68:d0:03 REACHABLE \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：鄰居表（ARP 快取）裡只有 router——web 的 MAC 不需要知道"
+  },
+  {
+   "cmd": "ip route",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 72,
+   "output": "default via 192.168.88.1 dev eth1 \n192.168.77.0/24 dev eth0 proto kernel scope link src 192.168.77.254 \n192.168.88.0/24 dev eth1 proto kernel scope link src 192.168.88.254 \n",
+   "chunks": [
+    [
+     70,
+     "default via 192.168.88.1 dev eth1 \n192.168.77.0/24 dev eth0 proto kernel scope link src 192.168.77.254 \n192.168.88.0/24 dev eth1 proto kernel scope link src 192.168.88.254 \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **router** 上：兩張網卡、兩個直連網段，外加一條預設路由"
+  },
+  {
+   "cmd": "ip route get 192.168.88.20",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 86,
+   "output": "192.168.88.20 dev eth1 src 192.168.88.254 uid 0 \n    cache \n",
+   "chunks": [
+    [
+     84,
+     "192.168.88.20 dev eth1 src 192.168.88.254 uid 0 \n    cache \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **router** 上：去 web 直接從 eth1 送出，不必再經過誰"
+  },
+  {
+   "cmd": "ip route",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 102,
+   "output": "default via 192.168.88.254 dev eth0 \n192.168.88.0/24 dev eth0 proto kernel scope link src 192.168.88.20 \n",
+   "chunks": [
+    [
+     95,
+     "default via 192.168.88.254 dev eth0 \n192.168.88.0/24 dev eth0 proto kernel scope link src 192.168.88.20 \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **web** 上：回程靠這條預設路由"
+  },
+  {
+   "cmd": "ip route get 192.168.77.10",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 103,
+   "output": "192.168.77.10 via 192.168.88.254 dev eth0 src 192.168.88.20 uid 0 \n    cache \n",
+   "chunks": [
+    [
+     100,
+     "192.168.77.10 via 192.168.88.254 dev eth0 src 192.168.88.20 uid 0 \n    cache \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **web** 上：回 client 的路"
+  }
+ ]
+}

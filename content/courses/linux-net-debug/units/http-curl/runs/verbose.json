@@ -1,0 +1,117 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "verbose",
+ "title": "curl -v 與虛擬主機",
+ "recorded_at": "2026-12-11T00:03:36+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "netlab:24.04",
+  "image_digest": "sha256:8b3e50271b6d29ddcfca4010a6ce81ce3b6f1f0c0fdc735c32ebe5ae43ab433e",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {
+   "iproute2": "6.1.0",
+   "curl": "8.5.0",
+   "dig": "9.18.39-0ubuntu0.24.04.9",
+   "tcpdump": "4.99.4",
+   "iptables": "1.8.10"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "curl -v http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 54,
+   "output": "* Host web.lab:80 was resolved.\n* IPv6: (none)\n* IPv4: 192.168.88.20\n*   Trying 192.168.88.20:80...\n* Connected to web.lab (192.168.88.20) port 80\n> GET / HTTP/1.1\n> Host: web.lab\n> User-Agent: curl/8.5.0\n> Accept: */*\n> \n< HTTP/1.1 200 OK\n< Server: nginx/1.24.0 (Ubuntu)\n< Date: Thu, 10 Dec 2026 16:03:36 GMT\n< Content-Type: text/html\n< Content-Length: 19\n< Last-Modified: Thu, 10 Dec 2026 15:56:06 GMT\n< Connection: keep-alive\n< ETag: \"6b1acb96-13\"\n< Accept-Ranges: bytes\n< \nhello from web.lab\n* Connection #0 to host web.lab left intact\n",
+   "chunks": [
+    [
+     51,
+     "* Host web.lab:80 was resolved.\n* IPv6: (none)\n* IPv4: 192.168.88.20\n*   Trying 192.168.88.20:80...\n"
+    ],
+    [
+     51,
+     "* Connected to web.lab (192.168.88.20) port 80\n"
+    ],
+    [
+     51,
+     "> GET / HTTP/1.1\n> Host: web.lab\n> User-Agent: curl/8.5.0\n> Accept: */*\n> \n"
+    ],
+    [
+     51,
+     "< HTTP/1.1 200 OK\n< Server: nginx/1.24.0 (Ubuntu)\n< Date: Thu, 10 Dec 2026 16:03:36 GMT\n< Content-Type: text/html\n< Content-Length: 19\n< Last-Modified: Thu, 10 Dec 2026 15:56:06 GMT\n< Connection: keep-alive\n< ETag: \"6b1acb96-13\"\n< Accept-Ranges: bytes\n< \n"
+    ],
+    [
+     51,
+     "hello from web.lab\n* Connection #0 to host web.lab left intact\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：`-v` 把解析、連線、請求、回應全部印出來"
+  },
+  {
+   "cmd": "curl -sS http://192.168.88.20/",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 47,
+   "output": "hello from web.lab\n",
+   "chunks": [
+    [
+     44,
+     "hello from web.lab\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：直接用 IP 連，拿到的是預設站台"
+  },
+  {
+   "cmd": "curl -sS -H 'Host: shop.lab' http://192.168.88.20/",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 56,
+   "output": "welcome to shop.lab\n",
+   "chunks": [
+    [
+     53,
+     "welcome to shop.lab\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：同一個 IP，換個 Host 標頭，就是另一個站"
+  },
+  {
+   "cmd": "curl -sS --resolve shop.lab:80:192.168.88.20 http://shop.lab/",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 57,
+   "output": "welcome to shop.lab\n",
+   "chunks": [
+    [
+     55,
+     "welcome to shop.lab\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：`--resolve` 跳過 DNS，直接指定名字對應的 IP"
+  },
+  {
+   "cmd": "curl -sS -o /dev/null -w '%{http_code}\\n' http://web.lab/nope",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 56,
+   "output": "404\n",
+   "chunks": [
+    [
+     53,
+     "404\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：不存在的路徑，伺服器回 404"
+  }
+ ]
+}

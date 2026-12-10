@@ -1,0 +1,106 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "timing",
+ "title": "curl -w：時間花在哪一段",
+ "recorded_at": "2026-12-11T00:04:43+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "netlab:24.04",
+  "image_digest": "sha256:8b3e50271b6d29ddcfca4010a6ce81ce3b6f1f0c0fdc735c32ebe5ae43ab433e",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {
+   "iproute2": "6.1.0",
+   "curl": "8.5.0",
+   "dig": "9.18.39-0ubuntu0.24.04.9",
+   "tcpdump": "4.99.4",
+   "iptables": "1.8.10"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "curl -sS -o /dev/null -w 'dns=%{time_namelookup} connect=%{time_connect} ttfb=%{time_starttransfer} total=%{time_total}\\n' http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 93,
+   "output": "dns=0.000779 connect=0.000992 ttfb=0.001423 total=0.001475\n",
+   "chunks": [
+    [
+     89,
+     "dns=0.000779 connect=0.000992 ttfb=0.001423 total=0.001475\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：一切正常，首頁"
+  },
+  {
+   "cmd": "curl -sS -o /dev/null -w 'dns=%{time_namelookup} connect=%{time_connect} ttfb=%{time_starttransfer} total=%{time_total}\\n' http://web.lab/api/slow",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 2072,
+   "output": "dns=0.000451 connect=0.000594 ttfb=2.002622 total=2.002737\n",
+   "chunks": [
+    [
+     2064,
+     "dns=0.000451 connect=0.000594 ttfb=2.002622 total=2.002737\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：一切正常，後端要算 2 秒的 /api/slow"
+  },
+  {
+   "cmd": "tc qdisc add dev eth1 root netem delay 300ms",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 89,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "故障：在 **router** 往 web 的 eth1 加上 300ms 延遲"
+  },
+  {
+   "cmd": "curl -sS -o /dev/null -w 'dns=%{time_namelookup} connect=%{time_connect} ttfb=%{time_starttransfer} total=%{time_total}\\n' http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 693,
+   "output": "dns=0.000659 connect=0.301226 ttfb=0.602099 total=0.602234\n",
+   "chunks": [
+    [
+     683,
+     "dns=0.000659 connect=0.301226 ttfb=0.602099 total=0.602234\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：網路慢時的首頁"
+  },
+  {
+   "cmd": "curl -sS -o /dev/null -w 'dns=%{time_namelookup} connect=%{time_connect} ttfb=%{time_starttransfer} total=%{time_total}\\n' http://web.lab/api/slow",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 2677,
+   "output": "dns=0.000509 connect=0.300702 ttfb=2.602257 total=2.602369\n",
+   "chunks": [
+    [
+     2671,
+     "dns=0.000509 connect=0.300702 ttfb=2.602257 total=2.602369\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：網路慢時的 /api/slow"
+  },
+  {
+   "cmd": "tc qdisc del dev eth1 root",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 65,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "在 **router** 上：拿掉延遲"
+  }
+ ]
+}

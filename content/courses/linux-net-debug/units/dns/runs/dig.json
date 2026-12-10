@@ -1,0 +1,149 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "dig",
+ "title": "名稱解析的設定與 dig",
+ "recorded_at": "2026-12-11T00:00:13+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "netlab:24.04",
+  "image_digest": "sha256:8b3e50271b6d29ddcfca4010a6ce81ce3b6f1f0c0fdc735c32ebe5ae43ab433e",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {
+   "iproute2": "6.1.0",
+   "curl": "8.5.0",
+   "dig": "9.18.39-0ubuntu0.24.04.9",
+   "tcpdump": "4.99.4",
+   "iptables": "1.8.10"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "cat /etc/resolv.conf",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 96,
+   "output": "nameserver 192.168.77.254\nsearch lab\n",
+   "chunks": [
+    [
+     90,
+     "nameserver 192.168.77.254\nsearch lab\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：DNS 伺服器與搜尋網域"
+  },
+  {
+   "cmd": "grep '^hosts' /etc/nsswitch.conf",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 77,
+   "output": "hosts:          files dns\n",
+   "chunks": [
+    [
+     74,
+     "hosts:          files dns\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：名稱解析要先查哪裡——`files` 是 /etc/hosts，`dns` 才是 DNS 伺服器"
+  },
+  {
+   "cmd": "dig web.lab",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 119,
+   "output": "\n; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> web.lab\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 27302\n;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; QUESTION SECTION:\n;web.lab.\t\t\tIN\tA\n\n;; ANSWER SECTION:\nweb.lab.\t\t0\tIN\tA\t192.168.88.20\n\n;; Query time: 0 msec\n;; SERVER: 192.168.77.254#53(192.168.77.254) (UDP)\n;; WHEN: Thu Dec 10 16:00:14 UTC 2026\n;; MSG SIZE  rcvd: 52\n\n",
+   "chunks": [
+    [
+     100,
+     "\n; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> web.lab\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 27302\n;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n"
+    ],
+    [
+     100,
+     "\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; QUESTION SECTION:\n;web.lab.\t\t\tIN\tA\n\n;; ANSWER SECTION:\nweb.lab.\t\t0\tIN\tA\t192.168.88.20\n\n;; Query time: 0 msec\n;; SERVER: 192.168.77.254#53(192.168.77.254) (UDP)\n"
+    ],
+    [
+     101,
+     ";; WHEN: Thu Dec 10 16:00:14 UTC 2026\n;; MSG SIZE  rcvd: 52\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：完整的 dig 輸出"
+  },
+  {
+   "cmd": "dig +short web.lab",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 87,
+   "output": "192.168.88.20\n",
+   "chunks": [
+    [
+     67,
+     "192.168.88.20\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：只要答案"
+  },
+  {
+   "cmd": "dig +short -x 192.168.88.20",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 124,
+   "output": "web.lab.\n",
+   "chunks": [
+    [
+     105,
+     "web.lab.\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：反查：這個 IP 叫什麼名字"
+  },
+  {
+   "cmd": "dig +short web",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 117,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "在 **client** 上：只打 `web`，dig 不會自動補 `.lab`"
+  },
+  {
+   "cmd": "dig +short +search web",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 91,
+   "output": "192.168.88.20\n",
+   "chunks": [
+    [
+     76,
+     "192.168.88.20\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：加 `+search` 才會套用 resolv.conf 的 search"
+  },
+  {
+   "cmd": "getent hosts web",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 72,
+   "output": "192.168.88.20   web.lab\n",
+   "chunks": [
+    [
+     68,
+     "192.168.88.20   web.lab\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：getent 走的是一般程式（curl、瀏覽器）用的同一條路"
+  }
+ ]
+}

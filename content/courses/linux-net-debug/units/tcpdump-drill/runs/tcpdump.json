@@ -1,0 +1,99 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "tcpdump",
+ "title": "tcpdump：在路上看封包",
+ "recorded_at": "2026-12-11T00:05:35+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "netlab:24.04",
+  "image_digest": "sha256:8b3e50271b6d29ddcfca4010a6ce81ce3b6f1f0c0fdc735c32ebe5ae43ab433e",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {
+   "iproute2": "6.1.0",
+   "curl": "8.5.0",
+   "dig": "9.18.39-0ubuntu0.24.04.9",
+   "tcpdump": "4.99.4",
+   "iptables": "1.8.10"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "tcpdump -i eth0 -nn -A -c 2 'tcp port 80 and tcp[tcpflags] & tcp-push != 0'",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 2087,
+   "output": "tcpdump: verbose output suppressed, use -v[v]... for full protocol decode\nlistening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n16:05:35.846860 IP 192.168.77.10.49598 > 192.168.88.20.80: Flags [P.], seq 3482648006:3482648076, ack 3022339470, win 63, options [nop,nop,TS val 3920675016 ecr 3678204417], length 70: HTTP: GET / HTTP/1.1\nE..z..@.?.?o..M\n..X....P.....%=....?&......\n.....<..GET / HTTP/1.1\nHost: web.lab\nUser-Agent: curl/8.5.0\nAccept: */*\n\n\n16:05:35.846993 IP 192.168.88.20.80 > 192.168.77.10.49598: Flags [P.], seq 1:265, ack 70, win 64, options [nop,nop,TS val 3678204417 ecr 3920675016], length 264: HTTP: HTTP/1.1 200 OK\nE..<Z.@.@..@..X...M\n.P...%=........@'......\n.<......HTTP/1.1 200 OK\nServer: nginx/1.24.0 (Ubuntu)\nDate: Thu, 10 Dec 2026 16:05:35 GMT\nContent-Type: text/html\nContent-Length: 19\nLast-Modified: Thu, 10 Dec 2026 15:56:06 GMT\nConnection: keep-alive\nETag: \"6b1acb96-13\"\nAccept-Ranges: bytes\n\nhello from web.lab\n\n2 packets captured\n2 packets received by filter\n0 packets dropped by kernel\n",
+   "chunks": [
+    [
+     73,
+     "tcpdump: verbose output suppressed, use -v[v]... for full protocol decode\nlistening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n"
+    ],
+    [
+     2052,
+     "16:05:35.846860 IP 192.168.77.10.49598 > 192.168.88.20.80: Flags [P.], seq 3482648006:3482648076, ack 3022339470, win 63, options [nop,nop,TS val 3920675016 ecr 3678204417], length 70: HTTP: GET / HTTP/1.1\nE..z..@.?.?o..M\n..X....P.....%=....?&......\n.....<..GET / HTTP/1.1\nHost: web.lab\nUser-Agent: curl/8.5.0\nAccept: */*\n\n\n16:05:35.846993 IP 192.168.88.20.80 > 192.168.77.10.49598: Flags [P.], seq 1:265, ack 70, win 64, options [nop,nop,TS val 3678204417 ecr 3920675016], length 264: HTTP: HTTP/1.1 200 OK\nE..<Z.@.@..@..X...M\n.P...%=........@'......\n.<......HTTP/1.1 200 OK\nServer: nginx/1.24.0 (Ubuntu)\nDate: Thu, 10 Dec 2026 16:05:35 GMT\nContent-Type: text/html\nContent-Length: 19\nLast-Modified: Thu, 10 Dec 2026 15:56:06 GMT\nConnection: keep-alive\nETag: \"6b1acb96-13\"\nAccept-Ranges: bytes\n\nhello from web.lab\n\n2 packets captured\n2 packets received by filter\n0 packets dropped by kernel\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **web** 上：只抓帶資料（PSH）的封包，`-A` 把內容印成文字；同時 client 執行 `curl http://web.lab/`"
+  },
+  {
+   "cmd": "tcpdump -i any -nn -c 6 'tcp port 80'",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 2218,
+   "output": "tcpdump: data link type LINUX_SLL2\ntcpdump: verbose output suppressed, use -v[v]... for full protocol decode\nlistening on any, link-type LINUX_SLL2 (Linux cooked v2), snapshot length 262144 bytes\n16:05:38.212968 eth0  In  IP 192.168.77.10.49602 > 192.168.88.20.80: Flags [S], seq 561281791, win 64240, options [mss 1460,sackOK,TS val 513375668 ecr 0,nop,wscale 10], length 0\n16:05:38.212979 eth1  Out IP 192.168.77.10.49602 > 192.168.88.20.80: Flags [S], seq 561281791, win 64240, options [mss 1460,sackOK,TS val 513375668 ecr 0,nop,wscale 10], length 0\n16:05:38.213025 eth1  In  IP 192.168.88.20.80 > 192.168.77.10.49602: Flags [S.], seq 3993145634, ack 561281792, win 65160, options [mss 1460,sackOK,TS val 2830606802 ecr 513375668,nop,wscale 10], length 0\n16:05:38.213028 eth0  Out IP 192.168.88.20.80 > 192.168.77.10.49602: Flags [S.], seq 3993145634, ack 561281792, win 65160, options [mss 1460,sackOK,TS val 2830606802 ecr 513375668,nop,wscale 10], length 0\n16:05:38.213065 eth0  In  IP 192.168.77.10.49602 > 192.168.88.20.80: Flags [.], ack 1, win 63, options [nop,nop,TS val 513375668 ecr 2830606802], length 0\n16:05:38.213067 eth1  Out IP 192.168.77.10.49602 > 192.168.88.20.80: Flags [.], ack 1, win 63, options [nop,nop,TS val 513375668 ecr 2830606802], length 0\n6 packets captured\n20 packets received by filter\n0 packets dropped by kernel\n",
+   "chunks": [
+    [
+     85,
+     "tcpdump: data link type LINUX_SLL2\n"
+    ],
+    [
+     86,
+     "tcpdump: verbose output suppressed, use -v[v]... for full protocol decode\nlistening on any, link-type LINUX_SLL2 (Linux cooked v2), snapshot length 262144 bytes\n"
+    ],
+    [
+     2175,
+     "16:05:38.212968 eth0  In  IP 192.168.77.10.49602 > 192.168.88.20.80: Flags [S], seq 561281791, win 64240, options [mss 1460,sackOK,TS val 513375668 ecr 0,nop,wscale 10], length 0\n16:05:38.212979 eth1  Out IP 192.168.77.10.49602 > 192.168.88.20.80: Flags [S], seq 561281791, win 64240, options [mss 1460,sackOK,TS val 513375668 ecr 0,nop,wscale 10], length 0\n16:05:38.213025 eth1  In  IP 192.168.88.20.80 > 192.168.77.10.49602: Flags [S.], seq 3993145634, ack 561281792, win 65160, options [mss 1460,sackOK,TS val 2830606802 ecr 513375668,nop,wscale 10], length 0\n16:05:38.213028 eth0  Out IP 192.168.88.20.80 > 192.168.77.10.49602: Flags [S.], seq 3993145634, ack 561281792, win 65160, options [mss 1460,sackOK,TS val 2830606802 ecr 513375668,nop,wscale 10], length 0\n16:05:38.213065 eth0  In  IP 192.168.77.10.49602 > 192.168.88.20.80: Flags [.], ack 1, win 63, options [nop,nop,TS val 513375668 ecr 2830606802], length 0\n16:05:38.213067 eth1  Out IP 192.168.77.10.49602 > 192.168.88.20.80: Flags [.], ack 1, win 63, options [nop,nop,TS val 513375668 ecr 2830606802], length 0\n6 packets captured\n20 packets received by filter\n0 packets dropped by kernel\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **router** 上：`-i any` 同時聽兩張網卡；同時 client 執行 `curl http://web.lab/`"
+  },
+  {
+   "cmd": "tcpdump -i eth0 -nn -c 3 arp",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 4195,
+   "output": "tcpdump: verbose output suppressed, use -v[v]... for full protocol decode\nlistening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n16:05:40.679770 ARP, Request who-has 192.168.77.253 tell 192.168.77.10, length 28\n16:05:41.694089 ARP, Request who-has 192.168.77.253 tell 192.168.77.10, length 28\n16:05:42.719063 ARP, Request who-has 192.168.77.253 tell 192.168.77.10, length 28\n3 packets captured\n3 packets received by filter\n0 packets dropped by kernel\n",
+   "chunks": [
+    [
+     87,
+     "tcpdump: verbose output suppressed, use -v[v]... for full protocol decode\nlistening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n"
+    ],
+    [
+     2060,
+     "16:05:40.679770 ARP, Request who-has 192.168.77.253 tell 192.168.77.10, length 28\n"
+    ],
+    [
+     3160,
+     "16:05:41.694089 ARP, Request who-has 192.168.77.253 tell 192.168.77.10, length 28\n"
+    ],
+    [
+     4160,
+     "16:05:42.719063 ARP, Request who-has 192.168.77.253 tell 192.168.77.10, length 28\n"
+    ],
+    [
+     4161,
+     "3 packets captured\n3 packets received by filter\n0 packets dropped by kernel\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上（預設閘道被改成不存在的 .253）：抓 ARP，同時 client 執行 `ping 192.168.88.20`"
+  }
+ ]
+}

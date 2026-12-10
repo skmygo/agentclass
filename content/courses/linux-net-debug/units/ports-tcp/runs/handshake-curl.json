@@ -1,0 +1,71 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "handshake-curl",
+ "title": "同時在 client 上執行的 curl",
+ "recorded_at": "2026-12-10T23:59:48+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "netlab:24.04",
+  "image_digest": "sha256:8b3e50271b6d29ddcfca4010a6ce81ce3b6f1f0c0fdc735c32ebe5ae43ab433e",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {
+   "iproute2": "6.1.0",
+   "curl": "8.5.0",
+   "dig": "9.18.39-0ubuntu0.24.04.9",
+   "tcpdump": "4.99.4",
+   "iptables": "1.8.10"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "curl -sS --connect-timeout 5 http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 59,
+   "output": "hello from web.lab\n",
+   "chunks": [
+    [
+     54,
+     "hello from web.lab\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：一切正常"
+  },
+  {
+   "cmd": "curl -sS --connect-timeout 5 http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 7,
+   "duration_ms": 79,
+   "output": "curl: (7) Failed to connect to web.lab port 80 after 0 ms: Couldn't connect to server\n",
+   "chunks": [
+    [
+     75,
+     "curl: (7) Failed to connect to web.lab port 80 after 0 ms: Couldn't connect to server\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：web 的 nginx 停掉時"
+  },
+  {
+   "cmd": "curl -sS --connect-timeout 5 http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 28,
+   "duration_ms": 5072,
+   "output": "curl: (28) Failed to connect to web.lab port 80 after 5002 ms: Timeout was reached\n",
+   "chunks": [
+    [
+     5062,
+     "curl: (28) Failed to connect to web.lab port 80 after 5002 ms: Timeout was reached\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：web 的防火牆 DROP 掉 80 埠時"
+  }
+ ]
+}

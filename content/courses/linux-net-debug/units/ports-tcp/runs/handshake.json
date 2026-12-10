@@ -1,0 +1,95 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "handshake",
+ "title": "在 client 上錄下的 TCP 封包",
+ "recorded_at": "2026-12-10T23:59:48+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "netlab:24.04",
+  "image_digest": "sha256:8b3e50271b6d29ddcfca4010a6ce81ce3b6f1f0c0fdc735c32ebe5ae43ab433e",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {
+   "iproute2": "6.1.0",
+   "curl": "8.5.0",
+   "dig": "9.18.39-0ubuntu0.24.04.9",
+   "tcpdump": "4.99.4",
+   "iptables": "1.8.10"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "tcpdump -i eth0 -nn -c 10 'tcp port 80'",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 2181,
+   "output": "tcpdump: verbose output suppressed, use -v[v]... for full protocol decode\nlistening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n15:59:48.493630 IP 192.168.77.10.51444 > 192.168.88.20.80: Flags [S], seq 4014507487, win 64240, options [mss 1460,sackOK,TS val 382133605 ecr 0,nop,wscale 10], length 0\n15:59:48.493743 IP 192.168.88.20.80 > 192.168.77.10.51444: Flags [S.], seq 2780174111, ack 4014507488, win 65160, options [mss 1460,sackOK,TS val 702076904 ecr 382133605,nop,wscale 10], length 0\n15:59:48.493762 IP 192.168.77.10.51444 > 192.168.88.20.80: Flags [.], ack 1, win 63, options [nop,nop,TS val 382133605 ecr 702076904], length 0\n15:59:48.493846 IP 192.168.77.10.51444 > 192.168.88.20.80: Flags [P.], seq 1:71, ack 1, win 63, options [nop,nop,TS val 382133605 ecr 702076904], length 70: HTTP: GET / HTTP/1.1\n15:59:48.493883 IP 192.168.88.20.80 > 192.168.77.10.51444: Flags [.], ack 71, win 64, options [nop,nop,TS val 702076904 ecr 382133605], length 0\n15:59:48.494217 IP 192.168.88.20.80 > 192.168.77.10.51444: Flags [P.], seq 1:265, ack 71, win 64, options [nop,nop,TS val 702076905 ecr 382133605], length 264: HTTP: HTTP/1.1 200 OK\n15:59:48.494231 IP 192.168.77.10.51444 > 192.168.88.20.80: Flags [.], ack 265, win 63, options [nop,nop,TS val 382133606 ecr 702076905], length 0\n15:59:48.494318 IP 192.168.77.10.51444 > 192.168.88.20.80: Flags [F.], seq 71, ack 265, win 63, options [nop,nop,TS val 382133606 ecr 702076905], length 0\n15:59:48.494375 IP 192.168.88.20.80 > 192.168.77.10.51444: Flags [F.], seq 265, ack 72, win 64, options [nop,nop,TS val 702076905 ecr 382133606], length 0\n15:59:48.494380 IP 192.168.77.10.51444 > 192.168.88.20.80: Flags [.], ack 266, win 63, options [nop,nop,TS val 382133606 ecr 702076905], length 0\n10 packets captured\n10 packets received by filter\n0 packets dropped by kernel\n",
+   "chunks": [
+    [
+     65,
+     "tcpdump: verbose output suppressed, use -v[v]... for full protocol decode\nlistening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n"
+    ],
+    [
+     2149,
+     "15:59:48.493630 IP 192.168.77.10.51444 > 192.168.88.20.80: Flags [S], seq 4014507487, win 64240, options [mss 1460,sackOK,TS val 382133605 ecr 0,nop,wscale 10], length 0\n15:59:48.493743 IP 192.168.88.20.80 > 192.168.77.10.51444: Flags [S.], seq 2780174111, ack 4014507488, win 65160, options [mss 1460,sackOK,TS val 702076904 ecr 382133605,nop,wscale 10], length 0\n15:59:48.493762 IP 192.168.77.10.51444 > 192.168.88.20.80: Flags [.], ack 1, win 63, options [nop,nop,TS val 382133605 ecr 702076904], length 0\n15:59:48.493846 IP 192.168.77.10.51444 > 192.168.88.20.80: Flags [P.], seq 1:71, ack 1, win 63, options [nop,nop,TS val 382133605 ecr 702076904], length 70: HTTP: GET / HTTP/1.1\n15:59:48.493883 IP 192.168.88.20.80 > 192.168.77.10.51444: Flags [.], ack 71, win 64, options [nop,nop,TS val 702076904 ecr 382133605], length 0\n15:59:48.494217 IP 192.168.88.20.80 > 192.168.77.10.51444: Flags [P.], seq 1:265, ack 71, win 64, options [nop,nop,TS val 702076905 ecr 382133605], length 264: HTTP: HTTP/1.1 200 OK\n15:59:48.494231 IP 192.168.77.10.51444 > 192.168.88.20.80: Flags [.], ack 265, win 63, options [nop,nop,TS val 382133606 ecr 702076905], length 0\n15:59:48.494318 IP 192.168.77.10.51444 > 192.168.88.20.80: Flags [F.], seq 71, ack 265, win 63, options [nop,nop,TS val 382133606 ecr 702076905], length 0\n15:59:48.494375 IP 192.168.88.20.80 > 192.168.77.10.51444: Flags [F.], seq 265, ack 72, win 64, options [nop,nop,TS val 702076905 ecr 382133606], length 0\n15:59:48.494380 IP 192.168.77.10.51444 > 192.168.88.20.80: Flags [.], ack 266, win 63, options [nop,nop,TS val 382133606 ecr 702076905], length 0\n"
+    ],
+    [
+     2149,
+     "10 packets captured\n10 packets received by filter\n0 packets dropped by kernel\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：一切正常時，一次 `curl http://web.lab/` 的全部封包"
+  },
+  {
+   "cmd": "tcpdump -i eth0 -nn -c 2 'tcp port 80'",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 2129,
+   "output": "tcpdump: verbose output suppressed, use -v[v]... for full protocol decode\nlistening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n15:59:51.566347 IP 192.168.77.10.51458 > 192.168.88.20.80: Flags [S], seq 3619574866, win 64240, options [mss 1460,sackOK,TS val 522569282 ecr 0,nop,wscale 10], length 0\n15:59:51.566406 IP 192.168.88.20.80 > 192.168.77.10.51458: Flags [R.], seq 0, ack 3619574867, win 0, length 0\n2 packets captured\n2 packets received by filter\n0 packets dropped by kernel\n",
+   "chunks": [
+    [
+     90,
+     "tcpdump: verbose output suppressed, use -v[v]... for full protocol decode\nlistening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n"
+    ],
+    [
+     2082,
+     "15:59:51.566347 IP 192.168.77.10.51458 > 192.168.88.20.80: Flags [S], seq 3619574866, win 64240, options [mss 1460,sackOK,TS val 522569282 ecr 0,nop,wscale 10], length 0\n15:59:51.566406 IP 192.168.88.20.80 > 192.168.77.10.51458: Flags [R.], seq 0, ack 3619574867, win 0, length 0\n2 packets captured\n2 packets received by filter\n0 packets dropped by kernel\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：web 的 nginx 停掉時"
+  },
+  {
+   "cmd": "tcpdump -i eth0 -nn -c 3 'tcp port 80'",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 4218,
+   "output": "tcpdump: verbose output suppressed, use -v[v]... for full protocol decode\nlistening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n15:59:54.536465 IP 192.168.77.10.51462 > 192.168.88.20.80: Flags [S], seq 1568974198, win 64240, options [mss 1460,sackOK,TS val 649067249 ecr 0,nop,wscale 10], length 0\n15:59:55.582096 IP 192.168.77.10.51462 > 192.168.88.20.80: Flags [S], seq 1568974198, win 64240, options [mss 1460,sackOK,TS val 649068295 ecr 0,nop,wscale 10], length 0\n15:59:56.606091 IP 192.168.77.10.51462 > 192.168.88.20.80: Flags [S], seq 1568974198, win 64240, options [mss 1460,sackOK,TS val 649069319 ecr 0,nop,wscale 10], length 0\n3 packets captured\n3 packets received by filter\n0 packets dropped by kernel\n",
+   "chunks": [
+    [
+     113,
+     "tcpdump: verbose output suppressed, use -v[v]... for full protocol decode\nlistening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n"
+    ],
+    [
+     2092,
+     "15:59:54.536465 IP 192.168.77.10.51462 > 192.168.88.20.80: Flags [S], seq 1568974198, win 64240, options [mss 1460,sackOK,TS val 649067249 ecr 0,nop,wscale 10], length 0\n"
+    ],
+    [
+     3193,
+     "15:59:55.582096 IP 192.168.77.10.51462 > 192.168.88.20.80: Flags [S], seq 1568974198, win 64240, options [mss 1460,sackOK,TS val 649068295 ecr 0,nop,wscale 10], length 0\n"
+    ],
+    [
+     4193,
+     "15:59:56.606091 IP 192.168.77.10.51462 > 192.168.88.20.80: Flags [S], seq 1568974198, win 64240, options [mss 1460,sackOK,TS val 649069319 ecr 0,nop,wscale 10], length 0\n3 packets captured\n3 packets received by filter\n0 packets dropped by kernel\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：web 的防火牆 DROP 掉 80 埠時"
+  }
+ ]
+}

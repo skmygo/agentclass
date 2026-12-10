@@ -1,0 +1,272 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "faults",
+ "title": "四種 DNS 故障",
+ "recorded_at": "2026-12-11T00:00:28+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "netlab:24.04",
+  "image_digest": "sha256:8b3e50271b6d29ddcfca4010a6ce81ce3b6f1f0c0fdc735c32ebe5ae43ab433e",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {
+   "iproute2": "6.1.0",
+   "curl": "8.5.0",
+   "dig": "9.18.39-0ubuntu0.24.04.9",
+   "tcpdump": "4.99.4",
+   "iptables": "1.8.10"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "curl -sS --connect-timeout 5 http://wbe.lab/",
+   "cwd": "/root",
+   "exit_code": 6,
+   "duration_ms": 80,
+   "output": "curl: (6) Could not resolve host: wbe.lab\n",
+   "chunks": [
+    [
+     77,
+     "curl: (6) Could not resolve host: wbe.lab\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "故障①：名字打錯。在 **client** 上 curl"
+  },
+  {
+   "cmd": "dig wbe.lab",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 80,
+   "output": "\n; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> wbe.lab\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 10287\n;; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; QUESTION SECTION:\n;wbe.lab.\t\t\tIN\tA\n\n;; Query time: 0 msec\n;; SERVER: 192.168.77.254#53(192.168.77.254) (UDP)\n;; WHEN: Thu Dec 10 16:00:28 UTC 2026\n;; MSG SIZE  rcvd: 36\n\n",
+   "chunks": [
+    [
+     66,
+     "\n; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> wbe.lab\n;; global options: +cmd\n;; Got answer:\n;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 10287\n;; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 1\n\n;; OPT PSEUDOSECTION:\n; EDNS: version: 0, flags:; udp: 1232\n;; QUESTION SECTION:\n;wbe.lab.\t\t\tIN\tA\n\n;; Query time: 0 msec\n;; SERVER: 192.168.77.254#53(192.168.77.254) (UDP)\n"
+    ],
+    [
+     66,
+     ";; WHEN: Thu Dec 10 16:00:28 UTC 2026\n;; MSG SIZE  rcvd: 36\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：DNS 伺服器明確回答「沒有這個名字」（NXDOMAIN）"
+  },
+  {
+   "cmd": "kill $(pidof dnsmasq)",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 77,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "故障②：在 **router** 上停掉 DNS 伺服器 dnsmasq"
+  },
+  {
+   "cmd": "curl -sS --connect-timeout 5 http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 28,
+   "duration_ms": 5078,
+   "output": "curl: (28) Resolving timed out after 5000 milliseconds\n",
+   "chunks": [
+    [
+     5070,
+     "curl: (28) Resolving timed out after 5000 milliseconds\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：curl 一樣說解析不了"
+  },
+  {
+   "cmd": "dig web.lab",
+   "cwd": "/root",
+   "exit_code": 9,
+   "duration_ms": 102,
+   "output": ";; communications error to 192.168.77.254#53: connection refused\n;; communications error to 192.168.77.254#53: connection refused\n;; communications error to 192.168.77.254#53: connection refused\n\n; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> web.lab\n;; global options: +cmd\n;; no servers could be reached\n",
+   "chunks": [
+    [
+     84,
+     ";; communications error to 192.168.77.254#53: connection refused\n;; communications error to 192.168.77.254#53: connection refused\n"
+    ],
+    [
+     84,
+     ";; communications error to 192.168.77.254#53: connection refused\n\n; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> web.lab\n;; global options: +cmd\n;; no servers could be reached\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：dig 說得比較清楚——53 埠「拒絕連線」"
+  },
+  {
+   "cmd": "ss -ulnp",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 92,
+   "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess\nUNCONN 0      0         127.0.0.11:50120      0.0.0.0:*          \n",
+   "chunks": [
+    [
+     87,
+     "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess\nUNCONN 0      0         127.0.0.11:50120      0.0.0.0:*          \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **router** 上：53 埠確實沒人在聽"
+  },
+  {
+   "cmd": "dnsmasq --no-resolv --no-hosts --addn-hosts=/etc/lab.hosts --local=/lab/ --domain=lab --listen-address=192.168.77.254 --bind-interfaces",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 84,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "在 **router** 上：把 dnsmasq 開回來"
+  },
+  {
+   "cmd": "printf 'nameserver 192.168.77.53\\nsearch lab\\n' > /etc/resolv.conf",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 54,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "故障③：在 **client** 上把 DNS 伺服器改成不存在的 192.168.77.53"
+  },
+  {
+   "cmd": "curl -sS --connect-timeout 5 http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 28,
+   "duration_ms": 5072,
+   "output": "curl: (28) Resolving timed out after 5001 milliseconds\n",
+   "chunks": [
+    [
+     5070,
+     "curl: (28) Resolving timed out after 5001 milliseconds\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：curl 等到解析逾時"
+  },
+  {
+   "cmd": "dig web.lab",
+   "cwd": "/root",
+   "exit_code": 9,
+   "duration_ms": 15112,
+   "output": ";; communications error to 192.168.77.53#53: timed out\n;; communications error to 192.168.77.53#53: timed out\n;; communications error to 192.168.77.53#53: timed out\n\n; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> web.lab\n;; global options: +cmd\n;; no servers could be reached\n",
+   "chunks": [
+    [
+     5099,
+     ";; communications error to 192.168.77.53#53: timed out\n"
+    ],
+    [
+     10100,
+     ";; communications error to 192.168.77.53#53: timed out\n"
+    ],
+    [
+     15105,
+     ";; communications error to 192.168.77.53#53: timed out\n\n; <<>> DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu <<>> web.lab\n;; global options: +cmd\n;; no servers could be reached\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：dig 也是逾時，而且會重試"
+  },
+  {
+   "cmd": "dig @192.168.77.254 +short web.lab",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 73,
+   "output": "192.168.88.20\n",
+   "chunks": [
+    [
+     60,
+     "192.168.88.20\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：直接指定 DNS 伺服器問——伺服器本身是好的，錯在 resolv.conf"
+  },
+  {
+   "cmd": "printf 'nameserver 192.168.77.254\\nsearch lab\\n' > /etc/resolv.conf",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 49,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "在 **client** 上：改回正確的 DNS 伺服器"
+  },
+  {
+   "cmd": "echo '192.168.88.99 web.lab' >> /etc/hosts",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 55,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "故障④：在 **client** 的 /etc/hosts 加一行過時的紀錄"
+  },
+  {
+   "cmd": "curl -sS --connect-timeout 5 http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 7,
+   "duration_ms": 3138,
+   "output": "curl: (7) Failed to connect to web.lab port 80 after 3053 ms: Couldn't connect to server\n",
+   "chunks": [
+    [
+     3132,
+     "curl: (7) Failed to connect to web.lab port 80 after 3053 ms: Couldn't connect to server\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：curl 解析成功了，卻連不上"
+  },
+  {
+   "cmd": "dig +short web.lab",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 95,
+   "output": "192.168.88.20\n",
+   "chunks": [
+    [
+     77,
+     "192.168.88.20\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：dig 說 web.lab 是 192.168.88.20，看起來一切正常？"
+  },
+  {
+   "cmd": "getent hosts web.lab",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 68,
+   "output": "192.168.88.99   web.lab\n",
+   "chunks": [
+    [
+     66,
+     "192.168.88.99   web.lab\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：getent 說的才是 curl 實際拿到的位址"
+  },
+  {
+   "cmd": "grep web.lab /etc/hosts",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 78,
+   "output": "192.168.88.99 web.lab\n",
+   "chunks": [
+    [
+     76,
+     "192.168.88.99 web.lab\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：兇手在 /etc/hosts"
+  }
+ ]
+}

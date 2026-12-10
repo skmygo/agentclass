@@ -1,0 +1,25 @@
+title: Linux 網路除錯：連不上時由下往上查
+summary: 在三台互連的沙盒容器裡真的弄壞網路，再用 ip、ss、nc、dig、curl、tcpdump 一層一層把原因找出來。
+category: networking
+tags: [linux, 網路, 除錯, ip, ss, dig, curl, tcpdump]
+level: 基礎
+status: draft
+updated: 2026-12-11
+description: |
+  「連不上」是最常見、也最模糊的回報。這門課用一個固定的實驗室——用戶端 `client`、路由器 `router`、伺服器 `web`——
+  逐一製造真實故障：網卡關掉、預設閘道寫錯、服務沒開、防火牆擋掉、DNS 指錯、回程路由不見、延遲與掉包，
+  再示範怎麼從介面、路由、連線、DNS、HTTP 一路往上查，最後用 tcpdump 看封包定案。
+  所有指令輸出都是在拋棄式容器裡真的跑出來的。適合會基本 Linux 指令（`cd`、`cat`、`sudo`）、想把「網路怪怪的」變成具體結論的人。
+chapters:
+  - id: start
+    title: 除錯的地圖
+    summary: 先認識實驗室，以及為什麼要由下往上查
+    units: [debug-map]
+  - id: lower
+    title: 下層：介面、路由、連線
+    summary: ip link／addr／route／neigh，ss 與 nc，TCP 三向交握
+    units: [link-addr-route, ports-tcp]
+  - id: upper
+    title: 上層與封包
+    summary: DNS、HTTP，最後用 tcpdump 看真正的封包
+    units: [dns, http-curl, tcpdump-drill]

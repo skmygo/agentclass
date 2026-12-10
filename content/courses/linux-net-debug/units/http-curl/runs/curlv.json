@@ -1,0 +1,198 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "curlv",
+ "title": "curl -v 在各種故障下停在哪裡",
+ "recorded_at": "2026-12-11T00:04:09+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "netlab:24.04",
+  "image_digest": "sha256:8b3e50271b6d29ddcfca4010a6ce81ce3b6f1f0c0fdc735c32ebe5ae43ab433e",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {
+   "iproute2": "6.1.0",
+   "curl": "8.5.0",
+   "dig": "9.18.39-0ubuntu0.24.04.9",
+   "tcpdump": "4.99.4",
+   "iptables": "1.8.10"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "curl -v --connect-timeout 5 http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 62,
+   "output": "* Host web.lab:80 was resolved.\n* IPv6: (none)\n* IPv4: 192.168.88.20\n*   Trying 192.168.88.20:80...\n* Connected to web.lab (192.168.88.20) port 80\n> GET / HTTP/1.1\n> Host: web.lab\n> User-Agent: curl/8.5.0\n> Accept: */*\n> \n< HTTP/1.1 200 OK\n< Server: nginx/1.24.0 (Ubuntu)\n< Date: Thu, 10 Dec 2026 16:04:09 GMT\n< Content-Type: text/html\n< Content-Length: 19\n< Last-Modified: Thu, 10 Dec 2026 15:56:06 GMT\n< Connection: keep-alive\n< ETag: \"6b1acb96-13\"\n< Accept-Ranges: bytes\n< \nhello from web.lab\n* Connection #0 to host web.lab left intact\n",
+   "chunks": [
+    [
+     59,
+     "* Host web.lab:80 was resolved.\n* IPv6: (none)\n* IPv4: 192.168.88.20\n*   Trying 192.168.88.20:80...\n"
+    ],
+    [
+     59,
+     "* Connected to web.lab (192.168.88.20) port 80\n> GET / HTTP/1.1\n> Host: web.lab\n> User-Agent: curl/8.5.0\n> Accept: */*\n> \n"
+    ],
+    [
+     59,
+     "< HTTP/1.1 200 OK\n< Server: nginx/1.24.0 (Ubuntu)\n< Date: Thu, 10 Dec 2026 16:04:09 GMT\n< Content-Type: text/html\n< Content-Length: 19\n< Last-Modified: Thu, 10 Dec 2026 15:56:06 GMT\n< Connection: keep-alive\n< ETag: \"6b1acb96-13\"\n< Accept-Ranges: bytes\n< \n"
+    ],
+    [
+     59,
+     "hello from web.lab\n* Connection #0 to host web.lab left intact\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：一切正常"
+  },
+  {
+   "cmd": "curl -v --connect-timeout 5 http://wbe.lab/",
+   "cwd": "/root",
+   "exit_code": 6,
+   "duration_ms": 73,
+   "output": "* Could not resolve host: wbe.lab\n* Closing connection\ncurl: (6) Could not resolve host: wbe.lab\n",
+   "chunks": [
+    [
+     68,
+     "* Could not resolve host: wbe.lab\n* Closing connection\ncurl: (6) Could not resolve host: wbe.lab\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：名字打錯（wbe.lab）"
+  },
+  {
+   "cmd": "curl -v --connect-timeout 5 http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 28,
+   "duration_ms": 5076,
+   "output": "* Resolving timed out after 5000 milliseconds\n* Closing connection\ncurl: (28) Resolving timed out after 5000 milliseconds\n",
+   "chunks": [
+    [
+     5072,
+     "* Resolving timed out after 5000 milliseconds\n* Closing connection\ncurl: (28) Resolving timed out after 5000 milliseconds\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：resolv.conf 指向不存在的 DNS 伺服器"
+  },
+  {
+   "cmd": "curl -v --connect-timeout 5 http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 7,
+   "duration_ms": 59,
+   "output": "* Host web.lab:80 was resolved.\n* IPv6: (none)\n* IPv4: 192.168.88.20\n*   Trying 192.168.88.20:80...\n* Immediate connect fail for 192.168.88.20: Network is unreachable\n* Failed to connect to web.lab port 80 after 0 ms: Couldn't connect to server\n* Closing connection\ncurl: (7) Failed to connect to web.lab port 80 after 0 ms: Couldn't connect to server\n",
+   "chunks": [
+    [
+     57,
+     "* Host web.lab:80 was resolved.\n* IPv6: (none)\n* IPv4: 192.168.88.20\n*   Trying 192.168.88.20:80...\n* Immediate connect fail for 192.168.88.20: Network is unreachable\n* Failed to connect to web.lab port 80 after 0 ms: Couldn't connect to server\n* Closing connection\n"
+    ],
+    [
+     57,
+     "curl: (7) Failed to connect to web.lab port 80 after 0 ms: Couldn't connect to server\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：預設路由不見了"
+  },
+  {
+   "cmd": "curl -v --connect-timeout 5 http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 7,
+   "duration_ms": 80,
+   "output": "* Host web.lab:80 was resolved.\n* IPv6: (none)\n* IPv4: 192.168.88.20\n*   Trying 192.168.88.20:80...\n* connect to 192.168.88.20 port 80 from 192.168.77.10 port 51858 failed: Connection refused\n* Failed to connect to web.lab port 80 after 0 ms: Couldn't connect to server\n* Closing connection\ncurl: (7) Failed to connect to web.lab port 80 after 0 ms: Couldn't connect to server\n",
+   "chunks": [
+    [
+     76,
+     "* Host web.lab:80 was resolved.\n* IPv6: (none)\n* IPv4: 192.168.88.20\n*   Trying 192.168.88.20:80...\n* connect to 192.168.88.20 port 80 from 192.168.77.10 port 51858 failed: Connection refused\n* Failed to connect to web.lab port 80 after 0 ms: Couldn't connect to server\n* Closing connection\n"
+    ],
+    [
+     76,
+     "curl: (7) Failed to connect to web.lab port 80 after 0 ms: Couldn't connect to server\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：web 的 nginx 停了"
+  },
+  {
+   "cmd": "curl -v --connect-timeout 5 http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 28,
+   "duration_ms": 5052,
+   "output": "* Host web.lab:80 was resolved.\n* IPv6: (none)\n* IPv4: 192.168.88.20\n*   Trying 192.168.88.20:80...\n* ipv4 connect timeout after 5000ms, move on!\n* Failed to connect to web.lab port 80 after 5002 ms: Timeout was reached\n* Closing connection\ncurl: (28) Failed to connect to web.lab port 80 after 5002 ms: Timeout was reached\n",
+   "chunks": [
+    [
+     46,
+     "* Host web.lab:80 was resolved.\n* IPv6: (none)\n* IPv4: 192.168.88.20\n*   Trying 192.168.88.20:80...\n"
+    ],
+    [
+     5049,
+     "* ipv4 connect timeout after 5000ms, move on!\n* Failed to connect to web.lab port 80 after 5002 ms: Timeout was reached\n* Closing connection\ncurl: (28) Failed to connect to web.lab port 80 after 5002 ms: Timeout was reached\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：web 的防火牆 DROP 掉 80 埠"
+  },
+  {
+   "cmd": "curl -v --connect-timeout 5 http://web.lab/api/hello",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 73,
+   "output": "* Host web.lab:80 was resolved.\n* IPv6: (none)\n* IPv4: 192.168.88.20\n*   Trying 192.168.88.20:80...\n* Connected to web.lab (192.168.88.20) port 80\n> GET /api/hello HTTP/1.1\n> Host: web.lab\n> User-Agent: curl/8.5.0\n> Accept: */*\n> \n< HTTP/1.1 502 Bad Gateway\n< Server: nginx/1.24.0 (Ubuntu)\n< Date: Thu, 10 Dec 2026 16:04:28 GMT\n< Content-Type: text/html\n< Content-Length: 166\n< Connection: keep-alive\n< \n<html>\n<head><title>502 Bad Gateway</title></head>\n<body>\n<center><h1>502 Bad Gateway</h1></center>\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\n</body>\n</html>\n* Connection #0 to host web.lab left intact\n",
+   "chunks": [
+    [
+     67,
+     "* Host web.lab:80 was resolved.\n* IPv6: (none)\n* IPv4: 192.168.88.20\n*   Trying 192.168.88.20:80...\n"
+    ],
+    [
+     67,
+     "* Connected to web.lab (192.168.88.20) port 80\n"
+    ],
+    [
+     67,
+     "> GET /api/hello HTTP/1.1\n> Host: web.lab\n> User-Agent: curl/8.5.0\n> Accept: */*\n> \n"
+    ],
+    [
+     67,
+     "< HTTP/1.1 502 Bad Gateway\n< Server: nginx/1.24.0 (Ubuntu)\n< Date: Thu, 10 Dec 2026 16:04:28 GMT\n< Content-Type: text/html\n< Content-Length: 166\n< Connection: keep-alive\n< \n"
+    ],
+    [
+     67,
+     "<html>\n<head><title>502 Bad Gateway</title></head>\n<body>\n<center><h1>502 Bad Gateway</h1></center>\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\n</body>\n</html>\n* Connection #0 to host web.lab left intact\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：web 的後端程式停了"
+  },
+  {
+   "cmd": "curl -v --connect-timeout 5 http://web.lab/api/stuck",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 3068,
+   "output": "* Host web.lab:80 was resolved.\n* IPv6: (none)\n* IPv4: 192.168.88.20\n*   Trying 192.168.88.20:80...\n* Connected to web.lab (192.168.88.20) port 80\n> GET /api/stuck HTTP/1.1\n> Host: web.lab\n> User-Agent: curl/8.5.0\n> Accept: */*\n> \n< HTTP/1.1 504 Gateway Time-out\n< Server: nginx/1.24.0 (Ubuntu)\n< Date: Thu, 10 Dec 2026 16:04:32 GMT\n< Content-Type: text/html\n< Content-Length: 176\n< Connection: keep-alive\n< \n<html>\n<head><title>504 Gateway Time-out</title></head>\n<body>\n<center><h1>504 Gateway Time-out</h1></center>\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\n</body>\n</html>\n* Connection #0 to host web.lab left intact\n",
+   "chunks": [
+    [
+     53,
+     "* Host web.lab:80 was resolved.\n* IPv6: (none)\n* IPv4: 192.168.88.20\n*   Trying 192.168.88.20:80...\n"
+    ],
+    [
+     53,
+     "* Connected to web.lab (192.168.88.20) port 80\n"
+    ],
+    [
+     53,
+     "> GET /api/stuck HTTP/1.1\n> Host: web.lab\n> User-Agent: curl/8.5.0\n> Accept: */*\n> \n"
+    ],
+    [
+     3058,
+     "< HTTP/1.1 504 Gateway Time-out\n< Server: nginx/1.24.0 (Ubuntu)\n< Date: Thu, 10 Dec 2026 16:04:32 GMT\n< Content-Type: text/html\n< Content-Length: 176\n< Connection: keep-alive\n< \n<html>\n<head><title>504 Gateway Time-out</title></head>\n<body>\n<center><h1>504 Gateway Time-out</h1></center>\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\n</body>\n</html>\n* Connection #0 to host web.lab left intact\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：後端太慢，超過 nginx 的 3 秒"
+  }
+ ]
+}
