@@ -1,0 +1,42 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "verbose",
+ "title": "加上 VERBOSE：每個 worker 各做了多少",
+ "recorded_at": "2026-12-11T01:09:03+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN (ANALYZE, VERBOSE)\nSELECT * FROM orders WHERE customer_id = 4242;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 99,
+   "output": "                                                         QUERY PLAN                                                          \n-----------------------------------------------------------------------------------------------------------------------------\n Gather  (cost=1000.00..7691.27 rows=11 width=33) (actual time=0.515..16.919 rows=9.00 loops=1)\n   Output: id, customer_id, status, amount, created_at\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on public.orders  (cost=0.00..6690.17 rows=5 width=33) (actual time=4.230..9.791 rows=3.00 loops=3)\n         Output: id, customer_id, status, amount, created_at\n         Filter: (orders.customer_id = 4242)\n         Rows Removed by Filter: 166664\n         Buffers: shared hit=4086\n         Worker 0:  actual time=6.597..8.642 rows=2.00 loops=1\n           Buffers: shared hit=1370\n         Worker 1:  actual time=6.009..7.196 rows=1.00 loops=1\n           Buffers: shared hit=1139\n Planning:\n   Buffers: shared hit=72\n Planning Time: 0.802 ms\n Execution Time: 17.019 ms\n(18 rows)\n\n",
+   "chunks": [
+    [
+     96,
+     "                                                         QUERY PLAN                                                          \n-----------------------------------------------------------------------------------------------------------------------------\n Gather  (cost=1000.00..7691.27 rows=11 width=33) (actual time=0.515..16.919 rows=9.00 loops=1)\n   Output: id, customer_id, status, amount, created_at\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on public.orders  (cost=0.00..6690.17 rows=5 width=33) (actual time=4.230..9.791 rows=3.00 loops=3)\n         Output: id, customer_id, status, amount, created_at\n         Filter: (orders.customer_id = 4242)\n         Rows Removed by Filter: 166664\n         Buffers: shared hit=4086\n         Worker 0:  actual time=6.597..8.642 rows=2.00 loops=1\n           Buffers: shared hit=1370\n         Worker 1:  actual time=6.009..7.196 rows=1.00 loops=1\n           Buffers: shared hit=1139\n Planning:\n   Buffers: shared hit=72\n Planning Time: 0.802 ms\n Execution Time: 17.019 ms\n(18 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`EXPLAIN (ANALYZE, VERBOSE)` 多印出每個欄位清單（`Output`），以及每個 worker 自己的 `actual time`、`rows` 與 `Buffers`。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:09:03+08:00",
+  "sig": "hmac-sha256:f7b4b3584015eeda5a46b3818a1ffc5e4aa352d0c18ec3e90bebe988faa08122"
+ }
+}

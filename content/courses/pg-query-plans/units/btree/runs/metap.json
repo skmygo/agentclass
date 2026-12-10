@@ -1,0 +1,57 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "metap",
+ "title": "orders_pkey 有幾層",
+ "recorded_at": "2026-12-11T01:19:57+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql -c 'CREATE EXTENSION pageinspect;'",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 83,
+   "output": "CREATE EXTENSION\n",
+   "chunks": [
+    [
+     79,
+     "CREATE EXTENSION\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`pageinspect` 是 PostgreSQL 內建的擴充套件，可以直接讀出索引與資料表的頁面內容。每個資料庫裝一次。"
+  },
+  {
+   "cmd": "psql -c \"SELECT * FROM bt_metap('orders_pkey');\"",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 88,
+   "output": " magic  | version | root | level | fastroot | fastlevel | last_cleanup_num_delpages | last_cleanup_num_tuples | allequalimage \n--------+---------+------+-------+----------+-----------+---------------------------+-------------------------+---------------\n 340322 |       4 |  412 |     2 |      412 |         2 |                         0 |                      -1 | t\n(1 row)\n\n",
+   "chunks": [
+    [
+     84,
+     " magic  | version | root | level | fastroot | fastlevel | last_cleanup_num_delpages | last_cleanup_num_tuples | allequalimage \n--------+---------+------+-------+----------+-----------+---------------------------+-------------------------+---------------\n 340322 |       4 |  412 |     2 |      412 |         2 |                         0 |                      -1 | t\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`bt_metap` 讀索引的 meta 頁（第 0 頁）：`root` 是根頁的頁號，`level` 是根所在的層級，葉頁是 level 0。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:19:57+08:00",
+  "sig": "hmac-sha256:f02d4a00bb22063fb321a97c963dfefc0d319a2a9dc5c2b411b7921ec585fd55"
+ }
+}

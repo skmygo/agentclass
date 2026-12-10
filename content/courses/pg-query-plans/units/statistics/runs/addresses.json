@@ -1,0 +1,125 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "addresses",
+ "title": "相依欄位：city 與 district",
+ "recorded_at": "2026-12-11T01:25:46+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nCREATE TABLE addresses AS\nSELECT c.id AS customer_id, c.city,\n       d.districts[1 + c.id % array_length(d.districts, 1)] AS district\nFROM customers c\nJOIN (VALUES\n  ('台北市', ARRAY['大安區', '信義區', '中山區', '士林區']),\n  ('新北市', ARRAY['板橋區', '新莊區', '中和區', '三重區']),\n  ('桃園市', ARRAY['桃園區', '中壢區', '平鎮區', '八德區']),\n  ('台中市', ARRAY['西屯區', '北屯區', '南屯區', '大里區']),\n  ('台南市', ARRAY['永康區', '安平區', '新營區', '仁德區']),\n  ('高雄市', ARRAY['鳳山區', '左營區', '三民區', '苓雅區']),\n  ('新竹市', ARRAY['東區', '北區', '香山區']),\n  ('基隆市', ARRAY['七堵區', '暖暖區', '安樂區']),\n  ('嘉義市', ARRAY['西區']),\n  ('花蓮縣', ARRAY['花蓮市', '吉安鄉', '壽豐鄉'])\n) AS d (city, districts) ON d.city = c.city;\nANALYZE addresses;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 133,
+   "output": "SELECT 50000\nANALYZE\n",
+   "chunks": [
+    [
+     97,
+     "SELECT 50000\n"
+    ],
+    [
+     130,
+     "ANALYZE\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "建一張地址表：每位顧客一筆，`city` 沿用 customers 的縣市，`district` 從該市的區裡挑一個——知道區，就一定知道是哪個市。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT cond, (check_est('addresses', cond)).*\nFROM unnest(ARRAY[\n  $$city = '台北市'$$,\n  $$district = '大安區'$$,\n  $$city = '台北市' AND district = '大安區'$$\n]) AS cond;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 80,
+   "output": "                  cond                   | estimated | actual \n-----------------------------------------+-----------+--------\n city = '台北市'                         |      9990 |  10056\n district = '大安區'                     |      2505 |   2473\n city = '台北市' AND district = '大安區' |       500 |   2473\n(3 rows)\n\n",
+   "chunks": [
+    [
+     77,
+     "                  cond                   | estimated | actual \n-----------------------------------------+-----------+--------\n city = '台北市'                         |      9990 |  10056\n district = '大安區'                     |      2505 |   2473\n city = '台北市' AND district = '大安區' |       500 |   2473\n(3 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "兩個條件分開估都很準（9990 對 10056、2505 對 2473）；合在一起估 500、實際 2473，低估約 5 倍：規劃器假設兩欄互相獨立，把兩個選擇度相乘。"
+  },
+  {
+   "cmd": "psql -c \"EXPLAIN ANALYZE SELECT * FROM addresses WHERE city = '台北市' AND district = '大安區'\"",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 89,
+   "output": "                                                  QUERY PLAN                                                   \n---------------------------------------------------------------------------------------------------------------\n Seq Scan on addresses  (cost=0.00..1070.00 rows=500 width=23) (actual time=0.019..3.066 rows=2473.00 loops=1)\n   Filter: ((city = '台北市'::text) AND (district = '大安區'::text))\n   Rows Removed by Filter: 47527\n   Buffers: shared hit=320\n Planning:\n   Buffers: shared hit=35\n Planning Time: 0.279 ms\n Execution Time: 3.159 ms\n(8 rows)\n\n",
+   "chunks": [
+    [
+     87,
+     "                                                  QUERY PLAN                                                   \n---------------------------------------------------------------------------------------------------------------\n Seq Scan on addresses  (cost=0.00..1070.00 rows=500 width=23) (actual time=0.019..3.066 rows=2473.00 loops=1)\n   Filter: ((city = '台北市'::text) AND (district = '大安區'::text))\n   Rows Removed by Filter: 47527\n   Buffers: shared hit=320\n Planning:\n   Buffers: shared hit=35\n Planning Time: 0.279 ms\n Execution Time: 3.159 ms\n(8 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "EXPLAIN ANALYZE 看到的是同一件事：`rows=500` 對 `rows=2473.00`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nCREATE STATISTICS addresses_city_district (dependencies) ON city, district FROM addresses;\nANALYZE addresses;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 136,
+   "output": "CREATE STATISTICS\nANALYZE\n",
+   "chunks": [
+    [
+     68,
+     "CREATE STATISTICS\n"
+    ],
+    [
+     133,
+     "ANALYZE\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "告訴規劃器這兩欄有相依關係：建立擴充統計（extended statistics），再 ANALYZE 一次才會算出內容。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT cond, (check_est('addresses', cond)).*\nFROM unnest(ARRAY[\n  $$city = '台北市'$$,\n  $$district = '大安區'$$,\n  $$city = '台北市' AND district = '大安區'$$\n]) AS cond;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 117,
+   "output": "                  cond                   | estimated | actual \n-----------------------------------------+-----------+--------\n city = '台北市'                         |     10088 |  10056\n district = '大安區'                     |      2555 |   2473\n city = '台北市' AND district = '大安區' |      2555 |   2473\n(3 rows)\n\n",
+   "chunks": [
+    [
+     112,
+     "                  cond                   | estimated | actual \n-----------------------------------------+-----------+--------\n city = '台北市'                         |     10088 |  10056\n district = '大安區'                     |      2555 |   2473\n city = '台北市' AND district = '大安區' |      2555 |   2473\n(3 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "有了擴充統計，合起來的估計變成 2555（實際 2473）。"
+  },
+  {
+   "cmd": "psql -c \"SELECT statistics_name, dependencies FROM pg_stats_ext WHERE statistics_name = 'addresses_city_district'\"",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 82,
+   "output": "     statistics_name     |               dependencies               \n-------------------------+------------------------------------------\n addresses_city_district | {\"2 => 3\": 0.067733, \"3 => 2\": 1.000000}\n(1 row)\n\n",
+   "chunks": [
+    [
+     76,
+     "     statistics_name     |               dependencies               \n-------------------------+------------------------------------------\n addresses_city_district | {\"2 => 3\": 0.067733, \"3 => 2\": 1.000000}\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`\"3 => 2\": 1.000000`：知道 district（第 3 欄）就能百分之百確定 city（第 2 欄）；反過來只有 0.067733。規劃器用這個係數修正相乘的結果。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:25:48+08:00",
+  "sig": "hmac-sha256:3d26ae92c801c173ea3d442740248955e12eb8329b609835717789ad070c6b40"
+ }
+}

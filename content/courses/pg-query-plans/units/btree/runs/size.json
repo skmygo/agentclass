@@ -1,0 +1,57 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "size",
+ "title": "orders_pkey 有多大、每層幾頁",
+ "recorded_at": "2026-12-11T01:20:56+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nSELECT relname, relpages, reltuples::bigint, pg_size_pretty(pg_relation_size(oid)) AS size\nFROM pg_class WHERE relname IN ('orders', 'orders_pkey');\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 68,
+   "output": "   relname   | relpages | reltuples | size  \n-------------+----------+-----------+-------\n orders      |     4086 |    500000 | 32 MB\n orders_pkey |     1374 |    500000 | 11 MB\n(2 rows)\n\n",
+   "chunks": [
+    [
+     65,
+     "   relname   | relpages | reltuples | size  \n-------------+----------+-----------+-------\n orders      |     4086 |    500000 | 32 MB\n orders_pkey |     1374 |    500000 | 11 MB\n(2 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "資料表 `orders` 4,086 頁（32 MB），主鍵索引 `orders_pkey` 1,374 頁（11 MB）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT type, count(*) AS pages, sum(live_items) AS items, round(avg(live_items)) AS avg_items\nFROM bt_multi_page_stats('orders_pkey', 1, -1)\nGROUP BY type ORDER BY pages;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 102,
+   "output": " type | pages | items  | avg_items \n------+-------+--------+-----------\n r    |     1 |      5 |         5\n i    |     5 |   1371 |       274\n l    |  1367 | 501366 |       367\n(3 rows)\n\n",
+   "chunks": [
+    [
+     98,
+     " type | pages | items  | avg_items \n------+-------+--------+-----------\n r    |     1 |      5 |         5\n i    |     5 |   1371 |       274\n l    |  1367 | 501366 |       367\n(3 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`bt_multi_page_stats` 一次讀出每一頁的概況（第 0 頁是 meta 頁，從第 1 頁讀到最後）。依類型分組：1 個根（r）、5 個內部頁（i）、1,367 個葉頁（l）。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:20:57+08:00",
+  "sig": "hmac-sha256:282f938e6eb11cc65f50d2cd0b0adf0bfd26e0093e0624cc4780210c91c5496e"
+ }
+}

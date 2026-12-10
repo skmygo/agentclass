@@ -1,0 +1,42 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "typo",
+ "title": "欄位名稱打錯",
+ "recorded_at": "2026-12-11T01:08:58+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql -c 'EXPLAIN ANALYZE SELECT * FROM orders WHERE customerid = 4242'",
+   "cwd": "/work",
+   "exit_code": 1,
+   "duration_ms": 61,
+   "output": "ERROR:  column \"customerid\" does not exist\nLINE 1: EXPLAIN ANALYZE SELECT * FROM orders WHERE customerid = 4242\n                                                   ^\nHINT:  Perhaps you meant to reference the column \"orders.customer_id\".\n",
+   "chunks": [
+    [
+     59,
+     "ERROR:  column \"customerid\" does not exist\nLINE 1: EXPLAIN ANALYZE SELECT * FROM orders WHERE customerid = 4242\n                                                   ^\nHINT:  Perhaps you meant to reference the column \"orders.customer_id\".\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "把 `customer_id` 打成 `customerid`：查詢在規劃之前就被擋下，看 `HINT` 那一行。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:08:58+08:00",
+  "sig": "hmac-sha256:3fb05df7c4acf122271ed9aa050288802557ef7af7db0a47b3d5a9692ba7b1e0"
+ }
+}

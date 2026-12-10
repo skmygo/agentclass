@@ -1,0 +1,129 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "autoanalyze",
+ "title": "autovacuum 什麼時候自動 ANALYZE",
+ "recorded_at": "2026-12-11T01:26:07+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql -c 'SHOW autovacuum_analyze_threshold' -c 'SHOW autovacuum_analyze_scale_factor' -c 'SHOW autovacuum_naptime'",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 74,
+   "output": " autovacuum_analyze_threshold \n------------------------------\n 50\n(1 row)\n\n autovacuum_analyze_scale_factor \n---------------------------------\n 0.1\n(1 row)\n\n autovacuum_naptime \n--------------------\n 1min\n(1 row)\n\n",
+   "chunks": [
+    [
+     69,
+     " autovacuum_analyze_threshold \n------------------------------\n 50\n(1 row)\n\n"
+    ],
+    [
+     69,
+     " autovacuum_analyze_scale_factor \n---------------------------------\n 0.1\n(1 row)\n\n"
+    ],
+    [
+     69,
+     " autovacuum_naptime \n--------------------\n 1min\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "三個參數：門檻＝50 ＋ 0.1 × 筆數；autovacuum 每 1 分鐘巡一次。"
+  },
+  {
+   "cmd": "psql -c \"SELECT n_mod_since_analyze, last_analyze, last_autoanalyze FROM pg_stat_user_tables WHERE relname = 'orders'\" -c \"SELECT 50 + 0.1 * reltuples AS threshold FROM pg_class WHERE relname = 'orders'\"",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 83,
+   "output": " n_mod_since_analyze |         last_analyze          | last_autoanalyze \n---------------------+-------------------------------+------------------\n                   0 | 2026-12-10 17:25:21.388659+00 | \n(1 row)\n\n threshold \n-----------\n     50050\n(1 row)\n\n",
+   "chunks": [
+    [
+     80,
+     " n_mod_since_analyze |         last_analyze          | last_autoanalyze \n---------------------+-------------------------------+------------------\n                   0 | 2026-12-10 17:25:21.388659+00 | \n(1 row)\n\n"
+    ],
+    [
+     80,
+     " threshold \n-----------\n     50050\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "orders 剛被手動 ANALYZE 過（`last_analyze`），`n_mod_since_analyze` 是 0；門檻是 50 + 0.1 × 500000 = 50050。"
+  },
+  {
+   "cmd": "psql -c 'UPDATE orders SET amount = amount WHERE id <= 50000'",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 436,
+   "output": "UPDATE 50000\n",
+   "chunks": [
+    [
+     434,
+     "UPDATE 50000\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "改 50,000 筆：比門檻少 50。"
+  },
+  {
+   "cmd": "sleep 70 && psql -c \"SELECT n_mod_since_analyze, last_analyze, last_autoanalyze FROM pg_stat_user_tables WHERE relname = 'orders'\"",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 70099,
+   "output": " n_mod_since_analyze |         last_analyze          | last_autoanalyze \n---------------------+-------------------------------+------------------\n               50000 | 2026-12-10 17:25:21.388659+00 | \n(1 row)\n\n",
+   "chunks": [
+    [
+     70095,
+     " n_mod_since_analyze |         last_analyze          | last_autoanalyze \n---------------------+-------------------------------+------------------\n               50000 | 2026-12-10 17:25:21.388659+00 | \n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "70 秒後：`n_mod_since_analyze` 是 50000，沒超過 50050，`last_autoanalyze` 還是空的。"
+  },
+  {
+   "cmd": "psql -c 'UPDATE orders SET amount = amount WHERE id <= 100'",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 98,
+   "output": "UPDATE 100\n",
+   "chunks": [
+    [
+     91,
+     "UPDATE 100\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "再改 100 筆，累計 50,100 筆，超過門檻。"
+  },
+  {
+   "cmd": "sleep 70 && psql -c \"SELECT n_mod_since_analyze, last_analyze, last_autoanalyze FROM pg_stat_user_tables WHERE relname = 'orders'\"",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 70121,
+   "output": " n_mod_since_analyze |         last_analyze          |       last_autoanalyze        \n---------------------+-------------------------------+-------------------------------\n                   0 | 2026-12-10 17:25:21.388659+00 | 2026-12-10 17:27:34.382177+00\n(1 row)\n\n",
+   "chunks": [
+    [
+     70113,
+     " n_mod_since_analyze |         last_analyze          |       last_autoanalyze        \n---------------------+-------------------------------+-------------------------------\n                   0 | 2026-12-10 17:25:21.388659+00 | 2026-12-10 17:27:34.382177+00\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "這次 autovacuum 動手了：`last_autoanalyze` 有了時間，`n_mod_since_analyze` 歸零。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:28:28+08:00",
+  "sig": "hmac-sha256:ee8f51e4c5b910a5401acbaa774991c0e908c45101a7907e8b0fde0ad3c5be2e"
+ }
+}

@@ -1,0 +1,103 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "scale",
+ "title": "資料量 10 萬到 500 萬：索引查找與 Seq Scan",
+ "recorded_at": "2026-12-11T01:21:21+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\n\\timing on\nSELECT setseed(0.42) \\gset\nDO $$\nDECLARE n int;\nBEGIN\n  FOREACH n IN ARRAY ARRAY[100000, 500000, 1000000, 5000000] LOOP\n    EXECUTE format('CREATE TABLE t_%s AS\n      SELECT i::bigint AS id, i::bigint AS id_copy,\n             1 + floor(random() * 50000)::int AS customer_id,\n             50 + floor(random() * 4951)::int AS amount,\n             timestamptz ''2024-01-01'' + i * interval ''1 second'' AS created_at\n      FROM generate_series(1, %s) AS i', n, n);\n    EXECUTE format('ALTER TABLE t_%s ADD PRIMARY KEY (id)', n);\n  END LOOP;\nEND $$;\nVACUUM ANALYZE t_100000, t_500000, t_1000000, t_5000000;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 5583,
+   "output": "Timing is on.\nTime: 0.439 ms\nDO\nTime: 4197.816 ms (00:04.198)\nVACUUM\nTime: 1313.082 ms (00:01.313)\n",
+   "chunks": [
+    [
+     69,
+     "Timing is on.\n"
+    ],
+    [
+     70,
+     "Time: 0.439 ms\n"
+    ],
+    [
+     4268,
+     "DO\nTime: 4197.816 ms (00:04.198)\n"
+    ],
+    [
+     5581,
+     "VACUUM\nTime: 1313.082 ms (00:01.313)\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "建 4 張結構一樣、只有筆數不同的表（不動 orders）。`id` 是主鍵，`id_copy` 存一樣的值但**沒有索引**。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT n AS \"筆數\",\n       pg_size_pretty(pg_relation_size('t_' || n)) AS \"資料表\",\n       pg_size_pretty(pg_relation_size('t_' || n || '_pkey')) AS \"主鍵索引\",\n       m.level, m.level + 1 AS \"層數\", s.live_items AS \"根頁項目數\"\nFROM (VALUES (100000), (500000), (1000000), (5000000)) AS v(n),\n     LATERAL bt_metap('t_' || n || '_pkey') AS m,\n     LATERAL bt_page_stats('t_' || n || '_pkey', m.root) AS s;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 62,
+   "output": "  筆數   | 資料表  | 主鍵索引 | level | 層數 | 根頁項目數 \n---------+---------+----------+-------+------+------------\n  100000 | 6144 kB | 2208 kB  |     1 |    2 |        274\n  500000 | 29 MB   | 11 MB    |     2 |    3 |          5\n 1000000 | 58 MB   | 21 MB    |     2 |    3 |         10\n 5000000 | 288 MB  | 107 MB   |     2 |    3 |         49\n(4 rows)\n\n",
+   "chunks": [
+    [
+     60,
+     "  筆數   | 資料表  | 主鍵索引 | level | 層數 | 根頁項目數 \n---------+---------+----------+-------+------+------------\n  100000 | 6144 kB | 2208 kB  |     1 |    2 |        274\n  500000 | 29 MB   | 11 MB    |     2 |    3 |          5\n 1000000 | 58 MB   | 21 MB    |     2 |    3 |         10\n 5000000 | 288 MB  | 107 MB   |     2 |    3 |         49\n(4 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "每張表的主鍵索引有幾層：`level` 是根的層級，層數＝level＋1。`根頁項目數` 是根往下指向幾個子頁。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSET max_parallel_workers_per_gather = 0;\nSELECT n AS \"筆數\", q.col AS \"條件欄位\", b.median_ms, b.min_ms, b.max_ms, b.plan\nFROM (VALUES (100000), (500000), (1000000), (5000000)) AS v(n),\n     (VALUES ('id'), ('id_copy')) AS q(col),\n     LATERAL bench(format('SELECT * FROM t_%s WHERE %s = %s', n, q.col, n / 2), 9) AS b\nORDER BY q.col, n;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 1173,
+   "output": "SET\n  筆數   | 條件欄位 | median_ms | min_ms | max_ms |    plan    \n---------+----------+-----------+--------+--------+------------\n  100000 | id       |     0.012 |  0.011 |  0.018 | Index Scan\n  500000 | id       |     0.014 |  0.013 |  0.022 | Index Scan\n 1000000 | id       |     0.014 |  0.013 |  0.023 | Index Scan\n 5000000 | id       |     0.017 |  0.016 |  0.042 | Index Scan\n  100000 | id_copy  |     1.506 |  1.459 |  1.582 | Seq Scan\n  500000 | id_copy  |     7.761 |  7.647 |  7.911 | Seq Scan\n 1000000 | id_copy  |    16.871 | 16.593 | 16.971 | Seq Scan\n 5000000 | id_copy  |    83.700 | 83.521 | 84.425 | Seq Scan\n(8 rows)\n\n",
+   "chunks": [
+    [
+     52,
+     "SET\n"
+    ],
+    [
+     1170,
+     "  筆數   | 條件欄位 | median_ms | min_ms | max_ms |    plan    \n---------+----------+-----------+--------+--------+------------\n  100000 | id       |     0.012 |  0.011 |  0.018 | Index Scan\n  500000 | id       |     0.014 |  0.013 |  0.022 | Index Scan\n 1000000 | id       |     0.014 |  0.013 |  0.023 | Index Scan\n 5000000 | id       |     0.017 |  0.016 |  0.042 | Index Scan\n  100000 | id_copy  |     1.506 |  1.459 |  1.582 | Seq Scan\n  500000 | id_copy  |     7.761 |  7.647 |  7.911 | Seq Scan\n 1000000 | id_copy  |    16.871 | 16.593 | 16.971 | Seq Scan\n 5000000 | id_copy  |    83.700 | 83.521 | 84.425 | Seq Scan\n(8 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "每張表找中間那一筆：`id`（主鍵索引）與 `id_copy`（沒有索引）各用 `bench` 跑 9 次取中位數。先關掉平行查詢，讓 Seq Scan 只用一個程序，比較單純。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$SELECT * FROM t_5000000 WHERE id_copy = 2500000$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 960,
+   "output": " median_ms | min_ms | max_ms  | rows_out |           plan            \n-----------+--------+---------+----------+---------------------------\n    93.707 | 36.723 | 170.006 |        1 | Gather(Parallel Seq Scan)\n(1 row)\n\n",
+   "chunks": [
+    [
+     957,
+     " median_ms | min_ms | max_ms  | rows_out |           plan            \n-----------+--------+---------+----------+---------------------------\n    93.707 | 36.723 | 170.006 |        1 | Gather(Parallel Seq Scan)\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "對照：平行查詢維持預設（開著）時，500 萬筆的 Seq Scan 變成 Gather＋Parallel Seq Scan。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:21:41+08:00",
+  "sig": "hmac-sha256:d1110f67de87f1b6420dea22d735b222b42c07aefbfe2df90f96b3a900abf745"
+ }
+}

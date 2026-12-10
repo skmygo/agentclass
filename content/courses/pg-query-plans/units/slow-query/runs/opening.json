@@ -1,0 +1,99 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "opening",
+ "title": "「我的訂單」為什麼慢",
+ "recorded_at": "2026-12-11T01:10:04+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\n\\timing on\nSELECT * FROM orders WHERE customer_id = 4242;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 55,
+   "output": "Timing is on.\n   id   | customer_id |  status   | amount |          created_at           \n--------+-------------+-----------+--------+-------------------------------\n   1042 |        4242 | delivered |   4144 | 2024-01-02 12:27:15.032922+00\n  37332 |        4242 | delivered |   3244 | 2024-02-24 10:36:25.032058+00\n  81838 |        4242 | delivered |   2088 | 2024-04-29 08:18:24.662694+00\n  87698 |        4242 | delivered |    723 | 2024-05-07 21:25:40.442717+00\n 336323 |        4242 | delivered |   1863 | 2025-05-05 11:16:15.429611+00\n 379127 |        4242 | delivered |   2891 | 2025-07-06 21:25:34.513386+00\n 464838 |        4242 | delivered |   2395 | 2025-11-08 21:19:05.275983+00\n 372111 |        4242 | delivered |   1607 | 2025-06-26 15:52:43.44626+00\n 421235 |        4242 | shipped   |   2412 | 2025-09-06 07:12:42.576002+00\n(9 rows)\n\nTime: 11.728 ms\n",
+   "chunks": [
+    [
+     41,
+     "Timing is on.\n"
+    ],
+    [
+     53,
+     "   id   | customer_id |  status   | amount |          created_at           \n--------+-------------+-----------+--------+-------------------------------\n   1042 |        4242 | delivered |   4144 | 2024-01-02 12:27:15.032922+00\n  37332 |        4242 | delivered |   3244 | 2024-02-24 10:36:25.032058+00\n  81838 |        4242 | delivered |   2088 | 2024-04-29 08:18:24.662694+00\n  87698 |        4242 | delivered |    723 | 2024-05-07 21:25:40.442717+00\n 336323 |        4242 | delivered |   1863 | 2025-05-05 11:16:15.429611+00\n 379127 |        4242 | delivered |   2891 | 2025-07-06 21:25:34.513386+00\n 464838 |        4242 | delivered |   2395 | 2025-11-08 21:19:05.275983+00\n 372111 |        4242 | delivered |   1607 | 2025-06-26 15:52:43.44626+00\n 421235 |        4242 | shipped   |   2412 | 2025-09-06 07:12:42.576002+00\n(9 rows)\n\nTime: 11.728 ms\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "「我的訂單」頁背後的查詢：顧客 4242 的所有訂單。`\\timing on` 讓 psql 在結果最後印出耗時（`Time:`）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE customer_id = 4242;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 76,
+   "output": "                                                      QUERY PLAN                                                      \n----------------------------------------------------------------------------------------------------------------------\n Gather  (cost=1000.00..7691.27 rows=11 width=33) (actual time=0.295..13.694 rows=9.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders  (cost=0.00..6690.17 rows=5 width=33) (actual time=2.946..7.820 rows=3.00 loops=3)\n         Filter: (customer_id = 4242)\n         Rows Removed by Filter: 166664\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=72\n Planning Time: 0.474 ms\n Execution Time: 13.759 ms\n(12 rows)\n\n",
+   "chunks": [
+    [
+     73,
+     "                                                      QUERY PLAN                                                      \n----------------------------------------------------------------------------------------------------------------------\n Gather  (cost=1000.00..7691.27 rows=11 width=33) (actual time=0.295..13.694 rows=9.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders  (cost=0.00..6690.17 rows=5 width=33) (actual time=2.946..7.820 rows=3.00 loops=3)\n         Filter: (customer_id = 4242)\n         Rows Removed by Filter: 166664\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=72\n Planning Time: 0.474 ms\n Execution Time: 13.759 ms\n(12 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "同一個查詢前面加上 `EXPLAIN ANALYZE`：PostgreSQL 真的執行一次，印出它用的**查詢計畫**與實際數字。注意 `Rows Removed by Filter: 166664`：為了找 9 筆，丟掉了非常多筆。"
+  },
+  {
+   "cmd": "psql <<'SQL'\n\\timing on\nCREATE INDEX ON orders (customer_id);\nSELECT * FROM orders WHERE customer_id = 4242;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 149,
+   "output": "Timing is on.\nCREATE INDEX\nTime: 92.586 ms\n   id   | customer_id |  status   | amount |          created_at           \n--------+-------------+-----------+--------+-------------------------------\n   1042 |        4242 | delivered |   4144 | 2024-01-02 12:27:15.032922+00\n  37332 |        4242 | delivered |   3244 | 2024-02-24 10:36:25.032058+00\n  81838 |        4242 | delivered |   2088 | 2024-04-29 08:18:24.662694+00\n  87698 |        4242 | delivered |    723 | 2024-05-07 21:25:40.442717+00\n 336323 |        4242 | delivered |   1863 | 2025-05-05 11:16:15.429611+00\n 372111 |        4242 | delivered |   1607 | 2025-06-26 15:52:43.44626+00\n 379127 |        4242 | delivered |   2891 | 2025-07-06 21:25:34.513386+00\n 421235 |        4242 | shipped   |   2412 | 2025-09-06 07:12:42.576002+00\n 464838 |        4242 | delivered |   2395 | 2025-11-08 21:19:05.275983+00\n(9 rows)\n\nTime: 0.452 ms\n",
+   "chunks": [
+    [
+     53,
+     "Timing is on.\n"
+    ],
+    [
+     146,
+     "CREATE INDEX\nTime: 92.586 ms\n"
+    ],
+    [
+     147,
+     "   id   | customer_id |  status   | amount |          created_at           \n--------+-------------+-----------+--------+-------------------------------\n   1042 |        4242 | delivered |   4144 | 2024-01-02 12:27:15.032922+00\n  37332 |        4242 | delivered |   3244 | 2024-02-24 10:36:25.032058+00\n  81838 |        4242 | delivered |   2088 | 2024-04-29 08:18:24.662694+00\n  87698 |        4242 | delivered |    723 | 2024-05-07 21:25:40.442717+00\n 336323 |        4242 | delivered |   1863 | 2025-05-05 11:16:15.429611+00\n 372111 |        4242 | delivered |   1607 | 2025-06-26 15:52:43.44626+00\n 379127 |        4242 | delivered |   2891 | 2025-07-06 21:25:34.513386+00\n 421235 |        4242 | shipped   |   2412 | 2025-09-06 07:12:42.576002+00\n 464838 |        4242 | delivered |   2395 | 2025-11-08 21:19:05.275983+00\n(9 rows)\n\nTime: 0.452 ms\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 `customer_id` 上建一個索引（PostgreSQL 自動命名為 `orders_customer_id_idx`），接著在同一個連線裡把查詢再跑一次。比較兩個 `Time:`：建索引要讀完整張表並排序，查詢則只剩零點幾毫秒。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE customer_id = 4242;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 80,
+   "output": "                                                            QUERY PLAN                                                             \n-----------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=4.51..46.93 rows=11 width=33) (actual time=0.022..0.067 rows=9.00 loops=1)\n   Recheck Cond: (customer_id = 4242)\n   Heap Blocks: exact=9\n   Buffers: shared hit=12\n   ->  Bitmap Index Scan on orders_customer_id_idx  (cost=0.00..4.50 rows=11 width=0) (actual time=0.013..0.015 rows=9.00 loops=1)\n         Index Cond: (customer_id = 4242)\n         Index Searches: 1\n         Buffers: shared hit=3\n Planning:\n   Buffers: shared hit=93\n Planning Time: 0.454 ms\n Execution Time: 0.131 ms\n(12 rows)\n\n",
+   "chunks": [
+    [
+     76,
+     "                                                            QUERY PLAN                                                             \n-----------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=4.51..46.93 rows=11 width=33) (actual time=0.022..0.067 rows=9.00 loops=1)\n   Recheck Cond: (customer_id = 4242)\n   Heap Blocks: exact=9\n   Buffers: shared hit=12\n   ->  Bitmap Index Scan on orders_customer_id_idx  (cost=0.00..4.50 rows=11 width=0) (actual time=0.013..0.015 rows=9.00 loops=1)\n         Index Cond: (customer_id = 4242)\n         Index Searches: 1\n         Buffers: shared hit=3\n Planning:\n   Buffers: shared hit=93\n Planning Time: 0.454 ms\n Execution Time: 0.131 ms\n(12 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "再看一次計畫：換成 `Bitmap Index Scan` ＋ `Bitmap Heap Scan`——先查索引找到 9 筆在哪，再只去讀那幾個頁面（`Heap Blocks: exact=9`）。比較兩次的 `Execution Time`。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:10:05+08:00",
+  "sig": "hmac-sha256:9fd2bca7d51ce2b54a055ea7d7bc3df8dc5f362ebe7358acab5260fabc99dd51"
+ }
+}

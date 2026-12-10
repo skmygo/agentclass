@@ -1,0 +1,110 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "stale",
+ "title": "統計過時：同一個查詢，ANALYZE 前後",
+ "recorded_at": "2026-12-11T01:23:36+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nCREATE TABLE orders_import (LIKE orders) WITH (autovacuum_enabled = false);\nINSERT INTO orders_import SELECT * FROM orders WHERE id <= 1000;\nANALYZE orders_import;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 67,
+   "output": "CREATE TABLE\nINSERT 0 1000\nANALYZE\n",
+   "chunks": [
+    [
+     58,
+     "CREATE TABLE\n"
+    ],
+    [
+     61,
+     "INSERT 0 1000\n"
+    ],
+    [
+     64,
+     "ANALYZE\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "情境：匯入表 `orders_import` 上線第一天只有 1,000 筆（2024 年 1 月 1–2 日的訂單），有人順手 ANALYZE 了。`autovacuum_enabled = false` 模擬「autovacuum 還沒輪到它」。"
+  },
+  {
+   "cmd": "psql -c 'INSERT INTO orders_import SELECT * FROM orders WHERE id > 1000'",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 243,
+   "output": "INSERT 0 499000\n",
+   "chunks": [
+    [
+     240,
+     "INSERT 0 499000\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "之後一次匯入其餘 499,000 筆（一直到 2025 年底），沒有再 ANALYZE。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT c.city, count(*), sum(o.amount)\nFROM orders_import o JOIN customers c ON c.id = o.customer_id\nWHERE o.created_at >= '2025-01-01'\nGROUP BY c.city;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 227,
+   "output": "                                                                         QUERY PLAN                                                                          \n-------------------------------------------------------------------------------------------------------------------------------------------------------------\n GroupAggregate  (cost=7597.16..7597.26 rows=5 width=26) (actual time=117.257..141.415 rows=10.00 loops=1)\n   Group Key: c.city\n   Buffers: shared hit=751178, temp read=793 written=796\n   ->  Sort  (cost=7597.16..7597.17 rows=5 width=14) (actual time=113.723..130.627 rows=249029.00 loops=1)\n         Sort Key: c.city\n         Sort Method: external merge  Disk: 6344kB\n         Buffers: shared hit=751178, temp read=793 written=796\n         ->  Gather  (cost=1000.29..7597.10 rows=5 width=14) (actual time=12.372..72.122 rows=249029.00 loops=1)\n               Workers Planned: 2\n               Workers Launched: 2\n               Buffers: shared hit=751175\n               ->  Nested Loop  (cost=0.29..6596.60 rows=2 width=14) (actual time=5.344..71.647 rows=83009.67 loops=3)\n                     Buffers: shared hit=751175\n                     ->  Parallel Seq Scan on orders_import o  (cost=0.00..6450.58 rows=19 width=8) (actual time=5.324..10.087 rows=83009.67 loops=3)\n                           Filter: (created_at >= '2025-01-01 00:00:00+00'::timestamp with time zone)\n                           Rows Removed by Filter: 83657\n                           Buffers: shared hit=4086\n                     ->  Index Scan using customers_pkey on customers c  (cost=0.29..7.69 rows=1 width=14) (actual time=0.001..0.001 rows=1.00 loops=249029)\n                           Index Cond: (id = o.customer_id)\n                           Index Searches: 249029\n                           Buffers: shared hit=747089\n Planning:\n   Buffers: shared hit=204\n Planning Time: 2.392 ms\n Execution Time: 142.479 ms\n(25 rows)\n\n",
+   "chunks": [
+    [
+     224,
+     "                                                                         QUERY PLAN                                                                          \n-------------------------------------------------------------------------------------------------------------------------------------------------------------\n GroupAggregate  (cost=7597.16..7597.26 rows=5 width=26) (actual time=117.257..141.415 rows=10.00 loops=1)\n   Group Key: c.city\n   Buffers: shared hit=751178, temp read=793 written=796\n   ->  Sort  (cost=7597.16..7597.17 rows=5 width=14) (actual time=113.723..130.627 rows=249029.00 loops=1)\n         Sort Key: c.city\n         Sort Method: external merge  Disk: 6344kB\n         Buffers: shared hit=751178, temp read=793 written=796\n         ->  Gather  (cost=1000.29..7597.10 rows=5 width=14) (actual time=12.372..72.122 rows=249029.00 loops=1)\n               Workers Planned: 2\n               Workers Launched: 2\n               Buffers: shared hit=751175\n               ->  Nested Loop  (cost=0.29..6596.60 rows=2 width=14) (actual time=5.344..71.647 rows=83009.67 loops=3)\n                     Buffers: shared hit=751175\n                     ->  Parallel Seq Scan on orders_import o  (cost=0.00..6450.58 rows=19 width=8) (actual time=5.324..10.087 rows=83009.67 loops=3)\n                           Filter: (created_at >= '2025-01-01 00:00:00+00'::timestamp with time zone)\n                           Rows Removed by Filter: 83657\n                           Buffers: shared hit=4086\n                     ->  Index Scan using customers_pkey on customers c  (cost=0.29..7.69 rows=1 width=14) (actual time=0.001..0.001 rows=1.00 loops=249029)\n                           Index Cond: (id = o.customer_id)\n                           Index Searches: 249029\n                           Buffers: shared hit=747089\n Planning:\n   Buffers: shared hit=204\n Planning Time: 2.392 ms\n Execution Time: 142.479 ms\n(25 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "查 2025 年各縣市的訂單數與營收（計畫很寬，可以在終端機裡左右捲動）。看 `Parallel Seq Scan on orders_import` 那一行：估計 `rows=19`（每個 worker 的份量，全部約 45 筆），實際 `rows=83009.67` × `loops=3` ＝ 249,029 筆，差了五千多倍。以為只有幾十筆，規劃器選了 `Nested Loop`：每筆訂單都去 `customers_pkey` 查一次（`Index Searches: 249029`），排序也沒料到這麼多資料而寫到磁碟（`external merge`）。`Execution Time: 142.479 ms`。"
+  },
+  {
+   "cmd": "psql -c 'ANALYZE orders_import'",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 147,
+   "output": "ANALYZE\n",
+   "chunks": [
+    [
+     144,
+     "ANALYZE\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`ANALYZE` 重新抽樣，更新這張表的筆數、MCV 與直方圖。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT c.city, count(*), sum(o.amount)\nFROM orders_import o JOIN customers c ON c.id = o.customer_id\nWHERE o.created_at >= '2025-01-01'\nGROUP BY c.city;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 91,
+   "output": "                                                                          QUERY PLAN                                                                           \n---------------------------------------------------------------------------------------------------------------------------------------------------------------\n Finalize GroupAggregate  (cost=10424.91..10427.99 rows=10 width=26) (actual time=30.491..32.888 rows=10.00 loops=1)\n   Group Key: c.city\n   Buffers: shared hit=5797\n   ->  Gather Merge  (cost=10424.91..10427.71 rows=24 width=26) (actual time=30.486..32.882 rows=30.00 loops=1)\n         Workers Planned: 2\n         Workers Launched: 2\n         Buffers: shared hit=5797\n         ->  Sort  (cost=9424.89..9424.91 rows=10 width=26) (actual time=27.553..27.555 rows=10.00 loops=3)\n               Sort Key: c.city\n               Sort Method: quicksort  Memory: 25kB\n               Buffers: shared hit=5797\n               Worker 0:  Sort Method: quicksort  Memory: 25kB\n               Worker 1:  Sort Method: quicksort  Memory: 25kB\n               ->  Partial HashAggregate  (cost=9424.62..9424.72 rows=10 width=26) (actual time=27.518..27.520 rows=10.00 loops=3)\n                     Group Key: c.city\n                     Batches: 1  Memory Usage: 32kB\n                     Buffers: shared hit=5781\n                     Worker 0:  Batches: 1  Memory Usage: 32kB\n                     Worker 1:  Batches: 1  Memory Usage: 32kB\n                     ->  Hash Join  (cost=1690.00..8650.97 rows=103154 width=14) (actual time=10.047..21.526 rows=83009.67 loops=3)\n                           Hash Cond: (o.customer_id = c.id)\n                           Buffers: shared hit=5781\n                           ->  Parallel Seq Scan on orders_import o  (cost=0.00..6690.17 rows=103154 width=8) (actual time=2.779..6.789 rows=83009.67 loops=3)\n                                 Filter: (created_at >= '2025-01-01 00:00:00+00'::timestamp with time zone)\n                                 Rows Removed by Filter: 83657\n                                 Buffers: shared hit=4086\n                           ->  Hash  (cost=1065.00..1065.00 rows=50000 width=14) (actual time=7.060..7.061 rows=50000.00 loops=3)\n                                 Buckets: 65536  Batches: 1  Memory Usage: 2856kB\n                                 Buffers: shared hit=1695\n                                 ->  Seq Scan on customers c  (cost=0.00..1065.00 rows=50000 width=14) (actual time=0.012..2.220 rows=50000.00 loops=3)\n                                       Buffers: shared hit=1695\n Planning:\n   Buffers: shared hit=204 dirtied=1\n Planning Time: 0.604 ms\n Execution Time: 33.335 ms\n(35 rows)\n\n",
+   "chunks": [
+    [
+     88,
+     "                                                                          QUERY PLAN                                                                           \n---------------------------------------------------------------------------------------------------------------------------------------------------------------\n Finalize GroupAggregate  (cost=10424.91..10427.99 rows=10 width=26) (actual time=30.491..32.888 rows=10.00 loops=1)\n   Group Key: c.city\n   Buffers: shared hit=5797\n   ->  Gather Merge  (cost=10424.91..10427.71 rows=24 width=26) (actual time=30.486..32.882 rows=30.00 loops=1)\n         Workers Planned: 2\n         Workers Launched: 2\n         Buffers: shared hit=5797\n         ->  Sort  (cost=9424.89..9424.91 rows=10 width=26) (actual time=27.553..27.555 rows=10.00 loops=3)\n               Sort Key: c.city\n               Sort Method: quicksort  Memory: 25kB\n               Buffers: shared hit=5797\n               Worker 0:  Sort Method: quicksort  Memory: 25kB\n               Worker 1:  Sort Method: quicksort  Memory: 25kB\n               ->  Partial HashAggregate  (cost=9424.62..9424.72 rows=10 width=26) (actual time=27.518..27.520 rows=10.00 loops=3)\n                     Group Key: c.city\n                     Batches: 1  Memory Usage: 32kB\n                     Buffers: shared hit=5781\n                     Worker 0:  Batches: 1  Memory Usage: 32kB\n                     Worker 1:  Batches: 1  Memory Usage: 32kB\n                     ->  Hash Join  (cost=1690.00..8650.97 rows=103154 width=14) (actual time=10.047..21.526 rows=83009.67 loops=3)\n                           Hash Cond: (o.customer_id = c.id)\n                           Buffers: shared hit=5781\n                           ->  Parallel Seq Scan on orders_import o  (cost=0.00..6690.17 rows=103154 width=8) (actual time=2.779..6.789 rows=83009.67 loops=3)\n                                 Filter: (created_at >= '2025-01-01 00:00:00+00'::timestamp with time zone)\n                                 Rows Removed by Filter: 83657\n                                 Buffers: shared hit=4086\n                           ->  Hash  (cost=1065.00..1065.00 rows=50000 width=14) (actual time=7.060..7.061 rows=50000.00 loops=3)\n                                 Buckets: 65536  Batches: 1  Memory Usage: 2856kB\n                                 Buffers: shared hit=1695\n                                 ->  Seq Scan on customers c  (cost=0.00..1065.00 rows=50000 width=14) (actual time=0.012..2.220 rows=50000.00 loops=3)\n                                       Buffers: shared hit=1695\n Planning:\n   Buffers: shared hit=204 dirtied=1\n Planning Time: 0.604 ms\n Execution Time: 33.335 ms\n(35 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "同一個查詢：`Parallel Seq Scan` 估計 `rows=103154`（每個 worker，全部約 24.8 萬筆），實際 249,029 筆——對上了。規劃器改走 `Hash Join`：customers 只掃一次、建成雜湊表；`Buffers` 從 `shared hit=751178` 降到 `5797`，`Execution Time: 33.335 ms`。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:24:06+08:00",
+  "sig": "hmac-sha256:ef8e6a8e51dd184d0cba0acb8d79486bd41a6d88029e47ceea449f0e825f38da"
+ }
+}

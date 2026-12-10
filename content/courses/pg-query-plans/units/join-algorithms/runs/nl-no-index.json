@@ -1,0 +1,107 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "nl-no-index",
+ "title": "內層沒有索引的 Nested Loop",
+ "recorded_at": "2026-12-11T01:16:22+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT a.id, b.id, a.email\nFROM customers a JOIN customers b ON a.email = b.email AND a.id <> b.id;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 104,
+   "output": "                                                           QUERY PLAN                                                           \n--------------------------------------------------------------------------------------------------------------------------------\n Hash Join  (cost=1690.00..3567.50 rows=49999 width=29) (actual time=15.663..15.664 rows=0.00 loops=1)\n   Hash Cond: (a.email = b.email)\n   Join Filter: (a.id <> b.id)\n   Rows Removed by Join Filter: 50000\n   Buffers: shared hit=1130\n   ->  Seq Scan on customers a  (cost=0.00..1065.00 rows=50000 width=25) (actual time=0.010..0.984 rows=50000.00 loops=1)\n         Buffers: shared hit=565\n   ->  Hash  (cost=1065.00..1065.00 rows=50000 width=25) (actual time=9.868..9.868 rows=50000.00 loops=1)\n         Buckets: 65536  Batches: 1  Memory Usage: 3324kB\n         Buffers: shared hit=565\n         ->  Seq Scan on customers b  (cost=0.00..1065.00 rows=50000 width=25) (actual time=0.006..2.855 rows=50000.00 loops=1)\n               Buffers: shared hit=565\n Planning:\n   Buffers: shared hit=257\n Planning Time: 1.968 ms\n Execution Time: 15.934 ms\n(16 rows)\n\n",
+   "chunks": [
+    [
+     102,
+     "                                                           QUERY PLAN                                                           \n--------------------------------------------------------------------------------------------------------------------------------\n Hash Join  (cost=1690.00..3567.50 rows=49999 width=29) (actual time=15.663..15.664 rows=0.00 loops=1)\n   Hash Cond: (a.email = b.email)\n   Join Filter: (a.id <> b.id)\n   Rows Removed by Join Filter: 50000\n   Buffers: shared hit=1130\n   ->  Seq Scan on customers a  (cost=0.00..1065.00 rows=50000 width=25) (actual time=0.010..0.984 rows=50000.00 loops=1)\n         Buffers: shared hit=565\n   ->  Hash  (cost=1065.00..1065.00 rows=50000 width=25) (actual time=9.868..9.868 rows=50000.00 loops=1)\n         Buckets: 65536  Batches: 1  Memory Usage: 3324kB\n         Buffers: shared hit=565\n         ->  Seq Scan on customers b  (cost=0.00..1065.00 rows=50000 width=25) (actual time=0.006..2.855 rows=50000.00 loops=1)\n               Buffers: shared hit=565\n Planning:\n   Buffers: shared hit=257\n Planning Time: 1.968 ms\n Execution Time: 15.934 ms\n(16 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "資料品質檢查：有沒有兩個帳號用同一個 email？`email` 沒有索引，規劃器選 **Hash Join**，結果 0 筆（沒有重複）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSET enable_hashjoin = off;\nSET enable_mergejoin = off;\nSET statement_timeout = '3s';\n\\timing on\nSELECT a.id, b.id, a.email\nFROM customers a JOIN customers b ON a.email = b.email AND a.id <> b.id;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 3074,
+   "output": "SET\nSET\nSET\nTiming is on.\nERROR:  canceling statement due to statement timeout\nTime: 3000.455 ms (00:03.000)\n",
+   "chunks": [
+    [
+     71,
+     "SET\nSET\n"
+    ],
+    [
+     71,
+     "SET\nTiming is on.\n"
+    ],
+    [
+     3071,
+     "ERROR:  canceling statement due to statement timeout\n"
+    ],
+    [
+     3071,
+     "Time: 3000.455 ms (00:03.000)\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "關掉 Hash Join 與 Merge Join，只剩 Nested Loop；`statement_timeout` 設 3 秒當保險。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSET enable_hashjoin = off;\nSET enable_mergejoin = off;\nEXPLAIN\nSELECT a.id, b.id, a.email\nFROM customers a JOIN customers b ON a.email = b.email AND a.id <> b.id;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 90,
+   "output": "SET\nSET\n                                  QUERY PLAN                                   \n-------------------------------------------------------------------------------\n Nested Loop  (cost=0.00..43752255.00 rows=49999 width=29)\n   Join Filter: ((a.id <> b.id) AND (a.email = b.email))\n   ->  Seq Scan on customers a  (cost=0.00..1065.00 rows=50000 width=25)\n   ->  Materialize  (cost=0.00..1315.00 rows=50000 width=25)\n         ->  Seq Scan on customers b  (cost=0.00..1065.00 rows=50000 width=25)\n JIT:\n   Functions: 8\n   Options: Inlining true, Optimization true, Expressions true, Deforming true\n(8 rows)\n\n",
+   "chunks": [
+    [
+     75,
+     "SET\nSET\n"
+    ],
+    [
+     88,
+     "                                  QUERY PLAN                                   \n-------------------------------------------------------------------------------\n Nested Loop  (cost=0.00..43752255.00 rows=49999 width=29)\n   Join Filter: ((a.id <> b.id) AND (a.email = b.email))\n   ->  Seq Scan on customers a  (cost=0.00..1065.00 rows=50000 width=25)\n   ->  Materialize  (cost=0.00..1315.00 rows=50000 width=25)\n         ->  Seq Scan on customers b  (cost=0.00..1065.00 rows=50000 width=25)\n JIT:\n   Functions: 8\n   Options: Inlining true, Optimization true, Expressions true, Deforming true\n(8 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "不執行、只看估計：只剩 Nested Loop 時，估計的總成本是 `43752255`，Hash Join 只有 `3567.50`。"
+  },
+  {
+   "cmd": "psql -q <<'SQL'\n\\pset footer off\nSELECT 'Hash Join' AS 演算法, n AS a_rows, r.*\nFROM unnest(ARRAY[1000, 2000, 4000]) AS n,\n     LATERAL bench(format($$SELECT a.id, b.id, a.email FROM customers a JOIN customers b\n                            ON a.email = b.email AND a.id <> b.id WHERE a.id <= %s$$, n), 3) AS r;\nSET enable_hashjoin = off; SET enable_mergejoin = off;\nSELECT 'Nested Loop' AS 演算法, n AS a_rows, r.*\nFROM unnest(ARRAY[1000, 2000, 4000]) AS n,\n     LATERAL bench(format($$SELECT a.id, b.id, a.email FROM customers a JOIN customers b\n                            ON a.email = b.email AND a.id <> b.id WHERE a.id <= %s$$, n), 3) AS r;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 30403,
+   "output": "  演算法   | a_rows | median_ms | min_ms | max_ms | rows_out |                 plan                  \n-----------+--------+-----------+--------+--------+----------+---------------------------------------\n Hash Join |   1000 |     2.927 |  2.360 |  3.286 |        0 | Hash Join(Seq Scan, Hash(Index Scan))\n Hash Join |   2000 |     2.560 |  2.531 |  2.591 |        0 | Hash Join(Seq Scan, Hash(Index Scan))\n Hash Join |   4000 |     2.929 |  2.928 |  2.936 |        0 | Hash Join(Seq Scan, Hash(Index Scan))\n\n   演算法    | a_rows | median_ms |  min_ms  |  max_ms  | rows_out |                      plan                      \n-------------+--------+-----------+----------+----------+----------+------------------------------------------------\n Nested Loop |   1000 |  1078.460 | 1077.797 | 1079.441 |        0 | Nested Loop(Seq Scan, Materialize(Index Scan))\n Nested Loop |   2000 |  2159.521 | 2149.609 | 2159.679 |        0 | Nested Loop(Seq Scan, Materialize(Index Scan))\n Nested Loop |   4000 |  4321.981 | 4317.813 | 4323.608 |        0 | Nested Loop(Seq Scan, Materialize(Index Scan))\n\n",
+   "chunks": [
+    [
+     126,
+     "  演算法   | a_rows | median_ms | min_ms | max_ms | rows_out |                 plan                  \n-----------+--------+-----------+--------+--------+----------+---------------------------------------\n Hash Join |   1000 |     2.927 |  2.360 |  3.286 |        0 | Hash Join(Seq Scan, Hash(Index Scan))\n Hash Join |   2000 |     2.560 |  2.531 |  2.591 |        0 | Hash Join(Seq Scan, Hash(Index Scan))\n Hash Join |   4000 |     2.929 |  2.928 |  2.936 |        0 | Hash Join(Seq Scan, Hash(Index Scan))\n\n"
+    ],
+    [
+     30400,
+     "   演算法    | a_rows | median_ms |  min_ms  |  max_ms  | rows_out |                      plan                      \n-------------+--------+-----------+----------+----------+----------+------------------------------------------------\n Nested Loop |   1000 |  1078.460 | 1077.797 | 1079.441 |        0 | Nested Loop(Seq Scan, Materialize(Index Scan))\n Nested Loop |   2000 |  2159.521 | 2149.609 | 2159.679 |        0 | Nested Loop(Seq Scan, Materialize(Index Scan))\n Nested Loop |   4000 |  4321.981 | 4317.813 | 4323.608 |        0 | Nested Loop(Seq Scan, Materialize(Index Scan))\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "把其中一邊縮成 1,000／2,000／4,000 筆（另一邊仍是 5 萬筆），兩種演算法各量 3 次。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:16:56+08:00",
+  "sig": "hmac-sha256:7e818dcfa9be019ad4574198ab7e69f9bec659819f78e30082867c2fcdce706b"
+ }
+}

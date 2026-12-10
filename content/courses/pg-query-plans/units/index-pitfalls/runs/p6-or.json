@@ -1,0 +1,140 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "p6-or",
+ "title": "跨欄位的 OR",
+ "recorded_at": "2026-12-11T01:18:42+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nCREATE INDEX ON orders (customer_id);\n\\di orders*\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 179,
+   "output": "CREATE INDEX\n                       List of indexes\n Schema |          Name          | Type  |  Owner   | Table  \n--------+------------------------+-------+----------+--------\n public | orders_customer_id_idx | index | postgres | orders\n public | orders_pkey            | index | postgres | orders\n(2 rows)\n\n",
+   "chunks": [
+    [
+     174,
+     "CREATE INDEX\n"
+    ],
+    [
+     176,
+     "                       List of indexes\n Schema |          Name          | Type  |  Owner   | Table  \n--------+------------------------+-------+----------+--------\n public | orders_customer_id_idx | index | postgres | orders\n public | orders_pkey            | index | postgres | orders\n(2 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "這時 `orders` 只有主鍵。替 `customer_id` 建索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE customer_id = 4242 OR amount = 4242;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 78,
+   "output": "                                                       QUERY PLAN                                                       \n------------------------------------------------------------------------------------------------------------------------\n Gather  (cost=1000.00..8222.10 rows=111 width=33) (actual time=0.379..13.255 rows=116.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders  (cost=0.00..7211.00 rows=46 width=33) (actual time=0.307..7.281 rows=38.67 loops=3)\n         Filter: ((customer_id = 4242) OR (amount = 4242))\n         Rows Removed by Filter: 166628\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=92 read=1\n Planning Time: 0.841 ms\n Execution Time: 13.340 ms\n(12 rows)\n\n",
+   "chunks": [
+    [
+     76,
+     "                                                       QUERY PLAN                                                       \n------------------------------------------------------------------------------------------------------------------------\n Gather  (cost=1000.00..8222.10 rows=111 width=33) (actual time=0.379..13.255 rows=116.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders  (cost=0.00..7211.00 rows=46 width=33) (actual time=0.307..7.281 rows=38.67 loops=3)\n         Filter: ((customer_id = 4242) OR (amount = 4242))\n         Rows Removed by Filter: 166628\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=92 read=1\n Planning Time: 0.841 ms\n Execution Time: 13.340 ms\n(12 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "顧客 4242 的訂單，或金額剛好 4,242 元的訂單：`customer_id` 有索引也沒用，整個 OR 都在 `Filter` 裡，`Parallel Seq Scan`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$\n  SELECT * FROM orders\n  WHERE customer_id = 4242 OR amount = 4242\n$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 208,
+   "output": " median_ms | min_ms | max_ms | rows_out |           plan            \n-----------+--------+--------+----------+---------------------------\n     9.780 |  7.162 | 24.051 |      116 | Gather(Parallel Seq Scan)\n(1 row)\n\n",
+   "chunks": [
+    [
+     205,
+     " median_ms | min_ms | max_ms | rows_out |           plan            \n-----------+--------+--------+----------+---------------------------\n     9.780 |  7.162 | 24.051 |      116 | Gather(Parallel Seq Scan)\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "量測：跨欄位 OR，只有 `customer_id` 有索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nCREATE INDEX ON orders (amount);\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE customer_id = 4242 OR amount = 4242;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 198,
+   "output": "CREATE INDEX\n                                                               QUERY PLAN                                                                \n-----------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=9.74..397.26 rows=111 width=33) (actual time=0.057..0.145 rows=116.00 loops=1)\n   Recheck Cond: ((customer_id = 4242) OR (amount = 4242))\n   Heap Blocks: exact=113\n   Buffers: shared hit=113 read=6\n   ->  BitmapOr  (cost=9.74..9.74 rows=111 width=0) (actual time=0.042..0.043 rows=0.00 loops=1)\n         Buffers: shared read=6\n         ->  Bitmap Index Scan on orders_customer_id_idx  (cost=0.00..4.50 rows=11 width=0) (actual time=0.026..0.026 rows=9.00 loops=1)\n               Index Cond: (customer_id = 4242)\n               Index Searches: 1\n               Buffers: shared read=3\n         ->  Bitmap Index Scan on orders_amount_idx  (cost=0.00..5.18 rows=101 width=0) (actual time=0.016..0.016 rows=107.00 loops=1)\n               Index Cond: (amount = 4242)\n               Index Searches: 1\n               Buffers: shared read=3\n Planning:\n   Buffers: shared hit=69 read=1\n Planning Time: 0.347 ms\n Execution Time: 0.210 ms\n(18 rows)\n\n",
+   "chunks": [
+    [
+     193,
+     "CREATE INDEX\n"
+    ],
+    [
+     194,
+     "                                                               QUERY PLAN                                                                \n-----------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=9.74..397.26 rows=111 width=33) (actual time=0.057..0.145 rows=116.00 loops=1)\n   Recheck Cond: ((customer_id = 4242) OR (amount = 4242))\n   Heap Blocks: exact=113\n   Buffers: shared hit=113 read=6\n   ->  BitmapOr  (cost=9.74..9.74 rows=111 width=0) (actual time=0.042..0.043 rows=0.00 loops=1)\n         Buffers: shared read=6\n         ->  Bitmap Index Scan on orders_customer_id_idx  (cost=0.00..4.50 rows=11 width=0) (actual time=0.026..0.026 rows=9.00 loops=1)\n               Index Cond: (customer_id = 4242)\n               Index Searches: 1\n               Buffers: shared read=3\n         ->  Bitmap Index Scan on orders_amount_idx  (cost=0.00..5.18 rows=101 width=0) (actual time=0.016..0.016 rows=107.00 loops=1)\n               Index Cond: (amount = 4242)\n               Index Searches: 1\n               Buffers: shared read=3\n Planning:\n   Buffers: shared hit=69 read=1\n Planning Time: 0.347 ms\n Execution Time: 0.210 ms\n(18 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "替 `amount` 也建索引：兩個 `Bitmap Index Scan` 各查一邊，`BitmapOr` 把兩份點陣圖合併，再一起回資料表讀。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$\n  SELECT * FROM orders\n  WHERE customer_id = 4242 OR amount = 4242\n$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 82,
+   "output": " median_ms | min_ms | max_ms | rows_out |                               plan                               \n-----------+--------+--------+----------+------------------------------------------------------------------\n     0.075 |  0.068 |  0.245 |      116 | Bitmap Heap Scan(BitmapOr(Bitmap Index Scan, Bitmap Index Scan))\n(1 row)\n\n",
+   "chunks": [
+    [
+     78,
+     " median_ms | min_ms | max_ms | rows_out |                               plan                               \n-----------+--------+--------+----------+------------------------------------------------------------------\n     0.075 |  0.068 |  0.245 |      116 | Bitmap Heap Scan(BitmapOr(Bitmap Index Scan, Bitmap Index Scan))\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "量測：跨欄位 OR，`customer_id` 與 `amount` 都有索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE customer_id = 4242 OR customer_id = 4243;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 97,
+   "output": "                                                             QUERY PLAN                                                             \n------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=9.02..92.50 rows=22 width=33) (actual time=0.075..0.236 rows=16.00 loops=1)\n   Recheck Cond: ((customer_id = 4242) OR (customer_id = 4243))\n   Heap Blocks: exact=16\n   Buffers: shared hit=19\n   ->  Bitmap Index Scan on orders_customer_id_idx  (cost=0.00..9.01 rows=22 width=0) (actual time=0.044..0.044 rows=16.00 loops=1)\n         Index Cond: (customer_id = ANY ('{4242,4243}'::integer[]))\n         Index Searches: 1\n         Buffers: shared hit=3\n Planning:\n   Buffers: shared hit=154\n Planning Time: 2.148 ms\n Execution Time: 0.360 ms\n(12 rows)\n\n",
+   "chunks": [
+    [
+     91,
+     "                                                             QUERY PLAN                                                             \n------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=9.02..92.50 rows=22 width=33) (actual time=0.075..0.236 rows=16.00 loops=1)\n   Recheck Cond: ((customer_id = 4242) OR (customer_id = 4243))\n   Heap Blocks: exact=16\n   Buffers: shared hit=19\n   ->  Bitmap Index Scan on orders_customer_id_idx  (cost=0.00..9.01 rows=22 width=0) (actual time=0.044..0.044 rows=16.00 loops=1)\n         Index Cond: (customer_id = ANY ('{4242,4243}'::integer[]))\n         Index Searches: 1\n         Buffers: shared hit=3\n Planning:\n   Buffers: shared hit=154\n Planning Time: 2.148 ms\n Execution Time: 0.360 ms\n(12 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "同一欄的 OR 不是問題：PostgreSQL 18 把它改寫成 `= ANY (…)`，`Index Searches: 1`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nDROP INDEX orders_customer_id_idx, orders_amount_idx;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 97,
+   "output": "DROP INDEX\n",
+   "chunks": [
+    [
+     90,
+     "DROP INDEX\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "清理：刪掉這一節建的兩個索引。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:18:44+08:00",
+  "sig": "hmac-sha256:bfbecc71075de1559cbe8fb0a9dbe62c454a4cca7ba3f0ee9e613fee3576a751"
+ }
+}

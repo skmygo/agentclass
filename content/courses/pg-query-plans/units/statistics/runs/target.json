@@ -1,0 +1,118 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "target",
+ "title": "提高 statistics target：customer_id 從 100 調到 1000",
+ "recorded_at": "2026-12-11T01:25:13+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nSELECT n_distinct, array_length(most_common_freqs, 1) AS mcv_count,\n       most_common_freqs[array_length(most_common_freqs, 1)] AS least_common_freq\nFROM pg_stats WHERE tablename = 'orders' AND attname = 'customer_id';\nSELECT cond, (check_est('orders', cond)).*\nFROM unnest(ARRAY['customer_id = 4242', 'customer_id = 17198', 'customer_id = 17658']) AS cond;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 55,
+   "output": " n_distinct | mcv_count | least_common_freq \n------------+-----------+-------------------\n      44380 |         5 |            0.0002\n(1 row)\n\n        cond         | estimated | actual \n---------------------+-----------+--------\n customer_id = 4242  |        11 |      9\n customer_id = 17198 |       100 |     20\n customer_id = 17658 |        11 |     26\n(3 rows)\n\n",
+   "chunks": [
+    [
+     50,
+     " n_distinct | mcv_count | least_common_freq \n------------+-----------+-------------------\n      44380 |         5 |            0.0002\n(1 row)\n\n"
+    ],
+    [
+     53,
+     "        cond         | estimated | actual \n---------------------+-----------+--------\n customer_id = 4242  |        11 |      9\n customer_id = 17198 |       100 |     20\n customer_id = 17658 |        11 |     26\n(3 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "預設 target 是 100：抽 30,000 筆，MCV 最多 100 個。這次 MCV 只有 5 個，`n_distinct` 估成 44380。三位顧客：4242 估 11、實際 9；17198 是抽樣巧合，估 100、實際 20；17658 是訂單最多的一般顧客，估 11、實際 26。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nALTER TABLE orders ALTER COLUMN customer_id SET STATISTICS 1000;\n\\timing on\nANALYZE orders;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 332,
+   "output": "ALTER TABLE\nTiming is on.\nANALYZE\nTime: 269.066 ms\n",
+   "chunks": [
+    [
+     60,
+     "ALTER TABLE\nTiming is on.\n"
+    ],
+    [
+     329,
+     "ANALYZE\nTime: 269.066 ms\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "只替 `customer_id` 把 target 調到 1000（抽樣變成 300,000 筆），重新 ANALYZE：`Time: 269.066 ms`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT n_distinct, array_length(most_common_freqs, 1) AS mcv_count,\n       most_common_freqs[array_length(most_common_freqs, 1)] AS least_common_freq\nFROM pg_stats WHERE tablename = 'orders' AND attname = 'customer_id';\nSELECT cond, (check_est('orders', cond)).*\nFROM unnest(ARRAY['customer_id = 4242', 'customer_id = 17198', 'customer_id = 17658']) AS cond;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 92,
+   "output": " n_distinct | mcv_count | least_common_freq \n------------+-----------+-------------------\n      49898 |      1000 |     3.6666668e-05\n(1 row)\n\n        cond         | estimated | actual \n---------------------+-----------+--------\n customer_id = 4242  |         9 |      9\n customer_id = 17198 |         9 |     20\n customer_id = 17658 |        25 |     26\n(3 rows)\n\n",
+   "chunks": [
+    [
+     83,
+     " n_distinct | mcv_count | least_common_freq \n------------+-----------+-------------------\n      49898 |      1000 |     3.6666668e-05\n(1 row)\n\n"
+    ],
+    [
+     87,
+     "        cond         | estimated | actual \n---------------------+-----------+--------\n customer_id = 4242  |         9 |      9\n customer_id = 17198 |         9 |     20\n customer_id = 17658 |        25 |     26\n(3 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "MCV 變成 1000 個、`n_distinct` 49898。4242 估 9（實際 9）、17658 估 25（實際 26）；17198 這次沒進 MCV，估 9、實際 20——誤差變小了，但抽樣終究是抽樣。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nALTER TABLE orders ALTER COLUMN customer_id SET STATISTICS -1;\n\\timing on\nANALYZE orders;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 124,
+   "output": "ALTER TABLE\nTiming is on.\nANALYZE\nTime: 43.964 ms\n",
+   "chunks": [
+    [
+     77,
+     "ALTER TABLE\nTiming is on.\n"
+    ],
+    [
+     121,
+     "ANALYZE\nTime: 43.964 ms\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "改回預設（`-1` 表示跟著 `default_statistics_target`）。預設 target 的 ANALYZE 只要 `Time: 43.964 ms`：target 越大，ANALYZE 越慢、統計越大，規劃時要比對的 MCV 也越多。"
+  },
+  {
+   "cmd": "psql -c 'SELECT count(DISTINCT customer_id) FROM orders'",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 71,
+   "output": " count \n-------\n 49999\n(1 row)\n\n",
+   "chunks": [
+    [
+     69,
+     " count \n-------\n 49999\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "對照答案：真的下過單的顧客有 49999 位。target 1000 估的 49898 很接近，預設估的 44380 少了一成。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:25:46+08:00",
+  "sig": "hmac-sha256:a373336d1ee363c9a1f08186db3221ef477fc2ad1553d162a4df841a33414c2a"
+ }
+}

@@ -1,0 +1,88 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "cost",
+ "title": "手算 Seq Scan 的 cost",
+ "recorded_at": "2026-12-11T01:13:37+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nSELECT relpages, reltuples FROM pg_class WHERE relname = 'orders';\nSELECT name, setting FROM pg_settings\nWHERE name IN ('seq_page_cost', 'random_page_cost', 'cpu_tuple_cost',\n               'cpu_index_tuple_cost', 'cpu_operator_cost');\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 49,
+   "output": " relpages | reltuples \n----------+-----------\n     4086 |    500000\n(1 row)\n\n         name         | setting \n----------------------+---------\n cpu_index_tuple_cost | 0.005\n cpu_operator_cost    | 0.0025\n cpu_tuple_cost       | 0.01\n random_page_cost     | 4\n seq_page_cost        | 1\n(5 rows)\n\n",
+   "chunks": [
+    [
+     45,
+     " relpages | reltuples \n----------+-----------\n     4086 |    500000\n(1 row)\n\n"
+    ],
+    [
+     47,
+     "         name         | setting \n----------------------+---------\n cpu_index_tuple_cost | 0.005\n cpu_operator_cost    | 0.0025\n cpu_tuple_cost       | 0.01\n random_page_cost     | 4\n seq_page_cost        | 1\n(5 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "規劃器算 cost 要用的原料：資料表的頁數與列數（`pg_class`，由 VACUUM／ANALYZE 更新）與五個成本參數的預設值。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSET max_parallel_workers_per_gather = 0;\nEXPLAIN SELECT * FROM orders;\nEXPLAIN SELECT * FROM orders WHERE customer_id = 4242;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 56,
+   "output": "SET\n                          QUERY PLAN                           \n---------------------------------------------------------------\n Seq Scan on orders  (cost=0.00..9086.00 rows=500000 width=33)\n(1 row)\n\n                         QUERY PLAN                         \n------------------------------------------------------------\n Seq Scan on orders  (cost=0.00..10336.00 rows=11 width=33)\n   Filter: (customer_id = 4242)\n(2 rows)\n\n",
+   "chunks": [
+    [
+     53,
+     "SET\n"
+    ],
+    [
+     54,
+     "                          QUERY PLAN                           \n---------------------------------------------------------------\n Seq Scan on orders  (cost=0.00..9086.00 rows=500000 width=33)\n(1 row)\n\n"
+    ],
+    [
+     54,
+     "                         QUERY PLAN                         \n------------------------------------------------------------\n Seq Scan on orders  (cost=0.00..10336.00 rows=11 width=33)\n   Filter: (customer_id = 4242)\n(2 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "關掉平行查詢，看單一程序的 Seq Scan：沒有 WHERE 時 total cost 是 `9086.00`，加上 `customer_id = 4242` 變成 `10336.00`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN SELECT * FROM orders WHERE customer_id = 4242;\nEXPLAIN SELECT * FROM orders WHERE status = 'delivered';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 52,
+   "output": "                               QUERY PLAN                                \n-------------------------------------------------------------------------\n Gather  (cost=1000.00..7691.27 rows=11 width=33)\n   Workers Planned: 2\n   ->  Parallel Seq Scan on orders  (cost=0.00..6690.17 rows=5 width=33)\n         Filter: (customer_id = 4242)\n(4 rows)\n\n                           QUERY PLAN                           \n----------------------------------------------------------------\n Seq Scan on orders  (cost=0.00..10336.00 rows=398783 width=33)\n   Filter: (status = 'delivered'::text)\n(2 rows)\n\n",
+   "chunks": [
+    [
+     49,
+     "                               QUERY PLAN                                \n-------------------------------------------------------------------------\n Gather  (cost=1000.00..7691.27 rows=11 width=33)\n   Workers Planned: 2\n   ->  Parallel Seq Scan on orders  (cost=0.00..6690.17 rows=5 width=33)\n         Filter: (customer_id = 4242)\n(4 rows)\n\n"
+    ],
+    [
+     50,
+     "                           QUERY PLAN                           \n----------------------------------------------------------------\n Seq Scan on orders  (cost=0.00..10336.00 rows=398783 width=33)\n   Filter: (status = 'delivered'::text)\n(2 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "恢復預設（平行查詢開著）：只回 11 筆的查詢改用 `Gather` ＋ `Parallel Seq Scan`（cost 較低）；要回 39 萬筆的 `delivered` 仍是單一程序的 `Seq Scan`。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:13:37+08:00",
+  "sig": "hmac-sha256:9b51873077d02bfc14ab461b5d5ba83461adf9240f9f62ff9e401bb185cbbe88"
+ }
+}

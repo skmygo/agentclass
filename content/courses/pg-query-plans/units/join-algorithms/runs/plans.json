@@ -1,0 +1,110 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "plans",
+ "title": "三個查詢，三種 JOIN",
+ "recorded_at": "2026-12-11T01:14:55+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nCREATE INDEX IF NOT EXISTS orders_customer_id_idx ON orders (customer_id);\nCREATE INDEX IF NOT EXISTS orders_created_at_idx ON orders (created_at);\nANALYZE orders;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 264,
+   "output": "CREATE INDEX\nCREATE INDEX\nANALYZE\n",
+   "chunks": [
+    [
+     144,
+     "CREATE INDEX\n"
+    ],
+    [
+     229,
+     "CREATE INDEX\n"
+    ],
+    [
+     261,
+     "ANALYZE\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "先備齊這個單元用到的兩個索引：`orders(customer_id)` 與 `orders(created_at)`，再 `ANALYZE` 更新統計資訊。前面單元已經建過的話，會印 `NOTICE` 說索引已存在、略過，沒有關係。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT c.name, o.*\nFROM orders o JOIN customers c ON c.id = o.customer_id\nWHERE o.customer_id = 4242;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 50,
+   "output": "                                                               QUERY PLAN                                                                \n-----------------------------------------------------------------------------------------------------------------------------------------\n Nested Loop  (cost=4.80..55.35 rows=11 width=47) (actual time=0.039..0.070 rows=9.00 loops=1)\n   Buffers: shared hit=12 read=3\n   ->  Index Scan using customers_pkey on customers c  (cost=0.29..8.31 rows=1 width=18) (actual time=0.011..0.011 rows=1.00 loops=1)\n         Index Cond: (id = 4242)\n         Index Searches: 1\n         Buffers: shared hit=3\n   ->  Bitmap Heap Scan on orders o  (cost=4.51..46.93 rows=11 width=33) (actual time=0.025..0.055 rows=9.00 loops=1)\n         Recheck Cond: (customer_id = 4242)\n         Heap Blocks: exact=9\n         Buffers: shared hit=9 read=3\n         ->  Bitmap Index Scan on orders_customer_id_idx  (cost=0.00..4.50 rows=11 width=0) (actual time=0.017..0.017 rows=9.00 loops=1)\n               Index Cond: (customer_id = 4242)\n               Index Searches: 1\n               Buffers: shared read=3\n Planning:\n   Buffers: shared hit=171 read=2\n Planning Time: 0.628 ms\n Execution Time: 0.125 ms\n(18 rows)\n\n",
+   "chunks": [
+    [
+     47,
+     "                                                               QUERY PLAN                                                                \n-----------------------------------------------------------------------------------------------------------------------------------------\n Nested Loop  (cost=4.80..55.35 rows=11 width=47) (actual time=0.039..0.070 rows=9.00 loops=1)\n   Buffers: shared hit=12 read=3\n   ->  Index Scan using customers_pkey on customers c  (cost=0.29..8.31 rows=1 width=18) (actual time=0.011..0.011 rows=1.00 loops=1)\n         Index Cond: (id = 4242)\n         Index Searches: 1\n         Buffers: shared hit=3\n   ->  Bitmap Heap Scan on orders o  (cost=4.51..46.93 rows=11 width=33) (actual time=0.025..0.055 rows=9.00 loops=1)\n         Recheck Cond: (customer_id = 4242)\n         Heap Blocks: exact=9\n         Buffers: shared hit=9 read=3\n         ->  Bitmap Index Scan on orders_customer_id_idx  (cost=0.00..4.50 rows=11 width=0) (actual time=0.017..0.017 rows=9.00 loops=1)\n               Index Cond: (customer_id = 4242)\n               Index Searches: 1\n               Buffers: shared read=3\n Planning:\n   Buffers: shared hit=171 read=2\n Planning Time: 0.628 ms\n Execution Time: 0.125 ms\n(18 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "顧客 4242 的訂單：**Nested Loop**。第一個子節點是外層：`Index Scan using customers_pkey` 找到 1 位顧客；第二個子節點是內層：對這 1 筆執行一次（`loops=1`），經 `orders_customer_id_idx` 取出 9 筆訂單。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT c.city, sum(o.amount)\nFROM customers c JOIN orders o ON o.customer_id = c.id\nWHERE o.created_at >= '2025-03-01' AND o.created_at < '2025-04-01'\nGROUP BY c.city;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 58,
+   "output": "                                                                              QUERY PLAN                                                                              \n----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n HashAggregate  (cost=2678.04..2678.14 rows=10 width=18) (actual time=11.441..11.443 rows=10.00 loops=1)\n   Group Key: c.city\n   Batches: 1  Memory Usage: 32kB\n   Buffers: shared hit=740 read=61\n   ->  Hash Join  (cost=1690.42..2572.95 rows=21018 width=14) (actual time=6.559..9.941 rows=21258.00 loops=1)\n         Hash Cond: (o.customer_id = c.id)\n         Buffers: shared hit=740 read=61\n         ->  Index Scan using orders_created_at_idx on orders o  (cost=0.42..827.78 rows=21018 width=8) (actual time=0.025..1.485 rows=21258.00 loops=1)\n               Index Cond: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-04-01 00:00:00+00'::timestamp with time zone))\n               Index Searches: 1\n               Buffers: shared hit=175 read=61\n         ->  Hash  (cost=1065.00..1065.00 rows=50000 width=14) (actual time=6.405..6.405 rows=50000.00 loops=1)\n               Buckets: 65536  Batches: 1  Memory Usage: 2856kB\n               Buffers: shared hit=565\n               ->  Seq Scan on customers c  (cost=0.00..1065.00 rows=50000 width=14) (actual time=0.006..2.165 rows=50000.00 loops=1)\n                     Buffers: shared hit=565\n Planning:\n   Buffers: shared hit=279 read=3\n Planning Time: 0.729 ms\n Execution Time: 11.664 ms\n(20 rows)\n\n",
+   "chunks": [
+    [
+     55,
+     "                                                                              QUERY PLAN                                                                              \n----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n HashAggregate  (cost=2678.04..2678.14 rows=10 width=18) (actual time=11.441..11.443 rows=10.00 loops=1)\n   Group Key: c.city\n   Batches: 1  Memory Usage: 32kB\n   Buffers: shared hit=740 read=61\n   ->  Hash Join  (cost=1690.42..2572.95 rows=21018 width=14) (actual time=6.559..9.941 rows=21258.00 loops=1)\n         Hash Cond: (o.customer_id = c.id)\n         Buffers: shared hit=740 read=61\n         ->  Index Scan using orders_created_at_idx on orders o  (cost=0.42..827.78 rows=21018 width=8) (actual time=0.025..1.485 rows=21258.00 loops=1)\n               Index Cond: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-04-01 00:00:00+00'::timestamp with time zone))\n               Index Searches: 1\n               Buffers: shared hit=175 read=61\n         ->  Hash  (cost=1065.00..1065.00 rows=50000 width=14) (actual time=6.405..6.405 rows=50000.00 loops=1)\n               Buckets: 65536  Batches: 1  Memory Usage: 2856kB\n               Buffers: shared hit=565\n               ->  Seq Scan on customers c  (cost=0.00..1065.00 rows=50000 width=14) (actual time=0.006..2.165 rows=50000.00 loops=1)\n                     Buffers: shared hit=565\n Planning:\n   Buffers: shared hit=279 read=3\n Planning Time: 0.729 ms\n Execution Time: 11.664 ms\n(20 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "三月各城市營收：**Hash Join**。下面的 `Hash` 節點先把 customers 的 5 萬筆放進雜湊表（`Buckets: 65536  Batches: 1  Memory Usage: 2856kB`），再拿三月的 21,258 筆訂單依 `Hash Cond` 逐筆到表裡找。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT c.id, c.name, o.id, o.amount\nFROM customers c JOIN orders o ON o.customer_id = c.id\nORDER BY c.id;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 237,
+   "output": "                                                                        QUERY PLAN                                                                         \n-----------------------------------------------------------------------------------------------------------------------------------------------------------\n Merge Join  (cost=266.76..34376.80 rows=500000 width=30) (actual time=0.048..152.712 rows=500000.00 loops=1)\n   Merge Cond: (c.id = o.customer_id)\n   Buffers: shared hit=491662 read=563\n   ->  Index Scan using customers_pkey on customers c  (cost=0.29..1874.29 rows=50000 width=18) (actual time=0.020..5.148 rows=50000.00 loops=1)\n         Index Searches: 1\n         Buffers: shared hit=703\n   ->  Index Scan using orders_customer_id_idx on orders o  (cost=0.42..26127.59 rows=500000 width=16) (actual time=0.023..110.806 rows=500000.00 loops=1)\n         Index Searches: 1\n         Buffers: shared hit=490959 read=563\n Planning:\n   Buffers: shared hit=179\n Planning Time: 1.758 ms\n Execution Time: 161.614 ms\n(13 rows)\n\n",
+   "chunks": [
+    [
+     234,
+     "                                                                        QUERY PLAN                                                                         \n-----------------------------------------------------------------------------------------------------------------------------------------------------------\n Merge Join  (cost=266.76..34376.80 rows=500000 width=30) (actual time=0.048..152.712 rows=500000.00 loops=1)\n   Merge Cond: (c.id = o.customer_id)\n   Buffers: shared hit=491662 read=563\n   ->  Index Scan using customers_pkey on customers c  (cost=0.29..1874.29 rows=50000 width=18) (actual time=0.020..5.148 rows=50000.00 loops=1)\n         Index Searches: 1\n         Buffers: shared hit=703\n   ->  Index Scan using orders_customer_id_idx on orders o  (cost=0.42..26127.59 rows=500000 width=16) (actual time=0.023..110.806 rows=500000.00 loops=1)\n         Index Searches: 1\n         Buffers: shared hit=490959 read=563\n Planning:\n   Buffers: shared hit=179\n Planning Time: 1.758 ms\n Execution Time: 161.614 ms\n(13 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "全部訂單依顧客排序：**Merge Join**。兩個子節點都是 Index Scan，分別依 `c.id` 與 `o.customer_id` 由小到大送出資料；`Merge Cond` 讓兩邊一起往前走，50 萬筆不需要 Sort。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT o.id, o.amount, c.name\nFROM orders o JOIN customers c ON c.id = o.customer_id\nWHERE o.created_at >= '2025-12-30';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 70,
+   "output": "                                                                  QUERY PLAN                                                                   \n-----------------------------------------------------------------------------------------------------------------------------------------------\n Nested Loop  (cost=0.71..806.45 rows=117 width=26) (actual time=0.037..0.561 rows=115.00 loops=1)\n   Buffers: shared hit=350 read=1\n   ->  Index Scan using orders_created_at_idx on orders o  (cost=0.42..10.47 rows=117 width=16) (actual time=0.020..0.038 rows=115.00 loops=1)\n         Index Cond: (created_at >= '2025-12-30 00:00:00+00'::timestamp with time zone)\n         Index Searches: 1\n         Buffers: shared hit=5 read=1\n   ->  Index Scan using customers_pkey on customers c  (cost=0.29..6.80 rows=1 width=18) (actual time=0.004..0.004 rows=1.00 loops=115)\n         Index Cond: (id = o.customer_id)\n         Index Searches: 115\n         Buffers: shared hit=345\n Planning:\n   Buffers: shared hit=272 read=2\n Planning Time: 1.474 ms\n Execution Time: 0.641 ms\n(14 rows)\n\n",
+   "chunks": [
+    [
+     66,
+     "                                                                  QUERY PLAN                                                                   \n-----------------------------------------------------------------------------------------------------------------------------------------------\n Nested Loop  (cost=0.71..806.45 rows=117 width=26) (actual time=0.037..0.561 rows=115.00 loops=1)\n   Buffers: shared hit=350 read=1\n   ->  Index Scan using orders_created_at_idx on orders o  (cost=0.42..10.47 rows=117 width=16) (actual time=0.020..0.038 rows=115.00 loops=1)\n         Index Cond: (created_at >= '2025-12-30 00:00:00+00'::timestamp with time zone)\n         Index Searches: 1\n         Buffers: shared hit=5 read=1\n   ->  Index Scan using customers_pkey on customers c  (cost=0.29..6.80 rows=1 width=18) (actual time=0.004..0.004 rows=1.00 loops=115)\n         Index Cond: (id = o.customer_id)\n         Index Searches: 115\n         Buffers: shared hit=345\n Planning:\n   Buffers: shared hit=272 read=2\n Planning Time: 1.474 ms\n Execution Time: 0.641 ms\n(14 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "最後一天（2025-12-30）的 115 筆訂單＋顧客名字：外層每一筆都到 `customers_pkey` 查一次，所以內層節點是 `loops=115`。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:14:56+08:00",
+  "sig": "hmac-sha256:089ce715d1e40bb6a47e24c2fa758a817692c61096d5a880abcb717bd65f51a2"
+ }
+}

@@ -1,0 +1,102 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "ios-bypass",
+ "title": "只改幾頁時，VACUUM 先不清索引",
+ "recorded_at": "2026-12-11T01:17:25+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nUPDATE orders SET amount = amount\nWHERE created_at >= '2025-03-03' AND created_at < '2025-03-04';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 70,
+   "output": "UPDATE 686\n",
+   "chunks": [
+    [
+     67,
+     "UPDATE 686\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "這次只更新 3 月 3 日一天（686 筆，集中在少數幾頁）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nVACUUM (VERBOSE) orders;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 64,
+   "output": "INFO:  vacuuming \"shop.public.orders\"\nINFO:  launched 2 parallel vacuum workers for index cleanup (planned: 2)\nINFO:  finished vacuuming \"shop.public.orders\": index scans: 0\npages: 0 removed, 4092 remain, 14 scanned (0.34% of total), 0 eagerly scanned\ntuples: 686 removed, 499931 remain, 0 are dead but not yet removable\nremovable cutoff: 1330, which was 0 XIDs old when operation ended\nfrozen: 0 pages from table (0.00% of total) had 0 tuples frozen\nvisibility map: 7 pages set all-visible, 0 pages set all-frozen (0 were all-visible)\nindex scan bypassed: 7 pages from table (0.17% of total) have 685 dead item identifiers\navg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s\nbuffer usage: 143 hits, 0 reads, 0 dirtied\nWAL usage: 15 records, 0 full page images, 2425 bytes, 0 buffers full\nsystem usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s\n",
+   "chunks": [
+    [
+     55,
+     "INFO:  vacuuming \"shop.public.orders\"\n"
+    ],
+    [
+     56,
+     "INFO:  launched 2 parallel vacuum workers for index cleanup (planned: 2)\n"
+    ],
+    [
+     61,
+     "INFO:  finished vacuuming \"shop.public.orders\": index scans: 0\npages: 0 removed, 4092 remain, 14 scanned (0.34% of total), 0 eagerly scanned\ntuples: 686 removed, 499931 remain, 0 are dead but not yet removable\nremovable cutoff: 1330, which was 0 XIDs old when operation ended\nfrozen: 0 pages from table (0.00% of total) had 0 tuples frozen\nvisibility map: 7 pages set all-visible, 0 pages set all-frozen (0 were all-visible)\nindex scan bypassed: 7 pages from table (0.17% of total) have 685 dead item identifiers\navg read rate: 0.000 MB/s, avg write rate: 0.000 MB/s\nbuffer usage: 143 hits, 0 reads, 0 dirtied\nWAL usage: 15 records, 0 full page images, 2425 bytes, 0 buffers full\nsystem usage: CPU: user: 0.00 s, system: 0.00 s, elapsed: 0.00 s\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`VERBOSE` 印出 VACUUM 做了什麼（只節錄 `orders` 本身的部分）：看 `index scan bypassed` 那一行——只有 7 頁（0.17%）有等著清理的項目，不到 2%，這次就略過索引清理。",
+   "original_sha256": "9d5d14222e0cb277eb34be42d695a8c89defe12e2530afaa0aa1c2e57bd01eb9",
+   "original_lines": 27,
+   "excerpt": true
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT created_at FROM orders\nWHERE created_at >= '2025-03-01' AND created_at < '2025-03-08';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 50,
+   "output": "                                                                        QUERY PLAN                                                                        \n----------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Only Scan using orders_created_at_idx on orders  (cost=0.42..156.92 rows=4825 width=8) (actual time=0.038..0.519 rows=4801.00 loops=1)\n   Index Cond: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-03-08 00:00:00+00'::timestamp with time zone))\n   Heap Fetches: 854\n   Index Searches: 1\n   Buffers: shared hit=26\n Planning:\n   Buffers: shared hit=128\n Planning Time: 0.724 ms\n Execution Time: 0.656 ms\n(9 rows)\n\n",
+   "chunks": [
+    [
+     48,
+     "                                                                        QUERY PLAN                                                                        \n----------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Only Scan using orders_created_at_idx on orders  (cost=0.42..156.92 rows=4825 width=8) (actual time=0.038..0.519 rows=4801.00 loops=1)\n   Index Cond: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-03-08 00:00:00+00'::timestamp with time zone))\n   Heap Fetches: 854\n   Index Searches: 1\n   Buffers: shared hit=26\n Planning:\n   Buffers: shared hit=128\n Planning Time: 0.724 ms\n Execution Time: 0.656 ms\n(9 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "VACUUM 之後 `Heap Fetches: 854`：那 7 頁還留著 685 個指向舊版本的項目，不能標成「全部可見」，索引指到這 7 頁的項目都得回資料表確認。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nVACUUM (INDEX_CLEANUP ON) orders;\nEXPLAIN ANALYZE\nSELECT created_at FROM orders\nWHERE created_at >= '2025-03-01' AND created_at < '2025-03-08';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 80,
+   "output": "VACUUM\n                                                                        QUERY PLAN                                                                        \n----------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Only Scan using orders_created_at_idx on orders  (cost=0.42..152.92 rows=4825 width=8) (actual time=0.036..0.317 rows=4801.00 loops=1)\n   Index Cond: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-03-08 00:00:00+00'::timestamp with time zone))\n   Heap Fetches: 0\n   Index Searches: 1\n   Buffers: shared hit=19\n Planning:\n   Buffers: shared hit=56\n Planning Time: 0.362 ms\n Execution Time: 0.462 ms\n(9 rows)\n\n",
+   "chunks": [
+    [
+     76,
+     "VACUUM\n"
+    ],
+    [
+     77,
+     "                                                                        QUERY PLAN                                                                        \n----------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Only Scan using orders_created_at_idx on orders  (cost=0.42..152.92 rows=4825 width=8) (actual time=0.036..0.317 rows=4801.00 loops=1)\n   Index Cond: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-03-08 00:00:00+00'::timestamp with time zone))\n   Heap Fetches: 0\n   Index Searches: 1\n   Buffers: shared hit=19\n Planning:\n   Buffers: shared hit=56\n Planning Time: 0.362 ms\n Execution Time: 0.462 ms\n(9 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`INDEX_CLEANUP ON` 要求一定清理索引，之後 `Heap Fetches` 回到 0。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:17:38+08:00",
+  "sig": "hmac-sha256:0016c8951e3150aceccae615322ab2741cf506f4c5d97f21d1cf159c70f22a2a"
+ }
+}

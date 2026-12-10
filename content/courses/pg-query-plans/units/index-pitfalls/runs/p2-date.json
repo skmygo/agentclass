@@ -1,0 +1,182 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "p2-date",
+ "title": "日期條件：created_at::date",
+ "recorded_at": "2026-12-11T01:17:47+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nCREATE INDEX ON orders (created_at);\n\\di orders*\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 148,
+   "output": "CREATE INDEX\n                      List of indexes\n Schema |         Name          | Type  |  Owner   | Table  \n--------+-----------------------+-------+----------+--------\n public | orders_created_at_idx | index | postgres | orders\n public | orders_pkey           | index | postgres | orders\n(2 rows)\n\n",
+   "chunks": [
+    [
+     144,
+     "CREATE INDEX\n"
+    ],
+    [
+     146,
+     "                      List of indexes\n Schema |         Name          | Type  |  Owner   | Table  \n--------+-----------------------+-------+----------+--------\n public | orders_created_at_idx | index | postgres | orders\n public | orders_pkey           | index | postgres | orders\n(2 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "這時 `orders` 只有主鍵。替 `created_at` 建索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE created_at::date = '2025-03-01';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 142,
+   "output": "                                                         QUERY PLAN                                                         \n----------------------------------------------------------------------------------------------------------------------------\n Gather  (cost=1000.00..8461.00 rows=2500 width=33) (actual time=13.387..19.711 rows=686.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders  (cost=0.00..7211.00 rows=1042 width=33) (actual time=7.827..11.842 rows=228.67 loops=3)\n         Filter: ((created_at)::date = '2025-03-01'::date)\n         Rows Removed by Filter: 166438\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=86 read=1\n Planning Time: 2.533 ms\n Execution Time: 19.989 ms\n(12 rows)\n\n",
+   "chunks": [
+    [
+     139,
+     "                                                         QUERY PLAN                                                         \n----------------------------------------------------------------------------------------------------------------------------\n Gather  (cost=1000.00..8461.00 rows=2500 width=33) (actual time=13.387..19.711 rows=686.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders  (cost=0.00..7211.00 rows=1042 width=33) (actual time=7.827..11.842 rows=228.67 loops=3)\n         Filter: ((created_at)::date = '2025-03-01'::date)\n         Rows Removed by Filter: 166438\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=86 read=1\n Planning Time: 2.533 ms\n Execution Time: 19.989 ms\n(12 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "查 2025-03-01 一整天的訂單，先把欄位轉成 `date` 再比：`Parallel Seq Scan`，條件在 `Filter: ((created_at)::date = …)`，三個程序平均各丟掉 16 萬多列（`loops=3`）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT * FROM orders\nWHERE created_at >= '2025-03-01' AND created_at < '2025-03-02';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 82,
+   "output": "                                                                        QUERY PLAN                                                                        \n----------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_created_at_idx on orders  (cost=0.42..28.26 rows=592 width=33) (actual time=0.050..0.131 rows=686.00 loops=1)\n   Index Cond: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-03-02 00:00:00+00'::timestamp with time zone))\n   Index Searches: 1\n   Buffers: shared hit=7 read=5\n Planning:\n   Buffers: shared hit=93\n Planning Time: 0.748 ms\n Execution Time: 0.224 ms\n(8 rows)\n\n",
+   "chunks": [
+    [
+     78,
+     "                                                                        QUERY PLAN                                                                        \n----------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_created_at_idx on orders  (cost=0.42..28.26 rows=592 width=33) (actual time=0.050..0.131 rows=686.00 loops=1)\n   Index Cond: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-03-02 00:00:00+00'::timestamp with time zone))\n   Index Searches: 1\n   Buffers: shared hit=7 read=5\n Planning:\n   Buffers: shared hit=93\n Planning Time: 0.748 ms\n Execution Time: 0.224 ms\n(8 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "改寫成半開區間：大於等於當天 0 點、小於隔天 0 點。欄位保持原樣：`Index Scan`，條件進了 `Index Cond`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$\n  SELECT * FROM orders\n  WHERE created_at::date = '2025-03-01'\n$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 285,
+   "output": " median_ms | min_ms | max_ms | rows_out |           plan            \n-----------+--------+--------+----------+---------------------------\n    13.320 | 11.802 | 49.246 |      686 | Gather(Parallel Seq Scan)\n(1 row)\n\n",
+   "chunks": [
+    [
+     278,
+     " median_ms | min_ms | max_ms | rows_out |           plan            \n-----------+--------+--------+----------+---------------------------\n    13.320 | 11.802 | 49.246 |      686 | Gather(Parallel Seq Scan)\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "量測：`created_at::date =`，有 `created_at` 索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$\n  SELECT * FROM orders\n  WHERE created_at >= '2025-03-01' AND created_at < '2025-03-02'\n$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 101,
+   "output": " median_ms | min_ms | max_ms | rows_out |    plan    \n-----------+--------+--------+----------+------------\n     0.068 |  0.067 |  0.170 |      686 | Index Scan\n(1 row)\n\n",
+   "chunks": [
+    [
+     98,
+     " median_ms | min_ms | max_ms | rows_out |    plan    \n-----------+--------+--------+----------+------------\n     0.068 |  0.067 |  0.170 |      686 | Index Scan\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "量測：半開區間寫法，有 `created_at` 索引。"
+  },
+  {
+   "cmd": "psql -c \"CREATE INDEX ON orders ((created_at::date))\"",
+   "cwd": "/work",
+   "exit_code": 1,
+   "duration_ms": 95,
+   "output": "ERROR:  functions in index expression must be marked IMMUTABLE\n",
+   "chunks": [
+    [
+     90,
+     "ERROR:  functions in index expression must be marked IMMUTABLE\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "那直接替 `created_at::date` 建索引呢？失敗：`functions in index expression must be marked IMMUTABLE`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT id, created_at, created_at::date FROM orders WHERE id = 500;\nSET timezone = 'Asia/Taipei';\nSELECT id, created_at, created_at::date FROM orders WHERE id = 500;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 86,
+   "output": " id  |          created_at           | created_at \n-----+-------------------------------+------------\n 500 | 2024-01-01 17:27:58.356602+00 | 2024-01-01\n(1 row)\n\nSET\n id  |          created_at           | created_at \n-----+-------------------------------+------------\n 500 | 2024-01-02 01:27:58.356602+08 | 2024-01-02\n(1 row)\n\n",
+   "chunks": [
+    [
+     81,
+     " id  |          created_at           | created_at \n-----+-------------------------------+------------\n 500 | 2024-01-01 17:27:58.356602+00 | 2024-01-01\n(1 row)\n\n"
+    ],
+    [
+     82,
+     "SET\n"
+    ],
+    [
+     82,
+     " id  |          created_at           | created_at \n-----+-------------------------------+------------\n 500 | 2024-01-02 01:27:58.356602+08 | 2024-01-02\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "原因：`timestamptz` 轉成 `date` 要看連線的時區設定。同一筆訂單（id 500），時區從 UTC 改成台北，日期就從 2024-01-01 變成 2024-01-02。索引裡的值不能隨連線設定改變，所以不准建。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nCREATE INDEX ON orders (((created_at AT TIME ZONE 'Asia/Taipei')::date));\nANALYZE orders;\nEXPLAIN ANALYZE\nSELECT * FROM orders\nWHERE (created_at AT TIME ZONE 'Asia/Taipei')::date = '2025-03-01';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 236,
+   "output": "CREATE INDEX\nANALYZE\n                                                             QUERY PLAN                                                              \n-------------------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_timezone_idx on orders  (cost=0.42..25.32 rows=680 width=33) (actual time=0.014..0.047 rows=686.00 loops=1)\n   Index Cond: (((created_at AT TIME ZONE 'Asia/Taipei'::text))::date = '2025-03-01'::date)\n   Index Searches: 1\n   Buffers: shared hit=7 read=4\n Planning:\n   Buffers: shared hit=28 read=1\n Planning Time: 0.122 ms\n Execution Time: 0.067 ms\n(8 rows)\n\n",
+   "chunks": [
+    [
+     184,
+     "CREATE INDEX\n"
+    ],
+    [
+     232,
+     "ANALYZE\n"
+    ],
+    [
+     233,
+     "                                                             QUERY PLAN                                                              \n-------------------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_timezone_idx on orders  (cost=0.42..25.32 rows=680 width=33) (actual time=0.014..0.047 rows=686.00 loops=1)\n   Index Cond: (((created_at AT TIME ZONE 'Asia/Taipei'::text))::date = '2025-03-01'::date)\n   Index Searches: 1\n   Buffers: shared hit=7 read=4\n Planning:\n   Buffers: shared hit=28 read=1\n Planning Time: 0.122 ms\n Execution Time: 0.067 ms\n(8 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "把時區寫死就沒問題：`AT TIME ZONE 'Asia/Taipei'` 得到不帶時區的時間，再轉 `date` 是 IMMUTABLE，可以建索引。查詢要寫成一模一樣的運算式才用得上。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nDROP INDEX orders_created_at_idx, orders_timezone_idx;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 93,
+   "output": "DROP INDEX\n",
+   "chunks": [
+    [
+     87,
+     "DROP INDEX\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "清理：刪掉這一節建的索引。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:17:49+08:00",
+  "sig": "hmac-sha256:b11fb8de453cc16fd56d250d1c681b6829b131d2ba2c3cbe13722d62e709a610"
+ }
+}

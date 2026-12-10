@@ -1,0 +1,257 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "p5-like",
+ "title": "LIKE：定序與前置萬用字元",
+ "recorded_at": "2026-12-11T01:18:30+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nSELECT datname, datcollate, datlocprovider FROM pg_database WHERE datname = 'shop';\nCREATE INDEX ON customers (email);\n\\di customers*\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 176,
+   "output": " datname | datcollate | datlocprovider \n---------+------------+----------------\n shop    | en_US.utf8 | c\n(1 row)\n\nCREATE INDEX\n                       List of indexes\n Schema |        Name         | Type  |  Owner   |   Table   \n--------+---------------------+-------+----------+-----------\n public | customers_email_idx | index | postgres | customers\n public | customers_pkey      | index | postgres | customers\n(2 rows)\n\n",
+   "chunks": [
+    [
+     107,
+     " datname | datcollate | datlocprovider \n---------+------------+----------------\n shop    | en_US.utf8 | c\n(1 row)\n\n"
+    ],
+    [
+     171,
+     "CREATE INDEX\n"
+    ],
+    [
+     173,
+     "                       List of indexes\n Schema |        Name         | Type  |  Owner   |   Table   \n--------+---------------------+-------+----------+-----------\n public | customers_email_idx | index | postgres | customers\n public | customers_pkey      | index | postgres | customers\n(2 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "資料庫的定序（collation）是 `en_US.utf8`（`c` 表示由作業系統的 libc 提供）。`customers` 只有主鍵，先建一般的 `email` 索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT * FROM customers WHERE email LIKE 'user42%';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 96,
+   "output": "                                                   QUERY PLAN                                                   \n----------------------------------------------------------------------------------------------------------------\n Seq Scan on customers  (cost=0.00..1190.00 rows=1010 width=57) (actual time=0.014..4.522 rows=1111.00 loops=1)\n   Filter: (email ~~ 'user42%'::text)\n   Rows Removed by Filter: 48889\n   Buffers: shared hit=565\n Planning:\n   Buffers: shared hit=89 read=1\n Planning Time: 0.773 ms\n Execution Time: 4.661 ms\n(8 rows)\n\n",
+   "chunks": [
+    [
+     91,
+     "                                                   QUERY PLAN                                                   \n----------------------------------------------------------------------------------------------------------------\n Seq Scan on customers  (cost=0.00..1190.00 rows=1010 width=57) (actual time=0.014..4.522 rows=1111.00 loops=1)\n   Filter: (email ~~ 'user42%'::text)\n   Rows Removed by Filter: 48889\n   Buffers: shared hit=565\n Planning:\n   Buffers: shared hit=89 read=1\n Planning Time: 0.773 ms\n Execution Time: 4.661 ms\n(8 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "找 email 以 `user42` 開頭的顧客（1,111 位）：明明有 `email` 索引，還是 `Seq Scan`，`Filter: (email ~~ 'user42%'::text)`（`~~` 就是 `LIKE`）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$\n  SELECT * FROM customers\n  WHERE email LIKE 'user42%'\n$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 112,
+   "output": " median_ms | min_ms | max_ms | rows_out |   plan   \n-----------+--------+--------+----------+----------\n     2.293 |  1.217 |  3.729 |     1111 | Seq Scan\n(1 row)\n\n",
+   "chunks": [
+    [
+     109,
+     " median_ms | min_ms | max_ms | rows_out |   plan   \n-----------+--------+--------+----------+----------\n     2.293 |  1.217 |  3.729 |     1111 | Seq Scan\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "量測：`LIKE 'user42%'`，只有一般的 `email` 索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nCREATE INDEX ON customers (email text_pattern_ops);\nEXPLAIN ANALYZE\nSELECT * FROM customers WHERE email LIKE 'user42%';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 106,
+   "output": "CREATE INDEX\n                                                              QUERY PLAN                                                              \n--------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on customers  (cost=30.57..623.69 rows=1010 width=57) (actual time=0.053..0.122 rows=1111.00 loops=1)\n   Filter: (email ~~ 'user42%'::text)\n   Heap Blocks: exact=17\n   Buffers: shared hit=17 read=8\n   ->  Bitmap Index Scan on customers_email_idx1  (cost=0.00..30.31 rows=990 width=0) (actual time=0.047..0.047 rows=1111.00 loops=1)\n         Index Cond: ((email ~>=~ 'user42'::text) AND (email ~<~ 'user43'::text))\n         Index Searches: 1\n         Buffers: shared read=8\n Planning:\n   Buffers: shared hit=115 read=1\n Planning Time: 0.392 ms\n Execution Time: 0.187 ms\n(12 rows)\n\n",
+   "chunks": [
+    [
+     103,
+     "CREATE INDEX\n"
+    ],
+    [
+     104,
+     "                                                              QUERY PLAN                                                              \n--------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on customers  (cost=30.57..623.69 rows=1010 width=57) (actual time=0.053..0.122 rows=1111.00 loops=1)\n   Filter: (email ~~ 'user42%'::text)\n   Heap Blocks: exact=17\n   Buffers: shared hit=17 read=8\n   ->  Bitmap Index Scan on customers_email_idx1  (cost=0.00..30.31 rows=990 width=0) (actual time=0.047..0.047 rows=1111.00 loops=1)\n         Index Cond: ((email ~>=~ 'user42'::text) AND (email ~<~ 'user43'::text))\n         Index Searches: 1\n         Buffers: shared read=8\n Planning:\n   Buffers: shared hit=115 read=1\n Planning Time: 0.392 ms\n Execution Time: 0.187 ms\n(12 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "再建一個 `text_pattern_ops` 索引（逐位元組比較字串）：`LIKE 'user42%'` 被換成範圍條件 `email ~>=~ 'user42' AND email ~<~ 'user43'`，進了 `Index Cond`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$\n  SELECT * FROM customers\n  WHERE email LIKE 'user42%'\n$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 87,
+   "output": " median_ms | min_ms | max_ms | rows_out |                plan                 \n-----------+--------+--------+----------+-------------------------------------\n     0.209 |  0.179 |  0.214 |     1111 | Bitmap Heap Scan(Bitmap Index Scan)\n(1 row)\n\n",
+   "chunks": [
+    [
+     82,
+     " median_ms | min_ms | max_ms | rows_out |                plan                 \n-----------+--------+--------+----------+-------------------------------------\n     0.209 |  0.179 |  0.214 |     1111 | Bitmap Heap Scan(Bitmap Index Scan)\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "量測：`LIKE 'user42%'`，有 `text_pattern_ops` 索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT * FROM customers WHERE email LIKE '%4242%';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 72,
+   "output": "                                                QUERY PLAN                                                 \n-----------------------------------------------------------------------------------------------------------\n Seq Scan on customers  (cost=0.00..1190.00 rows=5 width=57) (actual time=0.328..2.765 rows=15.00 loops=1)\n   Filter: (email ~~ '%4242%'::text)\n   Rows Removed by Filter: 49985\n   Buffers: shared hit=565\n Planning:\n   Buffers: shared hit=104\n Planning Time: 0.653 ms\n Execution Time: 2.826 ms\n(8 rows)\n\n",
+   "chunks": [
+    [
+     70,
+     "                                                QUERY PLAN                                                 \n-----------------------------------------------------------------------------------------------------------\n Seq Scan on customers  (cost=0.00..1190.00 rows=5 width=57) (actual time=0.328..2.765 rows=15.00 loops=1)\n   Filter: (email ~~ '%4242%'::text)\n   Rows Removed by Filter: 49985\n   Buffers: shared hit=565\n Planning:\n   Buffers: shared hit=104\n Planning Time: 0.653 ms\n Execution Time: 2.826 ms\n(8 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "搜尋框：email 裡任何位置出現 `4242`。開頭是萬用字元，兩個 B-tree 索引都派不上用場：`Seq Scan`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$\n  SELECT * FROM customers\n  WHERE email LIKE '%4242%'\n$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 78,
+   "output": " median_ms | min_ms | max_ms | rows_out |   plan   \n-----------+--------+--------+----------+----------\n     2.092 |  2.083 |  2.219 |       15 | Seq Scan\n(1 row)\n\n",
+   "chunks": [
+    [
+     76,
+     " median_ms | min_ms | max_ms | rows_out |   plan   \n-----------+--------+--------+----------+----------\n     2.092 |  2.083 |  2.219 |       15 | Seq Scan\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "量測：`LIKE '%4242%'`，只有 B-tree 索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$\n  SELECT * FROM customers\n  WHERE email LIKE '%@gmail.com'\n$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 90,
+   "output": " median_ms | min_ms | max_ms | rows_out |   plan   \n-----------+--------+--------+----------+----------\n     3.059 |  2.368 |  3.475 |     9809 | Seq Scan\n(1 row)\n\n",
+   "chunks": [
+    [
+     87,
+     " median_ms | min_ms | max_ms | rows_out |   plan   \n-----------+--------+--------+----------+----------\n     3.059 |  2.368 |  3.475 |     9809 | Seq Scan\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "量測：`LIKE '%@gmail.com'`（找所有 Gmail 使用者），只有 B-tree 索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nCREATE EXTENSION pg_trgm;\nCREATE INDEX ON customers USING gin (email gin_trgm_ops);\nEXPLAIN ANALYZE\nSELECT * FROM customers WHERE email LIKE '%4242%';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 177,
+   "output": "CREATE EXTENSION\nCREATE INDEX\n                                                            QUERY PLAN                                                            \n----------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on customers  (cost=21.52..40.17 rows=5 width=57) (actual time=0.027..0.034 rows=15.00 loops=1)\n   Recheck Cond: (email ~~ '%4242%'::text)\n   Rows Removed by Index Recheck: 13\n   Heap Blocks: exact=10\n   Buffers: shared hit=15\n   ->  Bitmap Index Scan on customers_email_idx2  (cost=0.00..21.51 rows=5 width=0) (actual time=0.020..0.020 rows=28.00 loops=1)\n         Index Cond: (email ~~ '%4242%'::text)\n         Index Searches: 1\n         Buffers: shared hit=5\n Planning:\n   Buffers: shared hit=92\n Planning Time: 0.294 ms\n Execution Time: 0.071 ms\n(13 rows)\n\n",
+   "chunks": [
+    [
+     62,
+     "CREATE EXTENSION\n"
+    ],
+    [
+     173,
+     "CREATE INDEX\n"
+    ],
+    [
+     174,
+     "                                                            QUERY PLAN                                                            \n----------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on customers  (cost=21.52..40.17 rows=5 width=57) (actual time=0.027..0.034 rows=15.00 loops=1)\n   Recheck Cond: (email ~~ '%4242%'::text)\n   Rows Removed by Index Recheck: 13\n   Heap Blocks: exact=10\n   Buffers: shared hit=15\n   ->  Bitmap Index Scan on customers_email_idx2  (cost=0.00..21.51 rows=5 width=0) (actual time=0.020..0.020 rows=28.00 loops=1)\n         Index Cond: (email ~~ '%4242%'::text)\n         Index Searches: 1\n         Buffers: shared hit=5\n Planning:\n   Buffers: shared hit=92\n Planning Time: 0.294 ms\n Execution Time: 0.071 ms\n(13 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`pg_trgm` 把字串切成每三個字元一組（trigram），GIN 索引記下每一組出現在哪些列：`Bitmap Index Scan on customers_email_idx2`，回到資料表再 `Recheck`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$\n  SELECT * FROM customers\n  WHERE email LIKE '%4242%'\n$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 96,
+   "output": " median_ms | min_ms | max_ms | rows_out |                plan                 \n-----------+--------+--------+----------+-------------------------------------\n     0.134 |  0.126 |  0.211 |       15 | Bitmap Heap Scan(Bitmap Index Scan)\n(1 row)\n\n",
+   "chunks": [
+    [
+     93,
+     " median_ms | min_ms | max_ms | rows_out |                plan                 \n-----------+--------+--------+----------+-------------------------------------\n     0.134 |  0.126 |  0.211 |       15 | Bitmap Heap Scan(Bitmap Index Scan)\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "量測：`LIKE '%4242%'`，有 trigram GIN 索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT * FROM customers WHERE email LIKE '%@gmail.com';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 78,
+   "output": "                                                               QUERY PLAN                                                               \n----------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on customers  (cost=153.70..838.65 rows=9596 width=57) (actual time=8.717..11.039 rows=9809.00 loops=1)\n   Recheck Cond: (email ~~ '%@gmail.com'::text)\n   Heap Blocks: exact=565\n   Buffers: shared hit=664\n   ->  Bitmap Index Scan on customers_email_idx2  (cost=0.00..151.30 rows=9596 width=0) (actual time=8.648..8.648 rows=9809.00 loops=1)\n         Index Cond: (email ~~ '%@gmail.com'::text)\n         Index Searches: 1\n         Buffers: shared hit=99\n Planning:\n   Buffers: shared hit=133\n Planning Time: 1.134 ms\n Execution Time: 11.513 ms\n(12 rows)\n\n",
+   "chunks": [
+    [
+     76,
+     "                                                               QUERY PLAN                                                               \n----------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on customers  (cost=153.70..838.65 rows=9596 width=57) (actual time=8.717..11.039 rows=9809.00 loops=1)\n   Recheck Cond: (email ~~ '%@gmail.com'::text)\n   Heap Blocks: exact=565\n   Buffers: shared hit=664\n   ->  Bitmap Index Scan on customers_email_idx2  (cost=0.00..151.30 rows=9596 width=0) (actual time=8.648..8.648 rows=9809.00 loops=1)\n         Index Cond: (email ~~ '%@gmail.com'::text)\n         Index Searches: 1\n         Buffers: shared hit=99\n Planning:\n   Buffers: shared hit=133\n Planning Time: 1.134 ms\n Execution Time: 11.513 ms\n(12 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "同一個 trigram 索引查 `'%@gmail.com'`：符合的顧客約五分之一，規劃器還是用了索引，但 `Heap Blocks` 等於把整張表的頁面讀了一遍。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$\n  SELECT * FROM customers\n  WHERE email LIKE '%@gmail.com'\n$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 123,
+   "output": " median_ms | min_ms | max_ms | rows_out |                plan                 \n-----------+--------+--------+----------+-------------------------------------\n     3.024 |  2.966 |  3.749 |     9809 | Bitmap Heap Scan(Bitmap Index Scan)\n(1 row)\n\n",
+   "chunks": [
+    [
+     121,
+     " median_ms | min_ms | max_ms | rows_out |                plan                 \n-----------+--------+--------+----------+-------------------------------------\n     3.024 |  2.966 |  3.749 |     9809 | Bitmap Heap Scan(Bitmap Index Scan)\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "量測：`LIKE '%@gmail.com'`，有 trigram GIN 索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\n\\di+ customers*\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 89,
+   "output": "                                                  List of indexes\n Schema |         Name         | Type  |  Owner   |   Table   | Persistence | Access method |  Size   | Description \n--------+----------------------+-------+----------+-----------+-------------+---------------+---------+-------------\n public | customers_email_idx  | index | postgres | customers | permanent   | btree         | 2008 kB | \n public | customers_email_idx1 | index | postgres | customers | permanent   | btree         | 2008 kB | \n public | customers_email_idx2 | index | postgres | customers | permanent   | gin           | 2288 kB | \n public | customers_pkey       | index | postgres | customers | permanent   | btree         | 1112 kB | \n(4 rows)\n\n",
+   "chunks": [
+    [
+     85,
+     "                                                  List of indexes\n Schema |         Name         | Type  |  Owner   |   Table   | Persistence | Access method |  Size   | Description \n--------+----------------------+-------+----------+-----------+-------------+---------------+---------+-------------\n public | customers_email_idx  | index | postgres | customers | permanent   | btree         | 2008 kB | \n public | customers_email_idx1 | index | postgres | customers | permanent   | btree         | 2008 kB | \n public | customers_email_idx2 | index | postgres | customers | permanent   | gin           | 2288 kB | \n public | customers_pkey       | index | postgres | customers | permanent   | btree         | 1112 kB | \n(4 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "三個 email 索引的大小：一般 B-tree、`text_pattern_ops`、trigram GIN。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nDROP INDEX customers_email_idx, customers_email_idx1, customers_email_idx2;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 102,
+   "output": "DROP INDEX\n",
+   "chunks": [
+    [
+     96,
+     "DROP INDEX\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "清理：刪掉這一節建的三個索引（擴充套件留著無妨）。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:18:33+08:00",
+  "sig": "hmac-sha256:05ebac14c225e149a80392ad7c11df2a5a4494fe816180e3991d1e6913b6eb7a"
+ }
+}

@@ -1,0 +1,111 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "forced",
+ "title": "有索引卻沒用：強制用索引比比看",
+ "recorded_at": "2026-12-11T01:15:39+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE amount > 1000;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 109,
+   "output": "                                                    QUERY PLAN                                                     \n-------------------------------------------------------------------------------------------------------------------\n Seq Scan on orders  (cost=0.00..10336.00 rows=402788 width=33) (actual time=0.012..21.076 rows=404022.00 loops=1)\n   Filter: (amount > 1000)\n   Rows Removed by Filter: 95978\n   Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=142\n Planning Time: 1.793 ms\n Execution Time: 28.857 ms\n(8 rows)\n\n",
+   "chunks": [
+    [
+     106,
+     "                                                    QUERY PLAN                                                     \n-------------------------------------------------------------------------------------------------------------------\n Seq Scan on orders  (cost=0.00..10336.00 rows=402788 width=33) (actual time=0.012..21.076 rows=404022.00 loops=1)\n   Filter: (amount > 1000)\n   Rows Removed by Filter: 95978\n   Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=142\n Planning Time: 1.793 ms\n Execution Time: 28.857 ms\n(8 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`amount` 有索引，但這個條件要拿 80% 的訂單：規劃器選 `Seq Scan`。注意 total cost `10336.00`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSET enable_seqscan = off;\nSET enable_bitmapscan = off;\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE amount > 1000;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 147,
+   "output": "SET\nSET\n                                                                 QUERY PLAN                                                                  \n---------------------------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_amount_idx on orders  (cost=0.42..24804.93 rows=402788 width=33) (actual time=0.048..77.111 rows=404022.00 loops=1)\n   Index Cond: (amount > 1000)\n   Index Searches: 1\n   Buffers: shared hit=399519\n Planning:\n   Buffers: shared hit=142\n Planning Time: 2.000 ms\n Execution Time: 83.845 ms\n(8 rows)\n\n",
+   "chunks": [
+    [
+     57,
+     "SET\n"
+    ],
+    [
+     57,
+     "SET\n"
+    ],
+    [
+     144,
+     "                                                                 QUERY PLAN                                                                  \n---------------------------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_amount_idx on orders  (cost=0.42..24804.93 rows=402788 width=33) (actual time=0.048..77.111 rows=404022.00 loops=1)\n   Index Cond: (amount > 1000)\n   Index Searches: 1\n   Buffers: shared hit=399519\n Planning:\n   Buffers: shared hit=142\n Planning Time: 2.000 ms\n Execution Time: 83.845 ms\n(8 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "把 Seq Scan 與 Bitmap Scan 都關掉，逼規劃器用 `orders_amount_idx` 做 Index Scan：估計的 cost 高得多，實際時間也慢得多。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT 'Seq Scan（規劃器選的）' AS how, * FROM bench($$SELECT * FROM orders WHERE amount > 1000$$, 9);\nSET enable_seqscan = off;\nSET enable_bitmapscan = off;\nSELECT '強制 Index Scan' AS how, * FROM bench($$SELECT * FROM orders WHERE amount > 1000$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 859,
+   "output": "          how           | median_ms | min_ms | max_ms | rows_out |   plan   \n------------------------+-----------+--------+--------+----------+----------\n Seq Scan（規劃器選的） |    13.305 | 13.108 | 13.576 |   404022 | Seq Scan\n(1 row)\n\nSET\nSET\n       how       | median_ms | min_ms | max_ms | rows_out |    plan    \n-----------------+-----------+--------+--------+----------+------------\n 強制 Index Scan |    62.977 | 56.484 | 71.754 |   404022 | Index Scan\n(1 row)\n\n",
+   "chunks": [
+    [
+     221,
+     "          how           | median_ms | min_ms | max_ms | rows_out |   plan   \n------------------------+-----------+--------+--------+----------+----------\n Seq Scan（規劃器選的） |    13.305 | 13.108 | 13.576 |   404022 | Seq Scan\n(1 row)\n\nSET\nSET\n"
+    ],
+    [
+     856,
+     "       how       | median_ms | min_ms | max_ms | rows_out |    plan    \n-----------------+-----------+--------+--------+----------+------------\n 強制 Index Scan |    62.977 | 56.484 | 71.754 |   404022 | Index Scan\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "同一個連線裡用 `bench` 各量 9 次取中位數，排除單次量測的浮動。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT 'Seq Scan（規劃器選的）' AS how, * FROM bench($$SELECT * FROM orders WHERE status = 'delivered'$$, 9);\nSET enable_seqscan = off;\nSET enable_bitmapscan = off;\nSELECT '強制 Index Scan' AS how, * FROM bench($$SELECT * FROM orders WHERE status = 'delivered'$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 410,
+   "output": "          how           | median_ms | min_ms | max_ms | rows_out |   plan   \n------------------------+-----------+--------+--------+----------+----------\n Seq Scan（規劃器選的） |    17.622 | 17.473 | 17.750 |   399661 | Seq Scan\n(1 row)\n\nSET\nSET\n       how       | median_ms | min_ms | max_ms | rows_out |    plan    \n-----------------+-----------+--------+--------+----------+------------\n 強制 Index Scan |    15.885 | 15.604 | 16.109 |   399661 | Index Scan\n(1 row)\n\n",
+   "chunks": [
+    [
+     247,
+     "          how           | median_ms | min_ms | max_ms | rows_out |   plan   \n------------------------+-----------+--------+--------+----------+----------\n Seq Scan（規劃器選的） |    17.622 | 17.473 | 17.750 |   399661 | Seq Scan\n(1 row)\n\n"
+    ],
+    [
+     247,
+     "SET\n"
+    ],
+    [
+     247,
+     "SET\n"
+    ],
+    [
+     408,
+     "       how       | median_ms | min_ms | max_ms | rows_out |    plan    \n-----------------+-----------+--------+--------+----------+------------\n 強制 Index Scan |    15.885 | 15.604 | 16.109 |   399661 | Index Scan\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "換成同樣是 80% 的 `status = 'delivered'`：這次強制 Index Scan 並沒有比較慢。原因見正文。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:15:40+08:00",
+  "sig": "hmac-sha256:05d450d7a6dfc2e98d28d2539c677d5d70ff8ebbfe15538736de3c05472cb767"
+ }
+}

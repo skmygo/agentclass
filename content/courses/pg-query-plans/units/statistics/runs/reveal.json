@@ -1,0 +1,91 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "reveal",
+ "title": "顧客 3 與顧客 4242：同一個查詢，兩種計畫",
+ "recorded_at": "2026-12-11T01:23:22+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql -c 'CREATE INDEX ON orders (customer_id)' -c 'CREATE INDEX ON orders (created_at)'",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 226,
+   "output": "CREATE INDEX\nCREATE INDEX\n",
+   "chunks": [
+    [
+     150,
+     "CREATE INDEX\n"
+    ],
+    [
+     223,
+     "CREATE INDEX\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "替「我的訂單」頁建兩個索引：依顧客找、依時間排序。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE customer_id = 3\nORDER BY created_at DESC LIMIT 20;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 52,
+   "output": "                                                                       QUERY PLAN                                                                        \n---------------------------------------------------------------------------------------------------------------------------------------------------------\n Limit  (cost=0.42..75.52 rows=20 width=33) (actual time=0.016..0.119 rows=20.00 loops=1)\n   Buffers: shared hit=16 read=8\n   ->  Index Scan Backward using orders_created_at_idx on orders  (cost=0.42..18335.42 rows=4883 width=33) (actual time=0.015..0.118 rows=20.00 loops=1)\n         Filter: (customer_id = 3)\n         Rows Removed by Filter: 1806\n         Index Searches: 1\n         Buffers: shared hit=16 read=8\n Planning:\n   Buffers: shared hit=133 read=2\n Planning Time: 0.433 ms\n Execution Time: 0.133 ms\n(11 rows)\n\n",
+   "chunks": [
+    [
+     50,
+     "                                                                       QUERY PLAN                                                                        \n---------------------------------------------------------------------------------------------------------------------------------------------------------\n Limit  (cost=0.42..75.52 rows=20 width=33) (actual time=0.016..0.119 rows=20.00 loops=1)\n   Buffers: shared hit=16 read=8\n   ->  Index Scan Backward using orders_created_at_idx on orders  (cost=0.42..18335.42 rows=4883 width=33) (actual time=0.015..0.118 rows=20.00 loops=1)\n         Filter: (customer_id = 3)\n         Rows Removed by Filter: 1806\n         Index Searches: 1\n         Buffers: shared hit=16 read=8\n Planning:\n   Buffers: shared hit=133 read=2\n Planning Time: 0.433 ms\n Execution Time: 0.133 ms\n(11 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "顧客 3：`Index Scan Backward` 那一行估計 `rows=4883`。規劃器認為每 100 筆訂單就有 1 筆是他的，沿著時間索引倒著走、邊走邊過濾，很快就湊滿 20 筆——實際只丟掉 1806 筆（`Rows Removed by Filter`）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE customer_id = 4242\nORDER BY created_at DESC LIMIT 20;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 60,
+   "output": "                                                                  QUERY PLAN                                                                   \n-----------------------------------------------------------------------------------------------------------------------------------------------\n Limit  (cost=47.12..47.15 rows=11 width=33) (actual time=0.133..0.135 rows=9.00 loops=1)\n   Buffers: shared hit=12 read=3\n   ->  Sort  (cost=47.12..47.15 rows=11 width=33) (actual time=0.132..0.133 rows=9.00 loops=1)\n         Sort Key: created_at DESC\n         Sort Method: quicksort  Memory: 25kB\n         Buffers: shared hit=12 read=3\n         ->  Bitmap Heap Scan on orders  (cost=4.51..46.93 rows=11 width=33) (actual time=0.062..0.106 rows=9.00 loops=1)\n               Recheck Cond: (customer_id = 4242)\n               Heap Blocks: exact=9\n               Buffers: shared hit=9 read=3\n               ->  Bitmap Index Scan on orders_customer_id_idx  (cost=0.00..4.50 rows=11 width=0) (actual time=0.052..0.052 rows=9.00 loops=1)\n                     Index Cond: (customer_id = 4242)\n                     Index Searches: 1\n                     Buffers: shared read=3\n Planning:\n   Buffers: shared hit=135\n Planning Time: 0.794 ms\n Execution Time: 0.175 ms\n(18 rows)\n\n",
+   "chunks": [
+    [
+     58,
+     "                                                                  QUERY PLAN                                                                   \n-----------------------------------------------------------------------------------------------------------------------------------------------\n Limit  (cost=47.12..47.15 rows=11 width=33) (actual time=0.133..0.135 rows=9.00 loops=1)\n   Buffers: shared hit=12 read=3\n   ->  Sort  (cost=47.12..47.15 rows=11 width=33) (actual time=0.132..0.133 rows=9.00 loops=1)\n         Sort Key: created_at DESC\n         Sort Method: quicksort  Memory: 25kB\n         Buffers: shared hit=12 read=3\n         ->  Bitmap Heap Scan on orders  (cost=4.51..46.93 rows=11 width=33) (actual time=0.062..0.106 rows=9.00 loops=1)\n               Recheck Cond: (customer_id = 4242)\n               Heap Blocks: exact=9\n               Buffers: shared hit=9 read=3\n               ->  Bitmap Index Scan on orders_customer_id_idx  (cost=0.00..4.50 rows=11 width=0) (actual time=0.052..0.052 rows=9.00 loops=1)\n                     Index Cond: (customer_id = 4242)\n                     Index Searches: 1\n                     Buffers: shared read=3\n Planning:\n   Buffers: shared hit=135\n Planning Time: 0.794 ms\n Execution Time: 0.175 ms\n(18 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "顧客 4242：估計 `rows=11`。這麼少的話，倒著走時間索引要走過大半張表才湊得到，不如用 `customer_id` 的索引直接撈出來再排序（`Sort`）。"
+  },
+  {
+   "cmd": "psql -c \"SELECT n_distinct, most_common_vals, most_common_freqs FROM pg_stats WHERE tablename = 'orders' AND attname = 'customer_id'\"",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 62,
+   "output": " n_distinct | most_common_vals |                  most_common_freqs                  \n------------+------------------+-----------------------------------------------------\n      44380 | {2,3,4,1,17198}  | {0.010033334,0.009766666,0.009766666,0.0092,0.0002}\n(1 row)\n\n",
+   "chunks": [
+    [
+     60,
+     " n_distinct | most_common_vals |                  most_common_freqs                  \n------------+------------------+-----------------------------------------------------\n      44380 | {2,3,4,1,17198}  | {0.010033334,0.009766666,0.009766666,0.0092,0.0002}\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "兩個數字都來自 `pg_stats`：3 在 MCV 裡，頻率 0.009766666 × 500000 ≈ 4883；4242 不在，分到的是「其他顧客的平均」：(1 − 五個頻率的和) ÷ (44380 − 5) × 500000 ≈ 11。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:23:23+08:00",
+  "sig": "hmac-sha256:a574a2d74ef0999b4513fbbd024f24bb29c994b07ddd381d05774e5098341140"
+ }
+}

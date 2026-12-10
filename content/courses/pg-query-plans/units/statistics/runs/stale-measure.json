@@ -1,0 +1,148 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "stale-measure",
+ "title": "統計過時的量測：估計 vs 實際、執行時間",
+ "recorded_at": "2026-12-11T01:24:54+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nDROP TABLE orders_import;\nCREATE TABLE orders_import (LIKE orders) WITH (autovacuum_enabled = false);\nINSERT INTO orders_import SELECT * FROM orders WHERE id <= 1000;\nANALYZE orders_import;\nINSERT INTO orders_import SELECT * FROM orders WHERE id > 1000;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 331,
+   "output": "DROP TABLE\nCREATE TABLE\nINSERT 0 1000\nANALYZE\nINSERT 0 499000\n",
+   "chunks": [
+    [
+     94,
+     "DROP TABLE\n"
+    ],
+    [
+     102,
+     "CREATE TABLE\n"
+    ],
+    [
+     107,
+     "INSERT 0 1000\n"
+    ],
+    [
+     113,
+     "ANALYZE\n"
+    ],
+    [
+     328,
+     "INSERT 0 499000\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "重建開場的情境：先 1,000 筆並 ANALYZE，再匯入其餘 499,000 筆，不 ANALYZE。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nCREATE FUNCTION check_est(tbl text, cond text, OUT estimated bigint, OUT actual bigint)\nLANGUAGE plpgsql AS $$\nDECLARE j jsonb;\nBEGIN\n  EXECUTE format('EXPLAIN (FORMAT JSON) SELECT * FROM %I WHERE %s', tbl, cond) INTO j;\n  estimated := (j->0->'Plan'->>'Plan Rows')::bigint;\n  EXECUTE format('SELECT count(*) FROM %I WHERE %s', tbl, cond) INTO actual;\nEND $$;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 102,
+   "output": "CREATE FUNCTION\n",
+   "chunks": [
+    [
+     95,
+     "CREATE FUNCTION\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "小工具：對同一個條件跑 `EXPLAIN (FORMAT JSON)` 取出估計列數（`Plan Rows`），再真的 `count(*)` 一次。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT cond, (check_est('orders_import', cond)).*\nFROM unnest(ARRAY[\n  $$created_at >= '2025-01-01'$$,\n  $$created_at < '2024-07-01'$$,\n  $$status = 'delivered'$$,\n  $$status = 'shipped'$$,\n  $$amount < 1000$$,\n  $$customer_id <= 4$$\n]) AS cond;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 223,
+   "output": "            cond            | estimated | actual \n----------------------------+-----------+--------\n created_at >= '2025-01-01' |        45 | 249029\n created_at < '2024-07-01'  |    453955 | 124800\n status = 'delivered'       |    355936 | 399661\n status = 'shipped'         |     50848 |  50004\n amount < 1000              |     88168 |  95881\n customer_id <= 4           |     16387 |  20068\n(6 rows)\n\n",
+   "chunks": [
+    [
+     220,
+     "            cond            | estimated | actual \n----------------------------+-----------+--------\n created_at >= '2025-01-01' |        45 | 249029\n created_at < '2024-07-01'  |    453955 | 124800\n status = 'delivered'       |    355936 | 399661\n status = 'shipped'         |     50848 |  50004\n amount < 1000              |     88168 |  95881\n customer_id <= 4           |     16387 |  20068\n(6 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "ANALYZE 前：六個條件的估計與實際。和 `created_at` 有關的兩個錯得離譜（一個低估五千多倍、一個高估三倍多）；分布沒變的欄位只差一到兩成——其中一部分來自總筆數：規劃器用頁數推算出約 45 萬筆，比實際的 50 萬少。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT 'jan' AS since, * FROM bench($$SELECT c.city, count(*), sum(o.amount) FROM orders_import o JOIN customers c ON c.id = o.customer_id WHERE o.created_at >= '2025-01-01' GROUP BY c.city$$, 9)\nUNION ALL\nSELECT 'jul', * FROM bench($$SELECT c.city, count(*), sum(o.amount) FROM orders_import o JOIN customers c ON c.id = o.customer_id WHERE o.created_at >= '2025-07-01' GROUP BY c.city$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 2217,
+   "output": " since | median_ms | min_ms  | max_ms  | rows_out |                                   plan                                   \n-------+-----------+---------+---------+----------+--------------------------------------------------------------------------\n jan   |   141.767 | 121.492 | 152.785 |       10 | GroupAggregate(Sort(Gather(Nested Loop(Parallel Seq Scan, Index Scan))))\n jul   |    76.491 |  62.335 |  84.664 |       10 | GroupAggregate(Sort(Gather(Nested Loop(Parallel Seq Scan, Index Scan))))\n(2 rows)\n\n",
+   "chunks": [
+    [
+     2215,
+     " since | median_ms | min_ms  | max_ms  | rows_out |                                   plan                                   \n-------+-----------+---------+---------+----------+--------------------------------------------------------------------------\n jan   |   141.767 | 121.492 | 152.785 |       10 | GroupAggregate(Sort(Gather(Nested Loop(Parallel Seq Scan, Index Scan))))\n jul   |    76.491 |  62.335 |  84.664 |       10 | GroupAggregate(Sort(Gather(Nested Loop(Parallel Seq Scan, Index Scan))))\n(2 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "ANALYZE 前：開場的查詢（2025 全年）與只查 2025 下半年，各用 `bench` 跑 9 次取中位數：141.767 ms 與 76.491 ms，都是 Nested Loop。"
+  },
+  {
+   "cmd": "psql -c 'ANALYZE orders_import'",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 78,
+   "output": "ANALYZE\n",
+   "chunks": [
+    [
+     75,
+     "ANALYZE\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "更新統計。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT cond, (check_est('orders_import', cond)).*\nFROM unnest(ARRAY[\n  $$created_at >= '2025-01-01'$$,\n  $$created_at < '2024-07-01'$$,\n  $$status = 'delivered'$$,\n  $$status = 'shipped'$$,\n  $$amount < 1000$$,\n  $$customer_id <= 4$$\n]) AS cond;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 221,
+   "output": "            cond            | estimated | actual \n----------------------------+-----------+--------\n created_at >= '2025-01-01' |    246716 | 249029\n created_at < '2024-07-01'  |    125072 | 124800\n status = 'delivered'       |    399850 | 399661\n status = 'shipped'         |     49067 |  50004\n amount < 1000              |     95735 |  95881\n customer_id <= 4           |     19565 |  20068\n(6 rows)\n\n",
+   "chunks": [
+    [
+     219,
+     "            cond            | estimated | actual \n----------------------------+-----------+--------\n created_at >= '2025-01-01' |    246716 | 249029\n created_at < '2024-07-01'  |    125072 | 124800\n status = 'delivered'       |    399850 | 399661\n status = 'shipped'         |     49067 |  50004\n amount < 1000              |     95735 |  95881\n customer_id <= 4           |     19565 |  20068\n(6 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "ANALYZE 後：六個條件的估計和實際都差不到 3%。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT 'jan' AS since, * FROM bench($$SELECT c.city, count(*), sum(o.amount) FROM orders_import o JOIN customers c ON c.id = o.customer_id WHERE o.created_at >= '2025-01-01' GROUP BY c.city$$, 9)\nUNION ALL\nSELECT 'jul', * FROM bench($$SELECT c.city, count(*), sum(o.amount) FROM orders_import o JOIN customers c ON c.id = o.customer_id WHERE o.created_at >= '2025-07-01' GROUP BY c.city$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 766,
+   "output": " since | median_ms | min_ms | max_ms | rows_out |                                                       plan                                                       \n-------+-----------+--------+--------+----------+------------------------------------------------------------------------------------------------------------------\n jan   |    28.434 | 26.276 | 61.731 |       10 | Finalize GroupAggregate(Gather Merge(Sort(Partial HashAggregate(Hash Join(Parallel Seq Scan, Hash(Seq Scan))))))\n jul   |    23.798 | 20.005 | 52.946 |       10 | Finalize GroupAggregate(Gather Merge(Sort(Partial HashAggregate(Hash Join(Parallel Seq Scan, Hash(Seq Scan))))))\n(2 rows)\n\n",
+   "chunks": [
+    [
+     763,
+     " since | median_ms | min_ms | max_ms | rows_out |                                                       plan                                                       \n-------+-----------+--------+--------+----------+------------------------------------------------------------------------------------------------------------------\n jan   |    28.434 | 26.276 | 61.731 |       10 | Finalize GroupAggregate(Gather Merge(Sort(Partial HashAggregate(Hash Join(Parallel Seq Scan, Hash(Seq Scan))))))\n jul   |    23.798 | 20.005 | 52.946 |       10 | Finalize GroupAggregate(Gather Merge(Sort(Partial HashAggregate(Hash Join(Parallel Seq Scan, Hash(Seq Scan))))))\n(2 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "ANALYZE 後：兩個查詢都改走 Hash Join，中位數 28.434 ms 與 23.798 ms。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:24:58+08:00",
+  "sig": "hmac-sha256:08b27dfcfc6613352f2ad43578d0d67a53d59fbc5ab2b5a9396925cf4d712627"
+ }
+}

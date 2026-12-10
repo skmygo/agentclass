@@ -1,0 +1,69 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "sort-vs-backward",
+ "title": "ORDER BY created_at DESC LIMIT 20：要不要排序",
+ "recorded_at": "2026-12-11T01:15:46+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nCREATE INDEX ON orders (customer_id);\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT * FROM orders WHERE customer_id = 3\nORDER BY created_at DESC LIMIT 20;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 176,
+   "output": "CREATE INDEX\n                                                  QUERY PLAN                                                   \n---------------------------------------------------------------------------------------------------------------\n Limit (actual time=2.916..2.919 rows=20.00 loops=1)\n   Buffers: shared hit=2883 read=7\n   ->  Sort (actual time=2.915..2.916 rows=20.00 loops=1)\n         Sort Key: created_at DESC\n         Sort Method: top-N heapsort  Memory: 27kB\n         Buffers: shared hit=2883 read=7\n         ->  Bitmap Heap Scan on orders (actual time=0.543..2.303 rows=5005.00 loops=1)\n               Recheck Cond: (customer_id = 3)\n               Heap Blocks: exact=2880\n               Buffers: shared hit=2880 read=7\n               ->  Bitmap Index Scan on orders_customer_id_idx (actual time=0.308..0.308 rows=5005.00 loops=1)\n                     Index Cond: (customer_id = 3)\n                     Index Searches: 1\n                     Buffers: shared read=7\n Planning:\n   Buffers: shared hit=87 read=1\n Planning Time: 0.294 ms\n Execution Time: 2.959 ms\n(18 rows)\n\n",
+   "chunks": [
+    [
+     168,
+     "CREATE INDEX\n"
+    ],
+    [
+     172,
+     "                                                  QUERY PLAN                                                   \n---------------------------------------------------------------------------------------------------------------\n Limit (actual time=2.916..2.919 rows=20.00 loops=1)\n   Buffers: shared hit=2883 read=7\n   ->  Sort (actual time=2.915..2.916 rows=20.00 loops=1)\n         Sort Key: created_at DESC\n         Sort Method: top-N heapsort  Memory: 27kB\n         Buffers: shared hit=2883 read=7\n         ->  Bitmap Heap Scan on orders (actual time=0.543..2.303 rows=5005.00 loops=1)\n               Recheck Cond: (customer_id = 3)\n               Heap Blocks: exact=2880\n               Buffers: shared hit=2880 read=7\n               ->  Bitmap Index Scan on orders_customer_id_idx (actual time=0.308..0.308 rows=5005.00 loops=1)\n                     Index Cond: (customer_id = 3)\n                     Index Searches: 1\n                     Buffers: shared read=7\n Planning:\n   Buffers: shared hit=87 read=1\n Planning Time: 0.294 ms\n Execution Time: 2.959 ms\n(18 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "只有 `(customer_id)`：索引找出顧客 3 的 5,005 筆，全部取出後再排序取前 20。看 `Sort Method` 與 Bitmap Index Scan 的 `rows=5005.00`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nDROP INDEX orders_customer_id_idx;\nCREATE INDEX ON orders (customer_id, created_at);\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT * FROM orders WHERE customer_id = 3\nORDER BY created_at DESC LIMIT 20;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 222,
+   "output": "DROP INDEX\nCREATE INDEX\n                                                        QUERY PLAN                                                         \n---------------------------------------------------------------------------------------------------------------------------\n Limit (actual time=0.021..0.030 rows=20.00 loops=1)\n   Buffers: shared hit=12 read=3\n   ->  Index Scan Backward using orders_customer_id_created_at_idx on orders (actual time=0.021..0.028 rows=20.00 loops=1)\n         Index Cond: (customer_id = 3)\n         Index Searches: 1\n         Buffers: shared hit=12 read=3\n Planning:\n   Buffers: shared hit=90 read=1\n Planning Time: 0.366 ms\n Execution Time: 0.048 ms\n(10 rows)\n\n",
+   "chunks": [
+    [
+     81,
+     "DROP INDEX\n"
+    ],
+    [
+     218,
+     "CREATE INDEX\n"
+    ],
+    [
+     219,
+     "                                                        QUERY PLAN                                                         \n---------------------------------------------------------------------------------------------------------------------------\n Limit (actual time=0.021..0.030 rows=20.00 loops=1)\n   Buffers: shared hit=12 read=3\n   ->  Index Scan Backward using orders_customer_id_created_at_idx on orders (actual time=0.021..0.028 rows=20.00 loops=1)\n         Index Cond: (customer_id = 3)\n         Index Searches: 1\n         Buffers: shared hit=12 read=3\n Planning:\n   Buffers: shared hit=90 read=1\n Planning Time: 0.366 ms\n Execution Time: 0.048 ms\n(10 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "換成 `(customer_id, created_at)`：沒有 Sort 節點，`Index Scan Backward` 讀到第 20 筆就停。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:15:46+08:00",
+  "sig": "hmac-sha256:bd4039f705048b2028d50b212d829ba89389501eda782124cf20412a8b189b7f"
+ }
+}

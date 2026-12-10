@@ -1,0 +1,42 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "customer3",
+ "title": "建索引後：顧客 3 的計畫",
+ "recorded_at": "2026-12-11T01:17:56+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE customer_id = 3;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 87,
+   "output": "                                                               QUERY PLAN                                                                \n-----------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=62.27..4418.71 rows=4883 width=33) (actual time=0.657..4.029 rows=5005.00 loops=1)\n   Recheck Cond: (customer_id = 3)\n   Heap Blocks: exact=2880\n   Buffers: shared hit=2887\n   ->  Bitmap Index Scan on orders_customer_id_idx  (cost=0.00..61.04 rows=4883 width=0) (actual time=0.364..0.369 rows=5005.00 loops=1)\n         Index Cond: (customer_id = 3)\n         Index Searches: 1\n         Buffers: shared hit=7\n Planning:\n   Buffers: shared hit=93\n Planning Time: 0.378 ms\n Execution Time: 4.265 ms\n(12 rows)\n\n",
+   "chunks": [
+    [
+     84,
+     "                                                               QUERY PLAN                                                                \n-----------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=62.27..4418.71 rows=4883 width=33) (actual time=0.657..4.029 rows=5005.00 loops=1)\n   Recheck Cond: (customer_id = 3)\n   Heap Blocks: exact=2880\n   Buffers: shared hit=2887\n   ->  Bitmap Index Scan on orders_customer_id_idx  (cost=0.00..61.04 rows=4883 width=0) (actual time=0.364..0.369 rows=5005.00 loops=1)\n         Index Cond: (customer_id = 3)\n         Index Searches: 1\n         Buffers: shared hit=7\n Planning:\n   Buffers: shared hit=93\n Planning Time: 0.378 ms\n Execution Time: 4.265 ms\n(12 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "建索引後查企業客戶顧客 3：一樣先查索引，但 5005 筆分散在很多頁面，看 `Heap Blocks` 與 `Buffers`。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:17:56+08:00",
+  "sig": "hmac-sha256:35e7d4d2b4170495d9bb6d15cf4a574c15ba6eaf554267774bffc5280f8b2cf3"
+ }
+}

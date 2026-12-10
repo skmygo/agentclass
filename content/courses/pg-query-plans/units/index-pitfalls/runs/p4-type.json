@@ -1,0 +1,200 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "p4-type",
+ "title": "型別不一致：id = 42.0",
+ "recorded_at": "2026-12-11T01:18:12+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE id = 42.0;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 72,
+   "output": "                                                        QUERY PLAN                                                        \n--------------------------------------------------------------------------------------------------------------------------\n Gather  (cost=1000.00..8461.00 rows=2500 width=33) (actual time=0.324..16.111 rows=1.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders  (cost=0.00..7211.00 rows=1042 width=33) (actual time=6.951..11.462 rows=0.33 loops=3)\n         Filter: ((id)::numeric = 42.0)\n         Rows Removed by Filter: 166666\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=71\n Planning Time: 0.562 ms\n Execution Time: 16.150 ms\n(12 rows)\n\n",
+   "chunks": [
+    [
+     69,
+     "                                                        QUERY PLAN                                                        \n--------------------------------------------------------------------------------------------------------------------------\n Gather  (cost=1000.00..8461.00 rows=2500 width=33) (actual time=0.324..16.111 rows=1.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders  (cost=0.00..7211.00 rows=1042 width=33) (actual time=6.951..11.462 rows=0.33 loops=3)\n         Filter: ((id)::numeric = 42.0)\n         Rows Removed by Filter: 166666\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=71\n Planning Time: 0.562 ms\n Execution Time: 16.150 ms\n(12 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "這時 `orders` 只有主鍵。用 `42.0` 查主鍵：`Parallel Seq Scan`，`Filter: ((id)::numeric = 42.0)`——被轉型的是欄位 `id`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE id = 42;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 57,
+   "output": "                                                       QUERY PLAN                                                       \n------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_pkey on orders  (cost=0.42..8.44 rows=1 width=33) (actual time=0.041..0.041 rows=1.00 loops=1)\n   Index Cond: (id = 42)\n   Index Searches: 1\n   Buffers: shared hit=7\n Planning:\n   Buffers: shared hit=73\n Planning Time: 0.456 ms\n Execution Time: 0.108 ms\n(8 rows)\n\n",
+   "chunks": [
+    [
+     55,
+     "                                                       QUERY PLAN                                                       \n------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_pkey on orders  (cost=0.42..8.44 rows=1 width=33) (actual time=0.041..0.041 rows=1.00 loops=1)\n   Index Cond: (id = 42)\n   Index Searches: 1\n   Buffers: shared hit=7\n Planning:\n   Buffers: shared hit=73\n Planning Time: 0.456 ms\n Execution Time: 0.108 ms\n(8 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "同一筆，用整數查：`Index Scan using orders_pkey`，`Index Cond: (id = 42)`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT pg_typeof(42) AS \"42\", pg_typeof(42.0) AS \"42.0\", pg_typeof('42') AS \"'42'\";\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 47,
+   "output": "   42    |  42.0   |  '42'   \n---------+---------+---------\n integer | numeric | unknown\n(1 row)\n\n",
+   "chunks": [
+    [
+     42,
+     "   42    |  42.0   |  '42'   \n---------+---------+---------\n integer | numeric | unknown\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "三個常數各是什麼型別：`42.0` 是 `numeric`；加了引號的 `'42'` 是 `unknown`，要等到和欄位比較時才決定型別。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nCREATE INDEX ON orders (customer_id);\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE customer_id = '4242';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 164,
+   "output": "CREATE INDEX\n                                                            QUERY PLAN                                                             \n-----------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=4.51..46.93 rows=11 width=33) (actual time=0.022..0.028 rows=9.00 loops=1)\n   Recheck Cond: (customer_id = 4242)\n   Heap Blocks: exact=9\n   Buffers: shared hit=9 read=3\n   ->  Bitmap Index Scan on orders_customer_id_idx  (cost=0.00..4.50 rows=11 width=0) (actual time=0.016..0.016 rows=9.00 loops=1)\n         Index Cond: (customer_id = 4242)\n         Index Searches: 1\n         Buffers: shared read=3\n Planning:\n   Buffers: shared hit=59 read=1\n Planning Time: 0.220 ms\n Execution Time: 0.065 ms\n(12 rows)\n\n",
+   "chunks": [
+    [
+     161,
+     "CREATE INDEX\n"
+    ],
+    [
+     162,
+     "                                                            QUERY PLAN                                                             \n-----------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=4.51..46.93 rows=11 width=33) (actual time=0.022..0.028 rows=9.00 loops=1)\n   Recheck Cond: (customer_id = 4242)\n   Heap Blocks: exact=9\n   Buffers: shared hit=9 read=3\n   ->  Bitmap Index Scan on orders_customer_id_idx  (cost=0.00..4.50 rows=11 width=0) (actual time=0.016..0.016 rows=9.00 loops=1)\n         Index Cond: (customer_id = 4242)\n         Index Searches: 1\n         Buffers: shared read=3\n Planning:\n   Buffers: shared hit=59 read=1\n Planning Time: 0.220 ms\n Execution Time: 0.065 ms\n(12 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "建 `customer_id` 索引，用字串 `'4242'` 查：`Index Cond: (customer_id = 4242)`。被轉型的是常數，索引照用。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN (COSTS OFF)\nSELECT * FROM orders WHERE customer_id = 4242::bigint;\nEXPLAIN (COSTS OFF)\nSELECT * FROM orders WHERE customer_id = 4242.0;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 84,
+   "output": "                     QUERY PLAN                     \n----------------------------------------------------\n Bitmap Heap Scan on orders\n   Recheck Cond: (customer_id = '4242'::bigint)\n   ->  Bitmap Index Scan on orders_customer_id_idx\n         Index Cond: (customer_id = '4242'::bigint)\n(4 rows)\n\n                    QUERY PLAN                     \n---------------------------------------------------\n Gather\n   Workers Planned: 2\n   ->  Parallel Seq Scan on orders\n         Filter: ((customer_id)::numeric = 4242.0)\n(4 rows)\n\n",
+   "chunks": [
+    [
+     79,
+     "                     QUERY PLAN                     \n----------------------------------------------------\n Bitmap Heap Scan on orders\n   Recheck Cond: (customer_id = '4242'::bigint)\n   ->  Bitmap Index Scan on orders_customer_id_idx\n         Index Cond: (customer_id = '4242'::bigint)\n(4 rows)\n\n"
+    ],
+    [
+     80,
+     "                    QUERY PLAN                     \n---------------------------------------------------\n Gather\n   Workers Planned: 2\n   ->  Parallel Seq Scan on orders\n         Filter: ((customer_id)::numeric = 4242.0)\n(4 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`bigint` 和 `int` 同屬整數家族，B-tree 可以直接跨型別比較；`numeric` 不在這個家族，只能把欄位轉過去。（`COSTS OFF` 只是讓輸出短一點。）"
+  },
+  {
+   "cmd": "psql -c \"SELECT * FROM orders WHERE customer_id = '4242'::text\"",
+   "cwd": "/work",
+   "exit_code": 1,
+   "duration_ms": 81,
+   "output": "ERROR:  operator does not exist: integer = text\nLINE 1: SELECT * FROM orders WHERE customer_id = '4242'::text\n                                               ^\nHINT:  No operator matches the given name and argument types. You might need to add explicit type casts.\n",
+   "chunks": [
+    [
+     77,
+     "ERROR:  operator does not exist: integer = text\nLINE 1: SELECT * FROM orders WHERE customer_id = '4242'::text\n                                               ^\nHINT:  No operator matches the given name and argument types. You might need to add explicit type casts.\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "如果常數已經明確是 `text`（例如程式用字串型別綁定參數），PostgreSQL 不會自動轉換，直接報錯：`operator does not exist: integer = text`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$\n  SELECT * FROM orders\n  WHERE id = 42.0\n$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 278,
+   "output": " median_ms | min_ms | max_ms | rows_out |           plan            \n-----------+--------+--------+----------+---------------------------\n    14.323 | 11.759 | 46.284 |        1 | Gather(Parallel Seq Scan)\n(1 row)\n\n",
+   "chunks": [
+    [
+     273,
+     " median_ms | min_ms | max_ms | rows_out |           plan            \n-----------+--------+--------+----------+---------------------------\n    14.323 | 11.759 | 46.284 |        1 | Gather(Parallel Seq Scan)\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "量測：`id = 42.0`（主鍵是 bigint）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$\n  SELECT * FROM orders\n  WHERE id = 42\n$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 91,
+   "output": " median_ms | min_ms | max_ms | rows_out |    plan    \n-----------+--------+--------+----------+------------\n     0.016 |  0.014 |  0.063 |        1 | Index Scan\n(1 row)\n\n",
+   "chunks": [
+    [
+     85,
+     " median_ms | min_ms | max_ms | rows_out |    plan    \n-----------+--------+--------+----------+------------\n     0.016 |  0.014 |  0.063 |        1 | Index Scan\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "量測：`id = 42`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$\n  SELECT * FROM orders\n  WHERE customer_id = '4242'\n$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 77,
+   "output": " median_ms | min_ms | max_ms | rows_out |                plan                 \n-----------+--------+--------+----------+-------------------------------------\n     0.100 |  0.079 |  0.146 |        9 | Bitmap Heap Scan(Bitmap Index Scan)\n(1 row)\n\n",
+   "chunks": [
+    [
+     74,
+     " median_ms | min_ms | max_ms | rows_out |                plan                 \n-----------+--------+--------+----------+-------------------------------------\n     0.100 |  0.079 |  0.146 |        9 | Bitmap Heap Scan(Bitmap Index Scan)\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "量測：`customer_id = '4242'`（字串常數），有 `customer_id` 索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$\n  SELECT * FROM orders\n  WHERE customer_id = 4242\n$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 122,
+   "output": " median_ms | min_ms | max_ms | rows_out |                plan                 \n-----------+--------+--------+----------+-------------------------------------\n     0.085 |  0.026 |  0.191 |        9 | Bitmap Heap Scan(Bitmap Index Scan)\n(1 row)\n\n",
+   "chunks": [
+    [
+     117,
+     " median_ms | min_ms | max_ms | rows_out |                plan                 \n-----------+--------+--------+----------+-------------------------------------\n     0.085 |  0.026 |  0.191 |        9 | Bitmap Heap Scan(Bitmap Index Scan)\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "量測：`customer_id = 4242`（整數常數），有 `customer_id` 索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nDROP INDEX orders_customer_id_idx;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 96,
+   "output": "DROP INDEX\n",
+   "chunks": [
+    [
+     89,
+     "DROP INDEX\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "清理：刪掉 `customer_id` 索引。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:18:15+08:00",
+  "sig": "hmac-sha256:e7704c3aad84c4c5b6e144fc54f312e6493a5bfbc1122408643b807d8416a471"
+ }
+}

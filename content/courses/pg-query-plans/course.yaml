@@ -1,0 +1,25 @@
+title: SQL 查詢為什麼慢：用 PostgreSQL 學索引與查詢計畫
+summary: 在一張 50 萬筆的訂單表上真的量測：讀懂 EXPLAIN ANALYZE、看懂 Seq／Index／Bitmap Scan、B-tree、複合索引、讓索引失效的寫法、三種 JOIN 演算法與統計資訊。
+category: database
+tags: [postgresql, sql, 索引, explain, 查詢計畫, 效能調校, b-tree, join]
+level: 進階
+status: published
+updated: 2026-12-11
+description: |
+  給會寫 `SELECT`、`JOIN`，但遇到「這個查詢為什麼要跑兩秒」就不知道從哪裡下手的人。
+  整門課跟著網路商店「小島選物」的資料庫走：5 萬位顧客、50 萬筆訂單，用固定亂數種子產生，你在自己電腦上跑出來的資料會一模一樣。
+  每個單元都先在沙盒裡真的起 PostgreSQL 18、真的跑查詢、真的量時間——加索引前後的計畫與執行時間、三種掃描的交叉點、三種 JOIN 的對決，
+  全部是實測數字；每個關鍵觀念都配一個可以操作的互動：EXPLAIN 互動標註、B-tree 查找動畫、查詢計畫模擬器、猜哪個查詢比較快。
+chapters:
+  - id: read-plans
+    title: 看懂查詢計畫
+    summary: EXPLAIN ANALYZE 怎麼讀、B-tree 怎麼找資料、規劃器怎麼在三種掃描之間做選擇。
+    units: [slow-query, btree, scan-types]
+  - id: index-design
+    title: 設計用得上的索引
+    summary: 複合索引的欄位順序，以及哪些寫法會讓索引失效。
+    units: [composite-index, index-pitfalls]
+  - id: joins-stats
+    title: JOIN 與統計資訊
+    summary: 三種 JOIN 演算法，以及規劃器的估算從哪裡來、錯了怎麼辦。
+    units: [join-algorithms, statistics]

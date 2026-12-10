@@ -1,0 +1,57 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "error",
+ "title": "索引名稱打錯",
+ "recorded_at": "2026-12-11T01:21:00+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql -c \"SELECT * FROM bt_metap('orders_customer_idx');\"",
+   "cwd": "/work",
+   "exit_code": 1,
+   "duration_ms": 45,
+   "output": "ERROR:  relation \"orders_customer_idx\" does not exist\n",
+   "chunks": [
+    [
+     43,
+     "ERROR:  relation \"orders_customer_idx\" does not exist\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "想看 customer_id 的索引，名字憑印象打成 `orders_customer_idx`。"
+  },
+  {
+   "cmd": "psql -c '\\di'",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 60,
+   "output": "                    List of indexes\n Schema |      Name      | Type  |  Owner   |   Table   \n--------+----------------+-------+----------+-----------\n public | customers_pkey | index | postgres | customers\n public | orders_pkey    | index | postgres | orders\n(2 rows)\n\n",
+   "chunks": [
+    [
+     58,
+     "                    List of indexes\n Schema |      Name      | Type  |  Owner   |   Table   \n--------+----------------+-------+----------+-----------\n public | customers_pkey | index | postgres | customers\n public | orders_pkey    | index | postgres | orders\n(2 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "用 `\\di` 列出這個資料庫真正有的索引名稱。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:21:00+08:00",
+  "sig": "hmac-sha256:8e3df9d4357e451ec00d78dc00ac013773f1f354efd475f810b70d1b3bee2f0e"
+ }
+}

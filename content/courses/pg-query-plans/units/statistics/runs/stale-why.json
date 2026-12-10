@@ -1,0 +1,76 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "stale-why",
+ "title": "統計過時：規劃器手上的數字",
+ "recorded_at": "2026-12-11T01:23:54+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql -c \"SELECT relname, reltuples, relpages, pg_relation_size('orders_import') / 8192 AS current_pages FROM pg_class WHERE relname = 'orders_import'\"",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 62,
+   "output": "    relname    | reltuples | relpages | current_pages \n---------------+-----------+----------+---------------\n orders_import |      1000 |        9 |          4086\n(1 row)\n\n",
+   "chunks": [
+    [
+     59,
+     "    relname    | reltuples | relpages | current_pages \n---------------+-----------+----------+---------------\n orders_import |      1000 |        9 |          4086\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`pg_class` 還記著上次 ANALYZE 時的 1000 筆、9 頁；但檔案現在有 4086 頁。規劃器會照「每頁幾筆」等比例放大：1000 ÷ 9 × 4086 ≈ 45 萬筆——總筆數猜得差不多。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT b[1] AS hist_min, b[array_length(b, 1)] AS hist_max\nFROM (SELECT histogram_bounds::text::timestamptz[] AS b\n      FROM pg_stats\n      WHERE tablename = 'orders_import' AND attname = 'created_at') AS s;\nSELECT min(created_at), max(created_at) FROM orders_import;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 78,
+   "output": "           hist_min            |           hist_max            \n-------------------------------+-------------------------------\n 2024-01-01 00:01:37.753157+00 | 2024-01-02 10:59:52.108869+00\n(1 row)\n\n              min              |              max              \n-------------------------------+-------------------------------\n 2024-01-01 00:01:37.753157+00 | 2025-12-30 03:58:55.931613+00\n(1 row)\n\n",
+   "chunks": [
+    [
+     60,
+     "           hist_min            |           hist_max            \n-------------------------------+-------------------------------\n 2024-01-01 00:01:37.753157+00 | 2024-01-02 10:59:52.108869+00\n(1 row)\n\n"
+    ],
+    [
+     75,
+     "              min              |              max              \n-------------------------------+-------------------------------\n 2024-01-01 00:01:37.753157+00 | 2025-12-30 03:58:55.931613+00\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "錯在分布：直方圖是用第一天那 1,000 筆做的，最大的邊界停在 2024 年 1 月 2 日。`created_at >= '2025-01-01'` 落在直方圖右邊之外，規劃器只給最低的 0.01%（1% 個桶）。"
+  },
+  {
+   "cmd": "psql -c \"SELECT relname, n_live_tup, n_mod_since_analyze, last_analyze, last_autoanalyze FROM pg_stat_user_tables WHERE relname = 'orders_import'\"",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 56,
+   "output": "    relname    | n_live_tup | n_mod_since_analyze |         last_analyze          | last_autoanalyze \n---------------+------------+---------------------+-------------------------------+------------------\n orders_import |     501000 |              500000 | 2026-12-10 17:23:36.381391+00 | \n(1 row)\n\n",
+   "chunks": [
+    [
+     54,
+     "    relname    | n_live_tup | n_mod_since_analyze |         last_analyze          | last_autoanalyze \n---------------+------------+---------------------+-------------------------------+------------------\n orders_import |     501000 |              500000 | 2026-12-10 17:23:36.381391+00 | \n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`n_mod_since_analyze` 是 500000：上次 ANALYZE 之後改過的列數（比匯入的 499,000 多出第一天那 1,000 筆——它們和 ANALYZE 在同一個連線裡，計數晚一步才送進統計，`n_live_tup` 也因此多算了 1,000）。這張表關掉了 autovacuum，所以 `last_autoanalyze` 是空的。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:23:55+08:00",
+  "sig": "hmac-sha256:ad0939d57c916d8f02bf9c33934921c27d0637ff2c15d648a3923857b4bdd463"
+ }
+}

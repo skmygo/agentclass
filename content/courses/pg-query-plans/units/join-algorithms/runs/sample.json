@@ -1,0 +1,54 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "sample",
+ "title": "動畫用的示意資料",
+ "recorded_at": "2026-12-11T01:17:47+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nSELECT id, name, city FROM customers\nWHERE id IN (3, 7, 12, 2417, 4242) ORDER BY id;\nSELECT id, customer_id, amount FROM orders\nWHERE id IN (129947, 291442, 291621, 291650, 336323, 376475, 389685, 464838) ORDER BY id;\nSELECT o.id, c.name, c.city, o.amount\nFROM customers c JOIN orders o ON o.customer_id = c.id\nWHERE c.id IN (3, 7, 12, 2417, 4242)\n  AND o.id IN (129947, 291442, 291621, 291650, 336323, 376475, 389685, 464838)\nORDER BY o.id;\nSELECT count(*) AS orders_of_2417 FROM orders WHERE customer_id = 2417;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 63,
+   "output": "  id  |     name      |  city  \n------+---------------+--------\n    3 | customer_3    | 桃園市\n    7 | customer_7    | 基隆市\n   12 | customer_12   | 新北市\n 2417 | customer_2417 | 基隆市\n 4242 | customer_4242 | 台北市\n(5 rows)\n\n   id   | customer_id | amount \n--------+-------------+--------\n 129947 |          12 |   1539\n 291442 |           3 |   4040\n 291621 |           3 |    441\n 291650 |           3 |   3606\n 336323 |        4242 |   1863\n 376475 |          12 |   3102\n 389685 |           7 |   2447\n 464838 |        4242 |   2395\n(8 rows)\n\n   id   |     name      |  city  | amount \n--------+---------------+--------+--------\n 129947 | customer_12   | 新北市 |   1539\n 291442 | customer_3    | 桃園市 |   4040\n 291621 | customer_3    | 桃園市 |    441\n 291650 | customer_3    | 桃園市 |   3606\n 336323 | customer_4242 | 台北市 |   1863\n 376475 | customer_12   | 新北市 |   3102\n 389685 | customer_7    | 基隆市 |   2447\n 464838 | customer_4242 | 台北市 |   2395\n(8 rows)\n\n orders_of_2417 \n----------------\n              0\n(1 row)\n\n",
+   "chunks": [
+    [
+     59,
+     "  id  |     name      |  city  \n------+---------------+--------\n    3 | customer_3    | 桃園市\n    7 | customer_7    | 基隆市\n   12 | customer_12   | 新北市\n 2417 | customer_2417 | 基隆市\n 4242 | customer_4242 | 台北市\n(5 rows)\n\n"
+    ],
+    [
+     60,
+     "   id   | customer_id | amount \n--------+-------------+--------\n 129947 |          12 |   1539\n 291442 |           3 |   4040\n 291621 |           3 |    441\n 291650 |           3 |   3606\n 336323 |        4242 |   1863\n 376475 |          12 |   3102\n 389685 |           7 |   2447\n 464838 |        4242 |   2395\n(8 rows)\n\n"
+    ],
+    [
+     60,
+     "   id   |     name      |  city  | amount \n--------+---------------+--------+--------\n 129947 | customer_12   | 新北市 |   1539\n 291442 | customer_3    | 桃園市 |   4040\n 291621 | customer_3    | 桃園市 |    441\n 291650 | customer_3    | 桃園市 |   3606\n 336323 | customer_4242 | 台北市 |   1863\n 376475 | customer_12   | 新北市 |   3102\n 389685 | customer_7    | 基隆市 |   2447\n 464838 | customer_4242 | 台北市 |   2395\n(8 rows)\n\n"
+    ],
+    [
+     61,
+     " orders_of_2417 \n----------------\n              0\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "從 shop 挑出 5 位顧客與 8 筆訂單，當作動畫的縮小版資料；第三個查詢是真正的 JOIN 結果，第四個確認顧客 2417 一筆訂單都沒有。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:17:47+08:00",
+  "sig": "hmac-sha256:2712b702a06af99c768614fd2661a7c59295be10c34562d5161864a3cb396b17"
+ }
+}

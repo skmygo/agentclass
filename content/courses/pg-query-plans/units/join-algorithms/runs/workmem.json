@@ -1,0 +1,65 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "workmem",
+ "title": "work_mem 降到 64kB",
+ "recorded_at": "2026-12-11T01:15:44+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nSHOW work_mem;\nSET work_mem = '64kB';\nEXPLAIN (ANALYZE)\nSELECT c.city, sum(o.amount)\nFROM customers c JOIN orders o ON o.customer_id = c.id\nWHERE o.created_at >= '2025-03-01' AND o.created_at < '2025-04-01'\nGROUP BY c.city;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 100,
+   "output": " work_mem \n----------\n 4MB\n(1 row)\n\nSET\n                                                                              QUERY PLAN                                                                              \n----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n HashAggregate  (cost=3334.04..3334.14 rows=10 width=18) (actual time=16.478..16.480 rows=10.00 loops=1)\n   Group Key: c.city\n   Batches: 1  Memory Usage: 32kB\n   Buffers: shared hit=801, temp read=288 written=288\n   ->  Hash Join  (cost=1935.42..3228.95 rows=21018 width=14) (actual time=8.184..15.019 rows=21258.00 loops=1)\n         Hash Cond: (o.customer_id = c.id)\n         Buffers: shared hit=801, temp read=288 written=288\n         ->  Index Scan using orders_created_at_idx on orders o  (cost=0.42..827.78 rows=21018 width=8) (actual time=0.028..1.488 rows=21258.00 loops=1)\n               Index Cond: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-04-01 00:00:00+00'::timestamp with time zone))\n               Index Searches: 1\n               Buffers: shared hit=236\n         ->  Hash  (cost=1065.00..1065.00 rows=50000 width=14) (actual time=8.068..8.069 rows=50000.00 loops=1)\n               Buckets: 8192  Batches: 16  Memory Usage: 214kB\n               Buffers: shared hit=565, temp written=198\n               ->  Seq Scan on customers c  (cost=0.00..1065.00 rows=50000 width=14) (actual time=0.008..2.366 rows=50000.00 loops=1)\n                     Buffers: shared hit=565\n Planning:\n   Buffers: shared hit=279\n Planning Time: 1.322 ms\n Execution Time: 16.583 ms\n(20 rows)\n\n",
+   "chunks": [
+    [
+     79,
+     " work_mem \n----------\n 4MB\n(1 row)\n\nSET\n"
+    ],
+    [
+     98,
+     "                                                                              QUERY PLAN                                                                              \n----------------------------------------------------------------------------------------------------------------------------------------------------------------------\n HashAggregate  (cost=3334.04..3334.14 rows=10 width=18) (actual time=16.478..16.480 rows=10.00 loops=1)\n   Group Key: c.city\n   Batches: 1  Memory Usage: 32kB\n   Buffers: shared hit=801, temp read=288 written=288\n   ->  Hash Join  (cost=1935.42..3228.95 rows=21018 width=14) (actual time=8.184..15.019 rows=21258.00 loops=1)\n         Hash Cond: (o.customer_id = c.id)\n         Buffers: shared hit=801, temp read=288 written=288\n         ->  Index Scan using orders_created_at_idx on orders o  (cost=0.42..827.78 rows=21018 width=8) (actual time=0.028..1.488 rows=21258.00 loops=1)\n               Index Cond: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-04-01 00:00:00+00'::timestamp with time zone))\n               Index Searches: 1\n               Buffers: shared hit=236\n         ->  Hash  (cost=1065.00..1065.00 rows=50000 width=14) (actual time=8.068..8.069 rows=50000.00 loops=1)\n               Buckets: 8192  Batches: 16  Memory Usage: 214kB\n               Buffers: shared hit=565, temp written=198\n               ->  Seq Scan on customers c  (cost=0.00..1065.00 rows=50000 width=14) (actual time=0.008..2.366 rows=50000.00 loops=1)\n                     Buffers: shared hit=565\n Planning:\n   Buffers: shared hit=279\n Planning Time: 1.322 ms\n Execution Time: 16.583 ms\n(20 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`work_mem` 預設是 4MB。降到 64kB 再跑三月營收：看 `Hash` 節點的 `Buckets`、`Batches`、`Memory Usage`，以及 `Buffers` 裡新出現的 `temp read`／`written`。"
+  },
+  {
+   "cmd": "psql -q <<'SQL'\n\\pset footer off\nSELECT '4MB' AS work_mem, * FROM bench($$\n  SELECT c.city, sum(o.amount) FROM customers c JOIN orders o ON o.customer_id = c.id\n  WHERE o.created_at >= '2025-03-01' AND o.created_at < '2025-04-01' GROUP BY c.city$$, 9);\nSET work_mem = '64kB';\nSELECT '64kB' AS work_mem, * FROM bench($$\n  SELECT c.city, sum(o.amount) FROM customers c JOIN orders o ON o.customer_id = c.id\n  WHERE o.created_at >= '2025-03-01' AND o.created_at < '2025-04-01' GROUP BY c.city$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 298,
+   "output": " work_mem | median_ms | min_ms | max_ms | rows_out |                         plan                         \n----------+-----------+--------+--------+----------+------------------------------------------------------\n 4MB      |     8.481 |  8.438 |  9.253 |       10 | HashAggregate(Hash Join(Index Scan, Hash(Seq Scan)))\n\n work_mem | median_ms | min_ms | max_ms | rows_out |                         plan                         \n----------+-----------+--------+--------+----------+------------------------------------------------------\n 64kB     |    12.185 | 12.139 | 12.307 |       10 | HashAggregate(Hash Join(Index Scan, Hash(Seq Scan)))\n\n",
+   "chunks": [
+    [
+     170,
+     " work_mem | median_ms | min_ms | max_ms | rows_out |                         plan                         \n----------+-----------+--------+--------+----------+------------------------------------------------------\n 4MB      |     8.481 |  8.438 |  9.253 |       10 | HashAggregate(Hash Join(Index Scan, Hash(Seq Scan)))\n\n"
+    ],
+    [
+     295,
+     " work_mem | median_ms | min_ms | max_ms | rows_out |                         plan                         \n----------+-----------+--------+--------+----------+------------------------------------------------------\n 64kB     |    12.185 | 12.139 | 12.307 |       10 | HashAggregate(Hash Join(Index Scan, Hash(Seq Scan)))\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "同一個查詢，`work_mem` 4MB 與 64kB 各用 `bench` 量 9 次（`SET` 只影響目前這個連線）。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:15:45+08:00",
+  "sig": "hmac-sha256:a506e9fe41ebe2f4b5af1e725b3fc3728f08c8dddcff3e53df6e27536abd138a"
+ }
+}

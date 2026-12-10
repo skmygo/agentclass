@@ -1,0 +1,626 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "plansim",
+ "title": "查詢計畫模擬器：條件 × 索引組合的實跑矩陣",
+ "recorded_at": "2026-12-11T01:13:44+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nCREATE INDEX ON orders (customer_id);\nCREATE INDEX ON orders (created_at);\nCREATE INDEX ON orders (status);\nCREATE INDEX ON orders (amount);\n\\di orders*\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 429,
+   "output": "CREATE INDEX\nCREATE INDEX\nCREATE INDEX\nCREATE INDEX\n                       List of indexes\n Schema |          Name          | Type  |  Owner   | Table  \n--------+------------------------+-------+----------+--------\n public | orders_amount_idx      | index | postgres | orders\n public | orders_created_at_idx  | index | postgres | orders\n public | orders_customer_id_idx | index | postgres | orders\n public | orders_pkey            | index | postgres | orders\n public | orders_status_idx      | index | postgres | orders\n(5 rows)\n\n",
+   "chunks": [
+    [
+     134,
+     "CREATE INDEX\n"
+    ],
+    [
+     208,
+     "CREATE INDEX\n"
+    ],
+    [
+     344,
+     "CREATE INDEX\n"
+    ],
+    [
+     424,
+     "CREATE INDEX\n"
+    ],
+    [
+     426,
+     "                       List of indexes\n Schema |          Name          | Type  |  Owner   | Table  \n--------+------------------------+-------+----------+--------\n public | orders_amount_idx      | index | postgres | orders\n public | orders_created_at_idx  | index | postgres | orders\n public | orders_customer_id_idx | index | postgres | orders\n public | orders_pkey            | index | postgres | orders\n public | orders_status_idx      | index | postgres | orders\n(5 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "模擬器的起點：在四個欄位各建一個索引（名稱是 PostgreSQL 的預設命名）。之後每一步用 `BEGIN; DROP INDEX …; ROLLBACK;` 暫時拿掉不要的索引，量完就復原。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nBEGIN;\nDROP INDEX orders_customer_id_idx;  -- 暫時拿掉，ROLLBACK 後復原\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE customer_id = 4242;\nROLLBACK;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 133,
+   "output": "BEGIN\nDROP INDEX\n                                                      QUERY PLAN                                                      \n----------------------------------------------------------------------------------------------------------------------\n Gather  (cost=1000.00..7691.27 rows=11 width=33) (actual time=0.475..12.843 rows=9.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders  (cost=0.00..6690.17 rows=5 width=33) (actual time=1.669..6.067 rows=3.00 loops=3)\n         Filter: (customer_id = 4242)\n         Rows Removed by Filter: 166664\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=114\n Planning Time: 0.912 ms\n Execution Time: 12.922 ms\n(12 rows)\n\nROLLBACK\n",
+   "chunks": [
+    [
+     113,
+     "BEGIN\n"
+    ],
+    [
+     115,
+     "DROP INDEX\n"
+    ],
+    [
+     129,
+     "                                                      QUERY PLAN                                                      \n----------------------------------------------------------------------------------------------------------------------\n Gather  (cost=1000.00..7691.27 rows=11 width=33) (actual time=0.475..12.843 rows=9.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders  (cost=0.00..6690.17 rows=5 width=33) (actual time=1.669..6.067 rows=3.00 loops=3)\n         Filter: (customer_id = 4242)\n         Rows Removed by Filter: 166664\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=114\n Planning Time: 0.912 ms\n Execution Time: 12.922 ms\n(12 rows)\n\n"
+    ],
+    [
+     129,
+     "ROLLBACK\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "顧客 4242：**沒有** `customer_id` 索引（交易裡暫時拿掉）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE customer_id = 4242;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 69,
+   "output": "                                                            QUERY PLAN                                                             \n-----------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=4.51..46.93 rows=11 width=33) (actual time=0.120..0.180 rows=9.00 loops=1)\n   Recheck Cond: (customer_id = 4242)\n   Heap Blocks: exact=9\n   Buffers: shared hit=12\n   ->  Bitmap Index Scan on orders_customer_id_idx  (cost=0.00..4.50 rows=11 width=0) (actual time=0.092..0.093 rows=9.00 loops=1)\n         Index Cond: (customer_id = 4242)\n         Index Searches: 1\n         Buffers: shared hit=3\n Planning:\n   Buffers: shared hit=140\n Planning Time: 1.793 ms\n Execution Time: 0.334 ms\n(12 rows)\n\n",
+   "chunks": [
+    [
+     64,
+     "                                                            QUERY PLAN                                                             \n-----------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=4.51..46.93 rows=11 width=33) (actual time=0.120..0.180 rows=9.00 loops=1)\n   Recheck Cond: (customer_id = 4242)\n   Heap Blocks: exact=9\n   Buffers: shared hit=12\n   ->  Bitmap Index Scan on orders_customer_id_idx  (cost=0.00..4.50 rows=11 width=0) (actual time=0.092..0.093 rows=9.00 loops=1)\n         Index Cond: (customer_id = 4242)\n         Index Searches: 1\n         Buffers: shared hit=3\n Planning:\n   Buffers: shared hit=140\n Planning Time: 1.793 ms\n Execution Time: 0.334 ms\n(12 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "顧客 4242：有 `customer_id` 索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nBEGIN;\nDROP INDEX orders_customer_id_idx;  -- 暫時拿掉，ROLLBACK 後復原\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE customer_id = 3;\nROLLBACK;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 71,
+   "output": "BEGIN\nDROP INDEX\n                                                         QUERY PLAN                                                         \n----------------------------------------------------------------------------------------------------------------------------\n Gather  (cost=1000.00..8216.87 rows=5267 width=33) (actual time=0.227..10.233 rows=5005.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders  (cost=0.00..6690.17 rows=2195 width=33) (actual time=0.010..5.833 rows=1668.33 loops=3)\n         Filter: (customer_id = 3)\n         Rows Removed by Filter: 164998\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=114\n Planning Time: 0.629 ms\n Execution Time: 10.423 ms\n(12 rows)\n\nROLLBACK\n",
+   "chunks": [
+    [
+     56,
+     "BEGIN\n"
+    ],
+    [
+     57,
+     "DROP INDEX\n"
+    ],
+    [
+     69,
+     "                                                         QUERY PLAN                                                         \n----------------------------------------------------------------------------------------------------------------------------\n Gather  (cost=1000.00..8216.87 rows=5267 width=33) (actual time=0.227..10.233 rows=5005.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders  (cost=0.00..6690.17 rows=2195 width=33) (actual time=0.010..5.833 rows=1668.33 loops=3)\n         Filter: (customer_id = 3)\n         Rows Removed by Filter: 164998\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=114\n Planning Time: 0.629 ms\n Execution Time: 10.423 ms\n(12 rows)\n\nROLLBACK\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "大客戶 3：**沒有** `customer_id` 索引（交易裡暫時拿掉）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE customer_id = 3;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 49,
+   "output": "                                                               QUERY PLAN                                                                \n-----------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=69.24..4439.47 rows=5267 width=33) (actual time=0.650..3.617 rows=5005.00 loops=1)\n   Recheck Cond: (customer_id = 3)\n   Heap Blocks: exact=2880\n   Buffers: shared hit=2887\n   ->  Bitmap Index Scan on orders_customer_id_idx  (cost=0.00..67.92 rows=5267 width=0) (actual time=0.388..0.388 rows=5005.00 loops=1)\n         Index Cond: (customer_id = 3)\n         Index Searches: 1\n         Buffers: shared hit=7\n Planning:\n   Buffers: shared hit=140\n Planning Time: 0.827 ms\n Execution Time: 3.812 ms\n(12 rows)\n\n",
+   "chunks": [
+    [
+     47,
+     "                                                               QUERY PLAN                                                                \n-----------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=69.24..4439.47 rows=5267 width=33) (actual time=0.650..3.617 rows=5005.00 loops=1)\n   Recheck Cond: (customer_id = 3)\n   Heap Blocks: exact=2880\n   Buffers: shared hit=2887\n   ->  Bitmap Index Scan on orders_customer_id_idx  (cost=0.00..67.92 rows=5267 width=0) (actual time=0.388..0.388 rows=5005.00 loops=1)\n         Index Cond: (customer_id = 3)\n         Index Searches: 1\n         Buffers: shared hit=7\n Planning:\n   Buffers: shared hit=140\n Planning Time: 0.827 ms\n Execution Time: 3.812 ms\n(12 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "大客戶 3：有 `customer_id` 索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nBEGIN;\nDROP INDEX orders_created_at_idx;  -- 暫時拿掉，ROLLBACK 後復原\nEXPLAIN ANALYZE\nSELECT * FROM orders\nWHERE created_at >= '2025-03-01' AND created_at < '2025-03-02';\nROLLBACK;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 64,
+   "output": "BEGIN\nDROP INDEX\n                                                                         QUERY PLAN                                                                         \n------------------------------------------------------------------------------------------------------------------------------------------------------------\n Gather  (cost=1000.00..8280.50 rows=695 width=33) (actual time=6.230..12.408 rows=686.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders  (cost=0.00..7211.00 rows=290 width=33) (actual time=3.731..6.631 rows=228.67 loops=3)\n         Filter: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-03-02 00:00:00+00'::timestamp with time zone))\n         Rows Removed by Filter: 166438\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=109\n Planning Time: 0.676 ms\n Execution Time: 12.488 ms\n(12 rows)\n\nROLLBACK\n",
+   "chunks": [
+    [
+     47,
+     "BEGIN\n"
+    ],
+    [
+     48,
+     "DROP INDEX\n"
+    ],
+    [
+     62,
+     "                                                                         QUERY PLAN                                                                         \n------------------------------------------------------------------------------------------------------------------------------------------------------------\n Gather  (cost=1000.00..8280.50 rows=695 width=33) (actual time=6.230..12.408 rows=686.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders  (cost=0.00..7211.00 rows=290 width=33) (actual time=3.731..6.631 rows=228.67 loops=3)\n         Filter: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-03-02 00:00:00+00'::timestamp with time zone))\n         Rows Removed by Filter: 166438\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=109\n Planning Time: 0.676 ms\n Execution Time: 12.488 ms\n(12 rows)\n\nROLLBACK\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "2025-03-01 這一天：**沒有** `created_at` 索引（交易裡暫時拿掉）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT * FROM orders\nWHERE created_at >= '2025-03-01' AND created_at < '2025-03-02';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 62,
+   "output": "                                                                        QUERY PLAN                                                                        \n----------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_created_at_idx on orders  (cost=0.42..31.32 rows=695 width=33) (actual time=0.033..0.098 rows=686.00 loops=1)\n   Index Cond: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-03-02 00:00:00+00'::timestamp with time zone))\n   Index Searches: 1\n   Buffers: shared hit=12\n Planning:\n   Buffers: shared hit=140\n Planning Time: 0.824 ms\n Execution Time: 0.173 ms\n(8 rows)\n\n",
+   "chunks": [
+    [
+     59,
+     "                                                                        QUERY PLAN                                                                        \n----------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_created_at_idx on orders  (cost=0.42..31.32 rows=695 width=33) (actual time=0.033..0.098 rows=686.00 loops=1)\n   Index Cond: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-03-02 00:00:00+00'::timestamp with time zone))\n   Index Searches: 1\n   Buffers: shared hit=12\n Planning:\n   Buffers: shared hit=140\n Planning Time: 0.824 ms\n Execution Time: 0.173 ms\n(8 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "2025-03-01 這一天：有 `created_at` 索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nBEGIN;\nDROP INDEX orders_created_at_idx;  -- 暫時拿掉，ROLLBACK 後復原\nEXPLAIN ANALYZE\nSELECT * FROM orders\nWHERE created_at >= '2025-03-01' AND created_at < '2025-04-01';\nROLLBACK;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 72,
+   "output": "BEGIN\nDROP INDEX\n                                                                         QUERY PLAN                                                                         \n------------------------------------------------------------------------------------------------------------------------------------------------------------\n Gather  (cost=1000.00..10285.10 rows=20741 width=33) (actual time=6.080..11.682 rows=21258.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders  (cost=0.00..7211.00 rows=8642 width=33) (actual time=3.591..6.360 rows=7086.00 loops=3)\n         Filter: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-04-01 00:00:00+00'::timestamp with time zone))\n         Rows Removed by Filter: 159581\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=109\n Planning Time: 0.630 ms\n Execution Time: 12.095 ms\n(12 rows)\n\nROLLBACK\n",
+   "chunks": [
+    [
+     54,
+     "BEGIN\n"
+    ],
+    [
+     56,
+     "DROP INDEX\n"
+    ],
+    [
+     69,
+     "                                                                         QUERY PLAN                                                                         \n------------------------------------------------------------------------------------------------------------------------------------------------------------\n Gather  (cost=1000.00..10285.10 rows=20741 width=33) (actual time=6.080..11.682 rows=21258.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders  (cost=0.00..7211.00 rows=8642 width=33) (actual time=3.591..6.360 rows=7086.00 loops=3)\n         Filter: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-04-01 00:00:00+00'::timestamp with time zone))\n         Rows Removed by Filter: 159581\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=109\n Planning Time: 0.630 ms\n Execution Time: 12.095 ms\n(12 rows)\n\nROLLBACK\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "2025 年 3 月：**沒有** `created_at` 索引（交易裡暫時拿掉）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT * FROM orders\nWHERE created_at >= '2025-03-01' AND created_at < '2025-04-01';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 55,
+   "output": "                                                                        QUERY PLAN                                                                        \n----------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_created_at_idx on orders  (cost=0.42..816.24 rows=20741 width=33) (actual time=0.033..1.891 rows=21258.00 loops=1)\n   Index Cond: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-04-01 00:00:00+00'::timestamp with time zone))\n   Index Searches: 1\n   Buffers: shared hit=236\n Planning:\n   Buffers: shared hit=140\n Planning Time: 0.825 ms\n Execution Time: 2.484 ms\n(8 rows)\n\n",
+   "chunks": [
+    [
+     52,
+     "                                                                        QUERY PLAN                                                                        \n----------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_created_at_idx on orders  (cost=0.42..816.24 rows=20741 width=33) (actual time=0.033..1.891 rows=21258.00 loops=1)\n   Index Cond: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-04-01 00:00:00+00'::timestamp with time zone))\n   Index Searches: 1\n   Buffers: shared hit=236\n Planning:\n   Buffers: shared hit=140\n Planning Time: 0.825 ms\n Execution Time: 2.484 ms\n(8 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "2025 年 3 月：有 `created_at` 索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nBEGIN;\nDROP INDEX orders_created_at_idx;  -- 暫時拿掉，ROLLBACK 後復原\nEXPLAIN ANALYZE\nSELECT * FROM orders\nWHERE created_at >= '2025-01-01' AND created_at < '2026-01-01';\nROLLBACK;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 91,
+   "output": "BEGIN\nDROP INDEX\n                                                                      QUERY PLAN                                                                      \n------------------------------------------------------------------------------------------------------------------------------------------------------\n Seq Scan on orders  (cost=0.00..11586.00 rows=246500 width=33) (actual time=7.708..17.161 rows=249029.00 loops=1)\n   Filter: ((created_at >= '2025-01-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2026-01-01 00:00:00+00'::timestamp with time zone))\n   Rows Removed by Filter: 250971\n   Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=109\n Planning Time: 0.515 ms\n Execution Time: 21.102 ms\n(8 rows)\n\nROLLBACK\n",
+   "chunks": [
+    [
+     64,
+     "BEGIN\n"
+    ],
+    [
+     66,
+     "DROP INDEX\n"
+    ],
+    [
+     88,
+     "                                                                      QUERY PLAN                                                                      \n------------------------------------------------------------------------------------------------------------------------------------------------------\n Seq Scan on orders  (cost=0.00..11586.00 rows=246500 width=33) (actual time=7.708..17.161 rows=249029.00 loops=1)\n   Filter: ((created_at >= '2025-01-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2026-01-01 00:00:00+00'::timestamp with time zone))\n   Rows Removed by Filter: 250971\n   Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=109\n Planning Time: 0.515 ms\n Execution Time: 21.102 ms\n(8 rows)\n\nROLLBACK\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "2025 全年：**沒有** `created_at` 索引（交易裡暫時拿掉）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT * FROM orders\nWHERE created_at >= '2025-01-01' AND created_at < '2026-01-01';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 81,
+   "output": "                                                                        QUERY PLAN                                                                        \n----------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_created_at_idx on orders  (cost=0.42..9661.42 rows=246550 width=33) (actual time=0.030..18.063 rows=249029.00 loops=1)\n   Index Cond: ((created_at >= '2025-01-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2026-01-01 00:00:00+00'::timestamp with time zone))\n   Index Searches: 1\n   Buffers: shared hit=2720\n Planning:\n   Buffers: shared hit=144\n Planning Time: 0.889 ms\n Execution Time: 23.344 ms\n(8 rows)\n\n",
+   "chunks": [
+    [
+     79,
+     "                                                                        QUERY PLAN                                                                        \n----------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_created_at_idx on orders  (cost=0.42..9661.42 rows=246550 width=33) (actual time=0.030..18.063 rows=249029.00 loops=1)\n   Index Cond: ((created_at >= '2025-01-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2026-01-01 00:00:00+00'::timestamp with time zone))\n   Index Searches: 1\n   Buffers: shared hit=2720\n Planning:\n   Buffers: shared hit=144\n Planning Time: 0.889 ms\n Execution Time: 23.344 ms\n(8 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "2025 全年：有 `created_at` 索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nBEGIN;\nDROP INDEX orders_status_idx;  -- 暫時拿掉，ROLLBACK 後復原\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE status = 'cancelled';\nROLLBACK;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 68,
+   "output": "BEGIN\nDROP INDEX\n                                                         QUERY PLAN                                                         \n----------------------------------------------------------------------------------------------------------------------------\n Gather  (cost=1000.00..8213.47 rows=5233 width=33) (actual time=0.164..10.190 rows=5009.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders  (cost=0.00..6690.17 rows=2180 width=33) (actual time=0.011..6.397 rows=1669.67 loops=3)\n         Filter: (status = 'cancelled'::text)\n         Rows Removed by Filter: 164997\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=114\n Planning Time: 0.331 ms\n Execution Time: 10.324 ms\n(12 rows)\n\nROLLBACK\n",
+   "chunks": [
+    [
+     53,
+     "BEGIN\n"
+    ],
+    [
+     54,
+     "DROP INDEX\n"
+    ],
+    [
+     65,
+     "                                                         QUERY PLAN                                                         \n----------------------------------------------------------------------------------------------------------------------------\n Gather  (cost=1000.00..8213.47 rows=5233 width=33) (actual time=0.164..10.190 rows=5009.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders  (cost=0.00..6690.17 rows=2180 width=33) (actual time=0.011..6.397 rows=1669.67 loops=3)\n         Filter: (status = 'cancelled'::text)\n         Rows Removed by Filter: 164997\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=114\n Planning Time: 0.331 ms\n Execution Time: 10.324 ms\n(12 rows)\n\n"
+    ],
+    [
+     65,
+     "ROLLBACK\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`status = 'cancelled'`：**沒有** `status` 索引（交易裡暫時拿掉）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE status = 'cancelled';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 70,
+   "output": "                                                             QUERY PLAN                                                             \n------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=60.98..4430.55 rows=5233 width=33) (actual time=0.672..4.019 rows=5009.00 loops=1)\n   Recheck Cond: (status = 'cancelled'::text)\n   Heap Blocks: exact=2881\n   Buffers: shared hit=2888\n   ->  Bitmap Index Scan on orders_status_idx  (cost=0.00..59.67 rows=5233 width=0) (actual time=0.401..0.401 rows=5009.00 loops=1)\n         Index Cond: (status = 'cancelled'::text)\n         Index Searches: 1\n         Buffers: shared hit=7\n Planning:\n   Buffers: shared hit=140\n Planning Time: 0.808 ms\n Execution Time: 4.210 ms\n(12 rows)\n\n",
+   "chunks": [
+    [
+     67,
+     "                                                             QUERY PLAN                                                             \n------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=60.98..4430.55 rows=5233 width=33) (actual time=0.672..4.019 rows=5009.00 loops=1)\n   Recheck Cond: (status = 'cancelled'::text)\n   Heap Blocks: exact=2881\n   Buffers: shared hit=2888\n   ->  Bitmap Index Scan on orders_status_idx  (cost=0.00..59.67 rows=5233 width=0) (actual time=0.401..0.401 rows=5009.00 loops=1)\n         Index Cond: (status = 'cancelled'::text)\n         Index Searches: 1\n         Buffers: shared hit=7\n Planning:\n   Buffers: shared hit=140\n Planning Time: 0.808 ms\n Execution Time: 4.210 ms\n(12 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`status = 'cancelled'`：有 `status` 索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nBEGIN;\nDROP INDEX orders_status_idx;  -- 暫時拿掉，ROLLBACK 後復原\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE status = 'delivered';\nROLLBACK;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 86,
+   "output": "BEGIN\nDROP INDEX\n                                                    QUERY PLAN                                                     \n-------------------------------------------------------------------------------------------------------------------\n Seq Scan on orders  (cost=0.00..10336.00 rows=398783 width=33) (actual time=0.005..22.532 rows=399661.00 loops=1)\n   Filter: (status = 'delivered'::text)\n   Rows Removed by Filter: 100339\n   Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=114\n Planning Time: 0.335 ms\n Execution Time: 29.407 ms\n(8 rows)\n\nROLLBACK\n",
+   "chunks": [
+    [
+     52,
+     "BEGIN\n"
+    ],
+    [
+     53,
+     "DROP INDEX\n"
+    ],
+    [
+     83,
+     "                                                    QUERY PLAN                                                     \n-------------------------------------------------------------------------------------------------------------------\n Seq Scan on orders  (cost=0.00..10336.00 rows=398783 width=33) (actual time=0.005..22.532 rows=399661.00 loops=1)\n   Filter: (status = 'delivered'::text)\n   Rows Removed by Filter: 100339\n   Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=114\n Planning Time: 0.335 ms\n Execution Time: 29.407 ms\n(8 rows)\n\nROLLBACK\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`status = 'delivered'`：**沒有** `status` 索引（交易裡暫時拿掉）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE status = 'delivered';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 91,
+   "output": "                                                    QUERY PLAN                                                     \n-------------------------------------------------------------------------------------------------------------------\n Seq Scan on orders  (cost=0.00..10336.00 rows=398783 width=33) (actual time=0.008..22.624 rows=399661.00 loops=1)\n   Filter: (status = 'delivered'::text)\n   Rows Removed by Filter: 100339\n   Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=140\n Planning Time: 0.790 ms\n Execution Time: 29.660 ms\n(8 rows)\n\n",
+   "chunks": [
+    [
+     88,
+     "                                                    QUERY PLAN                                                     \n-------------------------------------------------------------------------------------------------------------------\n Seq Scan on orders  (cost=0.00..10336.00 rows=398783 width=33) (actual time=0.008..22.624 rows=399661.00 loops=1)\n   Filter: (status = 'delivered'::text)\n   Rows Removed by Filter: 100339\n   Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=140\n Planning Time: 0.790 ms\n Execution Time: 29.660 ms\n(8 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`status = 'delivered'`：有 `status` 索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nBEGIN;\nDROP INDEX orders_amount_idx;  -- 暫時拿掉，ROLLBACK 後復原\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE amount BETWEEN 1000 AND 1010;\nROLLBACK;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 68,
+   "output": "BEGIN\nDROP INDEX\n                                                        QUERY PLAN                                                        \n--------------------------------------------------------------------------------------------------------------------------\n Gather  (cost=1000.00..8345.40 rows=1344 width=33) (actual time=0.260..10.694 rows=1126.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders  (cost=0.00..7211.00 rows=560 width=33) (actual time=0.017..6.426 rows=375.33 loops=3)\n         Filter: ((amount >= 1000) AND (amount <= 1010))\n         Rows Removed by Filter: 166291\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=119\n Planning Time: 0.732 ms\n Execution Time: 10.802 ms\n(12 rows)\n\nROLLBACK\n",
+   "chunks": [
+    [
+     52,
+     "BEGIN\n"
+    ],
+    [
+     54,
+     "DROP INDEX\n"
+    ],
+    [
+     66,
+     "                                                        QUERY PLAN                                                        \n--------------------------------------------------------------------------------------------------------------------------\n Gather  (cost=1000.00..8345.40 rows=1344 width=33) (actual time=0.260..10.694 rows=1126.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders  (cost=0.00..7211.00 rows=560 width=33) (actual time=0.017..6.426 rows=375.33 loops=3)\n         Filter: ((amount >= 1000) AND (amount <= 1010))\n         Rows Removed by Filter: 166291\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=119\n Planning Time: 0.732 ms\n Execution Time: 10.802 ms\n(12 rows)\n\nROLLBACK\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "金額 1000–1010：**沒有** `amount` 索引（交易裡暫時拿掉）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE amount BETWEEN 1000 AND 1010;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 51,
+   "output": "                                                             QUERY PLAN                                                             \n------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=22.20..2820.12 rows=1344 width=33) (actual time=0.267..2.814 rows=1126.00 loops=1)\n   Recheck Cond: ((amount >= 1000) AND (amount <= 1010))\n   Heap Blocks: exact=980\n   Buffers: shared hit=984\n   ->  Bitmap Index Scan on orders_amount_idx  (cost=0.00..21.86 rows=1344 width=0) (actual time=0.167..0.167 rows=1126.00 loops=1)\n         Index Cond: ((amount >= 1000) AND (amount <= 1010))\n         Index Searches: 1\n         Buffers: shared hit=4\n Planning:\n   Buffers: shared hit=145\n Planning Time: 0.850 ms\n Execution Time: 2.932 ms\n(12 rows)\n\n",
+   "chunks": [
+    [
+     49,
+     "                                                             QUERY PLAN                                                             \n------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=22.20..2820.12 rows=1344 width=33) (actual time=0.267..2.814 rows=1126.00 loops=1)\n   Recheck Cond: ((amount >= 1000) AND (amount <= 1010))\n   Heap Blocks: exact=980\n   Buffers: shared hit=984\n   ->  Bitmap Index Scan on orders_amount_idx  (cost=0.00..21.86 rows=1344 width=0) (actual time=0.167..0.167 rows=1126.00 loops=1)\n         Index Cond: ((amount >= 1000) AND (amount <= 1010))\n         Index Searches: 1\n         Buffers: shared hit=4\n Planning:\n   Buffers: shared hit=145\n Planning Time: 0.850 ms\n Execution Time: 2.932 ms\n(12 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "金額 1000–1010：有 `amount` 索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nBEGIN;\nDROP INDEX orders_amount_idx;  -- 暫時拿掉，ROLLBACK 後復原\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE amount BETWEEN 1000 AND 1500;\nROLLBACK;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 63,
+   "output": "BEGIN\nDROP INDEX\n                                                   QUERY PLAN                                                    \n-----------------------------------------------------------------------------------------------------------------\n Seq Scan on orders  (cost=0.00..11586.00 rows=49606 width=33) (actual time=0.006..13.966 rows=50402.00 loops=1)\n   Filter: ((amount >= 1000) AND (amount <= 1500))\n   Rows Removed by Filter: 449598\n   Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=119\n Planning Time: 0.344 ms\n Execution Time: 14.785 ms\n(8 rows)\n\nROLLBACK\n",
+   "chunks": [
+    [
+     44,
+     "BEGIN\n"
+    ],
+    [
+     45,
+     "DROP INDEX\n"
+    ],
+    [
+     60,
+     "                                                   QUERY PLAN                                                    \n-----------------------------------------------------------------------------------------------------------------\n Seq Scan on orders  (cost=0.00..11586.00 rows=49606 width=33) (actual time=0.006..13.966 rows=50402.00 loops=1)\n   Filter: ((amount >= 1000) AND (amount <= 1500))\n   Rows Removed by Filter: 449598\n   Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=119\n Planning Time: 0.344 ms\n Execution Time: 14.785 ms\n(8 rows)\n\nROLLBACK\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "金額 1000–1500：**沒有** `amount` 索引（交易裡暫時拿掉）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE amount BETWEEN 1000 AND 1500;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 66,
+   "output": "                                                              QUERY PLAN                                                               \n---------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=684.88..5514.97 rows=49606 width=33) (actual time=2.067..10.996 rows=50402.00 loops=1)\n   Recheck Cond: ((amount >= 1000) AND (amount <= 1500))\n   Heap Blocks: exact=4086\n   Buffers: shared hit=4133\n   ->  Bitmap Index Scan on orders_amount_idx  (cost=0.00..672.48 rows=49606 width=0) (actual time=1.652..1.652 rows=50402.00 loops=1)\n         Index Cond: ((amount >= 1000) AND (amount <= 1500))\n         Index Searches: 1\n         Buffers: shared hit=47\n Planning:\n   Buffers: shared hit=145\n Planning Time: 0.849 ms\n Execution Time: 12.257 ms\n(12 rows)\n\n",
+   "chunks": [
+    [
+     64,
+     "                                                              QUERY PLAN                                                               \n---------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=684.88..5514.97 rows=49606 width=33) (actual time=2.067..10.996 rows=50402.00 loops=1)\n   Recheck Cond: ((amount >= 1000) AND (amount <= 1500))\n   Heap Blocks: exact=4086\n   Buffers: shared hit=4133\n   ->  Bitmap Index Scan on orders_amount_idx  (cost=0.00..672.48 rows=49606 width=0) (actual time=1.652..1.652 rows=50402.00 loops=1)\n         Index Cond: ((amount >= 1000) AND (amount <= 1500))\n         Index Searches: 1\n         Buffers: shared hit=47\n Planning:\n   Buffers: shared hit=145\n Planning Time: 0.849 ms\n Execution Time: 12.257 ms\n(12 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "金額 1000–1500：有 `amount` 索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nBEGIN;\nDROP INDEX orders_status_idx, orders_created_at_idx;  -- 暫時拿掉，ROLLBACK 後復原\nEXPLAIN ANALYZE\nSELECT * FROM orders\nWHERE status = 'pending' AND created_at >= '2025-03-01' AND created_at < '2025-04-01';\nROLLBACK;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 72,
+   "output": "BEGIN\nDROP INDEX\n                                                                                        QUERY PLAN                                                                                         \n-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n Gather  (cost=1000.00..8793.73 rows=619 width=33) (actual time=6.004..10.517 rows=643.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders  (cost=0.00..7731.83 rows=258 width=33) (actual time=3.668..6.302 rows=214.33 loops=3)\n         Filter: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-04-01 00:00:00+00'::timestamp with time zone) AND (status = 'pending'::text))\n         Rows Removed by Filter: 166452\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=105\n Planning Time: 0.606 ms\n Execution Time: 10.594 ms\n(12 rows)\n\nROLLBACK\n",
+   "chunks": [
+    [
+     56,
+     "BEGIN\n"
+    ],
+    [
+     58,
+     "DROP INDEX\n"
+    ],
+    [
+     69,
+     "                                                                                        QUERY PLAN                                                                                         \n-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n Gather  (cost=1000.00..8793.73 rows=619 width=33) (actual time=6.004..10.517 rows=643.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders  (cost=0.00..7731.83 rows=258 width=33) (actual time=3.668..6.302 rows=214.33 loops=3)\n         Filter: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-04-01 00:00:00+00'::timestamp with time zone) AND (status = 'pending'::text))\n         Rows Removed by Filter: 166452\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=105\n Planning Time: 0.606 ms\n Execution Time: 10.594 ms\n(12 rows)\n\nROLLBACK\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`pending` 且在 3 月：**沒有** `status`、`created_at` 索引（交易裡暫時拿掉）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nBEGIN;\nDROP INDEX orders_created_at_idx;  -- 暫時拿掉，ROLLBACK 後復原\nEXPLAIN ANALYZE\nSELECT * FROM orders\nWHERE status = 'pending' AND created_at >= '2025-03-01' AND created_at < '2025-04-01';\nROLLBACK;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 68,
+   "output": "BEGIN\nDROP INDEX\n                                                                      QUERY PLAN                                                                      \n------------------------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=164.57..4511.90 rows=619 width=33) (actual time=3.090..4.728 rows=643.00 loops=1)\n   Recheck Cond: (status = 'pending'::text)\n   Filter: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-04-01 00:00:00+00'::timestamp with time zone))\n   Rows Removed by Filter: 14354\n   Heap Blocks: exact=3985\n   Buffers: shared hit=3986 read=15\n   ->  Bitmap Index Scan on orders_status_idx  (cost=0.00..164.42 rows=14933 width=0) (actual time=0.548..0.548 rows=14997.00 loops=1)\n         Index Cond: (status = 'pending'::text)\n         Index Searches: 1\n         Buffers: shared hit=1 read=15\n Planning:\n   Buffers: shared hit=121\n Planning Time: 0.355 ms\n Execution Time: 4.798 ms\n(14 rows)\n\nROLLBACK\n",
+   "chunks": [
+    [
+     59,
+     "BEGIN\n"
+    ],
+    [
+     60,
+     "DROP INDEX\n"
+    ],
+    [
+     65,
+     "                                                                      QUERY PLAN                                                                      \n------------------------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=164.57..4511.90 rows=619 width=33) (actual time=3.090..4.728 rows=643.00 loops=1)\n   Recheck Cond: (status = 'pending'::text)\n   Filter: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-04-01 00:00:00+00'::timestamp with time zone))\n   Rows Removed by Filter: 14354\n   Heap Blocks: exact=3985\n   Buffers: shared hit=3986 read=15\n   ->  Bitmap Index Scan on orders_status_idx  (cost=0.00..164.42 rows=14933 width=0) (actual time=0.548..0.548 rows=14997.00 loops=1)\n         Index Cond: (status = 'pending'::text)\n         Index Searches: 1\n         Buffers: shared hit=1 read=15\n Planning:\n   Buffers: shared hit=121\n Planning Time: 0.355 ms\n Execution Time: 4.798 ms\n(14 rows)\n\n"
+    ],
+    [
+     65,
+     "ROLLBACK\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`pending` 且在 3 月：只有 `status` 索引（`created_at` 的暫時拿掉）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nBEGIN;\nDROP INDEX orders_status_idx;  -- 暫時拿掉，ROLLBACK 後復原\nEXPLAIN ANALYZE\nSELECT * FROM orders\nWHERE status = 'pending' AND created_at >= '2025-03-01' AND created_at < '2025-04-01';\nROLLBACK;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 61,
+   "output": "BEGIN\nDROP INDEX\n                                                                        QUERY PLAN                                                                        \n----------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_created_at_idx on orders  (cost=0.42..868.09 rows=619 width=33) (actual time=0.057..1.383 rows=643.00 loops=1)\n   Index Cond: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-04-01 00:00:00+00'::timestamp with time zone))\n   Filter: (status = 'pending'::text)\n   Rows Removed by Filter: 20615\n   Index Searches: 1\n   Buffers: shared hit=236\n Planning:\n   Buffers: shared hit=126\n Planning Time: 0.725 ms\n Execution Time: 1.460 ms\n(10 rows)\n\nROLLBACK\n",
+   "chunks": [
+    [
+     53,
+     "BEGIN\n"
+    ],
+    [
+     54,
+     "DROP INDEX\n"
+    ],
+    [
+     57,
+     "                                                                        QUERY PLAN                                                                        \n----------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_created_at_idx on orders  (cost=0.42..868.09 rows=619 width=33) (actual time=0.057..1.383 rows=643.00 loops=1)\n   Index Cond: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-04-01 00:00:00+00'::timestamp with time zone))\n   Filter: (status = 'pending'::text)\n   Rows Removed by Filter: 20615\n   Index Searches: 1\n   Buffers: shared hit=236\n Planning:\n   Buffers: shared hit=126\n Planning Time: 0.725 ms\n Execution Time: 1.460 ms\n(10 rows)\n\n"
+    ],
+    [
+     57,
+     "ROLLBACK\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`pending` 且在 3 月：只有 `created_at` 索引（`status` 的暫時拿掉）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT * FROM orders\nWHERE status = 'pending' AND created_at >= '2025-03-01' AND created_at < '2025-04-01';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 67,
+   "output": "                                                                        QUERY PLAN                                                                        \n----------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_created_at_idx on orders  (cost=0.42..868.09 rows=619 width=33) (actual time=0.038..1.939 rows=643.00 loops=1)\n   Index Cond: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-04-01 00:00:00+00'::timestamp with time zone))\n   Filter: (status = 'pending'::text)\n   Rows Removed by Filter: 20615\n   Index Searches: 1\n   Buffers: shared hit=236\n Planning:\n   Buffers: shared hit=151\n Planning Time: 0.873 ms\n Execution Time: 2.021 ms\n(10 rows)\n\n",
+   "chunks": [
+    [
+     64,
+     "                                                                        QUERY PLAN                                                                        \n----------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_created_at_idx on orders  (cost=0.42..868.09 rows=619 width=33) (actual time=0.038..1.939 rows=643.00 loops=1)\n   Index Cond: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-04-01 00:00:00+00'::timestamp with time zone))\n   Filter: (status = 'pending'::text)\n   Rows Removed by Filter: 20615\n   Index Searches: 1\n   Buffers: shared hit=236\n Planning:\n   Buffers: shared hit=151\n Planning Time: 0.873 ms\n Execution Time: 2.021 ms\n(10 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`pending` 且在 3 月：有 `status`、`created_at` 索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nBEGIN;\nDROP INDEX orders_customer_id_idx, orders_status_idx;  -- 暫時拿掉，ROLLBACK 後復原\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE customer_id = 3 AND status = 'cancelled';\nROLLBACK;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 89,
+   "output": "BEGIN\nDROP INDEX\n                                                       QUERY PLAN                                                       \n------------------------------------------------------------------------------------------------------------------------\n Gather  (cost=1000.00..8216.50 rows=55 width=33) (actual time=1.154..16.757 rows=47.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders  (cost=0.00..7211.00 rows=23 width=33) (actual time=0.669..8.149 rows=15.67 loops=3)\n         Filter: ((customer_id = 3) AND (status = 'cancelled'::text))\n         Rows Removed by Filter: 166651\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=110\n Planning Time: 0.543 ms\n Execution Time: 16.831 ms\n(12 rows)\n\nROLLBACK\n",
+   "chunks": [
+    [
+     60,
+     "BEGIN\n"
+    ],
+    [
+     62,
+     "DROP INDEX\n"
+    ],
+    [
+     80,
+     "                                                       QUERY PLAN                                                       \n------------------------------------------------------------------------------------------------------------------------\n Gather  (cost=1000.00..8216.50 rows=55 width=33) (actual time=1.154..16.757 rows=47.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders  (cost=0.00..7211.00 rows=23 width=33) (actual time=0.669..8.149 rows=15.67 loops=3)\n         Filter: ((customer_id = 3) AND (status = 'cancelled'::text))\n         Rows Removed by Filter: 166651\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=110\n Planning Time: 0.543 ms\n Execution Time: 16.831 ms\n(12 rows)\n\nROLLBACK\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "大客戶 3 的 `cancelled`：**沒有** `customer_id`、`status` 索引（交易裡暫時拿掉）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nBEGIN;\nDROP INDEX orders_status_idx;  -- 暫時拿掉，ROLLBACK 後復原\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE customer_id = 3 AND status = 'cancelled';\nROLLBACK;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 77,
+   "output": "BEGIN\nDROP INDEX\n                                                               QUERY PLAN                                                                \n-----------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=67.94..4451.34 rows=55 width=33) (actual time=0.725..5.238 rows=47.00 loops=1)\n   Recheck Cond: (customer_id = 3)\n   Filter: (status = 'cancelled'::text)\n   Rows Removed by Filter: 4958\n   Heap Blocks: exact=2880\n   Buffers: shared hit=2887\n   ->  Bitmap Index Scan on orders_customer_id_idx  (cost=0.00..67.92 rows=5267 width=0) (actual time=0.274..0.275 rows=5005.00 loops=1)\n         Index Cond: (customer_id = 3)\n         Index Searches: 1\n         Buffers: shared hit=7\n Planning:\n   Buffers: shared hit=126\n Planning Time: 0.417 ms\n Execution Time: 5.307 ms\n(14 rows)\n\nROLLBACK\n",
+   "chunks": [
+    [
+     65,
+     "BEGIN\n"
+    ],
+    [
+     66,
+     "DROP INDEX\n"
+    ],
+    [
+     72,
+     "                                                               QUERY PLAN                                                                \n-----------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=67.94..4451.34 rows=55 width=33) (actual time=0.725..5.238 rows=47.00 loops=1)\n   Recheck Cond: (customer_id = 3)\n   Filter: (status = 'cancelled'::text)\n   Rows Removed by Filter: 4958\n   Heap Blocks: exact=2880\n   Buffers: shared hit=2887\n   ->  Bitmap Index Scan on orders_customer_id_idx  (cost=0.00..67.92 rows=5267 width=0) (actual time=0.274..0.275 rows=5005.00 loops=1)\n         Index Cond: (customer_id = 3)\n         Index Searches: 1\n         Buffers: shared hit=7\n Planning:\n   Buffers: shared hit=126\n Planning Time: 0.417 ms\n Execution Time: 5.307 ms\n(14 rows)\n\nROLLBACK\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "大客戶 3 的 `cancelled`：只有 `customer_id` 索引（`status` 的暫時拿掉）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nBEGIN;\nDROP INDEX orders_customer_id_idx;  -- 暫時拿掉，ROLLBACK 後復原\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE customer_id = 3 AND status = 'cancelled';\nROLLBACK;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 67,
+   "output": "BEGIN\nDROP INDEX\n                                                             QUERY PLAN                                                             \n------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=59.68..4442.34 rows=55 width=33) (actual time=0.843..5.018 rows=47.00 loops=1)\n   Recheck Cond: (status = 'cancelled'::text)\n   Filter: (customer_id = 3)\n   Rows Removed by Filter: 4962\n   Heap Blocks: exact=2881\n   Buffers: shared hit=2888\n   ->  Bitmap Index Scan on orders_status_idx  (cost=0.00..59.67 rows=5233 width=0) (actual time=0.373..0.374 rows=5009.00 loops=1)\n         Index Cond: (status = 'cancelled'::text)\n         Index Searches: 1\n         Buffers: shared hit=7\n Planning:\n   Buffers: shared hit=126\n Planning Time: 0.746 ms\n Execution Time: 5.124 ms\n(14 rows)\n\nROLLBACK\n",
+   "chunks": [
+    [
+     56,
+     "BEGIN\n"
+    ],
+    [
+     58,
+     "DROP INDEX\n"
+    ],
+    [
+     64,
+     "                                                             QUERY PLAN                                                             \n------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=59.68..4442.34 rows=55 width=33) (actual time=0.843..5.018 rows=47.00 loops=1)\n   Recheck Cond: (status = 'cancelled'::text)\n   Filter: (customer_id = 3)\n   Rows Removed by Filter: 4962\n   Heap Blocks: exact=2881\n   Buffers: shared hit=2888\n   ->  Bitmap Index Scan on orders_status_idx  (cost=0.00..59.67 rows=5233 width=0) (actual time=0.373..0.374 rows=5009.00 loops=1)\n         Index Cond: (status = 'cancelled'::text)\n         Index Searches: 1\n         Buffers: shared hit=7\n Planning:\n   Buffers: shared hit=126\n Planning Time: 0.746 ms\n Execution Time: 5.124 ms\n(14 rows)\n\n"
+    ],
+    [
+     64,
+     "ROLLBACK\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "大客戶 3 的 `cancelled`：只有 `status` 索引（`customer_id` 的暫時拿掉）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE customer_id = 3 AND status = 'cancelled';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 67,
+   "output": "                                                                  QUERY PLAN                                                                   \n-----------------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=127.87..329.55 rows=55 width=33) (actual time=0.866..1.111 rows=47.00 loops=1)\n   Recheck Cond: ((status = 'cancelled'::text) AND (customer_id = 3))\n   Heap Blocks: exact=47\n   Buffers: shared hit=61\n   ->  BitmapAnd  (cost=127.87..127.87 rows=55 width=0) (actual time=0.847..0.847 rows=0.00 loops=1)\n         Buffers: shared hit=14\n         ->  Bitmap Index Scan on orders_status_idx  (cost=0.00..59.67 rows=5233 width=0) (actual time=0.368..0.368 rows=5009.00 loops=1)\n               Index Cond: (status = 'cancelled'::text)\n               Index Searches: 1\n               Buffers: shared hit=7\n         ->  Bitmap Index Scan on orders_customer_id_idx  (cost=0.00..67.92 rows=5267 width=0) (actual time=0.373..0.373 rows=5005.00 loops=1)\n               Index Cond: (customer_id = 3)\n               Index Searches: 1\n               Buffers: shared hit=7\n Planning:\n   Buffers: shared hit=151\n Planning Time: 0.825 ms\n Execution Time: 1.207 ms\n(18 rows)\n\n",
+   "chunks": [
+    [
+     65,
+     "                                                                  QUERY PLAN                                                                   \n-----------------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=127.87..329.55 rows=55 width=33) (actual time=0.866..1.111 rows=47.00 loops=1)\n   Recheck Cond: ((status = 'cancelled'::text) AND (customer_id = 3))\n   Heap Blocks: exact=47\n   Buffers: shared hit=61\n   ->  BitmapAnd  (cost=127.87..127.87 rows=55 width=0) (actual time=0.847..0.847 rows=0.00 loops=1)\n         Buffers: shared hit=14\n         ->  Bitmap Index Scan on orders_status_idx  (cost=0.00..59.67 rows=5233 width=0) (actual time=0.368..0.368 rows=5009.00 loops=1)\n               Index Cond: (status = 'cancelled'::text)\n               Index Searches: 1\n               Buffers: shared hit=7\n         ->  Bitmap Index Scan on orders_customer_id_idx  (cost=0.00..67.92 rows=5267 width=0) (actual time=0.373..0.373 rows=5005.00 loops=1)\n               Index Cond: (customer_id = 3)\n               Index Searches: 1\n               Buffers: shared hit=7\n Planning:\n   Buffers: shared hit=151\n Planning Time: 0.825 ms\n Execution Time: 1.207 ms\n(18 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "大客戶 3 的 `cancelled`：有 `customer_id`、`status` 索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nBEGIN;\nDROP INDEX orders_created_at_idx;  -- 暫時拿掉，ROLLBACK 後復原\nEXPLAIN ANALYZE\nSELECT created_at FROM orders\nWHERE created_at >= '2025-03-01' AND created_at < '2025-04-01';\nROLLBACK;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 68,
+   "output": "BEGIN\nDROP INDEX\n                                                                         QUERY PLAN                                                                         \n------------------------------------------------------------------------------------------------------------------------------------------------------------\n Gather  (cost=1000.00..10285.10 rows=20741 width=8) (actual time=5.554..12.407 rows=21258.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders  (cost=0.00..7211.00 rows=8642 width=8) (actual time=3.058..6.183 rows=7086.00 loops=3)\n         Filter: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-04-01 00:00:00+00'::timestamp with time zone))\n         Rows Removed by Filter: 159581\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=97\n Planning Time: 0.306 ms\n Execution Time: 12.789 ms\n(12 rows)\n\nROLLBACK\n",
+   "chunks": [
+    [
+     50,
+     "BEGIN\n"
+    ],
+    [
+     52,
+     "DROP INDEX\n"
+    ],
+    [
+     65,
+     "                                                                         QUERY PLAN                                                                         \n------------------------------------------------------------------------------------------------------------------------------------------------------------\n Gather  (cost=1000.00..10285.10 rows=20741 width=8) (actual time=5.554..12.407 rows=21258.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders  (cost=0.00..7211.00 rows=8642 width=8) (actual time=3.058..6.183 rows=7086.00 loops=3)\n         Filter: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-04-01 00:00:00+00'::timestamp with time zone))\n         Rows Removed by Filter: 159581\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=97\n Planning Time: 0.306 ms\n Execution Time: 12.789 ms\n(12 rows)\n\nROLLBACK\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "只取 `created_at`（3 月）：**沒有** `created_at` 索引（交易裡暫時拿掉）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT created_at FROM orders\nWHERE created_at >= '2025-03-01' AND created_at < '2025-04-01';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 48,
+   "output": "                                                                        QUERY PLAN                                                                        \n----------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Only Scan using orders_created_at_idx on orders  (cost=0.42..643.24 rows=20741 width=8) (actual time=0.023..0.859 rows=21258.00 loops=1)\n   Index Cond: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-04-01 00:00:00+00'::timestamp with time zone))\n   Heap Fetches: 0\n   Index Searches: 1\n   Buffers: shared hit=62\n Planning:\n   Buffers: shared hit=128\n Planning Time: 0.555 ms\n Execution Time: 1.212 ms\n(9 rows)\n\n",
+   "chunks": [
+    [
+     45,
+     "                                                                        QUERY PLAN                                                                        \n----------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Only Scan using orders_created_at_idx on orders  (cost=0.42..643.24 rows=20741 width=8) (actual time=0.023..0.859 rows=21258.00 loops=1)\n   Index Cond: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-04-01 00:00:00+00'::timestamp with time zone))\n   Heap Fetches: 0\n   Index Searches: 1\n   Buffers: shared hit=62\n Planning:\n   Buffers: shared hit=128\n Planning Time: 0.555 ms\n Execution Time: 1.212 ms\n(9 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "只取 `created_at`（3 月）：有 `created_at` 索引。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:14:35+08:00",
+  "sig": "hmac-sha256:ba2dbee25d42578bd5515fb664277800227b2c6e4d7a51170e9e7730a67f26cb"
+ }
+}

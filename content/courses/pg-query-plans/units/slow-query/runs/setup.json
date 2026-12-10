@@ -1,0 +1,91 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "setup",
+ "title": "灌入 shop 資料庫",
+ "recorded_at": "2026-12-11T01:08:50+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql -d postgres -q < setup.sql",
+   "cwd": "/work/sql",
+   "exit_code": 0,
+   "duration_ms": 4349,
+   "output": "NOTICE:  database \"shop\" does not exist, skipping\n",
+   "chunks": [
+    [
+     53,
+     "NOTICE:  database \"shop\" does not exist, skipping\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 `setup.sql` 所在的目錄執行。第一次執行時 shop 還不存在，所以 `DROP DATABASE IF EXISTS` 印出一行 NOTICE——這不是錯誤；整個過程約 5 秒。"
+  },
+  {
+   "cmd": "psql -c '\\dt+'",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 55,
+   "output": "                                       List of tables\n Schema |   Name    | Type  |  Owner   | Persistence | Access method |  Size   | Description \n--------+-----------+-------+----------+-------------+---------------+---------+-------------\n public | customers | table | postgres | permanent   | heap          | 4560 kB | \n public | orders    | table | postgres | permanent   | heap          | 32 MB   | \n(2 rows)\n\n",
+   "chunks": [
+    [
+     53,
+     "                                       List of tables\n Schema |   Name    | Type  |  Owner   | Persistence | Access method |  Size   | Description \n--------+-----------+-------+----------+-------------+---------------+---------+-------------\n public | customers | table | postgres | permanent   | heap          | 4560 kB | \n public | orders    | table | postgres | permanent   | heap          | 32 MB   | \n(2 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`\\dt+` 列出資料表與大小：orders 佔 32 MB。"
+  },
+  {
+   "cmd": "psql -c '\\d orders'",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 71,
+   "output": "                                    Table \"public.orders\"\n   Column    |           Type           | Collation | Nullable |           Default            \n-------------+--------------------------+-----------+----------+------------------------------\n id          | bigint                   |           | not null | generated always as identity\n customer_id | integer                  |           | not null | \n status      | text                     |           | not null | \n amount      | integer                  |           | not null | \n created_at  | timestamp with time zone |           | not null | \nIndexes:\n    \"orders_pkey\" PRIMARY KEY, btree (id)\nForeign-key constraints:\n    \"orders_customer_id_fkey\" FOREIGN KEY (customer_id) REFERENCES customers(id)\n\n",
+   "chunks": [
+    [
+     69,
+     "                                    Table \"public.orders\"\n   Column    |           Type           | Collation | Nullable |           Default            \n-------------+--------------------------+-----------+----------+------------------------------\n id          | bigint                   |           | not null | generated always as identity\n customer_id | integer                  |           | not null | \n status      | text                     |           | not null | \n amount      | integer                  |           | not null | \n created_at  | timestamp with time zone |           | not null | \nIndexes:\n    \"orders_pkey\" PRIMARY KEY, btree (id)\nForeign-key constraints:\n    \"orders_customer_id_fkey\" FOREIGN KEY (customer_id) REFERENCES customers(id)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`\\d orders` 看欄位與索引：目前只有主鍵 `orders_pkey` 一個索引，`customer_id` 上什麼都沒有。"
+  },
+  {
+   "cmd": "psql -c 'SELECT count(*) FROM orders' -c 'SELECT count(*) FROM customers'",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 55,
+   "output": " count  \n--------\n 500000\n(1 row)\n\n count \n-------\n 50000\n(1 row)\n\n",
+   "chunks": [
+    [
+     51,
+     " count  \n--------\n 500000\n(1 row)\n\n"
+    ],
+    [
+     53,
+     " count \n-------\n 50000\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "確認筆數：訂單 500000 筆、顧客 50000 位。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:08:50+08:00",
+  "sig": "hmac-sha256:a40180c48be2355a7815b7d7a76894f34255a34dd9cf63ea6d78cf47b9213063"
+ }
+}

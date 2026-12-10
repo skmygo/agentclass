@@ -1,0 +1,96 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "bench",
+ "title": "強制三種演算法，各量 9 次",
+ "recorded_at": "2026-12-11T01:15:29+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql -q <<'SQL'\n\\pset footer off\nSET enable_hashjoin = off; SET enable_mergejoin = off;\nSELECT 'Nested Loop' AS 只允許, * FROM bench($$\n  SELECT o.id, o.amount, c.name FROM orders o JOIN customers c ON c.id = o.customer_id\n  WHERE o.created_at >= '2025-12-30'$$, 9);\nRESET ALL; SET enable_nestloop = off; SET enable_mergejoin = off;\nSELECT 'Hash Join' AS 只允許, * FROM bench($$\n  SELECT o.id, o.amount, c.name FROM orders o JOIN customers c ON c.id = o.customer_id\n  WHERE o.created_at >= '2025-12-30'$$, 9);\nRESET ALL; SET enable_nestloop = off; SET enable_hashjoin = off;\nSELECT 'Merge Join' AS 只允許, * FROM bench($$\n  SELECT o.id, o.amount, c.name FROM orders o JOIN customers c ON c.id = o.customer_id\n  WHERE o.created_at >= '2025-12-30'$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 159,
+   "output": "   只允許    | median_ms | min_ms | max_ms | rows_out |                plan                 \n-------------+-----------+--------+--------+----------+-------------------------------------\n Nested Loop |     0.307 |  0.225 |  0.363 |      115 | Nested Loop(Index Scan, Index Scan)\n\n  只允許   | median_ms | min_ms | max_ms | rows_out |                 plan                  \n-----------+-----------+--------+--------+----------+---------------------------------------\n Hash Join |     4.811 |  4.650 |  5.592 |      115 | Hash Join(Index Scan, Hash(Seq Scan))\n\n   只允許   | median_ms | min_ms | max_ms | rows_out |                   plan                   \n------------+-----------+--------+--------+----------+------------------------------------------\n Merge Join |     2.589 |  2.564 |  2.688 |      115 | Merge Join(Index Scan, Sort(Index Scan))\n\n",
+   "chunks": [
+    [
+     73,
+     "   只允許    | median_ms | min_ms | max_ms | rows_out |                plan                 \n-------------+-----------+--------+--------+----------+-------------------------------------\n Nested Loop |     0.307 |  0.225 |  0.363 |      115 | Nested Loop(Index Scan, Index Scan)\n\n"
+    ],
+    [
+     128,
+     "  只允許   | median_ms | min_ms | max_ms | rows_out |                 plan                  \n-----------+-----------+--------+--------+----------+---------------------------------------\n Hash Join |     4.811 |  4.650 |  5.592 |      115 | Hash Join(Index Scan, Hash(Seq Scan))\n\n"
+    ],
+    [
+     156,
+     "   只允許   | median_ms | min_ms | max_ms | rows_out |                   plan                   \n------------+-----------+--------+--------+----------+------------------------------------------\n Merge Join |     2.589 |  2.564 |  2.688 |      115 | Merge Join(Index Scan, Sort(Index Scan))\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "最後一天的 115 筆訂單＋顧客名字（規劃器原本選 **Nested Loop**）。每次只留一種演算法：關掉另外兩種，用 `bench` 跑 9 次取中位數；`RESET ALL` 把設定恢復成預設。"
+  },
+  {
+   "cmd": "psql -q <<'SQL'\n\\pset footer off\nSET enable_hashjoin = off; SET enable_mergejoin = off;\nSELECT 'Nested Loop' AS 只允許, * FROM bench($$\n  SELECT c.city, sum(o.amount) FROM customers c JOIN orders o ON o.customer_id = c.id\n  WHERE o.created_at >= '2025-03-01' AND o.created_at < '2025-04-01' GROUP BY c.city$$, 9);\nRESET ALL; SET enable_nestloop = off; SET enable_mergejoin = off;\nSELECT 'Hash Join' AS 只允許, * FROM bench($$\n  SELECT c.city, sum(o.amount) FROM customers c JOIN orders o ON o.customer_id = c.id\n  WHERE o.created_at >= '2025-03-01' AND o.created_at < '2025-04-01' GROUP BY c.city$$, 9);\nRESET ALL; SET enable_nestloop = off; SET enable_hashjoin = off;\nSELECT 'Merge Join' AS 只允許, * FROM bench($$\n  SELECT c.city, sum(o.amount) FROM customers c JOIN orders o ON o.customer_id = c.id\n  WHERE o.created_at >= '2025-03-01' AND o.created_at < '2025-04-01' GROUP BY c.city$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 443,
+   "output": "   只允許    | median_ms | min_ms | max_ms | rows_out |                            plan                             \n-------------+-----------+--------+--------+----------+-------------------------------------------------------------\n Nested Loop |    16.978 | 16.810 | 20.616 |       10 | HashAggregate(Nested Loop(Index Scan, Memoize(Index Scan)))\n\n  只允許   | median_ms | min_ms | max_ms | rows_out |                         plan                         \n-----------+-----------+--------+--------+----------+------------------------------------------------------\n Hash Join |     8.497 |  8.431 |  8.640 |       10 | HashAggregate(Hash Join(Index Scan, Hash(Seq Scan)))\n\n   只允許   | median_ms | min_ms | max_ms | rows_out |                          plan                           \n------------+-----------+--------+--------+----------+---------------------------------------------------------\n Merge Join |     8.992 |  8.953 |  9.067 |       10 | HashAggregate(Merge Join(Index Scan, Sort(Index Scan)))\n\n",
+   "chunks": [
+    [
+     260,
+     "   只允許    | median_ms | min_ms | max_ms | rows_out |                            plan                             \n-------------+-----------+--------+--------+----------+-------------------------------------------------------------\n Nested Loop |    16.978 | 16.810 | 20.616 |       10 | HashAggregate(Nested Loop(Index Scan, Memoize(Index Scan)))\n\n"
+    ],
+    [
+     347,
+     "  只允許   | median_ms | min_ms | max_ms | rows_out |                         plan                         \n-----------+-----------+--------+--------+----------+------------------------------------------------------\n Hash Join |     8.497 |  8.431 |  8.640 |       10 | HashAggregate(Hash Join(Index Scan, Hash(Seq Scan)))\n\n"
+    ],
+    [
+     440,
+     "   只允許   | median_ms | min_ms | max_ms | rows_out |                          plan                           \n------------+-----------+--------+--------+----------+---------------------------------------------------------\n Merge Join |     8.992 |  8.953 |  9.067 |       10 | HashAggregate(Merge Join(Index Scan, Sort(Index Scan)))\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "三月各城市營收（規劃器原本選 **Hash Join**）。強制 Nested Loop 時計畫多了 `Memoize`：同一位顧客再出現就直接用快取的結果。"
+  },
+  {
+   "cmd": "psql -q <<'SQL'\n\\pset footer off\nSET enable_hashjoin = off; SET enable_mergejoin = off;\nSELECT 'Nested Loop' AS 只允許, * FROM bench($$\n  SELECT c.id, c.name, o.id, o.amount FROM customers c JOIN orders o ON o.customer_id = c.id\n  ORDER BY c.id$$, 9);\nRESET ALL; SET enable_nestloop = off; SET enable_mergejoin = off;\nSELECT 'Hash Join' AS 只允許, * FROM bench($$\n  SELECT c.id, c.name, o.id, o.amount FROM customers c JOIN orders o ON o.customer_id = c.id\n  ORDER BY c.id$$, 9);\nRESET ALL; SET enable_nestloop = off; SET enable_hashjoin = off;\nSELECT 'Merge Join' AS 只允許, * FROM bench($$\n  SELECT c.id, c.name, o.id, o.amount FROM customers c JOIN orders o ON o.customer_id = c.id\n  ORDER BY c.id$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 4639,
+   "output": "   只允許    | median_ms | min_ms  | max_ms  | rows_out |                     plan                     \n-------------+-----------+---------+---------+----------+----------------------------------------------\n Nested Loop |   194.249 | 178.253 | 198.873 |   500000 | Nested Loop(Index Scan, Memoize(Index Scan))\n\n  只允許   | median_ms | min_ms  | max_ms  | rows_out |                   plan                    \n-----------+-----------+---------+---------+----------+-------------------------------------------\n Hash Join |   140.430 | 138.776 | 144.666 |   500000 | Sort(Hash Join(Seq Scan, Hash(Seq Scan)))\n\n   只允許   | median_ms | min_ms  | max_ms  | rows_out |                plan                \n------------+-----------+---------+---------+----------+------------------------------------\n Merge Join |   119.901 | 114.474 | 134.397 |   500000 | Merge Join(Index Scan, Index Scan)\n\n",
+   "chunks": [
+    [
+     1999,
+     "   只允許    | median_ms | min_ms  | max_ms  | rows_out |                     plan                     \n-------------+-----------+---------+---------+----------+----------------------------------------------\n Nested Loop |   194.249 | 178.253 | 198.873 |   500000 | Nested Loop(Index Scan, Memoize(Index Scan))\n\n"
+    ],
+    [
+     3413,
+     "  只允許   | median_ms | min_ms  | max_ms  | rows_out |                   plan                    \n-----------+-----------+---------+---------+----------+-------------------------------------------\n Hash Join |   140.430 | 138.776 | 144.666 |   500000 | Sort(Hash Join(Seq Scan, Hash(Seq Scan)))\n\n"
+    ],
+    [
+     4637,
+     "   只允許   | median_ms | min_ms  | max_ms  | rows_out |                plan                \n------------+-----------+---------+---------+----------+------------------------------------\n Merge Join |   119.901 | 114.474 | 134.397 |   500000 | Merge Join(Index Scan, Index Scan)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "全部 50 萬筆依顧客排序（規劃器原本選 **Merge Join**）。強制 Hash Join 時，JOIN 完還得再 `Sort` 50 萬筆。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:15:34+08:00",
+  "sig": "hmac-sha256:b3b779482f7262bb18b5d92b707cd631d35ffa6370d7a1dfc256616ecae6c904"
+ }
+}

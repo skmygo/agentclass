@@ -1,0 +1,88 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "wrong-order",
+ "title": "欄位順序放反：customer_id 在索引裡，卻用不上",
+ "recorded_at": "2026-12-11T01:16:44+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nCREATE INDEX ON orders (created_at, customer_id);\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT * FROM orders WHERE customer_id = 4242;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 151,
+   "output": "CREATE INDEX\n                                   QUERY PLAN                                   \n--------------------------------------------------------------------------------\n Gather (actual time=0.128..8.867 rows=9.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders (actual time=1.596..4.178 rows=3.00 loops=3)\n         Filter: (customer_id = 4242)\n         Rows Removed by Filter: 166664\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=63 read=1\n Planning Time: 0.238 ms\n Execution Time: 8.896 ms\n(12 rows)\n\n",
+   "chunks": [
+    [
+     138,
+     "CREATE INDEX\n"
+    ],
+    [
+     148,
+     "                                   QUERY PLAN                                   \n--------------------------------------------------------------------------------\n Gather (actual time=0.128..8.867 rows=9.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders (actual time=1.596..4.178 rows=3.00 loops=3)\n         Filter: (customer_id = 4242)\n         Rows Removed by Filter: 166664\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=63 read=1\n Planning Time: 0.238 ms\n Execution Time: 8.896 ms\n(12 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "只有 `(created_at, customer_id)`，查顧客 4242。看最上面的節點與 `Rows Removed by Filter`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSET enable_seqscan = off;\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT * FROM orders WHERE customer_id = 4242;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 73,
+   "output": "SET\n                                                QUERY PLAN                                                 \n-----------------------------------------------------------------------------------------------------------\n Index Scan using orders_created_at_customer_id_idx on orders (actual time=0.076..9.329 rows=9.00 loops=1)\n   Index Cond: (customer_id = 4242)\n   Index Searches: 1\n   Buffers: shared hit=18 read=1918\n Planning:\n   Buffers: shared hit=102\n Planning Time: 0.309 ms\n Execution Time: 9.365 ms\n(8 rows)\n\n",
+   "chunks": [
+    [
+     61,
+     "SET\n"
+    ],
+    [
+     71,
+     "                                                QUERY PLAN                                                 \n-----------------------------------------------------------------------------------------------------------\n Index Scan using orders_created_at_customer_id_idx on orders (actual time=0.076..9.329 rows=9.00 loops=1)\n   Index Cond: (customer_id = 4242)\n   Index Searches: 1\n   Buffers: shared hit=18 read=1918\n Planning:\n   Buffers: shared hit=102\n Planning Time: 0.309 ms\n Execution Time: 9.365 ms\n(8 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "強迫走索引：`customer_id = 4242` 變成 `Index Cond`，但 `Index Searches: 1` 之後要把整棵索引從頭讀到尾，看 `Buffers`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nDROP INDEX orders_created_at_customer_id_idx;\nCREATE INDEX ON orders (customer_id, created_at);\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT * FROM orders WHERE customer_id = 4242;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 186,
+   "output": "DROP INDEX\nCREATE INDEX\n                                                QUERY PLAN                                                 \n-----------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders (actual time=0.023..0.029 rows=9.00 loops=1)\n   Recheck Cond: (customer_id = 4242)\n   Heap Blocks: exact=9\n   Buffers: shared hit=9 read=3\n   ->  Bitmap Index Scan on orders_customer_id_created_at_idx (actual time=0.016..0.016 rows=9.00 loops=1)\n         Index Cond: (customer_id = 4242)\n         Index Searches: 1\n         Buffers: shared read=3\n Planning:\n   Buffers: shared hit=63 read=1\n Planning Time: 0.228 ms\n Execution Time: 0.059 ms\n(12 rows)\n\n",
+   "chunks": [
+    [
+     59,
+     "DROP INDEX\n"
+    ],
+    [
+     183,
+     "CREATE INDEX\n"
+    ],
+    [
+     183,
+     "                                                QUERY PLAN                                                 \n-----------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders (actual time=0.023..0.029 rows=9.00 loops=1)\n   Recheck Cond: (customer_id = 4242)\n   Heap Blocks: exact=9\n   Buffers: shared hit=9 read=3\n   ->  Bitmap Index Scan on orders_customer_id_created_at_idx (actual time=0.016..0.016 rows=9.00 loops=1)\n         Index Cond: (customer_id = 4242)\n         Index Searches: 1\n         Buffers: shared read=3\n Planning:\n   Buffers: shared hit=63 read=1\n Planning Time: 0.228 ms\n Execution Time: 0.059 ms\n(12 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "改成 `(customer_id, created_at)`：同一個查詢只讀 12 個頁面。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:16:45+08:00",
+  "sig": "hmac-sha256:817897b345fa9ec12f601d782fffd455ac5701fbb3bb1665bde8d08ba8f51784"
+ }
+}

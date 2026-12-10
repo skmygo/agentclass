@@ -1,0 +1,335 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "widget-plans",
+ "title": "widget 的六個條件：在兩種欄位順序下的真實計畫",
+ "recorded_at": "2026-12-11T01:15:01+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql -c \"CREATE INDEX ON orders (customer_id, created_at)\"",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 223,
+   "output": "CREATE INDEX\n",
+   "chunks": [
+    [
+     221,
+     "CREATE INDEX\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "先建 `(customer_id, created_at)`（索引名稱是預設的 `orders_customer_id_created_at_idx`）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT * FROM orders WHERE customer_id = 3;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 109,
+   "output": "                                                  QUERY PLAN                                                  \n--------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders (actual time=2.601..8.575 rows=5005.00 loops=1)\n   Recheck Cond: (customer_id = 3)\n   Heap Blocks: exact=2880\n   Buffers: shared hit=2880 read=22\n   ->  Bitmap Index Scan on orders_customer_id_created_at_idx (actual time=1.711..1.711 rows=5005.00 loops=1)\n         Index Cond: (customer_id = 3)\n         Index Searches: 1\n         Buffers: shared read=22\n Planning:\n   Buffers: shared hit=101 read=1\n Planning Time: 2.171 ms\n Execution Time: 9.135 ms\n(12 rows)\n\n",
+   "chunks": [
+    [
+     107,
+     "                                                  QUERY PLAN                                                  \n--------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders (actual time=2.601..8.575 rows=5005.00 loops=1)\n   Recheck Cond: (customer_id = 3)\n   Heap Blocks: exact=2880\n   Buffers: shared hit=2880 read=22\n   ->  Bitmap Index Scan on orders_customer_id_created_at_idx (actual time=1.711..1.711 rows=5005.00 loops=1)\n         Index Cond: (customer_id = 3)\n         Index Searches: 1\n         Buffers: shared read=22\n Planning:\n   Buffers: shared hit=101 read=1\n Planning Time: 2.171 ms\n Execution Time: 9.135 ms\n(12 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`(customer_id, created_at)`：顧客 3 的全部訂單。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT * FROM orders WHERE created_at >= '2025-06-01' AND created_at < '2025-07-01';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 89,
+   "output": "                                                                         QUERY PLAN                                                                         \n------------------------------------------------------------------------------------------------------------------------------------------------------------\n Gather (actual time=9.426..13.362 rows=20572.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders (actual time=6.554..8.502 rows=6857.33 loops=3)\n         Filter: ((created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone))\n         Rows Removed by Filter: 159809\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=102\n Planning Time: 0.366 ms\n Execution Time: 13.738 ms\n(12 rows)\n\n",
+   "chunks": [
+    [
+     87,
+     "                                                                         QUERY PLAN                                                                         \n------------------------------------------------------------------------------------------------------------------------------------------------------------\n Gather (actual time=9.426..13.362 rows=20572.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders (actual time=6.554..8.502 rows=6857.33 loops=3)\n         Filter: ((created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone))\n         Rows Removed by Filter: 159809\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=102\n Planning Time: 0.366 ms\n Execution Time: 13.738 ms\n(12 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`(customer_id, created_at)`：只有 6 月的範圍，沒有 customer_id。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT * FROM orders WHERE customer_id = 3 AND created_at >= '2025-06-01' AND created_at < '2025-07-01';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 74,
+   "output": "                                                                                      QUERY PLAN                                                                                      \n--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders (actual time=0.077..0.283 rows=198.00 loops=1)\n   Recheck Cond: ((customer_id = 3) AND (created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone))\n   Heap Blocks: exact=121\n   Buffers: shared hit=125\n   ->  Bitmap Index Scan on orders_customer_id_created_at_idx (actual time=0.037..0.037 rows=198.00 loops=1)\n         Index Cond: ((customer_id = 3) AND (created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone))\n         Index Searches: 1\n         Buffers: shared hit=4\n Planning:\n   Buffers: shared hit=110\n Planning Time: 0.722 ms\n Execution Time: 0.367 ms\n(12 rows)\n\n",
+   "chunks": [
+    [
+     69,
+     "                                                                                      QUERY PLAN                                                                                      \n--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders (actual time=0.077..0.283 rows=198.00 loops=1)\n   Recheck Cond: ((customer_id = 3) AND (created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone))\n   Heap Blocks: exact=121\n   Buffers: shared hit=125\n   ->  Bitmap Index Scan on orders_customer_id_created_at_idx (actual time=0.037..0.037 rows=198.00 loops=1)\n         Index Cond: ((customer_id = 3) AND (created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone))\n         Index Searches: 1\n         Buffers: shared hit=4\n Planning:\n   Buffers: shared hit=110\n Planning Time: 0.722 ms\n Execution Time: 0.367 ms\n(12 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`(customer_id, created_at)`：顧客 3 在 6 月的訂單。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT * FROM orders WHERE customer_id = 3 ORDER BY created_at DESC LIMIT 5;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 74,
+   "output": "                                                        QUERY PLAN                                                        \n--------------------------------------------------------------------------------------------------------------------------\n Limit (actual time=0.021..0.024 rows=5.00 loops=1)\n   Buffers: shared hit=6\n   ->  Index Scan Backward using orders_customer_id_created_at_idx on orders (actual time=0.020..0.022 rows=5.00 loops=1)\n         Index Cond: (customer_id = 3)\n         Index Searches: 1\n         Buffers: shared hit=6\n Planning:\n   Buffers: shared hit=126\n Planning Time: 0.581 ms\n Execution Time: 0.047 ms\n(10 rows)\n\n",
+   "chunks": [
+    [
+     71,
+     "                                                        QUERY PLAN                                                        \n--------------------------------------------------------------------------------------------------------------------------\n Limit (actual time=0.021..0.024 rows=5.00 loops=1)\n   Buffers: shared hit=6\n   ->  Index Scan Backward using orders_customer_id_created_at_idx on orders (actual time=0.020..0.022 rows=5.00 loops=1)\n         Index Cond: (customer_id = 3)\n         Index Searches: 1\n         Buffers: shared hit=6\n Planning:\n   Buffers: shared hit=126\n Planning Time: 0.581 ms\n Execution Time: 0.047 ms\n(10 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`(customer_id, created_at)`：顧客 3 最新的 5 筆。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT * FROM orders WHERE customer_id IN (3, 4242);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 83,
+   "output": "                                                  QUERY PLAN                                                  \n--------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders (actual time=0.858..5.346 rows=5014.00 loops=1)\n   Recheck Cond: (customer_id = ANY ('{3,4242}'::integer[]))\n   Heap Blocks: exact=2882\n   Buffers: shared hit=2905 read=3\n   ->  Bitmap Index Scan on orders_customer_id_created_at_idx (actual time=0.513..0.514 rows=5014.00 loops=1)\n         Index Cond: (customer_id = ANY ('{3,4242}'::integer[]))\n         Index Searches: 2\n         Buffers: shared hit=23 read=3\n Planning:\n   Buffers: shared hit=141\n Planning Time: 0.615 ms\n Execution Time: 5.622 ms\n(12 rows)\n\n",
+   "chunks": [
+    [
+     79,
+     "                                                  QUERY PLAN                                                  \n--------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders (actual time=0.858..5.346 rows=5014.00 loops=1)\n   Recheck Cond: (customer_id = ANY ('{3,4242}'::integer[]))\n   Heap Blocks: exact=2882\n   Buffers: shared hit=2905 read=3\n   ->  Bitmap Index Scan on orders_customer_id_created_at_idx (actual time=0.513..0.514 rows=5014.00 loops=1)\n         Index Cond: (customer_id = ANY ('{3,4242}'::integer[]))\n         Index Searches: 2\n         Buffers: shared hit=23 read=3\n Planning:\n   Buffers: shared hit=141\n Planning Time: 0.615 ms\n Execution Time: 5.622 ms\n(12 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`(customer_id, created_at)`：顧客 3 或 4242。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT * FROM orders WHERE customer_id = 4242 ORDER BY created_at DESC LIMIT 5;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 76,
+   "output": "                                                        QUERY PLAN                                                        \n--------------------------------------------------------------------------------------------------------------------------\n Limit (actual time=0.015..0.034 rows=5.00 loops=1)\n   Buffers: shared hit=8\n   ->  Index Scan Backward using orders_customer_id_created_at_idx on orders (actual time=0.014..0.033 rows=5.00 loops=1)\n         Index Cond: (customer_id = 4242)\n         Index Searches: 1\n         Buffers: shared hit=8\n Planning:\n   Buffers: shared hit=126\n Planning Time: 0.368 ms\n Execution Time: 0.053 ms\n(10 rows)\n\n",
+   "chunks": [
+    [
+     74,
+     "                                                        QUERY PLAN                                                        \n--------------------------------------------------------------------------------------------------------------------------\n Limit (actual time=0.015..0.034 rows=5.00 loops=1)\n   Buffers: shared hit=8\n   ->  Index Scan Backward using orders_customer_id_created_at_idx on orders (actual time=0.014..0.033 rows=5.00 loops=1)\n         Index Cond: (customer_id = 4242)\n         Index Searches: 1\n         Buffers: shared hit=8\n Planning:\n   Buffers: shared hit=126\n Planning Time: 0.368 ms\n Execution Time: 0.053 ms\n(10 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`(customer_id, created_at)`：顧客 4242 最新的 5 筆。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nDROP INDEX orders_customer_id_created_at_idx;\nCREATE INDEX ON orders (created_at, customer_id);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 151,
+   "output": "DROP INDEX\nCREATE INDEX\n",
+   "chunks": [
+    [
+     52,
+     "DROP INDEX\n"
+    ],
+    [
+     148,
+     "CREATE INDEX\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "換成反過來的 `(created_at, customer_id)`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT * FROM orders WHERE customer_id = 3;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 65,
+   "output": "                                    QUERY PLAN                                     \n-----------------------------------------------------------------------------------\n Gather (actual time=0.255..8.832 rows=5005.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders (actual time=0.009..4.864 rows=1668.33 loops=3)\n         Filter: (customer_id = 3)\n         Rows Removed by Filter: 164998\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=102 read=1\n Planning Time: 0.666 ms\n Execution Time: 8.979 ms\n(12 rows)\n\n",
+   "chunks": [
+    [
+     63,
+     "                                    QUERY PLAN                                     \n-----------------------------------------------------------------------------------\n Gather (actual time=0.255..8.832 rows=5005.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders (actual time=0.009..4.864 rows=1668.33 loops=3)\n         Filter: (customer_id = 3)\n         Rows Removed by Filter: 164998\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=102 read=1\n Planning Time: 0.666 ms\n Execution Time: 8.979 ms\n(12 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`(created_at, customer_id)`：顧客 3 的全部訂單。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT * FROM orders WHERE created_at >= '2025-06-01' AND created_at < '2025-07-01';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 57,
+   "output": "                                                                           QUERY PLAN                                                                           \n----------------------------------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders (actual time=0.530..1.297 rows=20572.00 loops=1)\n   Recheck Cond: ((created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone))\n   Heap Blocks: exact=169\n   Buffers: shared hit=169 read=82\n   ->  Bitmap Index Scan on orders_created_at_customer_id_idx (actual time=0.509..0.509 rows=20572.00 loops=1)\n         Index Cond: ((created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone))\n         Index Searches: 1\n         Buffers: shared read=82\n Planning:\n   Buffers: shared hit=102\n Planning Time: 0.618 ms\n Execution Time: 1.662 ms\n(12 rows)\n\n",
+   "chunks": [
+    [
+     54,
+     "                                                                           QUERY PLAN                                                                           \n----------------------------------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders (actual time=0.530..1.297 rows=20572.00 loops=1)\n   Recheck Cond: ((created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone))\n   Heap Blocks: exact=169\n   Buffers: shared hit=169 read=82\n   ->  Bitmap Index Scan on orders_created_at_customer_id_idx (actual time=0.509..0.509 rows=20572.00 loops=1)\n         Index Cond: ((created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone))\n         Index Searches: 1\n         Buffers: shared read=82\n Planning:\n   Buffers: shared hit=102\n Planning Time: 0.618 ms\n Execution Time: 1.662 ms\n(12 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`(created_at, customer_id)`：只有 6 月的範圍。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT * FROM orders WHERE customer_id = 3 AND created_at >= '2025-06-01' AND created_at < '2025-07-01';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 76,
+   "output": "                                                                                   QUERY PLAN                                                                                   \n--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_created_at_customer_id_idx on orders (actual time=0.201..1.143 rows=198.00 loops=1)\n   Index Cond: ((created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone) AND (customer_id = 3))\n   Index Searches: 1\n   Buffers: shared hit=218\n Planning:\n   Buffers: shared hit=110\n Planning Time: 1.128 ms\n Execution Time: 1.237 ms\n(8 rows)\n\n",
+   "chunks": [
+    [
+     73,
+     "                                                                                   QUERY PLAN                                                                                   \n--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_created_at_customer_id_idx on orders (actual time=0.201..1.143 rows=198.00 loops=1)\n   Index Cond: ((created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone) AND (customer_id = 3))\n   Index Searches: 1\n   Buffers: shared hit=218\n Planning:\n   Buffers: shared hit=110\n Planning Time: 1.128 ms\n Execution Time: 1.237 ms\n(8 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`(created_at, customer_id)`：顧客 3 在 6 月的訂單。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT * FROM orders WHERE customer_id = 3 ORDER BY created_at DESC LIMIT 5;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 103,
+   "output": "                                                        QUERY PLAN                                                        \n--------------------------------------------------------------------------------------------------------------------------\n Limit (actual time=0.209..0.246 rows=5.00 loops=1)\n   Buffers: shared hit=10 read=3\n   ->  Index Scan Backward using orders_created_at_customer_id_idx on orders (actual time=0.207..0.242 rows=5.00 loops=1)\n         Index Cond: (customer_id = 3)\n         Index Searches: 1\n         Buffers: shared hit=10 read=3\n Planning:\n   Buffers: shared hit=123\n Planning Time: 1.594 ms\n Execution Time: 0.307 ms\n(10 rows)\n\n",
+   "chunks": [
+    [
+     97,
+     "                                                        QUERY PLAN                                                        \n--------------------------------------------------------------------------------------------------------------------------\n Limit (actual time=0.209..0.246 rows=5.00 loops=1)\n   Buffers: shared hit=10 read=3\n   ->  Index Scan Backward using orders_created_at_customer_id_idx on orders (actual time=0.207..0.242 rows=5.00 loops=1)\n         Index Cond: (customer_id = 3)\n         Index Searches: 1\n         Buffers: shared hit=10 read=3\n Planning:\n   Buffers: shared hit=123\n Planning Time: 1.594 ms\n Execution Time: 0.307 ms\n(10 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`(created_at, customer_id)`：顧客 3 最新的 5 筆。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT * FROM orders WHERE customer_id IN (3, 4242);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 88,
+   "output": "                                    QUERY PLAN                                     \n-----------------------------------------------------------------------------------\n Gather (actual time=0.316..12.691 rows=5014.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders (actual time=0.014..8.382 rows=1671.33 loops=3)\n         Filter: (customer_id = ANY ('{3,4242}'::integer[]))\n         Rows Removed by Filter: 164995\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=141\n Planning Time: 1.057 ms\n Execution Time: 12.922 ms\n(12 rows)\n\n",
+   "chunks": [
+    [
+     86,
+     "                                    QUERY PLAN                                     \n-----------------------------------------------------------------------------------\n Gather (actual time=0.316..12.691 rows=5014.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders (actual time=0.014..8.382 rows=1671.33 loops=3)\n         Filter: (customer_id = ANY ('{3,4242}'::integer[]))\n         Rows Removed by Filter: 164995\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=141\n Planning Time: 1.057 ms\n Execution Time: 12.922 ms\n(12 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`(created_at, customer_id)`：顧客 3 或 4242。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT * FROM orders WHERE customer_id = 4242 ORDER BY created_at DESC LIMIT 5;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 90,
+   "output": "                                                        QUERY PLAN                                                         \n---------------------------------------------------------------------------------------------------------------------------\n Limit (actual time=2.951..11.509 rows=5.00 loops=1)\n   Buffers: shared hit=95 read=546\n   ->  Index Scan Backward using orders_created_at_customer_id_idx on orders (actual time=2.948..11.502 rows=5.00 loops=1)\n         Index Cond: (customer_id = 4242)\n         Index Searches: 1\n         Buffers: shared hit=95 read=546\n Planning:\n   Buffers: shared hit=123\n Planning Time: 1.618 ms\n Execution Time: 11.576 ms\n(10 rows)\n\n",
+   "chunks": [
+    [
+     85,
+     "                                                        QUERY PLAN                                                         \n---------------------------------------------------------------------------------------------------------------------------\n Limit (actual time=2.951..11.509 rows=5.00 loops=1)\n   Buffers: shared hit=95 read=546\n   ->  Index Scan Backward using orders_created_at_customer_id_idx on orders (actual time=2.948..11.502 rows=5.00 loops=1)\n         Index Cond: (customer_id = 4242)\n         Index Searches: 1\n         Buffers: shared hit=95 read=546\n Planning:\n   Buffers: shared hit=123\n Planning Time: 1.618 ms\n Execution Time: 11.576 ms\n(10 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`(created_at, customer_id)`：顧客 4242 最新的 5 筆。"
+  },
+  {
+   "cmd": "psql -c \"DROP INDEX orders_created_at_customer_id_idx\"",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 65,
+   "output": "DROP INDEX\n",
+   "chunks": [
+    [
+     61,
+     "DROP INDEX\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "清理：刪掉索引，回到只有主鍵。"
+  },
+  {
+   "cmd": "psql -c \"CREATE INDEX ON orders (customer_id, created_at)\"",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 216,
+   "output": "CREATE INDEX\n",
+   "chunks": [
+    [
+     213,
+     "CREATE INDEX\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "再補一個條件：重建 `(customer_id, created_at)`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT * FROM orders WHERE customer_id IN (3, 4242) ORDER BY created_at DESC LIMIT 5;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 95,
+   "output": "                                                        QUERY PLAN                                                        \n--------------------------------------------------------------------------------------------------------------------------\n Limit (actual time=10.308..10.312 rows=5.00 loops=1)\n   Buffers: shared hit=2886 read=25\n   ->  Sort (actual time=10.305..10.307 rows=5.00 loops=1)\n         Sort Key: created_at DESC\n         Sort Method: top-N heapsort  Memory: 25kB\n         Buffers: shared hit=2886 read=25\n         ->  Bitmap Heap Scan on orders (actual time=2.657..8.934 rows=5014.00 loops=1)\n               Recheck Cond: (customer_id = ANY ('{3,4242}'::integer[]))\n               Heap Blocks: exact=2882\n               Buffers: shared hit=2883 read=25\n               ->  Bitmap Index Scan on orders_customer_id_created_at_idx (actual time=1.754..1.755 rows=5014.00 loops=1)\n                     Index Cond: (customer_id = ANY ('{3,4242}'::integer[]))\n                     Index Searches: 2\n                     Buffers: shared hit=1 read=25\n Planning:\n   Buffers: shared hit=163 read=1\n Planning Time: 2.455 ms\n Execution Time: 10.494 ms\n(18 rows)\n\n",
+   "chunks": [
+    [
+     89,
+     "                                                        QUERY PLAN                                                        \n--------------------------------------------------------------------------------------------------------------------------\n Limit (actual time=10.308..10.312 rows=5.00 loops=1)\n   Buffers: shared hit=2886 read=25\n   ->  Sort (actual time=10.305..10.307 rows=5.00 loops=1)\n         Sort Key: created_at DESC\n         Sort Method: top-N heapsort  Memory: 25kB\n         Buffers: shared hit=2886 read=25\n         ->  Bitmap Heap Scan on orders (actual time=2.657..8.934 rows=5014.00 loops=1)\n               Recheck Cond: (customer_id = ANY ('{3,4242}'::integer[]))\n               Heap Blocks: exact=2882\n               Buffers: shared hit=2883 read=25\n               ->  Bitmap Index Scan on orders_customer_id_created_at_idx (actual time=1.754..1.755 rows=5014.00 loops=1)\n                     Index Cond: (customer_id = ANY ('{3,4242}'::integer[]))\n                     Index Searches: 2\n                     Buffers: shared hit=1 read=25\n Planning:\n   Buffers: shared hit=163 read=1\n Planning Time: 2.455 ms\n Execution Time: 10.494 ms\n(18 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`(customer_id, created_at)`：顧客 3 或 4242，合起來最新的 5 筆。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nDROP INDEX orders_customer_id_created_at_idx;\nCREATE INDEX ON orders (created_at, customer_id);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 188,
+   "output": "DROP INDEX\nCREATE INDEX\n",
+   "chunks": [
+    [
+     94,
+     "DROP INDEX\n"
+    ],
+    [
+     185,
+     "CREATE INDEX\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "換成 `(created_at, customer_id)`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT * FROM orders WHERE customer_id IN (3, 4242) ORDER BY created_at DESC LIMIT 5;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 100,
+   "output": "                                                        QUERY PLAN                                                        \n--------------------------------------------------------------------------------------------------------------------------\n Limit (actual time=0.082..0.103 rows=5.00 loops=1)\n   Buffers: shared hit=9 read=4\n   ->  Index Scan Backward using orders_created_at_customer_id_idx on orders (actual time=0.081..0.102 rows=5.00 loops=1)\n         Index Cond: (customer_id = ANY ('{3,4242}'::integer[]))\n         Index Searches: 1\n         Buffers: shared hit=9 read=4\n Planning:\n   Buffers: shared hit=160 read=1\n Planning Time: 0.883 ms\n Execution Time: 0.128 ms\n(10 rows)\n\n",
+   "chunks": [
+    [
+     97,
+     "                                                        QUERY PLAN                                                        \n--------------------------------------------------------------------------------------------------------------------------\n Limit (actual time=0.082..0.103 rows=5.00 loops=1)\n   Buffers: shared hit=9 read=4\n   ->  Index Scan Backward using orders_created_at_customer_id_idx on orders (actual time=0.081..0.102 rows=5.00 loops=1)\n         Index Cond: (customer_id = ANY ('{3,4242}'::integer[]))\n         Index Searches: 1\n         Buffers: shared hit=9 read=4\n Planning:\n   Buffers: shared hit=160 read=1\n Planning Time: 0.883 ms\n Execution Time: 0.128 ms\n(10 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`(created_at, customer_id)`：顧客 3 或 4242，合起來最新的 5 筆。"
+  },
+  {
+   "cmd": "psql -c \"DROP INDEX orders_created_at_customer_id_idx\"",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 97,
+   "output": "DROP INDEX\n",
+   "chunks": [
+    [
+     89,
+     "DROP INDEX\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "清理：刪掉索引，回到只有主鍵。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:17:37+08:00",
+  "sig": "hmac-sha256:8a9f373d0b876ff7e82adfb12859f027886623df07428d378d9c6d2d0b9242bf"
+ }
+}

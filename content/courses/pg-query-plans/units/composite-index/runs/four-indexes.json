@@ -1,0 +1,186 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "four-indexes",
+ "title": "同一個查詢，四種索引：bench 與 Buffers",
+ "recorded_at": "2026-12-11T01:15:17+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$SELECT * FROM orders WHERE customer_id = 3 AND created_at >= '2025-06-01' AND created_at < '2025-07-01'$$, 9);\nSELECT * FROM bench($$SELECT * FROM orders WHERE customer_id = 3 AND created_at >= '2025-06-01' AND created_at < '2025-07-01' ORDER BY created_at DESC LIMIT 20$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 331,
+   "output": " median_ms | min_ms | max_ms | rows_out |           plan            \n-----------+--------+--------+----------+---------------------------\n     8.143 |  7.225 | 16.582 |      198 | Gather(Parallel Seq Scan)\n(1 row)\n\n median_ms | min_ms | max_ms | rows_out |                  plan                  \n-----------+--------+--------+----------+----------------------------------------\n     9.291 |  7.628 | 35.296 |       20 | Limit(Sort(Gather(Parallel Seq Scan)))\n(1 row)\n\n",
+   "chunks": [
+    [
+     201,
+     " median_ms | min_ms | max_ms | rows_out |           plan            \n-----------+--------+--------+----------+---------------------------\n     8.143 |  7.225 | 16.582 |      198 | Gather(Parallel Seq Scan)\n(1 row)\n\n"
+    ],
+    [
+     328,
+     " median_ms | min_ms | max_ms | rows_out |                  plan                  \n-----------+--------+--------+----------+----------------------------------------\n     9.291 |  7.628 | 35.296 |       20 | Limit(Sort(Gather(Parallel Seq Scan)))\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "基準：還沒有任何索引。第一個查詢是「顧客 3 在 6 月的全部訂單」（198 筆），第二個再加上 `ORDER BY created_at DESC LIMIT 20`（「我的訂單」頁的第一頁）。看 `median_ms`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nCREATE INDEX ON orders (customer_id);\nSELECT * FROM bench($$SELECT * FROM orders WHERE customer_id = 3 AND created_at >= '2025-06-01' AND created_at < '2025-07-01'$$, 9);\nSELECT * FROM bench($$SELECT * FROM orders WHERE customer_id = 3 AND created_at >= '2025-06-01' AND created_at < '2025-07-01' ORDER BY created_at DESC LIMIT 20$$, 9);\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT * FROM orders WHERE customer_id = 3 AND created_at >= '2025-06-01' AND created_at < '2025-07-01';\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT * FROM orders WHERE customer_id = 3 AND created_at >= '2025-06-01' AND created_at < '2025-07-01'\nORDER BY created_at DESC LIMIT 20;\nDROP INDEX orders_customer_id_idx;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 199,
+   "output": "CREATE INDEX\n median_ms | min_ms | max_ms | rows_out |                plan                 \n-----------+--------+--------+----------+-------------------------------------\n     1.007 |  1.003 |  1.535 |      198 | Bitmap Heap Scan(Bitmap Index Scan)\n(1 row)\n\n median_ms | min_ms | max_ms | rows_out |                       plan                       \n-----------+--------+--------+----------+--------------------------------------------------\n     1.044 |  1.025 |  1.151 |       20 | Limit(Sort(Bitmap Heap Scan(Bitmap Index Scan)))\n(1 row)\n\n                                                                      QUERY PLAN                                                                      \n------------------------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders (actual time=1.105..1.287 rows=198.00 loops=1)\n   Recheck Cond: (customer_id = 3)\n   Filter: ((created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone))\n   Rows Removed by Filter: 4807\n   Heap Blocks: exact=2880\n   Buffers: shared hit=2887\n   ->  Bitmap Index Scan on orders_customer_id_idx (actual time=0.404..0.404 rows=5005.00 loops=1)\n         Index Cond: (customer_id = 3)\n         Index Searches: 1\n         Buffers: shared hit=7\n Planning Time: 0.036 ms\n Execution Time: 1.339 ms\n(12 rows)\n\n                                                                            QUERY PLAN                                                                            \n------------------------------------------------------------------------------------------------------------------------------------------------------------------\n Limit (actual time=1.181..1.182 rows=20.00 loops=1)\n   Buffers: shared hit=2887\n   ->  Sort (actual time=1.180..1.181 rows=20.00 loops=1)\n         Sort Key: created_at DESC\n         Sort Method: top-N heapsort  Memory: 27kB\n         Buffers: shared hit=2887\n         ->  Bitmap Heap Scan on orders (actual time=0.966..1.155 rows=198.00 loops=1)\n               Recheck Cond: (customer_id = 3)\n               Filter: ((created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone))\n               Rows Removed by Filter: 4807\n               Heap Blocks: exact=2880\n               Buffers: shared hit=2887\n               ->  Bitmap Index Scan on orders_customer_id_idx (actual time=0.341..0.341 rows=5005.00 loops=1)\n                     Index Cond: (customer_id = 3)\n                     Index Searches: 1\n                     Buffers: shared hit=7\n Planning Time: 0.041 ms\n Execution Time: 1.226 ms\n(18 rows)\n\nDROP INDEX\n",
+   "chunks": [
+    [
+     163,
+     "CREATE INDEX\n"
+    ],
+    [
+     178,
+     " median_ms | min_ms | max_ms | rows_out |                plan                 \n-----------+--------+--------+----------+-------------------------------------\n     1.007 |  1.003 |  1.535 |      198 | Bitmap Heap Scan(Bitmap Index Scan)\n(1 row)\n\n"
+    ],
+    [
+     191,
+     " median_ms | min_ms | max_ms | rows_out |                       plan                       \n-----------+--------+--------+----------+--------------------------------------------------\n     1.044 |  1.025 |  1.151 |       20 | Limit(Sort(Bitmap Heap Scan(Bitmap Index Scan)))\n(1 row)\n\n"
+    ],
+    [
+     192,
+     "                                                                      QUERY PLAN                                                                      \n------------------------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders (actual time=1.105..1.287 rows=198.00 loops=1)\n   Recheck Cond: (customer_id = 3)\n   Filter: ((created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone))\n   Rows Removed by Filter: 4807\n   Heap Blocks: exact=2880\n   Buffers: shared hit=2887\n   ->  Bitmap Index Scan on orders_customer_id_idx (actual time=0.404..0.404 rows=5005.00 loops=1)\n         Index Cond: (customer_id = 3)\n         Index Searches: 1\n         Buffers: shared hit=7\n Planning Time: 0.036 ms\n Execution Time: 1.339 ms\n(12 rows)\n\n"
+    ],
+    [
+     194,
+     "                                                                            QUERY PLAN                                                                            \n------------------------------------------------------------------------------------------------------------------------------------------------------------------\n Limit (actual time=1.181..1.182 rows=20.00 loops=1)\n   Buffers: shared hit=2887\n   ->  Sort (actual time=1.180..1.181 rows=20.00 loops=1)\n         Sort Key: created_at DESC\n         Sort Method: top-N heapsort  Memory: 27kB\n         Buffers: shared hit=2887\n         ->  Bitmap Heap Scan on orders (actual time=0.966..1.155 rows=198.00 loops=1)\n               Recheck Cond: (customer_id = 3)\n               Filter: ((created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone))\n               Rows Removed by Filter: 4807\n               Heap Blocks: exact=2880\n               Buffers: shared hit=2887\n               ->  Bitmap Index Scan on orders_customer_id_idx (actual time=0.341..0.341 rows=5005.00 loops=1)\n                     Index Cond: (customer_id = 3)\n                     Index Searches: 1\n                     Buffers: shared hit=7\n Planning Time: 0.041 ms\n Execution Time: 1.226 ms\n(18 rows)\n\n"
+    ],
+    [
+     197,
+     "DROP INDEX\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "只有單欄 `(customer_id)`：先 `bench` 兩個查詢，再用 `EXPLAIN` 看 Buffers，最後刪掉索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nCREATE INDEX ON orders (created_at);\nSELECT * FROM bench($$SELECT * FROM orders WHERE customer_id = 3 AND created_at >= '2025-06-01' AND created_at < '2025-07-01'$$, 9);\nSELECT * FROM bench($$SELECT * FROM orders WHERE customer_id = 3 AND created_at >= '2025-06-01' AND created_at < '2025-07-01' ORDER BY created_at DESC LIMIT 20$$, 9);\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT * FROM orders WHERE customer_id = 3 AND created_at >= '2025-06-01' AND created_at < '2025-07-01';\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT * FROM orders WHERE customer_id = 3 AND created_at >= '2025-06-01' AND created_at < '2025-07-01'\nORDER BY created_at DESC LIMIT 20;\nDROP INDEX orders_created_at_idx;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 172,
+   "output": "CREATE INDEX\n median_ms | min_ms | max_ms | rows_out |    plan    \n-----------+--------+--------+----------+------------\n     0.833 |  0.820 |  0.873 |      198 | Index Scan\n(1 row)\n\n median_ms | min_ms | max_ms | rows_out |       plan        \n-----------+--------+--------+----------+-------------------\n     0.088 |  0.087 |  0.094 |       20 | Limit(Index Scan)\n(1 row)\n\n                                                                        QUERY PLAN                                                                        \n----------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_created_at_idx on orders (actual time=0.008..0.840 rows=198.00 loops=1)\n   Index Cond: ((created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone))\n   Filter: (customer_id = 3)\n   Rows Removed by Filter: 20374\n   Index Searches: 1\n   Buffers: shared hit=228\n Planning Time: 0.017 ms\n Execution Time: 0.851 ms\n(8 rows)\n\n                                                                           QUERY PLAN                                                                           \n----------------------------------------------------------------------------------------------------------------------------------------------------------------\n Limit (actual time=0.019..0.087 rows=20.00 loops=1)\n   Buffers: shared hit=24\n   ->  Index Scan Backward using orders_created_at_idx on orders (actual time=0.018..0.085 rows=20.00 loops=1)\n         Index Cond: ((created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone))\n         Filter: (customer_id = 3)\n         Rows Removed by Filter: 1843\n         Index Searches: 1\n         Buffers: shared hit=24\n Planning Time: 0.021 ms\n Execution Time: 0.092 ms\n(10 rows)\n\nDROP INDEX\n",
+   "chunks": [
+    [
+     152,
+     "CREATE INDEX\n"
+    ],
+    [
+     164,
+     " median_ms | min_ms | max_ms | rows_out |    plan    \n-----------+--------+--------+----------+------------\n     0.833 |  0.820 |  0.873 |      198 | Index Scan\n(1 row)\n\n"
+    ],
+    [
+     166,
+     " median_ms | min_ms | max_ms | rows_out |       plan        \n-----------+--------+--------+----------+-------------------\n     0.088 |  0.087 |  0.094 |       20 | Limit(Index Scan)\n(1 row)\n\n"
+    ],
+    [
+     166,
+     "                                                                        QUERY PLAN                                                                        \n----------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_created_at_idx on orders (actual time=0.008..0.840 rows=198.00 loops=1)\n   Index Cond: ((created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone))\n   Filter: (customer_id = 3)\n   Rows Removed by Filter: 20374\n   Index Searches: 1\n   Buffers: shared hit=228\n Planning Time: 0.017 ms\n Execution Time: 0.851 ms\n(8 rows)\n\n"
+    ],
+    [
+     167,
+     "                                                                           QUERY PLAN                                                                           \n----------------------------------------------------------------------------------------------------------------------------------------------------------------\n Limit (actual time=0.019..0.087 rows=20.00 loops=1)\n   Buffers: shared hit=24\n   ->  Index Scan Backward using orders_created_at_idx on orders (actual time=0.018..0.085 rows=20.00 loops=1)\n         Index Cond: ((created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone))\n         Filter: (customer_id = 3)\n         Rows Removed by Filter: 1843\n         Index Searches: 1\n         Buffers: shared hit=24\n Planning Time: 0.021 ms\n Execution Time: 0.092 ms\n(10 rows)\n\n"
+    ],
+    [
+     170,
+     "DROP INDEX\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "只有單欄 `(created_at)`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nCREATE INDEX ON orders (customer_id, created_at);\nSELECT * FROM bench($$SELECT * FROM orders WHERE customer_id = 3 AND created_at >= '2025-06-01' AND created_at < '2025-07-01'$$, 9);\nSELECT * FROM bench($$SELECT * FROM orders WHERE customer_id = 3 AND created_at >= '2025-06-01' AND created_at < '2025-07-01' ORDER BY created_at DESC LIMIT 20$$, 9);\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT * FROM orders WHERE customer_id = 3 AND created_at >= '2025-06-01' AND created_at < '2025-07-01';\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT * FROM orders WHERE customer_id = 3 AND created_at >= '2025-06-01' AND created_at < '2025-07-01'\nORDER BY created_at DESC LIMIT 20;\nDROP INDEX orders_customer_id_created_at_idx;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 194,
+   "output": "CREATE INDEX\n median_ms | min_ms | max_ms | rows_out |                plan                 \n-----------+--------+--------+----------+-------------------------------------\n     0.040 |  0.037 |  0.059 |      198 | Bitmap Heap Scan(Bitmap Index Scan)\n(1 row)\n\n median_ms | min_ms | max_ms | rows_out |       plan        \n-----------+--------+--------+----------+-------------------\n     0.013 |  0.011 |  0.015 |       20 | Limit(Index Scan)\n(1 row)\n\n                                                                                      QUERY PLAN                                                                                      \n--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders (actual time=0.020..0.058 rows=198.00 loops=1)\n   Recheck Cond: ((customer_id = 3) AND (created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone))\n   Heap Blocks: exact=121\n   Buffers: shared hit=125\n   ->  Bitmap Index Scan on orders_customer_id_created_at_idx (actual time=0.011..0.011 rows=198.00 loops=1)\n         Index Cond: ((customer_id = 3) AND (created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone))\n         Index Searches: 1\n         Buffers: shared hit=4\n Planning Time: 0.016 ms\n Execution Time: 0.071 ms\n(10 rows)\n\n                                                                                      QUERY PLAN                                                                                      \n--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n Limit (actual time=0.009..0.012 rows=20.00 loops=1)\n   Buffers: shared hit=16\n   ->  Index Scan Backward using orders_customer_id_created_at_idx on orders (actual time=0.009..0.011 rows=20.00 loops=1)\n         Index Cond: ((customer_id = 3) AND (created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone))\n         Index Searches: 1\n         Buffers: shared hit=16\n Planning Time: 0.019 ms\n Execution Time: 0.017 ms\n(8 rows)\n\nDROP INDEX\n",
+   "chunks": [
+    [
+     184,
+     "CREATE INDEX\n"
+    ],
+    [
+     187,
+     " median_ms | min_ms | max_ms | rows_out |                plan                 \n-----------+--------+--------+----------+-------------------------------------\n     0.040 |  0.037 |  0.059 |      198 | Bitmap Heap Scan(Bitmap Index Scan)\n(1 row)\n\n"
+    ],
+    [
+     188,
+     " median_ms | min_ms | max_ms | rows_out |       plan        \n-----------+--------+--------+----------+-------------------\n     0.013 |  0.011 |  0.015 |       20 | Limit(Index Scan)\n(1 row)\n\n"
+    ],
+    [
+     188,
+     "                                                                                      QUERY PLAN                                                                                      \n--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders (actual time=0.020..0.058 rows=198.00 loops=1)\n   Recheck Cond: ((customer_id = 3) AND (created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone))\n   Heap Blocks: exact=121\n   Buffers: shared hit=125\n   ->  Bitmap Index Scan on orders_customer_id_created_at_idx (actual time=0.011..0.011 rows=198.00 loops=1)\n         Index Cond: ((customer_id = 3) AND (created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone))\n         Index Searches: 1\n         Buffers: shared hit=4\n Planning Time: 0.016 ms\n Execution Time: 0.071 ms\n(10 rows)\n\n"
+    ],
+    [
+     188,
+     "                                                                                      QUERY PLAN                                                                                      \n--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n Limit (actual time=0.009..0.012 rows=20.00 loops=1)\n   Buffers: shared hit=16\n   ->  Index Scan Backward using orders_customer_id_created_at_idx on orders (actual time=0.009..0.011 rows=20.00 loops=1)\n         Index Cond: ((customer_id = 3) AND (created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone))\n         Index Searches: 1\n         Buffers: shared hit=16\n Planning Time: 0.019 ms\n Execution Time: 0.017 ms\n(8 rows)\n\n"
+    ],
+    [
+     192,
+     "DROP INDEX\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "複合索引 `(customer_id, created_at)`：等值的欄位在前。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nCREATE INDEX ON orders (created_at, customer_id);\nSELECT * FROM bench($$SELECT * FROM orders WHERE customer_id = 3 AND created_at >= '2025-06-01' AND created_at < '2025-07-01'$$, 9);\nSELECT * FROM bench($$SELECT * FROM orders WHERE customer_id = 3 AND created_at >= '2025-06-01' AND created_at < '2025-07-01' ORDER BY created_at DESC LIMIT 20$$, 9);\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT * FROM orders WHERE customer_id = 3 AND created_at >= '2025-06-01' AND created_at < '2025-07-01';\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT * FROM orders WHERE customer_id = 3 AND created_at >= '2025-06-01' AND created_at < '2025-07-01'\nORDER BY created_at DESC LIMIT 20;\nDROP INDEX orders_created_at_customer_id_idx;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 198,
+   "output": "CREATE INDEX\n median_ms | min_ms | max_ms | rows_out |    plan    \n-----------+--------+--------+----------+------------\n     0.182 |  0.179 |  0.191 |      198 | Index Scan\n(1 row)\n\n median_ms | min_ms | max_ms | rows_out |       plan        \n-----------+--------+--------+----------+-------------------\n     0.026 |  0.026 |  0.028 |       20 | Limit(Index Scan)\n(1 row)\n\n                                                                                   QUERY PLAN                                                                                   \n--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_created_at_customer_id_idx on orders (actual time=0.013..0.186 rows=198.00 loops=1)\n   Index Cond: ((created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone) AND (customer_id = 3))\n   Index Searches: 1\n   Buffers: shared hit=203\n Planning Time: 0.015 ms\n Execution Time: 0.198 ms\n(6 rows)\n\n                                                                                      QUERY PLAN                                                                                      \n--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n Limit (actual time=0.010..0.026 rows=20.00 loops=1)\n   Buffers: shared hit=24\n   ->  Index Scan Backward using orders_created_at_customer_id_idx on orders (actual time=0.010..0.025 rows=20.00 loops=1)\n         Index Cond: ((created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone) AND (customer_id = 3))\n         Index Searches: 1\n         Buffers: shared hit=24\n Planning Time: 0.018 ms\n Execution Time: 0.036 ms\n(8 rows)\n\nDROP INDEX\n",
+   "chunks": [
+    [
+     184,
+     "CREATE INDEX\n"
+    ],
+    [
+     189,
+     " median_ms | min_ms | max_ms | rows_out |    plan    \n-----------+--------+--------+----------+------------\n     0.182 |  0.179 |  0.191 |      198 | Index Scan\n(1 row)\n\n"
+    ],
+    [
+     190,
+     " median_ms | min_ms | max_ms | rows_out |       plan        \n-----------+--------+--------+----------+-------------------\n     0.026 |  0.026 |  0.028 |       20 | Limit(Index Scan)\n(1 row)\n\n"
+    ],
+    [
+     190,
+     "                                                                                   QUERY PLAN                                                                                   \n--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_created_at_customer_id_idx on orders (actual time=0.013..0.186 rows=198.00 loops=1)\n   Index Cond: ((created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone) AND (customer_id = 3))\n   Index Searches: 1\n   Buffers: shared hit=203\n Planning Time: 0.015 ms\n Execution Time: 0.198 ms\n(6 rows)\n\n"
+    ],
+    [
+     190,
+     "                                                                                      QUERY PLAN                                                                                      \n--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n Limit (actual time=0.010..0.026 rows=20.00 loops=1)\n   Buffers: shared hit=24\n   ->  Index Scan Backward using orders_created_at_customer_id_idx on orders (actual time=0.010..0.025 rows=20.00 loops=1)\n         Index Cond: ((created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone) AND (customer_id = 3))\n         Index Searches: 1\n         Buffers: shared hit=24\n Planning Time: 0.018 ms\n Execution Time: 0.036 ms\n(8 rows)\n\n"
+    ],
+    [
+     194,
+     "DROP INDEX\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "複合索引 `(created_at, customer_id)`：同樣兩個欄位，順序反過來。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:15:19+08:00",
+  "sig": "hmac-sha256:c8a1505b69246bbc03ff7abf8d29cd4741a3dd84eab442df9df508ea3f0493c7"
+ }
+}

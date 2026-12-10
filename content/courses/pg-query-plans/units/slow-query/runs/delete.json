@@ -1,0 +1,58 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "delete",
+ "title": "EXPLAIN ANALYZE 會真的執行",
+ "recorded_at": "2026-12-11T01:09:03+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nBEGIN;\nEXPLAIN ANALYZE DELETE FROM orders WHERE customer_id = 4242;\nSELECT count(*) FROM orders WHERE customer_id = 4242;\nROLLBACK;\nSELECT count(*) FROM orders WHERE customer_id = 4242;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 114,
+   "output": "BEGIN\n                                                  QUERY PLAN                                                   \n---------------------------------------------------------------------------------------------------------------\n Delete on orders  (cost=0.00..10336.00 rows=0 width=0) (actual time=12.738..12.743 rows=0.00 loops=1)\n   Buffers: shared hit=4104\n   ->  Seq Scan on orders  (cost=0.00..10336.00 rows=11 width=6) (actual time=0.033..12.716 rows=9.00 loops=1)\n         Filter: (customer_id = 4242)\n         Rows Removed by Filter: 499991\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=63\n Planning Time: 0.267 ms\n Execution Time: 12.791 ms\n(10 rows)\n\n count \n-------\n     0\n(1 row)\n\nROLLBACK\n count \n-------\n     9\n(1 row)\n\n",
+   "chunks": [
+    [
+     75,
+     "BEGIN\n"
+    ],
+    [
+     88,
+     "                                                  QUERY PLAN                                                   \n---------------------------------------------------------------------------------------------------------------\n Delete on orders  (cost=0.00..10336.00 rows=0 width=0) (actual time=12.738..12.743 rows=0.00 loops=1)\n   Buffers: shared hit=4104\n   ->  Seq Scan on orders  (cost=0.00..10336.00 rows=11 width=6) (actual time=0.033..12.716 rows=9.00 loops=1)\n         Filter: (customer_id = 4242)\n         Rows Removed by Filter: 499991\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=63\n Planning Time: 0.267 ms\n Execution Time: 12.791 ms\n(10 rows)\n\n"
+    ],
+    [
+     101,
+     " count \n-------\n     0\n(1 row)\n\n"
+    ],
+    [
+     101,
+     "ROLLBACK\n"
+    ],
+    [
+     111,
+     " count \n-------\n     9\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在交易裡對 DELETE 做 `EXPLAIN ANALYZE`，接著數一下顧客 4242 還剩幾筆，再 `ROLLBACK` 復原、重數一次。五句 SQL 在同一個 psql 連線裡執行。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:09:03+08:00",
+  "sig": "hmac-sha256:538599eb2d029cab05f24ba32b9ff7cd84c2b58ad9b174d544bb2c98de120f2d"
+ }
+}

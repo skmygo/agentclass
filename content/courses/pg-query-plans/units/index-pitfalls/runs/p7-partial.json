@@ -1,0 +1,299 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "p7-partial",
+ "title": "不划算：選擇度與部分索引",
+ "recorded_at": "2026-12-11T01:19:07+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$\n  SELECT sum(amount) FROM orders\n  WHERE status = 'delivered'\n$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 190,
+   "output": " median_ms | min_ms | max_ms | rows_out |                               plan                               \n-----------+--------+--------+----------+------------------------------------------------------------------\n    13.106 | 11.615 | 19.374 |        1 | Finalize Aggregate(Gather(Partial Aggregate(Parallel Seq Scan)))\n(1 row)\n\n",
+   "chunks": [
+    [
+     187,
+     " median_ms | min_ms | max_ms | rows_out |                               plan                               \n-----------+--------+--------+----------+------------------------------------------------------------------\n    13.106 | 11.615 | 19.374 |        1 | Finalize Aggregate(Gather(Partial Aggregate(Parallel Seq Scan)))\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "這時 `orders` 只有主鍵。量測：已送達訂單的營收，`status = 'delivered'`（約 80% 的訂單），沒有 `status` 索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$\n  SELECT * FROM orders\n  WHERE status = 'pending'\n  ORDER BY created_at LIMIT 50\n$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 214,
+   "output": " median_ms | min_ms | max_ms | rows_out |                     plan                     \n-----------+--------+--------+----------+----------------------------------------------\n     9.472 |  7.859 | 30.971 |       50 | Limit(Gather Merge(Sort(Parallel Seq Scan)))\n(1 row)\n\n",
+   "chunks": [
+    [
+     210,
+     " median_ms | min_ms | max_ms | rows_out |                     plan                     \n-----------+--------+--------+----------+----------------------------------------------\n     9.472 |  7.859 | 30.971 |       50 | Limit(Gather Merge(Sort(Parallel Seq Scan)))\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "量測：最早的 50 筆待處理訂單，`status = 'pending'`（約 3%），沒有 `status` 索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nCREATE INDEX ON orders (status);\nEXPLAIN ANALYZE\nSELECT sum(amount) FROM orders WHERE status = 'delivered';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 236,
+   "output": "CREATE INDEX\n                                                                QUERY PLAN                                                                 \n-------------------------------------------------------------------------------------------------------------------------------------------\n Finalize Aggregate  (cost=8106.65..8106.66 rows=1 width=8) (actual time=14.903..16.569 rows=1.00 loops=1)\n   Buffers: shared hit=4086\n   ->  Gather  (cost=8106.43..8106.64 rows=2 width=8) (actual time=14.856..16.566 rows=3.00 loops=1)\n         Workers Planned: 2\n         Workers Launched: 2\n         Buffers: shared hit=4086\n         ->  Partial Aggregate  (cost=7106.43..7106.44 rows=1 width=8) (actual time=12.209..12.209 rows=1.00 loops=3)\n               Buffers: shared hit=4086\n               ->  Parallel Seq Scan on orders  (cost=0.00..6690.17 rows=166507 width=4) (actual time=0.008..8.405 rows=133220.33 loops=3)\n                     Filter: (status = 'delivered'::text)\n                     Rows Removed by Filter: 33446\n                     Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=60 read=1\n Planning Time: 0.229 ms\n Execution Time: 16.615 ms\n(16 rows)\n\n",
+   "chunks": [
+    [
+     216,
+     "CREATE INDEX\n"
+    ],
+    [
+     233,
+     "                                                                QUERY PLAN                                                                 \n-------------------------------------------------------------------------------------------------------------------------------------------\n Finalize Aggregate  (cost=8106.65..8106.66 rows=1 width=8) (actual time=14.903..16.569 rows=1.00 loops=1)\n   Buffers: shared hit=4086\n   ->  Gather  (cost=8106.43..8106.64 rows=2 width=8) (actual time=14.856..16.566 rows=3.00 loops=1)\n         Workers Planned: 2\n         Workers Launched: 2\n         Buffers: shared hit=4086\n         ->  Partial Aggregate  (cost=7106.43..7106.44 rows=1 width=8) (actual time=12.209..12.209 rows=1.00 loops=3)\n               Buffers: shared hit=4086\n               ->  Parallel Seq Scan on orders  (cost=0.00..6690.17 rows=166507 width=4) (actual time=0.008..8.405 rows=133220.33 loops=3)\n                     Filter: (status = 'delivered'::text)\n                     Rows Removed by Filter: 33446\n                     Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=60 read=1\n Planning Time: 0.229 ms\n Execution Time: 16.615 ms\n(16 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "建 `status` 索引，再看 delivered：規劃器還是選 `Parallel Seq Scan`，條件留在 `Filter`。三個程序平均各留下 13 萬多列、只丟掉 33,446 列——幾乎每一列都要。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$\n  SELECT sum(amount) FROM orders\n  WHERE status = 'delivered'\n$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 228,
+   "output": " median_ms | min_ms | max_ms | rows_out |                               plan                               \n-----------+--------+--------+----------+------------------------------------------------------------------\n    12.838 | 11.462 | 25.585 |        1 | Finalize Aggregate(Gather(Partial Aggregate(Parallel Seq Scan)))\n(1 row)\n\n",
+   "chunks": [
+    [
+     224,
+     " median_ms | min_ms | max_ms | rows_out |                               plan                               \n-----------+--------+--------+----------+------------------------------------------------------------------\n    12.838 | 11.462 | 25.585 |        1 | Finalize Aggregate(Gather(Partial Aggregate(Parallel Seq Scan)))\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "量測：`status = 'delivered'`，有 `status` 索引（規劃器沒用它）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSET enable_seqscan = off;\nEXPLAIN (COSTS OFF)\nSELECT * FROM orders WHERE id = 42.0;\nEXPLAIN (COSTS OFF)\nSELECT sum(amount) FROM orders WHERE status = 'delivered';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 71,
+   "output": "SET\n               QUERY PLAN               \n----------------------------------------\n Gather\n   Workers Planned: 2\n   ->  Parallel Seq Scan on orders\n         Disabled: true\n         Filter: ((id)::numeric = 42.0)\n(5 rows)\n\n                             QUERY PLAN                             \n--------------------------------------------------------------------\n Finalize Aggregate\n   ->  Gather\n         Workers Planned: 2\n         ->  Partial Aggregate\n               ->  Parallel Bitmap Heap Scan on orders\n                     Recheck Cond: (status = 'delivered'::text)\n                     ->  Bitmap Index Scan on orders_status_idx\n                           Index Cond: (status = 'delivered'::text)\n(8 rows)\n\n",
+   "chunks": [
+    [
+     59,
+     "SET\n"
+    ],
+    [
+     64,
+     "               QUERY PLAN               \n----------------------------------------\n Gather\n   Workers Planned: 2\n   ->  Parallel Seq Scan on orders\n         Disabled: true\n         Filter: ((id)::numeric = 42.0)\n(5 rows)\n\n"
+    ],
+    [
+     65,
+     "                             QUERY PLAN                             \n--------------------------------------------------------------------\n Finalize Aggregate\n   ->  Gather\n         Workers Planned: 2\n         ->  Partial Aggregate\n               ->  Parallel Bitmap Heap Scan on orders\n                     Recheck Cond: (status = 'delivered'::text)\n                     ->  Bitmap Index Scan on orders_status_idx\n                           Index Cond: (status = 'delivered'::text)\n(8 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "分辨「用不上」與「不想用」：關掉 Seq Scan 再看計畫。`id = 42.0` 還是只能 `Seq Scan`（標著 `Disabled: true`）；delivered 立刻改走 `orders_status_idx`——索引用得上，只是規劃器判斷不划算。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSET enable_seqscan = off;\nSELECT * FROM bench($$\n  SELECT sum(amount) FROM orders\n  WHERE status = 'delivered'\n$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 235,
+   "output": "SET\n median_ms | min_ms | max_ms | rows_out |                                            plan                                             \n-----------+--------+--------+----------+---------------------------------------------------------------------------------------------\n    13.796 | 12.579 | 26.827 |        1 | Finalize Aggregate(Gather(Partial Aggregate(Parallel Bitmap Heap Scan(Bitmap Index Scan))))\n(1 row)\n\n",
+   "chunks": [
+    [
+     73,
+     "SET\n"
+    ],
+    [
+     232,
+     " median_ms | min_ms | max_ms | rows_out |                                            plan                                             \n-----------+--------+--------+----------+---------------------------------------------------------------------------------------------\n    13.796 | 12.579 | 26.827 |        1 | Finalize Aggregate(Gather(Partial Aggregate(Parallel Bitmap Heap Scan(Bitmap Index Scan))))\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "量測：關掉 Seq Scan、強迫 delivered 走索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE status = 'pending'\nORDER BY created_at LIMIT 50;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 134,
+   "output": "                                                                    QUERY PLAN                                                                     \n---------------------------------------------------------------------------------------------------------------------------------------------------\n Limit  (cost=4994.35..4994.47 rows=50 width=33) (actual time=16.535..16.544 rows=50.00 loops=1)\n   Buffers: shared hit=3989 read=15\n   ->  Sort  (cost=4994.35..5034.18 rows=15933 width=33) (actual time=16.533..16.537 rows=50.00 loops=1)\n         Sort Key: created_at\n         Sort Method: top-N heapsort  Memory: 28kB\n         Buffers: shared hit=3989 read=15\n         ->  Bitmap Heap Scan on orders  (cost=179.90..4465.07 rows=15933 width=33) (actual time=4.058..14.037 rows=14997.00 loops=1)\n               Recheck Cond: (status = 'pending'::text)\n               Heap Blocks: exact=3985\n               Buffers: shared hit=3986 read=15\n               ->  Bitmap Index Scan on orders_status_idx  (cost=0.00..175.92 rows=15933 width=0) (actual time=2.666..2.666 rows=14997.00 loops=1)\n                     Index Cond: (status = 'pending'::text)\n                     Index Searches: 1\n                     Buffers: shared hit=1 read=15\n Planning:\n   Buffers: shared hit=124\n Planning Time: 1.423 ms\n Execution Time: 16.697 ms\n(18 rows)\n\n",
+   "chunks": [
+    [
+     130,
+     "                                                                    QUERY PLAN                                                                     \n---------------------------------------------------------------------------------------------------------------------------------------------------\n Limit  (cost=4994.35..4994.47 rows=50 width=33) (actual time=16.535..16.544 rows=50.00 loops=1)\n   Buffers: shared hit=3989 read=15\n   ->  Sort  (cost=4994.35..5034.18 rows=15933 width=33) (actual time=16.533..16.537 rows=50.00 loops=1)\n         Sort Key: created_at\n         Sort Method: top-N heapsort  Memory: 28kB\n         Buffers: shared hit=3989 read=15\n         ->  Bitmap Heap Scan on orders  (cost=179.90..4465.07 rows=15933 width=33) (actual time=4.058..14.037 rows=14997.00 loops=1)\n               Recheck Cond: (status = 'pending'::text)\n               Heap Blocks: exact=3985\n               Buffers: shared hit=3986 read=15\n               ->  Bitmap Index Scan on orders_status_idx  (cost=0.00..175.92 rows=15933 width=0) (actual time=2.666..2.666 rows=14997.00 loops=1)\n                     Index Cond: (status = 'pending'::text)\n                     Index Searches: 1\n                     Buffers: shared hit=1 read=15\n Planning:\n   Buffers: shared hit=124\n Planning Time: 1.423 ms\n Execution Time: 16.697 ms\n(18 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "待處理訂單只有 3%，`status` 索引用上了：但符合的 14,997 筆散在幾乎每個頁面，讀完還要排序才取得到前 50 筆。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$\n  SELECT * FROM orders\n  WHERE status = 'pending'\n  ORDER BY created_at LIMIT 50\n$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 89,
+   "output": " median_ms | min_ms | max_ms | rows_out |                       plan                       \n-----------+--------+--------+----------+--------------------------------------------------\n     2.306 |  2.247 |  3.163 |       50 | Limit(Sort(Bitmap Heap Scan(Bitmap Index Scan)))\n(1 row)\n\n",
+   "chunks": [
+    [
+     87,
+     " median_ms | min_ms | max_ms | rows_out |                       plan                       \n-----------+--------+--------+----------+--------------------------------------------------\n     2.306 |  2.247 |  3.163 |       50 | Limit(Sort(Bitmap Heap Scan(Bitmap Index Scan)))\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "量測：最早的 50 筆待處理訂單，有 `status` 索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nCREATE INDEX ON orders (created_at) WHERE status = 'pending';\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE status = 'pending'\nORDER BY created_at LIMIT 50;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 141,
+   "output": "CREATE INDEX\n                                                                  QUERY PLAN                                                                   \n-----------------------------------------------------------------------------------------------------------------------------------------------\n Limit  (cost=0.29..1.98 rows=50 width=33) (actual time=0.022..0.031 rows=50.00 loops=1)\n   Buffers: shared hit=13 read=2\n   ->  Index Scan using orders_created_at_idx on orders  (cost=0.29..540.60 rows=15933 width=33) (actual time=0.020..0.028 rows=50.00 loops=1)\n         Index Searches: 1\n         Buffers: shared hit=13 read=2\n Planning:\n   Buffers: shared hit=109 read=1\n Planning Time: 0.354 ms\n Execution Time: 0.048 ms\n(9 rows)\n\n",
+   "chunks": [
+    [
+     136,
+     "CREATE INDEX\n"
+    ],
+    [
+     137,
+     "                                                                  QUERY PLAN                                                                   \n-----------------------------------------------------------------------------------------------------------------------------------------------\n Limit  (cost=0.29..1.98 rows=50 width=33) (actual time=0.022..0.031 rows=50.00 loops=1)\n   Buffers: shared hit=13 read=2\n   ->  Index Scan using orders_created_at_idx on orders  (cost=0.29..540.60 rows=15933 width=33) (actual time=0.020..0.028 rows=50.00 loops=1)\n         Index Searches: 1\n         Buffers: shared hit=13 read=2\n Planning:\n   Buffers: shared hit=109 read=1\n Planning Time: 0.354 ms\n Execution Time: 0.048 ms\n(9 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "部分索引：只收 `status = 'pending'` 的訂單，依 `created_at` 排好。計畫裡沒有 `Index Cond` 也沒有 `Filter`——索引裡每一筆都符合，照順序讀 50 筆就停。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$\n  SELECT * FROM orders\n  WHERE status = 'pending'\n  ORDER BY created_at LIMIT 50\n$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 80,
+   "output": " median_ms | min_ms | max_ms | rows_out |       plan        \n-----------+--------+--------+----------+-------------------\n     0.019 |  0.018 |  0.027 |       50 | Limit(Index Scan)\n(1 row)\n\n",
+   "chunks": [
+    [
+     77,
+     " median_ms | min_ms | max_ms | rows_out |       plan        \n-----------+--------+--------+----------+-------------------\n     0.019 |  0.018 |  0.027 |       50 | Limit(Index Scan)\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "量測：最早的 50 筆待處理訂單，有部分索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE status = 'paid'\nORDER BY created_at LIMIT 50;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 102,
+   "output": "                                                                    QUERY PLAN                                                                     \n---------------------------------------------------------------------------------------------------------------------------------------------------\n Limit  (cost=5775.79..5775.91 rows=50 width=33) (actual time=14.611..14.616 rows=50.00 loops=1)\n   Buffers: shared hit=4085 read=25\n   ->  Sort  (cost=5775.79..5849.91 rows=29650 width=33) (actual time=14.609..14.611 rows=50.00 loops=1)\n         Sort Key: created_at\n         Sort Method: top-N heapsort  Memory: 28kB\n         Buffers: shared hit=4085 read=25\n         ->  Bitmap Heap Scan on orders  (cost=334.21..4790.84 rows=29650 width=33) (actual time=4.017..11.881 rows=30329.00 loops=1)\n               Recheck Cond: (status = 'paid'::text)\n               Heap Blocks: exact=4079\n               Buffers: shared hit=4082 read=25\n               ->  Bitmap Index Scan on orders_status_idx  (cost=0.00..326.80 rows=29650 width=0) (actual time=2.862..2.863 rows=30329.00 loops=1)\n                     Index Cond: (status = 'paid'::text)\n                     Index Searches: 1\n                     Buffers: shared hit=3 read=25\n Planning:\n   Buffers: shared hit=141\n Planning Time: 1.595 ms\n Execution Time: 14.726 ms\n(18 rows)\n\n",
+   "chunks": [
+    [
+     99,
+     "                                                                    QUERY PLAN                                                                     \n---------------------------------------------------------------------------------------------------------------------------------------------------\n Limit  (cost=5775.79..5775.91 rows=50 width=33) (actual time=14.611..14.616 rows=50.00 loops=1)\n   Buffers: shared hit=4085 read=25\n   ->  Sort  (cost=5775.79..5849.91 rows=29650 width=33) (actual time=14.609..14.611 rows=50.00 loops=1)\n         Sort Key: created_at\n         Sort Method: top-N heapsort  Memory: 28kB\n         Buffers: shared hit=4085 read=25\n         ->  Bitmap Heap Scan on orders  (cost=334.21..4790.84 rows=29650 width=33) (actual time=4.017..11.881 rows=30329.00 loops=1)\n               Recheck Cond: (status = 'paid'::text)\n               Heap Blocks: exact=4079\n               Buffers: shared hit=4082 read=25\n               ->  Bitmap Index Scan on orders_status_idx  (cost=0.00..326.80 rows=29650 width=0) (actual time=2.862..2.863 rows=30329.00 loops=1)\n                     Index Cond: (status = 'paid'::text)\n                     Index Searches: 1\n                     Buffers: shared hit=3 read=25\n Planning:\n   Buffers: shared hit=141\n Planning Time: 1.595 ms\n Execution Time: 14.726 ms\n(18 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "換成 `paid`：部分索引裡根本沒有 paid 的訂單，用不上，回到 `orders_status_idx` 加排序。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nCREATE INDEX ON orders (status, created_at);\nSELECT indexrelid::regclass AS index,\n       pg_size_pretty(pg_relation_size(indexrelid)) AS size,\n       regexp_replace(pg_get_indexdef(indexrelid), '^.* USING ', '') AS definition\nFROM pg_index WHERE indrelid = 'orders'::regclass\nORDER BY pg_relation_size(indexrelid);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 287,
+   "output": "CREATE INDEX\n            index             |  size   |                     definition                      \n------------------------------+---------+-----------------------------------------------------\n orders_created_at_idx        | 344 kB  | btree (created_at) WHERE (status = 'pending'::text)\n orders_status_idx            | 3456 kB | btree (status)\n orders_pkey                  | 11 MB   | btree (id)\n orders_status_created_at_idx | 19 MB   | btree (status, created_at)\n(4 rows)\n\n",
+   "chunks": [
+    [
+     283,
+     "CREATE INDEX\n"
+    ],
+    [
+     284,
+     "            index             |  size   |                     definition                      \n------------------------------+---------+-----------------------------------------------------\n orders_created_at_idx        | 344 kB  | btree (created_at) WHERE (status = 'pending'::text)\n orders_status_idx            | 3456 kB | btree (status)\n orders_pkey                  | 11 MB   | btree (id)\n orders_status_created_at_idx | 19 MB   | btree (status, created_at)\n(4 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "比大小：為了對照，再建一個完整的 `(status, created_at)` 複合索引，列出 `orders` 每個索引的大小與定義。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nCREATE INDEX ON orders (customer_id);\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE customer_id = 3;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 179,
+   "output": "CREATE INDEX\n                                                               QUERY PLAN                                                                \n-----------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=64.59..4432.98 rows=5183 width=33) (actual time=0.494..1.882 rows=5005.00 loops=1)\n   Recheck Cond: (customer_id = 3)\n   Heap Blocks: exact=2880\n   Buffers: shared hit=2880 read=7\n   ->  Bitmap Index Scan on orders_customer_id_idx  (cost=0.00..63.29 rows=5183 width=0) (actual time=0.287..0.287 rows=5005.00 loops=1)\n         Index Cond: (customer_id = 3)\n         Index Searches: 1\n         Buffers: shared read=7\n Planning:\n   Buffers: shared hit=110 read=2\n Planning Time: 0.347 ms\n Execution Time: 2.010 ms\n(12 rows)\n\n",
+   "chunks": [
+    [
+     173,
+     "CREATE INDEX\n"
+    ],
+    [
+     176,
+     "                                                               QUERY PLAN                                                                \n-----------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=64.59..4432.98 rows=5183 width=33) (actual time=0.494..1.882 rows=5005.00 loops=1)\n   Recheck Cond: (customer_id = 3)\n   Heap Blocks: exact=2880\n   Buffers: shared hit=2880 read=7\n   ->  Bitmap Index Scan on orders_customer_id_idx  (cost=0.00..63.29 rows=5183 width=0) (actual time=0.287..0.287 rows=5005.00 loops=1)\n         Index Cond: (customer_id = 3)\n         Index Searches: 1\n         Buffers: shared read=7\n Planning:\n   Buffers: shared hit=110 read=2\n Planning Time: 0.347 ms\n Execution Time: 2.010 ms\n(12 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "同一個索引，值不同結果也不同。建 `customer_id` 索引，查大客戶 3：5,005 筆訂單散在 2,880 個頁面。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$\n  SELECT * FROM orders\n  WHERE customer_id = 3\n$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 95,
+   "output": " median_ms | min_ms | max_ms | rows_out |                plan                 \n-----------+--------+--------+----------+-------------------------------------\n     1.740 |  1.199 |  2.527 |     5005 | Bitmap Heap Scan(Bitmap Index Scan)\n(1 row)\n\n",
+   "chunks": [
+    [
+     93,
+     " median_ms | min_ms | max_ms | rows_out |                plan                 \n-----------+--------+--------+----------+-------------------------------------\n     1.740 |  1.199 |  2.527 |     5005 | Bitmap Heap Scan(Bitmap Index Scan)\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "量測：`customer_id = 3`（企業大客戶）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$\n  SELECT * FROM orders\n  WHERE customer_id = 4242\n$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 78,
+   "output": " median_ms | min_ms | max_ms | rows_out |                plan                 \n-----------+--------+--------+----------+-------------------------------------\n     0.051 |  0.049 |  0.061 |        9 | Bitmap Heap Scan(Bitmap Index Scan)\n(1 row)\n\n",
+   "chunks": [
+    [
+     76,
+     " median_ms | min_ms | max_ms | rows_out |                plan                 \n-----------+--------+--------+----------+-------------------------------------\n     0.051 |  0.049 |  0.061 |        9 | Bitmap Heap Scan(Bitmap Index Scan)\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "量測：`customer_id = 4242`（一般顧客）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nDROP INDEX orders_status_idx, orders_created_at_idx,\n           orders_status_created_at_idx, orders_customer_id_idx;\n\\di orders*\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 61,
+   "output": "DROP INDEX\n                 List of indexes\n Schema |    Name     | Type  |  Owner   | Table  \n--------+-------------+-------+----------+--------\n public | orders_pkey | index | postgres | orders\n(1 row)\n\n",
+   "chunks": [
+    [
+     55,
+     "DROP INDEX\n"
+    ],
+    [
+     58,
+     "                 List of indexes\n Schema |    Name     | Type  |  Owner   | Table  \n--------+-------------+-------+----------+--------\n public | orders_pkey | index | postgres | orders\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "清理：刪掉這一節建的索引，`orders` 回到只有主鍵。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:19:12+08:00",
+  "sig": "hmac-sha256:2ab2309b63d6efdc1d9a224039cfc2f85800bed9c92692d6136207840576c66b"
+ }
+}

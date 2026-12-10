@@ -1,0 +1,102 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "ios",
+ "title": "Index Only Scan 與 visibility map",
+ "recorded_at": "2026-12-11T01:17:03+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT created_at FROM orders\nWHERE created_at >= '2025-03-01' AND created_at < '2025-03-08';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 61,
+   "output": "                                                                        QUERY PLAN                                                                        \n----------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Only Scan using orders_created_at_idx on orders  (cost=0.42..154.64 rows=4911 width=8) (actual time=0.066..0.582 rows=4801.00 loops=1)\n   Index Cond: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-03-08 00:00:00+00'::timestamp with time zone))\n   Heap Fetches: 0\n   Index Searches: 1\n   Buffers: shared hit=17\n Planning:\n   Buffers: shared hit=128\n Planning Time: 1.138 ms\n Execution Time: 0.829 ms\n(9 rows)\n\n",
+   "chunks": [
+    [
+     58,
+     "                                                                        QUERY PLAN                                                                        \n----------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Only Scan using orders_created_at_idx on orders  (cost=0.42..154.64 rows=4911 width=8) (actual time=0.066..0.582 rows=4801.00 loops=1)\n   Index Cond: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-03-08 00:00:00+00'::timestamp with time zone))\n   Heap Fetches: 0\n   Index Searches: 1\n   Buffers: shared hit=17\n Planning:\n   Buffers: shared hit=128\n Planning Time: 1.138 ms\n Execution Time: 0.829 ms\n(9 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "只取索引裡就有的 `created_at`：`Index Only Scan`，`Heap Fetches: 0`——一次都沒有回資料表本體。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nUPDATE orders SET amount = amount WHERE id % 100 = 0;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 153,
+   "output": "UPDATE 5000\n",
+   "chunks": [
+    [
+     150,
+     "UPDATE 5000\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "每 100 筆更新 1 筆（共 5,000 筆，散在每一頁）。值沒變，但 PostgreSQL 會寫入新版本的列，舊版本留在原頁面等 VACUUM 清掉。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT created_at FROM orders\nWHERE created_at >= '2025-03-01' AND created_at < '2025-03-08';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 82,
+   "output": "                                                                        QUERY PLAN                                                                        \n----------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Only Scan using orders_created_at_idx on orders  (cost=0.42..159.60 rows=4959 width=8) (actual time=0.091..1.151 rows=4801.00 loops=1)\n   Index Cond: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-03-08 00:00:00+00'::timestamp with time zone))\n   Heap Fetches: 4849\n   Index Searches: 1\n   Buffers: shared hit=152\n Planning:\n   Buffers: shared hit=128\n Planning Time: 0.875 ms\n Execution Time: 1.381 ms\n(9 rows)\n\n",
+   "chunks": [
+    [
+     77,
+     "                                                                        QUERY PLAN                                                                        \n----------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Only Scan using orders_created_at_idx on orders  (cost=0.42..159.60 rows=4959 width=8) (actual time=0.091..1.151 rows=4801.00 loops=1)\n   Index Cond: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-03-08 00:00:00+00'::timestamp with time zone))\n   Heap Fetches: 4849\n   Index Searches: 1\n   Buffers: shared hit=152\n Planning:\n   Buffers: shared hit=128\n Planning Time: 0.875 ms\n Execution Time: 1.381 ms\n(9 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "同一個查詢再跑一次：結果一樣是 4,801 筆，但 `Heap Fetches: 4849`——被改過的頁面不再是「全部可見」，幾乎每一筆都得回資料表確認（多出來的 48 次是指向舊版本的索引項目）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nVACUUM orders;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 122,
+   "output": "VACUUM\n",
+   "chunks": [
+    [
+     119,
+     "VACUUM\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`VACUUM` 清掉舊版本，並把頁面重新標回「全部可見」（visibility map）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT created_at FROM orders\nWHERE created_at >= '2025-03-01' AND created_at < '2025-03-08';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 65,
+   "output": "                                                                        QUERY PLAN                                                                        \n----------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Only Scan using orders_created_at_idx on orders  (cost=0.42..154.64 rows=4911 width=8) (actual time=0.036..0.336 rows=4801.00 loops=1)\n   Index Cond: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-03-08 00:00:00+00'::timestamp with time zone))\n   Heap Fetches: 0\n   Index Searches: 1\n   Buffers: shared hit=17\n Planning:\n   Buffers: shared hit=128\n Planning Time: 0.529 ms\n Execution Time: 0.490 ms\n(9 rows)\n\n",
+   "chunks": [
+    [
+     62,
+     "                                                                        QUERY PLAN                                                                        \n----------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Only Scan using orders_created_at_idx on orders  (cost=0.42..154.64 rows=4911 width=8) (actual time=0.036..0.336 rows=4801.00 loops=1)\n   Index Cond: ((created_at >= '2025-03-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-03-08 00:00:00+00'::timestamp with time zone))\n   Heap Fetches: 0\n   Index Searches: 1\n   Buffers: shared hit=17\n Planning:\n   Buffers: shared hit=128\n Planning Time: 0.529 ms\n Execution Time: 0.490 ms\n(9 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "再跑一次：`Heap Fetches` 回到 0。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:17:04+08:00",
+  "sig": "hmac-sha256:a154178e9a5b0e8095cce7513d5284bf0fdc042e6e167d6f9b5daee2a8ded940"
+ }
+}

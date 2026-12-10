@@ -1,0 +1,99 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "redundant",
+ "title": "建了 (customer_id, created_at) 又建 (customer_id)",
+ "recorded_at": "2026-12-11T01:25:10+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nCREATE INDEX ON orders (customer_id, created_at);\nCREATE INDEX ON orders (customer_id);\n\\di+ orders*\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 318,
+   "output": "CREATE INDEX\nCREATE INDEX\n                                                       List of indexes\n Schema |               Name                | Type  |  Owner   | Table  | Persistence | Access method |  Size   | Description \n--------+-----------------------------------+-------+----------+--------+-------------+---------------+---------+-------------\n public | orders_customer_id_created_at_idx | index | postgres | orders | permanent   | btree         | 15 MB   | \n public | orders_customer_id_idx            | index | postgres | orders | permanent   | btree         | 4568 kB | \n public | orders_pkey                       | index | postgres | orders | permanent   | btree         | 11 MB   | \n(3 rows)\n\n",
+   "chunks": [
+    [
+     200,
+     "CREATE INDEX\n"
+    ],
+    [
+     312,
+     "CREATE INDEX\n"
+    ],
+    [
+     315,
+     "                                                       List of indexes\n Schema |               Name                | Type  |  Owner   | Table  | Persistence | Access method |  Size   | Description \n--------+-----------------------------------+-------+----------+--------+-------------+---------------+---------+-------------\n public | orders_customer_id_created_at_idx | index | postgres | orders | permanent   | btree         | 15 MB   | \n public | orders_customer_id_idx            | index | postgres | orders | permanent   | btree         | 4568 kB | \n public | orders_pkey                       | index | postgres | orders | permanent   | btree         | 11 MB   | \n(3 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "兩個索引都建，用 `\\di+` 看大小（`Size` 欄）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT * FROM orders WHERE customer_id = 4242;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 61,
+   "output": "                                           QUERY PLAN                                           \n------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders (actual time=0.051..0.103 rows=9.00 loops=1)\n   Recheck Cond: (customer_id = 4242)\n   Heap Blocks: exact=9\n   Buffers: shared hit=9 read=3\n   ->  Bitmap Index Scan on orders_customer_id_idx (actual time=0.036..0.036 rows=9.00 loops=1)\n         Index Cond: (customer_id = 4242)\n         Index Searches: 1\n         Buffers: shared read=3\n Planning:\n   Buffers: shared hit=113 read=2\n Planning Time: 0.782 ms\n Execution Time: 0.175 ms\n(12 rows)\n\n",
+   "chunks": [
+    [
+     58,
+     "                                           QUERY PLAN                                           \n------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders (actual time=0.051..0.103 rows=9.00 loops=1)\n   Recheck Cond: (customer_id = 4242)\n   Heap Blocks: exact=9\n   Buffers: shared hit=9 read=3\n   ->  Bitmap Index Scan on orders_customer_id_idx (actual time=0.036..0.036 rows=9.00 loops=1)\n         Index Cond: (customer_id = 4242)\n         Index Searches: 1\n         Buffers: shared read=3\n Planning:\n   Buffers: shared hit=113 read=2\n Planning Time: 0.782 ms\n Execution Time: 0.175 ms\n(12 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "兩個都在時，規劃器挑比較小的 `orders_customer_id_idx`。看 `Buffers` 與 `Execution Time`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nDROP INDEX orders_customer_id_idx;\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT * FROM orders WHERE customer_id = 4242;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 101,
+   "output": "DROP INDEX\n                                                QUERY PLAN                                                 \n-----------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders (actual time=0.141..0.213 rows=9.00 loops=1)\n   Recheck Cond: (customer_id = 4242)\n   Heap Blocks: exact=9\n   Buffers: shared hit=9 read=3\n   ->  Bitmap Index Scan on orders_customer_id_created_at_idx (actual time=0.117..0.118 rows=9.00 loops=1)\n         Index Cond: (customer_id = 4242)\n         Index Searches: 1\n         Buffers: shared read=3\n Planning:\n   Buffers: shared hit=98\n Planning Time: 1.230 ms\n Execution Time: 0.374 ms\n(12 rows)\n\n",
+   "chunks": [
+    [
+     91,
+     "DROP INDEX\n"
+    ],
+    [
+     94,
+     "                                                QUERY PLAN                                                 \n-----------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders (actual time=0.141..0.213 rows=9.00 loops=1)\n   Recheck Cond: (customer_id = 4242)\n   Heap Blocks: exact=9\n   Buffers: shared hit=9 read=3\n   ->  Bitmap Index Scan on orders_customer_id_created_at_idx (actual time=0.117..0.118 rows=9.00 loops=1)\n         Index Cond: (customer_id = 4242)\n         Index Searches: 1\n         Buffers: shared read=3\n Planning:\n   Buffers: shared hit=98\n Planning Time: 1.230 ms\n Execution Time: 0.374 ms\n(12 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "刪掉單欄索引，同一個查詢改用複合索引：讀的頁面數一樣。"
+  },
+  {
+   "cmd": "psql -c \"DROP INDEX orders_customer_id_created_at_idx\"",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 90,
+   "output": "DROP INDEX\n",
+   "chunks": [
+    [
+     83,
+     "DROP INDEX\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "清理。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:25:11+08:00",
+  "sig": "hmac-sha256:f4952cba7e3cde32fc6e35c3a21721a79bfe9e1beaa63f7f0d44398949c23193"
+ }
+}

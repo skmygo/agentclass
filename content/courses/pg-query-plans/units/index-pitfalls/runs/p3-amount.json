@@ -1,0 +1,155 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "p3-amount",
+ "title": "對欄位做運算：amount * 1.05",
+ "recorded_at": "2026-12-11T01:17:59+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nCREATE INDEX ON orders (amount);\n\\di orders*\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 165,
+   "output": "CREATE INDEX\n                    List of indexes\n Schema |       Name        | Type  |  Owner   | Table  \n--------+-------------------+-------+----------+--------\n public | orders_amount_idx | index | postgres | orders\n public | orders_pkey       | index | postgres | orders\n(2 rows)\n\n",
+   "chunks": [
+    [
+     160,
+     "CREATE INDEX\n"
+    ],
+    [
+     162,
+     "                    List of indexes\n Schema |       Name        | Type  |  Owner   | Table  \n--------+-------------------+-------+----------+--------\n public | orders_amount_idx | index | postgres | orders\n public | orders_pkey       | index | postgres | orders\n(2 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "這時 `orders` 只有主鍵。替 `amount` 建索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT count(*) FROM orders WHERE amount * 1.05 > 5000;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 89,
+   "output": "                                                               QUERY PLAN                                                                \n-----------------------------------------------------------------------------------------------------------------------------------------\n Finalize Aggregate  (cost=8905.66..8905.67 rows=1 width=8) (actual time=22.740..24.908 rows=1.00 loops=1)\n   Buffers: shared hit=4086\n   ->  Gather  (cost=8905.45..8905.66 rows=2 width=8) (actual time=22.647..24.903 rows=3.00 loops=1)\n         Workers Planned: 2\n         Workers Launched: 2\n         Buffers: shared hit=4086\n         ->  Partial Aggregate  (cost=7905.45..7905.46 rows=1 width=8) (actual time=20.082..20.082 rows=1.00 loops=3)\n               Buffers: shared hit=4086\n               ->  Parallel Seq Scan on orders  (cost=0.00..7731.83 rows=69445 width=0) (actual time=0.014..19.843 rows=8088.33 loops=3)\n                     Filter: (((amount)::numeric * 1.05) > '5000'::numeric)\n                     Rows Removed by Filter: 158578\n                     Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=79 read=1\n Planning Time: 0.600 ms\n Execution Time: 24.950 ms\n(16 rows)\n\n",
+   "chunks": [
+    [
+     87,
+     "                                                               QUERY PLAN                                                                \n-----------------------------------------------------------------------------------------------------------------------------------------\n Finalize Aggregate  (cost=8905.66..8905.67 rows=1 width=8) (actual time=22.740..24.908 rows=1.00 loops=1)\n   Buffers: shared hit=4086\n   ->  Gather  (cost=8905.45..8905.66 rows=2 width=8) (actual time=22.647..24.903 rows=3.00 loops=1)\n         Workers Planned: 2\n         Workers Launched: 2\n         Buffers: shared hit=4086\n         ->  Partial Aggregate  (cost=7905.45..7905.46 rows=1 width=8) (actual time=20.082..20.082 rows=1.00 loops=3)\n               Buffers: shared hit=4086\n               ->  Parallel Seq Scan on orders  (cost=0.00..7731.83 rows=69445 width=0) (actual time=0.014..19.843 rows=8088.33 loops=3)\n                     Filter: (((amount)::numeric * 1.05) > '5000'::numeric)\n                     Rows Removed by Filter: 158578\n                     Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=79 read=1\n Planning Time: 0.600 ms\n Execution Time: 24.950 ms\n(16 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "含 5% 稅超過 5,000 元的訂單有幾筆？`amount` 先乘上 1.05 才比較：`Parallel Seq Scan`，`Filter: (((amount)::numeric * 1.05) > …)`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT 5000 / 1.05 AS v, pg_typeof(5000 / 1.05);\nEXPLAIN ANALYZE\nSELECT count(*) FROM orders WHERE amount > 5000 / 1.05;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 77,
+   "output": "           v           | pg_typeof \n-----------------------+-----------\n 4761.9047619047619048 | numeric\n(1 row)\n\n                                                               QUERY PLAN                                                                \n-----------------------------------------------------------------------------------------------------------------------------------------\n Finalize Aggregate  (cost=8384.83..8384.84 rows=1 width=8) (actual time=15.356..17.658 rows=1.00 loops=1)\n   Buffers: shared hit=4086\n   ->  Gather  (cost=8384.61..8384.82 rows=2 width=8) (actual time=15.281..17.654 rows=3.00 loops=1)\n         Workers Planned: 2\n         Workers Launched: 2\n         Buffers: shared hit=4086\n         ->  Partial Aggregate  (cost=7384.61..7384.62 rows=1 width=8) (actual time=12.843..12.844 rows=1.00 loops=3)\n               Buffers: shared hit=4086\n               ->  Parallel Seq Scan on orders  (cost=0.00..7211.00 rows=69445 width=0) (actual time=0.010..12.609 rows=8088.33 loops=3)\n                     Filter: ((amount)::numeric > 4761.9047619047619048)\n                     Rows Removed by Filter: 158578\n                     Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=78\n Planning Time: 0.531 ms\n Execution Time: 17.707 ms\n(16 rows)\n\n",
+   "chunks": [
+    [
+     55,
+     "           v           | pg_typeof \n-----------------------+-----------\n 4761.9047619047619048 | numeric\n(1 row)\n\n"
+    ],
+    [
+     75,
+     "                                                               QUERY PLAN                                                                \n-----------------------------------------------------------------------------------------------------------------------------------------\n Finalize Aggregate  (cost=8384.83..8384.84 rows=1 width=8) (actual time=15.356..17.658 rows=1.00 loops=1)\n   Buffers: shared hit=4086\n   ->  Gather  (cost=8384.61..8384.82 rows=2 width=8) (actual time=15.281..17.654 rows=3.00 loops=1)\n         Workers Planned: 2\n         Workers Launched: 2\n         Buffers: shared hit=4086\n         ->  Partial Aggregate  (cost=7384.61..7384.62 rows=1 width=8) (actual time=12.843..12.844 rows=1.00 loops=3)\n               Buffers: shared hit=4086\n               ->  Parallel Seq Scan on orders  (cost=0.00..7211.00 rows=69445 width=0) (actual time=0.010..12.609 rows=8088.33 loops=3)\n                     Filter: ((amount)::numeric > 4761.9047619047619048)\n                     Rows Removed by Filter: 158578\n                     Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=78\n Planning Time: 0.531 ms\n Execution Time: 17.707 ms\n(16 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "照數學移項：`amount > 5000 / 1.05`。但右邊算出來是 `numeric`，`amount` 還是被轉成 `numeric` 才比——仍然是 `Filter`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT count(*) FROM orders WHERE amount > 4761;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 58,
+   "output": "                                                                    QUERY PLAN                                                                    \n--------------------------------------------------------------------------------------------------------------------------------------------------\n Aggregate  (cost=553.32..553.33 rows=1 width=8) (actual time=1.974..1.974 rows=1.00 loops=1)\n   Buffers: shared hit=1 read=24\n   ->  Index Only Scan using orders_amount_idx on orders  (cost=0.42..494.71 rows=23445 width=0) (actual time=0.055..1.187 rows=24265.00 loops=1)\n         Index Cond: (amount > 4761)\n         Heap Fetches: 0\n         Index Searches: 1\n         Buffers: shared hit=1 read=24\n Planning:\n   Buffers: shared hit=89\n Planning Time: 0.569 ms\n Execution Time: 2.023 ms\n(11 rows)\n\n",
+   "chunks": [
+    [
+     56,
+     "                                                                    QUERY PLAN                                                                    \n--------------------------------------------------------------------------------------------------------------------------------------------------\n Aggregate  (cost=553.32..553.33 rows=1 width=8) (actual time=1.974..1.974 rows=1.00 loops=1)\n   Buffers: shared hit=1 read=24\n   ->  Index Only Scan using orders_amount_idx on orders  (cost=0.42..494.71 rows=23445 width=0) (actual time=0.055..1.187 rows=24265.00 loops=1)\n         Index Cond: (amount > 4761)\n         Heap Fetches: 0\n         Index Searches: 1\n         Buffers: shared hit=1 read=24\n Planning:\n   Buffers: shared hit=89\n Planning Time: 0.569 ms\n Execution Time: 2.023 ms\n(11 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`amount` 是整數，`> 4761.90…` 就等於 `> 4761`。門檻寫成整數：`Index Only Scan`，`Index Cond: (amount > 4761)`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$\n  SELECT count(*) FROM orders\n  WHERE amount * 1.05 > 5000\n$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 340,
+   "output": " median_ms | min_ms | max_ms | rows_out |                               plan                               \n-----------+--------+--------+----------+------------------------------------------------------------------\n    21.467 | 17.724 | 55.227 |        1 | Finalize Aggregate(Gather(Partial Aggregate(Parallel Seq Scan)))\n(1 row)\n\n",
+   "chunks": [
+    [
+     337,
+     " median_ms | min_ms | max_ms | rows_out |                               plan                               \n-----------+--------+--------+----------+------------------------------------------------------------------\n    21.467 | 17.724 | 55.227 |        1 | Finalize Aggregate(Gather(Partial Aggregate(Parallel Seq Scan)))\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "量測：`amount * 1.05 > 5000`，有 `amount` 索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$\n  SELECT count(*) FROM orders\n  WHERE amount > 5000 / 1.05\n$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 256,
+   "output": " median_ms | min_ms | max_ms | rows_out |                               plan                               \n-----------+--------+--------+----------+------------------------------------------------------------------\n    14.977 | 11.621 | 44.198 |        1 | Finalize Aggregate(Gather(Partial Aggregate(Parallel Seq Scan)))\n(1 row)\n\n",
+   "chunks": [
+    [
+     252,
+     " median_ms | min_ms | max_ms | rows_out |                               plan                               \n-----------+--------+--------+----------+------------------------------------------------------------------\n    14.977 | 11.621 | 44.198 |        1 | Finalize Aggregate(Gather(Partial Aggregate(Parallel Seq Scan)))\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "量測：移項後的 `amount > 5000 / 1.05`，有 `amount` 索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$\n  SELECT count(*) FROM orders\n  WHERE amount > 4761\n$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 116,
+   "output": " median_ms | min_ms | max_ms | rows_out |            plan            \n-----------+--------+--------+----------+----------------------------\n     0.736 |  0.696 |  1.983 |        1 | Aggregate(Index Only Scan)\n(1 row)\n\n",
+   "chunks": [
+    [
+     113,
+     " median_ms | min_ms | max_ms | rows_out |            plan            \n-----------+--------+--------+----------+----------------------------\n     0.736 |  0.696 |  1.983 |        1 | Aggregate(Index Only Scan)\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "量測：整數門檻 `amount > 4761`，有 `amount` 索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nDROP INDEX orders_amount_idx;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 70,
+   "output": "DROP INDEX\n",
+   "chunks": [
+    [
+     64,
+     "DROP INDEX\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "清理：刪掉 `amount` 索引。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:18:01+08:00",
+  "sig": "hmac-sha256:7ee975014d1c0203a69ce712bc43f1637b42a27855bc301ff2f5cbb8645ce0ce"
+ }
+}

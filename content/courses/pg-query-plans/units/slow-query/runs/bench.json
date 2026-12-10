@@ -1,0 +1,87 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "bench",
+ "title": "bench：建索引前後的執行時間",
+ "recorded_at": "2026-12-11T01:09:09+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$SELECT * FROM orders WHERE customer_id = 4242$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 158,
+   "output": " median_ms | min_ms | max_ms | rows_out |           plan            \n-----------+--------+--------+----------+---------------------------\n     8.296 |  7.243 | 24.706 |        9 | Gather(Parallel Seq Scan)\n(1 row)\n\n",
+   "chunks": [
+    [
+     155,
+     " median_ms | min_ms | max_ms | rows_out |           plan            \n-----------+--------+--------+----------+---------------------------\n     8.296 |  7.243 | 24.706 |        9 | Gather(Parallel Seq Scan)\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "**建索引前**，顧客 4242（9 筆）：`bench` 先暖機一次，再跑 9 次 `EXPLAIN (ANALYZE, TIMING OFF)`，回傳執行時間的中位數、最小、最大、回傳筆數與計畫形狀。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$SELECT * FROM orders WHERE customer_id = 3$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 144,
+   "output": " median_ms | min_ms | max_ms | rows_out |           plan            \n-----------+--------+--------+----------+---------------------------\n     7.781 |  6.994 |  8.749 |     5005 | Gather(Parallel Seq Scan)\n(1 row)\n\n",
+   "chunks": [
+    [
+     140,
+     " median_ms | min_ms | max_ms | rows_out |           plan            \n-----------+--------+--------+----------+---------------------------\n     7.781 |  6.994 |  8.749 |     5005 | Gather(Parallel Seq Scan)\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "**建索引前**，企業大客戶顧客 3（5005 筆）：同樣是整張表掃一遍。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$SELECT * FROM orders WHERE customer_id = 4242$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 80,
+   "output": " median_ms | min_ms | max_ms | rows_out |                plan                 \n-----------+--------+--------+----------+-------------------------------------\n     0.025 |  0.024 |  0.033 |        9 | Bitmap Heap Scan(Bitmap Index Scan)\n(1 row)\n\n",
+   "chunks": [
+    [
+     75,
+     " median_ms | min_ms | max_ms | rows_out |                plan                 \n-----------+--------+--------+----------+-------------------------------------\n     0.025 |  0.024 |  0.033 |        9 | Bitmap Heap Scan(Bitmap Index Scan)\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "**建索引後**（`CREATE INDEX ON orders (customer_id)`），顧客 4242：計畫變成 `Bitmap Heap Scan(Bitmap Index Scan)`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$SELECT * FROM orders WHERE customer_id = 3$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 87,
+   "output": " median_ms | min_ms | max_ms | rows_out |                plan                 \n-----------+--------+--------+----------+-------------------------------------\n     1.009 |  0.955 |  1.488 |     5005 | Bitmap Heap Scan(Bitmap Index Scan)\n(1 row)\n\n",
+   "chunks": [
+    [
+     84,
+     " median_ms | min_ms | max_ms | rows_out |                plan                 \n-----------+--------+--------+----------+-------------------------------------\n     1.009 |  0.955 |  1.488 |     5005 | Bitmap Heap Scan(Bitmap Index Scan)\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "**建索引後**，顧客 3（5005 筆）：一樣用索引，但要讀的頁面多很多。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:10:10+08:00",
+  "sig": "hmac-sha256:e31ec65c568b652daf506841f094f9c94f34175faffe3f681d97dd7bf7b4f237"
+ }
+}

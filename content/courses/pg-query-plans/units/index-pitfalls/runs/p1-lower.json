@@ -1,0 +1,148 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "p1-lower",
+ "title": "對欄位套函式：lower(email)",
+ "recorded_at": "2026-12-11T01:17:32+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nCREATE INDEX ON customers (email);\n\\di customers*\nEXPLAIN ANALYZE\nSELECT * FROM customers WHERE email = 'user42@outlook.com';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 125,
+   "output": "CREATE INDEX\n                       List of indexes\n Schema |        Name         | Type  |  Owner   |   Table   \n--------+---------------------+-------+----------+-----------\n public | customers_email_idx | index | postgres | customers\n public | customers_pkey      | index | postgres | customers\n(2 rows)\n\n                                                            QUERY PLAN                                                             \n-----------------------------------------------------------------------------------------------------------------------------------\n Index Scan using customers_email_idx on customers  (cost=0.41..8.43 rows=1 width=57) (actual time=0.018..0.018 rows=1.00 loops=1)\n   Index Cond: (email = 'user42@outlook.com'::text)\n   Index Searches: 1\n   Buffers: shared hit=1 read=3\n Planning:\n   Buffers: shared hit=54 read=1\n Planning Time: 0.198 ms\n Execution Time: 0.031 ms\n(8 rows)\n\n",
+   "chunks": [
+    [
+     119,
+     "CREATE INDEX\n"
+    ],
+    [
+     121,
+     "                       List of indexes\n Schema |        Name         | Type  |  Owner   |   Table   \n--------+---------------------+-------+----------+-----------\n public | customers_email_idx | index | postgres | customers\n public | customers_pkey      | index | postgres | customers\n(2 rows)\n\n"
+    ],
+    [
+     122,
+     "                                                            QUERY PLAN                                                             \n-----------------------------------------------------------------------------------------------------------------------------------\n Index Scan using customers_email_idx on customers  (cost=0.41..8.43 rows=1 width=57) (actual time=0.018..0.018 rows=1.00 loops=1)\n   Index Cond: (email = 'user42@outlook.com'::text)\n   Index Searches: 1\n   Buffers: shared hit=1 read=3\n Planning:\n   Buffers: shared hit=54 read=1\n Planning Time: 0.198 ms\n Execution Time: 0.031 ms\n(8 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "這時 `customers` 只有主鍵。先替 `email` 建一般的 B-tree 索引，再用原值查一位顧客：條件出現在 `Index Cond`，表示直接拿去索引裡找。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT * FROM customers WHERE lower(email) = 'user42@outlook.com';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 88,
+   "output": "                                                 QUERY PLAN                                                 \n------------------------------------------------------------------------------------------------------------\n Seq Scan on customers  (cost=0.00..1315.00 rows=250 width=57) (actual time=0.023..8.847 rows=1.00 loops=1)\n   Filter: (lower(email) = 'user42@outlook.com'::text)\n   Rows Removed by Filter: 49999\n   Buffers: shared hit=565\n Planning:\n   Buffers: shared hit=90\n Planning Time: 0.361 ms\n Execution Time: 8.892 ms\n(8 rows)\n\n",
+   "chunks": [
+    [
+     86,
+     "                                                 QUERY PLAN                                                 \n------------------------------------------------------------------------------------------------------------\n Seq Scan on customers  (cost=0.00..1315.00 rows=250 width=57) (actual time=0.023..8.847 rows=1.00 loops=1)\n   Filter: (lower(email) = 'user42@outlook.com'::text)\n   Rows Removed by Filter: 49999\n   Buffers: shared hit=565\n Planning:\n   Buffers: shared hit=90\n Planning Time: 0.361 ms\n Execution Time: 8.892 ms\n(8 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "同一位顧客，改成不分大小寫比對：索引用不上，變成 `Seq Scan`，`lower()` 在 `Filter` 裡對 5 萬列逐筆計算。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$\n  SELECT * FROM customers\n  WHERE email = 'user42@outlook.com'\n$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 82,
+   "output": " median_ms | min_ms | max_ms | rows_out |    plan    \n-----------+--------+--------+----------+------------\n     0.009 |  0.008 |  0.014 |        1 | Index Scan\n(1 row)\n\n",
+   "chunks": [
+    [
+     79,
+     " median_ms | min_ms | max_ms | rows_out |    plan    \n-----------+--------+--------+----------+------------\n     0.009 |  0.008 |  0.014 |        1 | Index Scan\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "量測（`bench` 9 次中位數）：用原值 `email =` 查，這時只有 `email` 的一般索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$\n  SELECT * FROM customers\n  WHERE lower(email) = 'user42@outlook.com'\n$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 182,
+   "output": " median_ms | min_ms | max_ms | rows_out |   plan   \n-----------+--------+--------+----------+----------\n     7.798 |  7.713 |  7.970 |        1 | Seq Scan\n(1 row)\n\n",
+   "chunks": [
+    [
+     179,
+     " median_ms | min_ms | max_ms | rows_out |   plan   \n-----------+--------+--------+----------+----------\n     7.798 |  7.713 |  7.970 |        1 | Seq Scan\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "量測：`lower(email) =`，這時只有 `email` 的一般索引。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nCREATE INDEX ON customers (lower(email));\nANALYZE customers;\nEXPLAIN ANALYZE\nSELECT * FROM customers WHERE lower(email) = 'user42@outlook.com';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 218,
+   "output": "CREATE INDEX\nANALYZE\n                                                            QUERY PLAN                                                             \n-----------------------------------------------------------------------------------------------------------------------------------\n Index Scan using customers_lower_idx on customers  (cost=0.41..8.43 rows=1 width=57) (actual time=0.016..0.016 rows=1.00 loops=1)\n   Index Cond: (lower(email) = 'user42@outlook.com'::text)\n   Index Searches: 1\n   Buffers: shared hit=1 read=3\n Planning:\n   Buffers: shared hit=38 read=1\n Planning Time: 0.146 ms\n Execution Time: 0.025 ms\n(8 rows)\n\n",
+   "chunks": [
+    [
+     137,
+     "CREATE INDEX\n"
+    ],
+    [
+     215,
+     "ANALYZE\n"
+    ],
+    [
+     215,
+     "                                                            QUERY PLAN                                                             \n-----------------------------------------------------------------------------------------------------------------------------------\n Index Scan using customers_lower_idx on customers  (cost=0.41..8.43 rows=1 width=57) (actual time=0.016..0.016 rows=1.00 loops=1)\n   Index Cond: (lower(email) = 'user42@outlook.com'::text)\n   Index Searches: 1\n   Buffers: shared hit=1 read=3\n Planning:\n   Buffers: shared hit=38 read=1\n Planning Time: 0.146 ms\n Execution Time: 0.025 ms\n(8 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "建運算式索引：索引裡存的是 `lower(email)` 算出來的值。建完跑一次 `ANALYZE`，規劃器才有這個運算式的統計。再查一次：`Index Cond: (lower(email) = …)`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$\n  SELECT * FROM customers\n  WHERE lower(email) = 'user42@outlook.com'\n$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 88,
+   "output": " median_ms | min_ms | max_ms | rows_out |    plan    \n-----------+--------+--------+----------+------------\n     0.011 |  0.010 |  0.017 |        1 | Index Scan\n(1 row)\n\n",
+   "chunks": [
+    [
+     83,
+     " median_ms | min_ms | max_ms | rows_out |    plan    \n-----------+--------+--------+----------+------------\n     0.011 |  0.010 |  0.017 |        1 | Index Scan\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "量測：`lower(email) =`，有了運算式索引 `customers_lower_idx`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nDROP INDEX customers_email_idx, customers_lower_idx;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 79,
+   "output": "DROP INDEX\n",
+   "chunks": [
+    [
+     76,
+     "DROP INDEX\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "清理：刪掉這一節建的兩個索引，下一節從只有主鍵的狀態開始。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:17:34+08:00",
+  "sig": "hmac-sha256:5792ee479b8d24f1687ef2e31eb4b5721e1ff0882d6039f51122446aee39c0f9"
+ }
+}

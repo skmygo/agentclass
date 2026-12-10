@@ -1,0 +1,198 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "crossover",
+ "title": "選擇度交叉點：強制三種掃描各量一次",
+ "recorded_at": "2026-12-11T01:15:30+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nSELECT attname, correlation FROM pg_stats\nWHERE tablename = 'orders' AND attname IN ('created_at', 'amount', 'customer_id', 'status');\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 62,
+   "output": "   attname   | correlation  \n-------------+--------------\n customer_id |  0.003203011\n status      |   0.65230095\n amount      | -0.004656245\n created_at  |            1\n(4 rows)\n\n",
+   "chunks": [
+    [
+     59,
+     "   attname   | correlation  \n-------------+--------------\n customer_id |  0.003203011\n status      |   0.65230095\n amount      | -0.004656245\n created_at  |            1\n(4 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`correlation` 是欄位值的排序和資料在資料表裡實體位置的相關係數（-1～1）：`created_at` 是 `1`（依時間寫入），`amount` 和 `customer_id` 接近 0（完全打散）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSET max_parallel_workers_per_gather = 0;  -- 三種掃描都用單一程序比\nSELECT r.hi, b.*\nFROM (VALUES ('2024-01-02'), ('2024-01-08'), ('2024-02-01'), ('2024-04-01'),\n             ('2024-07-01'), ('2025-01-01'), ('2025-07-01'), ('2026-01-01')) AS r(hi),\n     LATERAL bench(format($$SELECT * FROM orders WHERE created_at < %L$$, r.hi), 9) AS b;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 533,
+   "output": "SET\n     hi     | median_ms | min_ms | max_ms | rows_out |    plan    \n------------+-----------+--------+--------+----------+------------\n 2024-01-02 |     0.038 |  0.037 |  0.040 |      686 | Index Scan\n 2024-01-08 |     0.207 |  0.204 |  0.213 |     4800 | Index Scan\n 2024-02-01 |     0.873 |  0.849 |  0.900 |    21257 | Index Scan\n 2024-04-01 |     2.510 |  2.482 |  2.552 |    62400 | Index Scan\n 2024-07-01 |     5.003 |  4.956 |  5.181 |   124800 | Index Scan\n 2025-01-01 |    10.129 | 10.039 | 10.522 |   250971 | Index Scan\n 2025-07-01 |    13.037 | 12.923 | 13.376 |   375086 | Seq Scan\n 2026-01-01 |    14.129 | 13.981 | 14.388 |   500000 | Seq Scan\n(8 rows)\n\n",
+   "chunks": [
+    [
+     53,
+     "SET\n"
+    ],
+    [
+     530,
+     "     hi     | median_ms | min_ms | max_ms | rows_out |    plan    \n------------+-----------+--------+--------+----------+------------\n 2024-01-02 |     0.038 |  0.037 |  0.040 |      686 | Index Scan\n 2024-01-08 |     0.207 |  0.204 |  0.213 |     4800 | Index Scan\n 2024-02-01 |     0.873 |  0.849 |  0.900 |    21257 | Index Scan\n 2024-04-01 |     2.510 |  2.482 |  2.552 |    62400 | Index Scan\n 2024-07-01 |     5.003 |  4.956 |  5.181 |   124800 | Index Scan\n 2025-01-01 |    10.129 | 10.039 | 10.522 |   250971 | Index Scan\n 2025-07-01 |    13.037 | 12.923 | 13.376 |   375086 | Seq Scan\n 2026-01-01 |    14.129 | 13.981 | 14.388 |   500000 | Seq Scan\n(8 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`created_at < 日期`：資料從 2024-01-01 開始，上限越晚、選到的列越多（1 天到全部）。**規劃器自己選**，每個範圍用 `bench` 量 9 次取中位數（`rows_out` 是回傳列數，`plan` 是計畫形狀）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSET max_parallel_workers_per_gather = 0;  -- 三種掃描都用單一程序比\nSET enable_indexscan = off;\nSET enable_bitmapscan = off;  -- 只剩 Seq Scan\nSELECT r.hi, b.*\nFROM (VALUES ('2024-01-02'), ('2024-01-08'), ('2024-02-01'), ('2024-04-01'),\n             ('2024-07-01'), ('2025-01-01'), ('2025-07-01'), ('2026-01-01')) AS r(hi),\n     LATERAL bench(format($$SELECT * FROM orders WHERE created_at < %L$$, r.hi), 9) AS b;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 958,
+   "output": "SET\nSET\nSET\n     hi     | median_ms | min_ms | max_ms | rows_out |   plan   \n------------+-----------+--------+--------+----------+----------\n 2024-01-02 |     9.692 |  9.544 |  9.860 |      686 | Seq Scan\n 2024-01-08 |     9.583 |  9.432 |  9.703 |     4800 | Seq Scan\n 2024-02-01 |     9.767 |  9.628 |  9.912 |    21257 | Seq Scan\n 2024-04-01 |     9.973 |  9.850 | 10.240 |    62400 | Seq Scan\n 2024-07-01 |    10.634 | 10.534 | 10.687 |   124800 | Seq Scan\n 2025-01-01 |    11.774 | 11.589 | 12.004 |   250971 | Seq Scan\n 2025-07-01 |    13.226 | 13.091 | 13.710 |   375086 | Seq Scan\n 2026-01-01 |    14.506 | 14.380 | 14.731 |   500000 | Seq Scan\n(8 rows)\n\n",
+   "chunks": [
+    [
+     51,
+     "SET\nSET\nSET\n"
+    ],
+    [
+     955,
+     "     hi     | median_ms | min_ms | max_ms | rows_out |   plan   \n------------+-----------+--------+--------+----------+----------\n 2024-01-02 |     9.692 |  9.544 |  9.860 |      686 | Seq Scan\n 2024-01-08 |     9.583 |  9.432 |  9.703 |     4800 | Seq Scan\n 2024-02-01 |     9.767 |  9.628 |  9.912 |    21257 | Seq Scan\n 2024-04-01 |     9.973 |  9.850 | 10.240 |    62400 | Seq Scan\n 2024-07-01 |    10.634 | 10.534 | 10.687 |   124800 | Seq Scan\n 2025-01-01 |    11.774 | 11.589 | 12.004 |   250971 | Seq Scan\n 2025-07-01 |    13.226 | 13.091 | 13.710 |   375086 | Seq Scan\n 2026-01-01 |    14.506 | 14.380 | 14.731 |   500000 | Seq Scan\n(8 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`created_at < 日期`：資料從 2024-01-01 開始，上限越晚、選到的列越多（1 天到全部）。**強制 Seq Scan**，每個範圍用 `bench` 量 9 次取中位數（`rows_out` 是回傳列數，`plan` 是計畫形狀）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSET max_parallel_workers_per_gather = 0;  -- 三種掃描都用單一程序比\nSET enable_seqscan = off;\nSET enable_bitmapscan = off;  -- 只剩 Index Scan\nSELECT r.hi, b.*\nFROM (VALUES ('2024-01-02'), ('2024-01-08'), ('2024-02-01'), ('2024-04-01'),\n             ('2024-07-01'), ('2025-01-01'), ('2025-07-01'), ('2026-01-01')) AS r(hi),\n     LATERAL bench(format($$SELECT * FROM orders WHERE created_at < %L$$, r.hi), 9) AS b;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 626,
+   "output": "SET\nSET\nSET\n     hi     | median_ms | min_ms | max_ms | rows_out |    plan    \n------------+-----------+--------+--------+----------+------------\n 2024-01-02 |     0.067 |  0.066 |  0.074 |      686 | Index Scan\n 2024-01-08 |     0.344 |  0.341 |  0.350 |     4800 | Index Scan\n 2024-02-01 |     0.879 |  0.862 |  1.014 |    21257 | Index Scan\n 2024-04-01 |     2.523 |  2.479 |  2.655 |    62400 | Index Scan\n 2024-07-01 |     5.017 |  4.944 |  5.144 |   124800 | Index Scan\n 2025-01-01 |    10.155 | 10.098 | 10.360 |   250971 | Index Scan\n 2025-07-01 |    15.630 | 15.334 | 15.957 |   375086 | Index Scan\n 2026-01-01 |    20.437 | 20.253 | 21.298 |   500000 | Index Scan\n(8 rows)\n\n",
+   "chunks": [
+    [
+     55,
+     "SET\nSET\nSET\n"
+    ],
+    [
+     622,
+     "     hi     | median_ms | min_ms | max_ms | rows_out |    plan    \n------------+-----------+--------+--------+----------+------------\n 2024-01-02 |     0.067 |  0.066 |  0.074 |      686 | Index Scan\n 2024-01-08 |     0.344 |  0.341 |  0.350 |     4800 | Index Scan\n 2024-02-01 |     0.879 |  0.862 |  1.014 |    21257 | Index Scan\n 2024-04-01 |     2.523 |  2.479 |  2.655 |    62400 | Index Scan\n 2024-07-01 |     5.017 |  4.944 |  5.144 |   124800 | Index Scan\n 2025-01-01 |    10.155 | 10.098 | 10.360 |   250971 | Index Scan\n 2025-07-01 |    15.630 | 15.334 | 15.957 |   375086 | Index Scan\n 2026-01-01 |    20.437 | 20.253 | 21.298 |   500000 | Index Scan\n(8 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`created_at < 日期`：資料從 2024-01-01 開始，上限越晚、選到的列越多（1 天到全部）。**強制 Index Scan**，每個範圍用 `bench` 量 9 次取中位數（`rows_out` 是回傳列數，`plan` 是計畫形狀）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSET max_parallel_workers_per_gather = 0;  -- 三種掃描都用單一程序比\nSET enable_seqscan = off;\nSET enable_indexscan = off;  -- 只剩 Bitmap Scan\nSELECT r.hi, b.*\nFROM (VALUES ('2024-01-02'), ('2024-01-08'), ('2024-02-01'), ('2024-04-01'),\n             ('2024-07-01'), ('2025-01-01'), ('2025-07-01'), ('2026-01-01')) AS r(hi),\n     LATERAL bench(format($$SELECT * FROM orders WHERE created_at < %L$$, r.hi), 9) AS b;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 584,
+   "output": "SET\nSET\nSET\n     hi     | median_ms | min_ms | max_ms | rows_out |                plan                 \n------------+-----------+--------+--------+----------+-------------------------------------\n 2024-01-02 |     0.080 |  0.079 |  0.089 |      686 | Bitmap Heap Scan(Bitmap Index Scan)\n 2024-01-08 |     0.314 |  0.296 |  0.323 |     4800 | Bitmap Heap Scan(Bitmap Index Scan)\n 2024-02-01 |     0.735 |  0.730 |  1.251 |    21257 | Bitmap Heap Scan(Bitmap Index Scan)\n 2024-04-01 |     2.245 |  2.227 |  2.376 |    62400 | Bitmap Heap Scan(Bitmap Index Scan)\n 2024-07-01 |     4.541 |  4.502 |  4.762 |   124800 | Bitmap Heap Scan(Bitmap Index Scan)\n 2025-01-01 |     9.686 |  9.625 | 10.024 |   250971 | Bitmap Heap Scan(Bitmap Index Scan)\n 2025-07-01 |    14.393 | 14.029 | 14.492 |   375086 | Bitmap Heap Scan(Bitmap Index Scan)\n 2026-01-01 |    19.013 | 18.796 | 19.114 |   500000 | Bitmap Heap Scan(Bitmap Index Scan)\n(8 rows)\n\n",
+   "chunks": [
+    [
+     53,
+     "SET\nSET\nSET\n"
+    ],
+    [
+     581,
+     "     hi     | median_ms | min_ms | max_ms | rows_out |                plan                 \n------------+-----------+--------+--------+----------+-------------------------------------\n 2024-01-02 |     0.080 |  0.079 |  0.089 |      686 | Bitmap Heap Scan(Bitmap Index Scan)\n 2024-01-08 |     0.314 |  0.296 |  0.323 |     4800 | Bitmap Heap Scan(Bitmap Index Scan)\n 2024-02-01 |     0.735 |  0.730 |  1.251 |    21257 | Bitmap Heap Scan(Bitmap Index Scan)\n 2024-04-01 |     2.245 |  2.227 |  2.376 |    62400 | Bitmap Heap Scan(Bitmap Index Scan)\n 2024-07-01 |     4.541 |  4.502 |  4.762 |   124800 | Bitmap Heap Scan(Bitmap Index Scan)\n 2025-01-01 |     9.686 |  9.625 | 10.024 |   250971 | Bitmap Heap Scan(Bitmap Index Scan)\n 2025-07-01 |    14.393 | 14.029 | 14.492 |   375086 | Bitmap Heap Scan(Bitmap Index Scan)\n 2026-01-01 |    19.013 | 18.796 | 19.114 |   500000 | Bitmap Heap Scan(Bitmap Index Scan)\n(8 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`created_at < 日期`：資料從 2024-01-01 開始，上限越晚、選到的列越多（1 天到全部）。**強制 Bitmap Scan**，每個範圍用 `bench` 量 9 次取中位數（`rows_out` 是回傳列數，`plan` 是計畫形狀）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSET max_parallel_workers_per_gather = 0;  -- 三種掃描都用單一程序比\nSELECT r.hi, b.*\nFROM (VALUES (57), (98), (261), (661), (1288), (2525), (3763), (5001)) AS r(hi),\n     LATERAL bench(format($$SELECT * FROM orders WHERE amount < %s$$, r.hi), 9) AS b;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 639,
+   "output": "SET\n  hi  | median_ms | min_ms | max_ms | rows_out |                plan                 \n------+-----------+--------+--------+----------+-------------------------------------\n   57 |     0.261 |  0.256 |  0.296 |      681 | Bitmap Heap Scan(Bitmap Index Scan)\n   98 |     1.340 |  0.965 |  1.393 |     4833 | Bitmap Heap Scan(Bitmap Index Scan)\n  261 |     2.507 |  2.457 |  3.002 |    21261 | Bitmap Heap Scan(Bitmap Index Scan)\n  661 |     4.736 |  4.438 |  5.275 |    61534 | Bitmap Heap Scan(Bitmap Index Scan)\n 1288 |     8.188 |  7.842 |  8.509 |   124856 | Bitmap Heap Scan(Bitmap Index Scan)\n 2525 |    12.243 | 12.075 | 12.603 |   249759 | Bitmap Heap Scan(Bitmap Index Scan)\n 3763 |    13.434 | 13.334 | 13.540 |   374452 | Seq Scan\n 5001 |    13.373 | 13.324 | 13.473 |   500000 | Seq Scan\n(8 rows)\n\n",
+   "chunks": [
+    [
+     57,
+     "SET\n"
+    ],
+    [
+     636,
+     "  hi  | median_ms | min_ms | max_ms | rows_out |                plan                 \n------+-----------+--------+--------+----------+-------------------------------------\n   57 |     0.261 |  0.256 |  0.296 |      681 | Bitmap Heap Scan(Bitmap Index Scan)\n   98 |     1.340 |  0.965 |  1.393 |     4833 | Bitmap Heap Scan(Bitmap Index Scan)\n  261 |     2.507 |  2.457 |  3.002 |    21261 | Bitmap Heap Scan(Bitmap Index Scan)\n  661 |     4.736 |  4.438 |  5.275 |    61534 | Bitmap Heap Scan(Bitmap Index Scan)\n 1288 |     8.188 |  7.842 |  8.509 |   124856 | Bitmap Heap Scan(Bitmap Index Scan)\n 2525 |    12.243 | 12.075 | 12.603 |   249759 | Bitmap Heap Scan(Bitmap Index Scan)\n 3763 |    13.434 | 13.334 | 13.540 |   374452 | Seq Scan\n 5001 |    13.373 | 13.324 | 13.473 |   500000 | Seq Scan\n(8 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`amount < 上限`：金額 50–5000 均勻分布，上限越高、選到的列越多（約 0.14% 到全部）。**規劃器自己選**，每個範圍用 `bench` 量 9 次取中位數（`rows_out` 是回傳列數，`plan` 是計畫形狀）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSET max_parallel_workers_per_gather = 0;  -- 三種掃描都用單一程序比\nSET enable_indexscan = off;\nSET enable_bitmapscan = off;  -- 只剩 Seq Scan\nSELECT r.hi, b.*\nFROM (VALUES (57), (98), (261), (661), (1288), (2525), (3763), (5001)) AS r(hi),\n     LATERAL bench(format($$SELECT * FROM orders WHERE amount < %s$$, r.hi), 9) AS b;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 953,
+   "output": "SET\nSET\nSET\n  hi  | median_ms | min_ms | max_ms | rows_out |   plan   \n------+-----------+--------+--------+----------+----------\n   57 |     9.139 |  9.066 |  9.273 |      681 | Seq Scan\n   98 |     9.232 |  9.121 |  9.466 |     4833 | Seq Scan\n  261 |     9.351 |  9.161 |  9.458 |    21261 | Seq Scan\n  661 |    10.077 | 10.050 | 10.123 |    61534 | Seq Scan\n 1288 |    11.385 | 11.018 | 11.461 |   124856 | Seq Scan\n 2525 |    13.577 | 13.500 | 13.639 |   249759 | Seq Scan\n 3763 |    13.446 | 13.392 | 13.524 |   374452 | Seq Scan\n 5001 |    13.349 | 13.259 | 13.585 |   500000 | Seq Scan\n(8 rows)\n\n",
+   "chunks": [
+    [
+     42,
+     "SET\nSET\nSET\n"
+    ],
+    [
+     951,
+     "  hi  | median_ms | min_ms | max_ms | rows_out |   plan   \n------+-----------+--------+--------+----------+----------\n   57 |     9.139 |  9.066 |  9.273 |      681 | Seq Scan\n   98 |     9.232 |  9.121 |  9.466 |     4833 | Seq Scan\n  261 |     9.351 |  9.161 |  9.458 |    21261 | Seq Scan\n  661 |    10.077 | 10.050 | 10.123 |    61534 | Seq Scan\n 1288 |    11.385 | 11.018 | 11.461 |   124856 | Seq Scan\n 2525 |    13.577 | 13.500 | 13.639 |   249759 | Seq Scan\n 3763 |    13.446 | 13.392 | 13.524 |   374452 | Seq Scan\n 5001 |    13.349 | 13.259 | 13.585 |   500000 | Seq Scan\n(8 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`amount < 上限`：金額 50–5000 均勻分布，上限越高、選到的列越多（約 0.14% 到全部）。**強制 Seq Scan**，每個範圍用 `bench` 量 9 次取中位數（`rows_out` 是回傳列數，`plan` 是計畫形狀）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSET max_parallel_workers_per_gather = 0;  -- 三種掃描都用單一程序比\nSET enable_seqscan = off;\nSET enable_bitmapscan = off;  -- 只剩 Index Scan\nSELECT r.hi, b.*\nFROM (VALUES (57), (98), (261), (661), (1288), (2525), (3763), (5001)) AS r(hi),\n     LATERAL bench(format($$SELECT * FROM orders WHERE amount < %s$$, r.hi), 9) AS b;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 2051,
+   "output": "SET\nSET\nSET\n  hi  | median_ms | min_ms | max_ms | rows_out |    plan    \n------+-----------+--------+--------+----------+------------\n   57 |     0.080 |  0.076 |  0.214 |      681 | Index Scan\n   98 |     0.565 |  0.536 |  0.917 |     4833 | Index Scan\n  261 |     2.678 |  2.448 |  3.126 |    21261 | Index Scan\n  661 |    10.298 |  8.569 | 12.861 |    61534 | Index Scan\n 1288 |    23.221 | 20.719 | 24.773 |   124856 | Index Scan\n 2525 |    34.653 | 33.587 | 41.907 |   249759 | Index Scan\n 3763 |    52.567 | 50.734 | 53.742 |   374452 | Index Scan\n 5001 |    70.140 | 68.954 | 71.728 |   500000 | Index Scan\n(8 rows)\n\n",
+   "chunks": [
+    [
+     63,
+     "SET\nSET\nSET\n"
+    ],
+    [
+     2048,
+     "  hi  | median_ms | min_ms | max_ms | rows_out |    plan    \n------+-----------+--------+--------+----------+------------\n   57 |     0.080 |  0.076 |  0.214 |      681 | Index Scan\n   98 |     0.565 |  0.536 |  0.917 |     4833 | Index Scan\n  261 |     2.678 |  2.448 |  3.126 |    21261 | Index Scan\n  661 |    10.298 |  8.569 | 12.861 |    61534 | Index Scan\n 1288 |    23.221 | 20.719 | 24.773 |   124856 | Index Scan\n 2525 |    34.653 | 33.587 | 41.907 |   249759 | Index Scan\n 3763 |    52.567 | 50.734 | 53.742 |   374452 | Index Scan\n 5001 |    70.140 | 68.954 | 71.728 |   500000 | Index Scan\n(8 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`amount < 上限`：金額 50–5000 均勻分布，上限越高、選到的列越多（約 0.14% 到全部）。**強制 Index Scan**，每個範圍用 `bench` 量 9 次取中位數（`rows_out` 是回傳列數，`plan` 是計畫形狀）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSET max_parallel_workers_per_gather = 0;  -- 三種掃描都用單一程序比\nSET enable_seqscan = off;\nSET enable_indexscan = off;  -- 只剩 Bitmap Scan\nSELECT r.hi, b.*\nFROM (VALUES (57), (98), (261), (661), (1288), (2525), (3763), (5001)) AS r(hi),\n     LATERAL bench(format($$SELECT * FROM orders WHERE amount < %s$$, r.hi), 9) AS b;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 762,
+   "output": "SET\nSET\nSET\n  hi  | median_ms | min_ms | max_ms | rows_out |                plan                 \n------+-----------+--------+--------+----------+-------------------------------------\n   57 |     0.174 |  0.164 |  0.800 |      681 | Bitmap Heap Scan(Bitmap Index Scan)\n   98 |     0.986 |  0.945 |  1.103 |     4833 | Bitmap Heap Scan(Bitmap Index Scan)\n  261 |     2.353 |  2.270 |  2.767 |    21261 | Bitmap Heap Scan(Bitmap Index Scan)\n  661 |     4.210 |  3.969 |  5.006 |    61534 | Bitmap Heap Scan(Bitmap Index Scan)\n 1288 |     7.909 |  6.918 |  8.159 |   124856 | Bitmap Heap Scan(Bitmap Index Scan)\n 2525 |    12.555 | 12.418 | 12.751 |   249759 | Bitmap Heap Scan(Bitmap Index Scan)\n 3763 |    16.268 | 16.113 | 16.445 |   374452 | Bitmap Heap Scan(Bitmap Index Scan)\n 5001 |    19.997 | 19.753 | 20.328 |   500000 | Bitmap Heap Scan(Bitmap Index Scan)\n(8 rows)\n\n",
+   "chunks": [
+    [
+     88,
+     "SET\nSET\n"
+    ],
+    [
+     89,
+     "SET\n"
+    ],
+    [
+     759,
+     "  hi  | median_ms | min_ms | max_ms | rows_out |                plan                 \n------+-----------+--------+--------+----------+-------------------------------------\n   57 |     0.174 |  0.164 |  0.800 |      681 | Bitmap Heap Scan(Bitmap Index Scan)\n   98 |     0.986 |  0.945 |  1.103 |     4833 | Bitmap Heap Scan(Bitmap Index Scan)\n  261 |     2.353 |  2.270 |  2.767 |    21261 | Bitmap Heap Scan(Bitmap Index Scan)\n  661 |     4.210 |  3.969 |  5.006 |    61534 | Bitmap Heap Scan(Bitmap Index Scan)\n 1288 |     7.909 |  6.918 |  8.159 |   124856 | Bitmap Heap Scan(Bitmap Index Scan)\n 2525 |    12.555 | 12.418 | 12.751 |   249759 | Bitmap Heap Scan(Bitmap Index Scan)\n 3763 |    16.268 | 16.113 | 16.445 |   374452 | Bitmap Heap Scan(Bitmap Index Scan)\n 5001 |    19.997 | 19.753 | 20.328 |   500000 | Bitmap Heap Scan(Bitmap Index Scan)\n(8 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`amount < 上限`：金額 50–5000 均勻分布，上限越高、選到的列越多（約 0.14% 到全部）。**強制 Bitmap Scan**，每個範圍用 `bench` 量 9 次取中位數（`rows_out` 是回傳列數，`plan` 是計畫形狀）。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:15:38+08:00",
+  "sig": "hmac-sha256:7b7e89e63c61c1b9b61d388452ae98ce9e0ae81a089b485fe4f96d578b28d8a4"
+ }
+}

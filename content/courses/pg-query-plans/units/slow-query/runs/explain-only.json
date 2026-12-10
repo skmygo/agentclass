@@ -1,0 +1,42 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "explain-only",
+ "title": "只用 EXPLAIN：規劃器的估計",
+ "recorded_at": "2026-12-11T01:08:57+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN\nSELECT * FROM orders WHERE customer_id = 4242;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 54,
+   "output": "                               QUERY PLAN                                \n-------------------------------------------------------------------------\n Gather  (cost=1000.00..7691.27 rows=11 width=33)\n   Workers Planned: 2\n   ->  Parallel Seq Scan on orders  (cost=0.00..6690.17 rows=5 width=33)\n         Filter: (customer_id = 4242)\n(4 rows)\n\n",
+   "chunks": [
+    [
+     52,
+     "                               QUERY PLAN                                \n-------------------------------------------------------------------------\n Gather  (cost=1000.00..7691.27 rows=11 width=33)\n   Workers Planned: 2\n   ->  Parallel Seq Scan on orders  (cost=0.00..6690.17 rows=5 width=33)\n         Filter: (customer_id = 4242)\n(4 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "只加 `EXPLAIN`：查詢**不會執行**，只印出規劃器打算怎麼做與它的估計（`cost`、`rows`、`width`），沒有任何實際數字。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:08:57+08:00",
+  "sig": "hmac-sha256:7d3c5406ac1bdf0ff0176f5fbf013ab47fdeb1033c44610e7968c7697ecf92ac"
+ }
+}

@@ -1,0 +1,107 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "include",
+ "title": "INCLUDE：把要顯示的欄位放進索引",
+ "recorded_at": "2026-12-11T01:16:38+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nCREATE INDEX ON orders (customer_id, created_at);\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT created_at, amount, status FROM orders\nWHERE customer_id = 3 AND created_at >= '2025-06-01' AND created_at < '2025-07-01';\nSELECT * FROM bench($$SELECT created_at, amount, status FROM orders WHERE customer_id = 3 AND created_at >= '2025-06-01' AND created_at < '2025-07-01'$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 181,
+   "output": "CREATE INDEX\n                                                                                      QUERY PLAN                                                                                      \n--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders (actual time=0.037..0.099 rows=198.00 loops=1)\n   Recheck Cond: ((customer_id = 3) AND (created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone))\n   Heap Blocks: exact=121\n   Buffers: shared hit=121 read=4\n   ->  Bitmap Index Scan on orders_customer_id_created_at_idx (actual time=0.025..0.025 rows=198.00 loops=1)\n         Index Cond: ((customer_id = 3) AND (created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone))\n         Index Searches: 1\n         Buffers: shared read=4\n Planning:\n   Buffers: shared hit=68 read=1\n Planning Time: 0.252 ms\n Execution Time: 0.135 ms\n(12 rows)\n\n median_ms | min_ms | max_ms | rows_out |                plan                 \n-----------+--------+--------+----------+-------------------------------------\n     0.045 |  0.042 |  0.058 |      198 | Bitmap Heap Scan(Bitmap Index Scan)\n(1 row)\n\n",
+   "chunks": [
+    [
+     175,
+     "CREATE INDEX\n"
+    ],
+    [
+     175,
+     "                                                                                      QUERY PLAN                                                                                      \n--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders (actual time=0.037..0.099 rows=198.00 loops=1)\n   Recheck Cond: ((customer_id = 3) AND (created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone))\n   Heap Blocks: exact=121\n   Buffers: shared hit=121 read=4\n   ->  Bitmap Index Scan on orders_customer_id_created_at_idx (actual time=0.025..0.025 rows=198.00 loops=1)\n         Index Cond: ((customer_id = 3) AND (created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone))\n         Index Searches: 1\n         Buffers: shared read=4\n Planning:\n   Buffers: shared hit=68 read=1\n Planning Time: 0.252 ms\n Execution Time: 0.135 ms\n(12 rows)\n\n"
+    ],
+    [
+     178,
+     " median_ms | min_ms | max_ms | rows_out |                plan                 \n-----------+--------+--------+----------+-------------------------------------\n     0.045 |  0.042 |  0.058 |      198 | Bitmap Heap Scan(Bitmap Index Scan)\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "只有 `(customer_id, created_at)`：索引找到 198 筆後，還要回資料表本體拿 `amount`、`status`。看 `Heap Blocks` 與 `Buffers`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nCREATE INDEX ON orders (customer_id, created_at) INCLUDE (amount, status);\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT created_at, amount, status FROM orders\nWHERE customer_id = 3 AND created_at >= '2025-06-01' AND created_at < '2025-07-01';\nSELECT * FROM bench($$SELECT created_at, amount, status FROM orders WHERE customer_id = 3 AND created_at >= '2025-06-01' AND created_at < '2025-07-01'$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 221,
+   "output": "CREATE INDEX\n                                                                                   QUERY PLAN                                                                                   \n--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Only Scan using orders_customer_id_created_at_amount_status_idx on orders (actual time=0.024..0.039 rows=198.00 loops=1)\n   Index Cond: ((customer_id = 3) AND (created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone))\n   Heap Fetches: 0\n   Index Searches: 1\n   Buffers: shared hit=1 read=4\n Planning:\n   Buffers: shared hit=88 read=1\n Planning Time: 0.287 ms\n Execution Time: 0.063 ms\n(9 rows)\n\n median_ms | min_ms | max_ms | rows_out |      plan       \n-----------+--------+--------+----------+-----------------\n     0.019 |  0.018 |  0.022 |      198 | Index Only Scan\n(1 row)\n\n",
+   "chunks": [
+    [
+     215,
+     "CREATE INDEX\n"
+    ],
+    [
+     215,
+     "                                                                                   QUERY PLAN                                                                                   \n--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n Index Only Scan using orders_customer_id_created_at_amount_status_idx on orders (actual time=0.024..0.039 rows=198.00 loops=1)\n   Index Cond: ((customer_id = 3) AND (created_at >= '2025-06-01 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-07-01 00:00:00+00'::timestamp with time zone))\n   Heap Fetches: 0\n   Index Searches: 1\n   Buffers: shared hit=1 read=4\n Planning:\n   Buffers: shared hit=88 read=1\n Planning Time: 0.287 ms\n Execution Time: 0.063 ms\n(9 rows)\n\n"
+    ],
+    [
+     218,
+     " median_ms | min_ms | max_ms | rows_out |      plan       \n-----------+--------+--------+----------+-----------------\n     0.019 |  0.018 |  0.022 |      198 | Index Only Scan\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "加一個 `INCLUDE (amount, status)` 的索引：查詢要的欄位索引裡都有，變成 `Index Only Scan`。看 `Heap Fetches` 與 `Buffers`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT indexrelid::regclass AS index,\n       pg_size_pretty(pg_relation_size(indexrelid)) AS size\nFROM pg_index WHERE indrelid = 'orders'::regclass\nORDER BY pg_relation_size(indexrelid);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 46,
+   "output": "                      index                      | size  \n-------------------------------------------------+-------\n orders_pkey                                     | 11 MB\n orders_customer_id_created_at_idx               | 15 MB\n orders_customer_id_created_at_amount_status_idx | 24 MB\n(3 rows)\n\n",
+   "chunks": [
+    [
+     44,
+     "                      index                      | size  \n-------------------------------------------------+-------\n orders_pkey                                     | 11 MB\n orders_customer_id_created_at_idx               | 15 MB\n orders_customer_id_created_at_amount_status_idx | 24 MB\n(3 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "代價：索引變大。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nDROP INDEX orders_customer_id_created_at_idx;\nDROP INDEX orders_customer_id_created_at_amount_status_idx;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 60,
+   "output": "DROP INDEX\nDROP INDEX\n",
+   "chunks": [
+    [
+     52,
+     "DROP INDEX\n"
+    ],
+    [
+     58,
+     "DROP INDEX\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "清理。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:16:39+08:00",
+  "sig": "hmac-sha256:b0bdbf4931d4d890dc6e232250a56c016a4ae647feab27247da6786cb0915711"
+ }
+}

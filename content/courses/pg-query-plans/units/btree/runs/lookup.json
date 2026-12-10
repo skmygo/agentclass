@@ -1,0 +1,99 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "lookup",
+ "title": "用主鍵查一筆、查一段：Buffers 怎麼算",
+ "recorded_at": "2026-12-11T01:20:23+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN (ANALYZE, BUFFERS) SELECT * FROM orders WHERE id = 250000;\nEXPLAIN (ANALYZE, BUFFERS) SELECT * FROM orders WHERE id = 250000;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 79,
+   "output": "                                                       QUERY PLAN                                                       \n------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_pkey on orders  (cost=0.42..8.44 rows=1 width=33) (actual time=0.037..0.038 rows=1.00 loops=1)\n   Index Cond: (id = 250000)\n   Index Searches: 1\n   Buffers: shared hit=7\n Planning:\n   Buffers: shared hit=73\n Planning Time: 0.426 ms\n Execution Time: 0.101 ms\n(8 rows)\n\n                                                       QUERY PLAN                                                       \n------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_pkey on orders  (cost=0.42..8.44 rows=1 width=33) (actual time=0.028..0.029 rows=1.00 loops=1)\n   Index Cond: (id = 250000)\n   Index Searches: 1\n   Buffers: shared hit=4\n Planning Time: 0.036 ms\n Execution Time: 0.045 ms\n(6 rows)\n\n",
+   "chunks": [
+    [
+     75,
+     "                                                       QUERY PLAN                                                       \n------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_pkey on orders  (cost=0.42..8.44 rows=1 width=33) (actual time=0.037..0.038 rows=1.00 loops=1)\n   Index Cond: (id = 250000)\n   Index Searches: 1\n   Buffers: shared hit=7\n Planning:\n   Buffers: shared hit=73\n Planning Time: 0.426 ms\n Execution Time: 0.101 ms\n(8 rows)\n\n"
+    ],
+    [
+     76,
+     "                                                       QUERY PLAN                                                       \n------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_pkey on orders  (cost=0.42..8.44 rows=1 width=33) (actual time=0.028..0.029 rows=1.00 loops=1)\n   Index Cond: (id = 250000)\n   Index Searches: 1\n   Buffers: shared hit=4\n Planning Time: 0.036 ms\n Execution Time: 0.045 ms\n(6 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "同一個連線裡把同一個查詢跑兩次。看兩次的 `Buffers: shared hit=`：第一次 7、第二次 4。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN (ANALYZE, BUFFERS) SELECT * FROM orders WHERE id = 250000::bigint;\nEXPLAIN (ANALYZE, BUFFERS) SELECT * FROM orders WHERE id = 600000::bigint;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 50,
+   "output": "                                                       QUERY PLAN                                                       \n------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_pkey on orders  (cost=0.42..8.44 rows=1 width=33) (actual time=0.028..0.029 rows=1.00 loops=1)\n   Index Cond: (id = '250000'::bigint)\n   Index Searches: 1\n   Buffers: shared hit=4\n Planning:\n   Buffers: shared hit=74\n Planning Time: 0.489 ms\n Execution Time: 0.061 ms\n(8 rows)\n\n                                                       QUERY PLAN                                                       \n------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_pkey on orders  (cost=0.42..8.44 rows=1 width=33) (actual time=0.028..0.028 rows=0.00 loops=1)\n   Index Cond: (id = '600000'::bigint)\n   Index Searches: 1\n   Buffers: shared hit=3\n Planning Time: 0.023 ms\n Execution Time: 0.041 ms\n(6 rows)\n\n",
+   "chunks": [
+    [
+     48,
+     "                                                       QUERY PLAN                                                       \n------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_pkey on orders  (cost=0.42..8.44 rows=1 width=33) (actual time=0.028..0.029 rows=1.00 loops=1)\n   Index Cond: (id = '250000'::bigint)\n   Index Searches: 1\n   Buffers: shared hit=4\n Planning:\n   Buffers: shared hit=74\n Planning Time: 0.489 ms\n Execution Time: 0.061 ms\n(8 rows)\n\n"
+    ],
+    [
+     48,
+     "                                                       QUERY PLAN                                                       \n------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_pkey on orders  (cost=0.42..8.44 rows=1 width=33) (actual time=0.028..0.028 rows=0.00 loops=1)\n   Index Cond: (id = '600000'::bigint)\n   Index Searches: 1\n   Buffers: shared hit=3\n Planning Time: 0.023 ms\n Execution Time: 0.041 ms\n(6 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "新的連線，常數寫成 `::bigint`（和 `id` 欄位同型別）：第一次就是 `shared hit=4`。查一個不存在的編號 600000：只讀 3 頁，`rows=0.00`。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT min(ctid), max(ctid), count(*) FROM orders WHERE id BETWEEN 250000 AND 250999;\nEXPLAIN (ANALYZE, BUFFERS) SELECT * FROM orders WHERE id BETWEEN 250000 AND 250999;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 111,
+   "output": "    min    |    max     | count \n-----------+------------+-------\n (2042,81) | (2050,103) |  1000\n(1 row)\n\n                                                          QUERY PLAN                                                           \n-------------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_pkey on orders  (cost=0.42..44.64 rows=1011 width=33) (actual time=0.030..0.185 rows=1000.00 loops=1)\n   Index Cond: ((id >= 250000) AND (id <= 250999))\n   Index Searches: 1\n   Buffers: shared hit=14\n Planning:\n   Buffers: shared hit=12\n Planning Time: 0.187 ms\n Execution Time: 0.309 ms\n(8 rows)\n\n",
+   "chunks": [
+    [
+     106,
+     "    min    |    max     | count \n-----------+------------+-------\n (2042,81) | (2050,103) |  1000\n(1 row)\n\n"
+    ],
+    [
+     107,
+     "                                                          QUERY PLAN                                                           \n-------------------------------------------------------------------------------------------------------------------------------\n Index Scan using orders_pkey on orders  (cost=0.42..44.64 rows=1011 width=33) (actual time=0.030..0.185 rows=1000.00 loops=1)\n   Index Cond: ((id >= 250000) AND (id <= 250999))\n   Index Searches: 1\n   Buffers: shared hit=14\n Planning:\n   Buffers: shared hit=12\n Planning Time: 0.187 ms\n Execution Time: 0.309 ms\n(8 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "範圍查詢：1000 筆落在資料表的 (2042,81) 到 (2050,103)，也就是 2042–2050 這 9 頁。`Buffers: shared hit=14`＝根＋內部頁＋3 個葉頁＋9 個資料表頁。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN (ANALYZE, BUFFERS) SELECT * FROM orders WHERE created_at = '2024-12-30 13:58:34.363322+00';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 68,
+   "output": "                                                      QUERY PLAN                                                      \n----------------------------------------------------------------------------------------------------------------------\n Gather  (cost=1000.00..7690.27 rows=1 width=33) (actual time=4.822..11.115 rows=1.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders  (cost=0.00..6690.17 rows=1 width=33) (actual time=4.513..5.545 rows=0.33 loops=3)\n         Filter: (created_at = '2024-12-30 13:58:34.363322+00'::timestamp with time zone)\n         Rows Removed by Filter: 166666\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=70\n Planning Time: 0.448 ms\n Execution Time: 11.172 ms\n(12 rows)\n\n",
+   "chunks": [
+    [
+     65,
+     "                                                      QUERY PLAN                                                      \n----------------------------------------------------------------------------------------------------------------------\n Gather  (cost=1000.00..7690.27 rows=1 width=33) (actual time=4.822..11.115 rows=1.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders  (cost=0.00..6690.17 rows=1 width=33) (actual time=4.513..5.545 rows=0.33 loops=3)\n         Filter: (created_at = '2024-12-30 13:58:34.363322+00'::timestamp with time zone)\n         Rows Removed by Filter: 166666\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=70\n Planning Time: 0.448 ms\n Execution Time: 11.172 ms\n(12 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "對照：同一筆訂單改用沒有索引的 `created_at` 找，只能 Seq Scan，`Buffers: shared hit=4086`——整張表的每一頁都讀了。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:20:51+08:00",
+  "sig": "hmac-sha256:e27bb25ebce960a8869ea366ec12ae61969a6d681c4569b147e93dc648f71f74"
+ }
+}

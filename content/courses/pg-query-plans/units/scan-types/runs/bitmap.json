@@ -1,0 +1,80 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "bitmap",
+ "title": "Bitmap Scan 與 lossy 點陣圖",
+ "recorded_at": "2026-12-11T01:15:41+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE amount BETWEEN 1000 AND 1010;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 55,
+   "output": "                                                             QUERY PLAN                                                             \n------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=22.20..2820.12 rows=1344 width=33) (actual time=0.264..2.781 rows=1126.00 loops=1)\n   Recheck Cond: ((amount >= 1000) AND (amount <= 1010))\n   Heap Blocks: exact=980\n   Buffers: shared hit=984\n   ->  Bitmap Index Scan on orders_amount_idx  (cost=0.00..21.86 rows=1344 width=0) (actual time=0.170..0.170 rows=1126.00 loops=1)\n         Index Cond: ((amount >= 1000) AND (amount <= 1010))\n         Index Searches: 1\n         Buffers: shared hit=4\n Planning:\n   Buffers: shared hit=145\n Planning Time: 0.833 ms\n Execution Time: 2.890 ms\n(12 rows)\n\n",
+   "chunks": [
+    [
+     53,
+     "                                                             QUERY PLAN                                                             \n------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=22.20..2820.12 rows=1344 width=33) (actual time=0.264..2.781 rows=1126.00 loops=1)\n   Recheck Cond: ((amount >= 1000) AND (amount <= 1010))\n   Heap Blocks: exact=980\n   Buffers: shared hit=984\n   ->  Bitmap Index Scan on orders_amount_idx  (cost=0.00..21.86 rows=1344 width=0) (actual time=0.170..0.170 rows=1126.00 loops=1)\n         Index Cond: ((amount >= 1000) AND (amount <= 1010))\n         Index Searches: 1\n         Buffers: shared hit=4\n Planning:\n   Buffers: shared hit=145\n Planning Time: 0.833 ms\n Execution Time: 2.890 ms\n(12 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "1,126 筆散在 980 個頁面：先由 `Bitmap Index Scan` 建點陣圖，再由 `Bitmap Heap Scan` 依頁面順序讀（`Heap Blocks: exact=980`）。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSHOW work_mem;\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE amount BETWEEN 1000 AND 1500;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 68,
+   "output": " work_mem \n----------\n 4MB\n(1 row)\n\n                                                              QUERY PLAN                                                               \n---------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=684.88..5514.97 rows=49606 width=33) (actual time=2.339..11.119 rows=50402.00 loops=1)\n   Recheck Cond: ((amount >= 1000) AND (amount <= 1500))\n   Heap Blocks: exact=4086\n   Buffers: shared hit=4133\n   ->  Bitmap Index Scan on orders_amount_idx  (cost=0.00..672.48 rows=49606 width=0) (actual time=1.948..1.949 rows=50402.00 loops=1)\n         Index Cond: ((amount >= 1000) AND (amount <= 1500))\n         Index Searches: 1\n         Buffers: shared hit=47\n Planning:\n   Buffers: shared hit=145\n Planning Time: 0.795 ms\n Execution Time: 12.333 ms\n(12 rows)\n\n",
+   "chunks": [
+    [
+     52,
+     " work_mem \n----------\n 4MB\n(1 row)\n\n"
+    ],
+    [
+     65,
+     "                                                              QUERY PLAN                                                               \n---------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=684.88..5514.97 rows=49606 width=33) (actual time=2.339..11.119 rows=50402.00 loops=1)\n   Recheck Cond: ((amount >= 1000) AND (amount <= 1500))\n   Heap Blocks: exact=4086\n   Buffers: shared hit=4133\n   ->  Bitmap Index Scan on orders_amount_idx  (cost=0.00..672.48 rows=49606 width=0) (actual time=1.948..1.949 rows=50402.00 loops=1)\n         Index Cond: ((amount >= 1000) AND (amount <= 1500))\n         Index Searches: 1\n         Buffers: shared hit=47\n Planning:\n   Buffers: shared hit=145\n Planning Time: 0.795 ms\n Execution Time: 12.333 ms\n(12 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "範圍放寬到 1000–1500（約 5 萬筆）：每一頁都有符合的列，`exact=4086` 就是整張表。`work_mem` 預設 4MB，點陣圖記得下每一列的位置。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSET work_mem = '64kB';\nEXPLAIN ANALYZE\nSELECT * FROM orders WHERE amount BETWEEN 1000 AND 1500;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 71,
+   "output": "SET\n                                                              QUERY PLAN                                                               \n---------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=684.88..11424.33 rows=49606 width=33) (actual time=1.356..20.247 rows=50402.00 loops=1)\n   Recheck Cond: ((amount >= 1000) AND (amount <= 1500))\n   Rows Removed by Index Recheck: 340429\n   Heap Blocks: exact=980 lossy=3106\n   Buffers: shared hit=4133\n   ->  Bitmap Index Scan on orders_amount_idx  (cost=0.00..672.48 rows=49606 width=0) (actual time=1.261..1.261 rows=50402.00 loops=1)\n         Index Cond: ((amount >= 1000) AND (amount <= 1500))\n         Index Searches: 1\n         Buffers: shared hit=47\n Planning:\n   Buffers: shared hit=145\n Planning Time: 0.836 ms\n Execution Time: 21.184 ms\n(13 rows)\n\n",
+   "chunks": [
+    [
+     45,
+     "SET\n"
+    ],
+    [
+     68,
+     "                                                              QUERY PLAN                                                               \n---------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders  (cost=684.88..11424.33 rows=49606 width=33) (actual time=1.356..20.247 rows=50402.00 loops=1)\n   Recheck Cond: ((amount >= 1000) AND (amount <= 1500))\n   Rows Removed by Index Recheck: 340429\n   Heap Blocks: exact=980 lossy=3106\n   Buffers: shared hit=4133\n   ->  Bitmap Index Scan on orders_amount_idx  (cost=0.00..672.48 rows=49606 width=0) (actual time=1.261..1.261 rows=50402.00 loops=1)\n         Index Cond: ((amount >= 1000) AND (amount <= 1500))\n         Index Searches: 1\n         Buffers: shared hit=47\n Planning:\n   Buffers: shared hit=145\n Planning Time: 0.836 ms\n Execution Time: 21.184 ms\n(13 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "把 `work_mem` 降到 64kB：點陣圖放不下，部分頁面只記「這一頁有」（`lossy=3106`），讀到時整頁每一列都要重新檢查條件，`Rows Removed by Index Recheck` 就是被檢查後丟掉的列。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:15:41+08:00",
+  "sig": "hmac-sha256:6d85ea80daf2f3bf899e125e5300f72bb74a86e98773d6ca9c206ede2873e36e"
+ }
+}

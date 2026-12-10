@@ -1,0 +1,145 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "skip-scan",
+ "title": "不帶第一欄的條件：skip scan 划不划算",
+ "recorded_at": "2026-12-11T01:16:09+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "postgres:18-alpine",
+  "image_digest": "sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58",
+  "os": "Alpine Linux v3.25",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "psql <<'SQL'\nCREATE INDEX ON orders (customer_id, created_at);\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT * FROM orders\nWHERE created_at >= '2025-06-15' AND created_at < '2025-06-16';\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 207,
+   "output": "CREATE INDEX\n                                                                         QUERY PLAN                                                                         \n------------------------------------------------------------------------------------------------------------------------------------------------------------\n Gather (actual time=5.897..9.931 rows=685.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders (actual time=3.467..5.269 rows=228.33 loops=3)\n         Filter: ((created_at >= '2025-06-15 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-06-16 00:00:00+00'::timestamp with time zone))\n         Rows Removed by Filter: 166438\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=66 read=1\n Planning Time: 0.238 ms\n Execution Time: 9.972 ms\n(12 rows)\n\n",
+   "chunks": [
+    [
+     193,
+     "CREATE INDEX\n"
+    ],
+    [
+     204,
+     "                                                                         QUERY PLAN                                                                         \n------------------------------------------------------------------------------------------------------------------------------------------------------------\n Gather (actual time=5.897..9.931 rows=685.00 loops=1)\n   Workers Planned: 2\n   Workers Launched: 2\n   Buffers: shared hit=4086\n   ->  Parallel Seq Scan on orders (actual time=3.467..5.269 rows=228.33 loops=3)\n         Filter: ((created_at >= '2025-06-15 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-06-16 00:00:00+00'::timestamp with time zone))\n         Rows Removed by Filter: 166438\n         Buffers: shared hit=4086\n Planning:\n   Buffers: shared hit=66 read=1\n Planning Time: 0.238 ms\n Execution Time: 9.972 ms\n(12 rows)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "只有 `(customer_id, created_at)`，查 6 月 15 日一天（685 筆），不帶 customer_id。看最上面的節點。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSET enable_seqscan = off;\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT * FROM orders\nWHERE created_at >= '2025-06-15' AND created_at < '2025-06-16';\nSELECT pg_relation_size('orders_customer_id_created_at_idx') / 8192 AS index_pages;\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 100,
+   "output": "SET\n                                                                           QUERY PLAN                                                                           \n----------------------------------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders (actual time=16.187..16.213 rows=685.00 loops=1)\n   Recheck Cond: ((created_at >= '2025-06-15 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-06-16 00:00:00+00'::timestamp with time zone))\n   Heap Blocks: exact=6\n   Buffers: shared hit=27 read=1847\n   ->  Bitmap Index Scan on orders_customer_id_created_at_idx (actual time=16.169..16.169 rows=685.00 loops=1)\n         Index Cond: ((created_at >= '2025-06-15 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-06-16 00:00:00+00'::timestamp with time zone))\n         Index Searches: 7\n         Buffers: shared hit=21 read=1847\n Planning:\n   Buffers: shared hit=102\n Planning Time: 1.126 ms\n Execution Time: 16.344 ms\n(12 rows)\n\n index_pages \n-------------\n        1928\n(1 row)\n\n",
+   "chunks": [
+    [
+     79,
+     "SET\n"
+    ],
+    [
+     98,
+     "                                                                           QUERY PLAN                                                                           \n----------------------------------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders (actual time=16.187..16.213 rows=685.00 loops=1)\n   Recheck Cond: ((created_at >= '2025-06-15 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-06-16 00:00:00+00'::timestamp with time zone))\n   Heap Blocks: exact=6\n   Buffers: shared hit=27 read=1847\n   ->  Bitmap Index Scan on orders_customer_id_created_at_idx (actual time=16.169..16.169 rows=685.00 loops=1)\n         Index Cond: ((created_at >= '2025-06-15 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-06-16 00:00:00+00'::timestamp with time zone))\n         Index Searches: 7\n         Buffers: shared hit=21 read=1847\n Planning:\n   Buffers: shared hit=102\n Planning Time: 1.126 ms\n Execution Time: 16.344 ms\n(12 rows)\n\n"
+    ],
+    [
+     98,
+     " index_pages \n-------------\n        1928\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "關掉 Seq Scan，逼規劃器走索引：看 `Index Searches` 與 Bitmap Index Scan 的 `Buffers`，再和整棵索引的頁數比。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nSELECT * FROM bench($$SELECT * FROM orders WHERE created_at >= '2025-06-15' AND created_at < '2025-06-16'$$, 9);\nSET enable_seqscan = off;\nSELECT * FROM bench($$SELECT * FROM orders WHERE created_at >= '2025-06-15' AND created_at < '2025-06-16'$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 218,
+   "output": " median_ms | min_ms | max_ms | rows_out |           plan            \n-----------+--------+--------+----------+---------------------------\n     8.844 |  7.718 |  9.363 |      685 | Gather(Parallel Seq Scan)\n(1 row)\n\nSET\n median_ms | min_ms | max_ms | rows_out |                plan                 \n-----------+--------+--------+----------+-------------------------------------\n     4.809 |  4.656 | 11.757 |      685 | Bitmap Heap Scan(Bitmap Index Scan)\n(1 row)\n\n",
+   "chunks": [
+    [
+     157,
+     " median_ms | min_ms | max_ms | rows_out |           plan            \n-----------+--------+--------+----------+---------------------------\n     8.844 |  7.718 |  9.363 |      685 | Gather(Parallel Seq Scan)\n(1 row)\n\nSET\n"
+    ],
+    [
+     215,
+     " median_ms | min_ms | max_ms | rows_out |                plan                 \n-----------+--------+--------+----------+-------------------------------------\n     4.809 |  4.656 | 11.757 |      685 | Bitmap Heap Scan(Bitmap Index Scan)\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "兩種走法各 `bench` 9 次：規劃器選的 Seq Scan，與強制走索引。"
+  },
+  {
+   "cmd": "psql -c \"SELECT count(DISTINCT status) AS statuses, count(DISTINCT customer_id) AS customers FROM orders\"",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 230,
+   "output": " statuses | customers \n----------+-----------\n        5 |     49999\n(1 row)\n\n",
+   "chunks": [
+    [
+     228,
+     " statuses | customers \n----------+-----------\n        5 |     49999\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "第一欄有幾種值？status 只有 5 種，customer_id 將近 5 萬種。"
+  },
+  {
+   "cmd": "psql <<'SQL'\nDROP INDEX orders_customer_id_created_at_idx;\nCREATE INDEX ON orders (status, created_at);\nEXPLAIN (ANALYZE, COSTS OFF)\nSELECT * FROM orders\nWHERE created_at >= '2025-06-15' AND created_at < '2025-06-16';\nSELECT * FROM bench($$SELECT * FROM orders WHERE created_at >= '2025-06-15' AND created_at < '2025-06-16'$$, 9);\nSQL",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 325,
+   "output": "DROP INDEX\nCREATE INDEX\n                                                                           QUERY PLAN                                                                           \n----------------------------------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders (actual time=0.134..0.158 rows=685.00 loops=1)\n   Recheck Cond: ((created_at >= '2025-06-15 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-06-16 00:00:00+00'::timestamp with time zone))\n   Heap Blocks: exact=6\n   Buffers: shared hit=30 read=20\n   ->  Bitmap Index Scan on orders_status_created_at_idx (actual time=0.129..0.129 rows=685.00 loops=1)\n         Index Cond: ((created_at >= '2025-06-15 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-06-16 00:00:00+00'::timestamp with time zone))\n         Index Searches: 11\n         Buffers: shared hit=24 read=20\n Planning:\n   Buffers: shared hit=66 read=1\n Planning Time: 0.240 ms\n Execution Time: 0.205 ms\n(12 rows)\n\n median_ms | min_ms | max_ms | rows_out |                plan                 \n-----------+--------+--------+----------+-------------------------------------\n     0.056 |  0.054 |  0.066 |      685 | Bitmap Heap Scan(Bitmap Index Scan)\n(1 row)\n\n",
+   "chunks": [
+    [
+     101,
+     "DROP INDEX\n"
+    ],
+    [
+     318,
+     "CREATE INDEX\n"
+    ],
+    [
+     318,
+     "                                                                           QUERY PLAN                                                                           \n----------------------------------------------------------------------------------------------------------------------------------------------------------------\n Bitmap Heap Scan on orders (actual time=0.134..0.158 rows=685.00 loops=1)\n   Recheck Cond: ((created_at >= '2025-06-15 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-06-16 00:00:00+00'::timestamp with time zone))\n   Heap Blocks: exact=6\n   Buffers: shared hit=30 read=20\n   ->  Bitmap Index Scan on orders_status_created_at_idx (actual time=0.129..0.129 rows=685.00 loops=1)\n         Index Cond: ((created_at >= '2025-06-15 00:00:00+00'::timestamp with time zone) AND (created_at < '2025-06-16 00:00:00+00'::timestamp with time zone))\n         Index Searches: 11\n         Buffers: shared hit=24 read=20\n Planning:\n   Buffers: shared hit=66 read=1\n Planning Time: 0.240 ms\n Execution Time: 0.205 ms\n(12 rows)\n\n"
+    ],
+    [
+     321,
+     " median_ms | min_ms | max_ms | rows_out |                plan                 \n-----------+--------+--------+----------+-------------------------------------\n     0.056 |  0.054 |  0.066 |      685 | Bitmap Heap Scan(Bitmap Index Scan)\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "換成 `(status, created_at)`，同一個查詢：規劃器自己選了 skip scan。看 `Index Searches` 與 `Buffers`。"
+  },
+  {
+   "cmd": "psql -c \"DROP INDEX orders_status_created_at_idx\"",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 93,
+   "output": "DROP INDEX\n",
+   "chunks": [
+    [
+     87,
+     "DROP INDEX\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "清理。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612110054417178",
+  "signed_at": "2026-12-11T01:16:10+08:00",
+  "sig": "hmac-sha256:5fc867ff773357c3db9509a0bf6c924d714d321175118ad0a52f745364ddd866"
+ }
+}
