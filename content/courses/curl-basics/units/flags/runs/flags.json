@@ -1,0 +1,168 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "flags",
+ "title": "curl 的 -I、-L、-s -o",
+ "recorded_at": "2026-12-10T23:25:29+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "alpine:3.20",
+  "image_digest": "sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc",
+  "os": "Alpine Linux v3.20",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {
+   "curl": "8.14.1"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "curl http://localhost:8080/new",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 78,
+   "output": "<html><body><h1>Hello curl</h1></body></html>\n",
+   "chunks": [
+    [
+     73,
+     "<html><body><h1>Hello curl</h1></body></html>\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "不加旗標：回應本文直接印在終端機。"
+  },
+  {
+   "cmd": "curl -I http://localhost:8080/new",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 79,
+   "output": "HTTP/1.0 200 OK\n\u001b[1mServer\u001b[0m: BaseHTTP/0.6 Python/3.12.13\n\u001b[1mDate\u001b[0m: Thu, 10 Dec 2026 15:25:29 GMT\n\u001b[1mContent-Type\u001b[0m: text/html; charset=utf-8\n\u001b[1mContent-Length\u001b[0m: 46\n\n",
+   "chunks": [
+    [
+     77,
+     "HTTP/1.0 200 OK\n\u001b[1mServer\u001b[0m: BaseHTTP/0.6 Python/3.12.13\n\u001b[1mDate\u001b[0m: Thu, 10 Dec 2026 15:25:29 GMT\n\u001b[1mContent-Type\u001b[0m: text/html; charset=utf-8\n\u001b[1mContent-Length\u001b[0m: 46\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "-I：改送 HEAD 請求，只看回應標頭，沒有本文。"
+  },
+  {
+   "cmd": "curl -I http://localhost:8080/old",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 79,
+   "output": "HTTP/1.0 301 Moved Permanently\n\u001b[1mServer\u001b[0m: BaseHTTP/0.6 Python/3.12.13\n\u001b[1mDate\u001b[0m: Thu, 10 Dec 2026 15:25:29 GMT\n\u001b[1mLocation\u001b[0m: \u001b]8;;http://localhost:8080/new\u001b\\/new\n\u001b]8;;\u001b\\\u001b[1mContent-Length\u001b[0m: 0\n\n",
+   "chunks": [
+    [
+     77,
+     "HTTP/1.0 301 Moved Permanently\n\u001b[1mServer\u001b[0m: BaseHTTP/0.6 Python/3.12.13\n\u001b[1mDate\u001b[0m: Thu, 10 Dec 2026 15:25:29 GMT\n\u001b[1mLocation\u001b[0m: \u001b]8;;http://localhost:8080/new\u001b\\/new\n\u001b]8;;\u001b\\\u001b[1mContent-Length\u001b[0m: 0\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "網址會轉址時，沒有 -L 的 curl 只回報 301，不會跟著走。注意 Location: /new。"
+  },
+  {
+   "cmd": "curl -L -i http://localhost:8080/old",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 49,
+   "output": "HTTP/1.0 301 Moved Permanently\n\u001b[1mServer\u001b[0m: BaseHTTP/0.6 Python/3.12.13\n\u001b[1mDate\u001b[0m: Thu, 10 Dec 2026 15:25:29 GMT\n\u001b[1mLocation\u001b[0m: \u001b]8;;http://localhost:8080/new\u001b\\/new\n\u001b]8;;\u001b\\\u001b[1mContent-Length\u001b[0m: 0\n\nHTTP/1.0 200 OK\n\u001b[1mServer\u001b[0m: BaseHTTP/0.6 Python/3.12.13\n\u001b[1mDate\u001b[0m: Thu, 10 Dec 2026 15:25:29 GMT\n\u001b[1mContent-Type\u001b[0m: text/html; charset=utf-8\n\u001b[1mContent-Length\u001b[0m: 46\n\n<html><body><h1>Hello curl</h1></body></html>\n",
+   "chunks": [
+    [
+     47,
+     "HTTP/1.0 301 Moved Permanently\n\u001b[1mServer\u001b[0m: BaseHTTP/0.6 Python/3.12.13\n\u001b[1mDate\u001b[0m: Thu, 10 Dec 2026 15:25:29 GMT\n\u001b[1mLocation\u001b[0m: \u001b]8;;http://localhost:8080/new\u001b\\/new\n\u001b]8;;\u001b\\\u001b[1mContent-Length\u001b[0m: 0\n\n"
+    ],
+    [
+     47,
+     "HTTP/1.0 200 OK\n\u001b[1mServer\u001b[0m: BaseHTTP/0.6 Python/3.12.13\n\u001b[1mDate\u001b[0m: Thu, 10 Dec 2026 15:25:29 GMT\n\u001b[1mContent-Type\u001b[0m: text/html; charset=utf-8\n\u001b[1mContent-Length\u001b[0m: 46\n\n<html><body><h1>Hello curl</h1></body></html>\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "-L：跟著 Location 轉址；加 -i 把每一段回應標頭一起印出，可以看到兩段回應。"
+  },
+  {
+   "cmd": "curl -s -o page.html http://localhost:8080/new",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 76,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "-s -o 檔名：靜音並把本文存成檔案，終端機什麼都不印。"
+  },
+  {
+   "cmd": "ls -l page.html && cat page.html",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 73,
+   "output": "-rw-r--r--    1 1000     1000            46 Dec 10 15:25 \u001b[0;0mpage.html\u001b[m\n<html><body><h1>Hello curl</h1></body></html>\n",
+   "chunks": [
+    [
+     71,
+     "-rw-r--r--    1 1000     1000            46 Dec 10 15:25 \u001b[0;0mpage.html\u001b[m\n"
+    ],
+    [
+     71,
+     "<html><body><h1>Hello curl</h1></body></html>\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "確認檔案真的寫入了。"
+  },
+  {
+   "cmd": "curl -o page2.html http://localhost:8080/new",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 70,
+   "output": "  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current\n                                 Dload  Upload   Total   Spent    Left  Speed\n\r  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0\r100    46  100    46    0     0  23772      0 --:--:-- --:--:-- --:--:-- 46000\n",
+   "chunks": [
+    [
+     63,
+     "  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current\n"
+    ],
+    [
+     63,
+     "                                 Dload  Upload   Total   Spent    Left  Speed\n"
+    ],
+    [
+     63,
+     "\r  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0\r100    46  100    46    0     0  23772      0 --:--:-- --:--:-- --:--:-- 46000\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "只用 -o、不加 -s：本文進了檔案，終端機改顯示進度表。"
+  },
+  {
+   "cmd": "curl -s -o /dev/null -w '%{http_code}\\n' http://localhost:8080/old",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 76,
+   "output": "301\n",
+   "chunks": [
+    [
+     72,
+     "301\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "-s -o /dev/null 搭配 -w：丟掉本文，只取狀態碼，腳本裡常用。這裡拿到的是 301。"
+  },
+  {
+   "cmd": "curl -sL -o /dev/null -w '%{http_code} %{url_effective}\\n' http://localhost:8080/old",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 58,
+   "output": "200 http://localhost:8080/new\n",
+   "chunks": [
+    [
+     55,
+     "200 http://localhost:8080/new\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "再加 -L：-w 反映最後一站，狀態碼是 200，最終網址是 /new。"
+  }
+ ]
+}

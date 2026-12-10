@@ -1,0 +1,11 @@
+title: curl 入門
+summary: 用沙盒真機實跑，分清楚 curl 的 -I、-L、-s -o 各自改變了什麼。
+category: networking
+tags: [curl, http, 命令列]
+level: 入門
+status: draft
+updated: 2026-12-10
+chapters:
+  - id: basics
+    title: 三個最常用的旗標
+    units: [flags]
