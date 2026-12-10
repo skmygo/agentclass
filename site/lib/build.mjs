@@ -141,6 +141,8 @@ export async function build({ root, out, base = '/', preview = false, clean = tr
   // 課程簡介（course.yaml 的 description，Markdown）
   for (const c of courses) {
     c.introHtml = c.data.description ? res.mdr.md.render(String(c.data.description), {}) : '';
+    // 只有課綱的草稿課：PLAN.md（有的話）渲染在課程頁
+    c.planHtml = c.planMd ? res.mdr.md.render(c.planMd.replace(/^#\s.*\n+/, ''), {}) : '';
   }
 
   const write = async (rel, html) => {

@@ -424,3 +424,12 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; a
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* 只有課綱的草稿課（規劃中） */
+.course-plan { margin-bottom: 2.5rem; padding: 1.25rem 1.25rem 1rem; border: 1px dashed var(--ac-warn); border-radius: var(--ac-radius-lg, 12px); background: var(--ac-warn-soft); }
+.course-plan__title { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0 0 .5rem; font-size: 1.15rem; }
+.course-plan__lead { margin: 0; color: var(--ac-fg-muted); }
+.course-plan__doc { margin-top: 1rem; }
+.course-plan__doc > summary { cursor: pointer; font-weight: 600; min-height: 36px; display: flex; align-items: center; }
+.course-plan__doc .ac-prose { margin-top: .5rem; }
+.chapter__empty { margin: .25rem 0 0 3.25rem; color: var(--ac-fg-subtle); font-size: .9rem; }

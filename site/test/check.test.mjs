@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { analyze, maskCode } from '../lib/check.mjs';
-import { makeSite, course, ROOT } from './helpers.mjs';
+import { makeSite, course, ROOT, FILLER } from './helpers.mjs';
 
-const fm = (body, extra = '') => `---\ntitle: 單元\nsummary: s\nobjectives: [x]\n${extra}---\n\n${body}\n`;
+const fm = (body, extra = '') => `---\ntitle: 單元\nsummary: s\nobjectives: [x]\n${extra}---\n\n${body}\n${FILLER}`;
 const rules = (r) => r.problems.filter((p) => p.level === 'error').map((p) => p.rule);
 const find = (r, rule) => r.problems.find((p) => p.rule === rule);
 
@@ -151,4 +151,59 @@ test('CLI：build --json 最後一行是摘要', async () => {
   assert.ok(Array.isArray(j.warnings) && Array.isArray(j.errors));
   const bad = spawnSync(process.execPath, [path.join(ROOT, 'site/cli/build.mjs'), '--out'], { encoding: 'utf8' });
   assert.equal(bad.status, 2);
+});
+
+test('link-draft：同一門草稿課內的單元連結與 assets 不警告；從別的課連到草稿課才警告', async () => {
+  const draftUnit = (body) => fm(body);
+  const root = await makeSite({
+    ...course('d', { status: 'draft', units: ['one', 'two'] }),
+    'content/courses/d/units/one/unit.md': draftUnit('[下一單元](../two/)、[小節](../two/#x)、[課程](../)、[自己的檔](./assets/a.txt)、[別單元的檔](../two/assets/b.txt)\n\n![圖](./assets/a.png)'),
+    'content/courses/d/units/one/assets/a.txt': 'a',
+    'content/courses/d/units/one/assets/a.png': 'png',
+    'content/courses/d/units/two/unit.md': draftUnit('[上一單元](../one/)'),
+    'content/courses/d/units/two/assets/b.txt': 'b',
+    ...course('p', { units: ['u'] }),
+    'content/courses/p/units/u/unit.md': fm('[草稿課](../../d/)、[草稿單元](../../d/one/)、[草稿檔](../../d/one/assets/a.txt)'),
+  });
+  const r = await analyze(root, { includeDrafts: true });
+  const drafts = r.problems.filter((p) => p.rule === 'link-draft');
+  assert.equal(drafts.length, 3, JSON.stringify(drafts));
+  assert.ok(drafts.every((p) => p.file === 'content/courses/p/units/u/unit.md'));
+});
+
+test('只有課綱的草稿課：check 不報錯；published 課沒有章節仍是錯誤', async () => {
+  const root = await makeSite({
+    'content/courses/plan/course.yaml': 'title: 規劃中的課\nsummary: 還在規劃\ncategory: linux\nstatus: draft\nupdated: 2026-12-11\nchapters: []\n',
+    'content/courses/plan2/course.yaml': 'title: 只有章節\nsummary: 有章節沒單元\ncategory: linux\nstatus: draft\nupdated: 2026-12-11\nchapters:\n  - title: 第一章\n    summary: 先講基礎\n  - title: 第二章\n    units: []\n',
+    'content/courses/plan3/course.yaml': 'title: 沒寫 chapters\nsummary: s\ncategory: linux\nstatus: draft\nupdated: 2026-12-11\n',
+    'content/courses/pub/course.yaml': 'title: 已發布\nsummary: s\ncategory: linux\nstatus: published\nupdated: 2026-12-11\nchapters: []\n',
+  });
+  const r = await analyze(root, { includeDrafts: true });
+  const errs = r.problems.filter((p) => p.level === 'error');
+  assert.deepEqual(errs.map((p) => p.file), ['content/courses/pub/course.yaml'], JSON.stringify(errs));
+  for (const id of ['plan', 'plan2', 'plan3']) assert.equal(r.courses.find((c) => c.id === id).planned, true, id);
+  assert.equal(r.courses.find((c) => c.id === 'pub').planned, false);
+});
+
+test('unit-placeholder：正文少於 400 字元，published 課是 error、draft 課是 warning', async () => {
+  const short = '---\ntitle: 製作中\n---\n\n製作中。<!-- 註解不算字數 -->\n';
+  const root = await makeSite({
+    ...course('pub', { units: ['short', 'long'] }),
+    'content/courses/pub/units/short/unit.md': short,
+    'content/courses/pub/units/long/unit.md': fm('夠長的單元'),
+    ...course('dr', { status: 'draft', units: ['short'] }),
+    'content/courses/dr/units/short/unit.md': short,
+  });
+  const r = await analyze(root, { includeDrafts: true });
+  const ph = r.problems.filter((p) => p.rule === 'unit-placeholder');
+  assert.equal(ph.length, 2, JSON.stringify(ph));
+  const pub = ph.find((p) => p.file === 'content/courses/pub/units/short/unit.md');
+  assert.equal(pub.level, 'error');
+  assert.equal(pub.line, 4);
+  assert.match(pub.message, /只有 4 個字元/);
+  assert.equal(ph.find((p) => p.file === 'content/courses/dr/units/short/unit.md').level, 'warning');
+  // 正式建置只看 published 課：仍然擋下
+  const prod = await analyze(root, { includeDrafts: false });
+  assert.ok(prod.problems.some((p) => p.rule === 'unit-placeholder' && p.level === 'error'));
+  assert.ok(!prod.problems.some((p) => p.file.startsWith('content/courses/dr/')));
 });

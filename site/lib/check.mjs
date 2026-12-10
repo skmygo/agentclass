@@ -52,6 +52,7 @@ export async function analyze(root, { preview = false, includeDrafts = true, onl
       unit.rendered = mdr.render(unit.body, { file: unit.file, fmLines: unit.fmLines, loadData });
       for (const p of unit.rendered.problems) unitProblems.push({ file: unit.file, ...p });
       checkUnitSource(unit, { registry, allCourses, site, problems: unitProblems, root });
+      checkPlaceholder(unit, course, unitProblems);
       await checkUnitDir(unit, { problems: unitProblems, root, runValidator });
       problems.push(...dedupe(unitProblems));
     }
@@ -302,7 +303,7 @@ function checkUnitSource(unit, { registry, allCourses, site, problems }) {
     let target;
     try { target = new URL(clean, `https://x${unitUrl}`).pathname; } catch { report('error', 'link-broken', index, `連結格式錯誤：${url}`); return; }
     target = decodeURI(target);
-    const res = resolveTarget(target, { allCourses, site, root: unit.rootDir });
+    const res = resolveTarget(target, { allCourses, site, fromCourse: unit.courseId });
     if (res === 'missing') report('error', 'link-broken', index, `連結目標不存在：${url}（解析成 ${target}）`);
     else if (res === 'draft' ) report('warning', 'link-draft', index, `連結到草稿課程（正式站上不會存在）：${url}`);
     else if (res === 'noslash') report('warning', 'link-slash', index, `頁面連結請以 / 結尾：${url}`);
@@ -330,7 +331,12 @@ function checkUnitSource(unit, { registry, allCourses, site, problems }) {
   }
 }
 
-function resolveTarget(target, { allCourses, site }) {
+/**
+ * 站內連結目標：'ok'｜'missing'｜'draft'（連到草稿課，正式站不存在）｜'noslash'。
+ * 同一門課內的連結（其他單元、自己或其他單元的 assets/）不算 'draft'：課程發布時它們會一起發布。
+ */
+export function resolveTarget(target, { allCourses, site, fromCourse = null }) {
+  const pubOk = (c) => (c.status === 'published' || c.id === fromCourse ? 'ok' : 'draft');
   if (target === '/' || target === '/search/') return 'ok';
   let m = /^\/category\/([^/]+)\/?$/.exec(target);
   if (m) return site.categories.some((c) => c.id === m[1]) ? (target.endsWith('/') ? 'ok' : 'noslash') : 'missing';
@@ -339,7 +345,7 @@ function resolveTarget(target, { allCourses, site }) {
     const c = allCourses.find((x) => x.id === m[1]);
     if (!c) return 'missing';
     if (!target.endsWith('/')) return 'noslash';
-    return c.status === 'published' ? 'ok' : 'draft';
+    return pubOk(c);
   }
   m = /^\/c\/([^/]+)\/([^/]+)(\/(.*))?$/.exec(target);
   if (m) {
@@ -350,14 +356,30 @@ function resolveTarget(target, { allCourses, site }) {
     const rest = m[4] || '';
     if (!rest) {
       if (!m[3]) return 'noslash';
-      return c.status === 'published' ? 'ok' : 'draft';
+      return pubOk(c);
     }
     if (rest === 'index.html') return 'ok';
     if (rest === 'unit.md' || rest.startsWith('.')) return 'missing';
-    return existsSync(path.join(u.dir, rest)) ? (c.status === 'published' ? 'ok' : 'draft') : 'missing';
+    return existsSync(path.join(u.dir, rest)) ? pubOk(c) : 'missing';
   }
   if (/^\/(favicon\.svg|og-cover\.png|robots\.txt|sitemap\.xml)$/.test(target)) return 'ok';
   return 'missing';
+}
+
+/** 單元正文（去掉 frontmatter 與 HTML 註解）少於這個字元數 → 視為佔位單元 */
+export const PLACEHOLDER_MIN_CHARS = 400;
+
+/** unit-placeholder：正文太短，多半是還沒寫的佔位單元。published 課是 error、draft 課是 warning */
+function checkPlaceholder(unit, course, problems) {
+  const text = String(unit.body || '').replace(/<!--[\s\S]*?-->/g, '').trim();
+  const n = Array.from(text).length;
+  if (n >= PLACEHOLDER_MIN_CHARS) return;
+  const published = course.status === 'published';
+  problems.push({
+    level: published ? 'error' : 'warning', rule: 'unit-placeholder', file: unit.file, line: (unit.fmLines || 0) + 1,
+    message: `單元正文只有 ${n} 個字元（少於 ${PLACEHOLDER_MIN_CHARS}），看起來是還沒寫完的佔位單元`
+      + (published ? '：已發布的課不能有佔位單元，請寫完或從 chapters 拿掉' : '；還沒有內容的單元可以先不列進 chapters（草稿課允許只有課綱）'),
+  });
 }
 
 function checkWidgetRef(unit, attrs, index, report) {

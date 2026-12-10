@@ -54,6 +54,9 @@ npm run check -- [--json] [--course <id>] [--unit <course>/<unit>]
 - `--preview`：draft 課也輸出並標示；由 unit.md 產生的區塊元素帶 `data-src="<檔案>:<起>-<迄>"`；`<html data-ac-preview>`。
 - `--json`：build 的 stdout 最後一行是 `{ok, courses, warnings, errors}`；check 輸出 `{ok, problems}`。
 - 結束碼：0 成功、1 內容有錯、2 用法或環境錯。
+- 只有課綱的草稿課：`status: draft` 且 `chapters` 為空（或各章還沒有 `units`）時 check 不報錯；預覽建置的課程頁顯示「規劃中」、
+  章節摘要與課程目錄下的 `PLAN.md`（有的話）；正式建置不輸出。**不要再用佔位單元**：正文（去掉 frontmatter 與 HTML 註解）
+  少於 400 字元的單元會被 `unit-placeholder` 規則擋下（published 課 error、draft 課 warning）。
 - 禁用字：repo 是公開的，check 內建 token 形狀（含閘道 virtual key）與 Tailscale／CGNAT IP 規則；主機名、內網網段等環境專屬的禁用字
   由呼叫端用環境變數 `AC_FORBIDDEN_WORDS`（逗號分隔）或 repo 根的 `.forbidden-words`（不進版控，每行一個）提供，
   `/…/` 寫法是正規式（例如 `/\b10\.0\.\d+\.\d+\b/`）。執行者的家目錄路徑一律禁止。

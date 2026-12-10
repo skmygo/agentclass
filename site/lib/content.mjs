@@ -151,7 +151,10 @@ async function loadCourse(root, dir, id, site, problems) {
   } else {
     err('建議填 updated（YYYY-MM-DD）', 'course-schema', 'warning');
   }
-  if (!Array.isArray(data.chapters) || data.chapters.length === 0) {
+  // 草稿課可以只有課綱（chapters 為空，或章節還沒有單元）：預覽顯示「規劃中」，正式建置本來就不輸出草稿課
+  const isDraft = data.status === 'draft';
+  if (data.chapters == null && isDraft) data.chapters = [];
+  if (!Array.isArray(data.chapters) || (data.chapters.length === 0 && !isDraft)) {
     err('chapters 必須是非空陣列：[{id, title, units: [unit-id…]}]');
     data.chapters = [];
   }
@@ -174,9 +177,10 @@ async function loadCourse(root, dir, id, site, problems) {
     if (!ID_RE.test(chId)) err(`章節 id「${chId}」只能用小寫英數與 -`, 'id-format');
     if (chapterIds.has(chId)) err(`章節 id 重複：${chId}`);
     chapterIds.add(chId);
-    if (!Array.isArray(ch.units) || ch.units.length === 0) { err(`章節「${ch.title}」沒有 units`); }
+    if (ch.units != null && !Array.isArray(ch.units)) err(`章節「${ch.title}」的 units 必須是陣列`);
+    else if (!ch.units?.length && !isDraft) err(`章節「${ch.title}」沒有 units`);
     const chapter = { id: chId, title: ch.title, summary: ch.summary || '', units: [], index: ci };
-    for (const uid of ch.units || []) {
+    for (const uid of Array.isArray(ch.units) ? ch.units : []) {
       if (typeof uid !== 'string') { err(`章節「${ch.title}」的 units 必須是單元 id 字串`); continue; }
       if (units.has(uid) || referenced.has(uid)) { err(`單元「${uid}」在 chapters 裡出現兩次`, 'unit-duplicate'); continue; }
       referenced.add(uid);
@@ -202,9 +206,13 @@ async function loadCourse(root, dir, id, site, problems) {
         message: `單元目錄 ${d} 沒有出現在任何章節，不會被建置` });
     }
   }
+  // 規劃中：草稿課還沒有任何單元（只有課綱）。課程頁顯示課綱摘要與 PLAN.md（有的話）
+  const planned = isDraft && ordered.length === 0;
+  const planFile = path.join(dir, 'PLAN.md');
   return {
     id, dir, file, data, chapters, units, orderedUnits: ordered,
     status: data.status, title: data.title || id, category: data.category,
+    planned, planMd: planned && existsSync(planFile) ? await readFile(planFile, 'utf8') : null,
   };
 }
 

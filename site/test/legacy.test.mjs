@@ -15,7 +15,7 @@ import quizMeta from '../components/quiz/meta.mjs';
 import { validateRun } from '../components/run/schema.mjs';
 import { stepHtml, envSummary, envRows } from '../components/run/shared.js';
 import { inlineMd } from '../components/lib/inline-md.js';
-import { makeSite, course } from './helpers.mjs';
+import { makeSite, course, FILLER } from './helpers.mjs';
 
 const legacyCourse = (id, units, { legacy = true } = {}) => ({
   [`content/courses/${id}/course.yaml`]: [
@@ -46,7 +46,7 @@ const LEGACY_UNIT = [
   '</ac-legacy>',
   '',
   '用 lesson.py 試試，官方文件在 https://docs.vllm.ai 。',
-].join('\n');
+].join('\n') + FILLER;
 
 test('legacyLabUrl：舊路徑 → 釘在 tag 的 molab 與 GitHub 原始碼網址', () => {
   const lab = legacyLabUrl({ path: 'content/mlops/x/x_ext.py', note: '需要 GPU' });

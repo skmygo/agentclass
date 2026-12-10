@@ -53,7 +53,7 @@ featured: false                       # 選填，true 會出現在首頁「精�
 legacy: false                         # 選填，舊版課程搬遷過來的標記
 description: |                        # 選填，課程頁上方的較長介紹（Markdown）
   這門課適合……
-chapters:                             # 必填，至少一章
+chapters:                             # 必填，至少一章（draft 課可以先只有課綱，見下方）
   - id: images                        # 章節 id（選填，預設 ch1、ch2…）
     title: 映像是什麼                  # 必填
     summary: 從 docker pull 看映像分層  # 選填
@@ -61,6 +61,11 @@ chapters:                             # 必填，至少一章
 ```
 
 沒有列在任何章節的單元目錄**不會被建置**（check 會給 warning）。
+
+- **還沒寫的單元不要先建佔位檔**（「製作中」之類）：正文少於 400 字元的單元，published 課是 error、draft 課是 warning（`unit-placeholder`）。
+- 剛開始規劃的課可以**只有課綱**：`status: draft`、`chapters` 只寫 `title`／`summary`（`units` 省略或空陣列），甚至 `chapters: []`。
+  預覽的課程頁會顯示「規劃中」與章節摘要；課程目錄下有 `PLAN.md` 就一併顯示（不發布到正式站）。單元寫好再加進 `units`。
+- 草稿課內單元互相連結、連到自己的 `assets/` 都沒問題；只有**從別的課**連到草稿課才會有 `link-draft` 警告。
 
 ### 2.2 unit.md 的 frontmatter
 

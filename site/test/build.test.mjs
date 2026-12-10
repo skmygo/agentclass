@@ -4,7 +4,7 @@ import path from 'node:path';
 import { readFile, readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { build, renderRedirects, normalizeBase } from '../lib/build.mjs';
-import { makeSite, course } from './helpers.mjs';
+import { makeSite, course, FILLER } from './helpers.mjs';
 
 const UNIT = [
   '---',                       // 1
@@ -37,16 +37,16 @@ const UNIT = [
   '| 1 | 2 |',                 // 28
   '',
   '[下一單元](../second/)',      // 30
-].join('\n');
+].join('\n') + FILLER;
 
 async function site() {
   return makeSite({
     ...course('pub', { units: ['first', 'second'] }),
     'content/courses/pub/units/first/unit.md': UNIT,
     'content/courses/pub/units/first/assets/a.txt': 'hello',
-    'content/courses/pub/units/second/unit.md': '---\ntitle: 第二個單元\nsummary: s\nobjectives: [x]\n---\n\n## 容器網路\n\n容器之間的網路怎麼通。\n',
+    'content/courses/pub/units/second/unit.md': `---\ntitle: 第二個單元\nsummary: s\nobjectives: [x]\n---\n\n## 容器網路\n\n容器之間的網路怎麼通。\n${FILLER}`,
     ...course('drafty', { status: 'draft', category: 'net' }),
-    'content/courses/drafty/units/intro/unit.md': '---\ntitle: 草稿單元\nsummary: s\nobjectives: [x]\n---\n\n草稿內容\n',
+    'content/courses/drafty/units/intro/unit.md': `---\ntitle: 草稿單元\nsummary: s\nobjectives: [x]\n---\n\n草稿內容\n${FILLER}`,
     'content/redirects.yaml': '- from: /old-course/\n  to: /c/pub/\n- from: /legacy/*\n  to: /c/pub/first/\n  status: 302\n',
   });
 }
@@ -161,4 +161,29 @@ test('搜尋索引包含課程、單元、小標與內文', async () => {
   assert.match(unit.x, /容器之間的網路怎麼通/);
   assert.ok(idx.docs.find((d) => d.k === 'c' && d.u === 'c/pub/'));
   assert.ok(!idx.docs.some((d) => d.u.includes('drafty')), '正式建置的索引不含 draft');
+});
+
+test('只有課綱的草稿課：預覽建置的課程頁顯示「規劃中」、課綱與 PLAN.md；正式建置不輸出', async () => {
+  const root = await makeSite({
+    ...course('pub', { units: ['first', 'second'] }),
+    'content/courses/pub/units/first/unit.md': UNIT,
+    'content/courses/pub/units/second/unit.md': UNIT,
+    'content/courses/plan/course.yaml': 'title: 規劃中的 SQL 課\nsummary: 還在規劃\ncategory: linux\nstatus: draft\nupdated: 2026-12-11\nchapters:\n  - id: basics\n    title: SELECT 基礎\n    summary: 從單表查詢開始\n',
+    'content/courses/plan/PLAN.md': '# 規劃\n\n## 受眾\n\n會用試算表、沒寫過 SQL 的人。\n',
+  });
+  const r = await build({ root, out: 'prev', preview: true });
+  assert.equal(r.ok, true, JSON.stringify(r.errors));
+  const html = await readFile(path.join(root, 'prev/c/plan/index.html'), 'utf8');
+  assert.match(html, /規劃中/);
+  assert.match(html, /SELECT 基礎/);
+  assert.match(html, /從單表查詢開始/);
+  assert.match(html, /受眾/);
+  assert.match(html, /會用試算表、沒寫過 SQL 的人/);
+  assert.ok(!html.includes('開始學習'), '沒有單元就沒有「開始學習」');
+  const home = await readFile(path.join(root, 'prev/index.html'), 'utf8');
+  assert.match(home, /規劃中 · 1 章/);
+  const prod = await build({ root, out: 'dist' });
+  assert.equal(prod.ok, true, JSON.stringify(prod.errors));
+  assert.ok(!existsSync(path.join(root, 'dist/c/plan')));
+  assert.deepEqual(prod.courses.map((c) => c.id), ['pub']);
 });

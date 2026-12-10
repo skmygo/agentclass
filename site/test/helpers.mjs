@@ -43,4 +43,7 @@ export function course(id, { status = 'published', category = 'linux', units = [
   };
 }
 
+/** 一段夠長的正文（unit-placeholder 規則：正文少於 400 字元會被當成佔位單元）。接在測試單元的最後面，不影響前面的行號 */
+export const FILLER = `\n\n${'這一段是測試用的正文，讓單元的長度超過佔位單元的門檻；內容本身沒有意義。'.repeat(12)}\n`;
+
 export const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');

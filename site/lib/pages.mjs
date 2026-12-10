@@ -114,13 +114,13 @@ export function courseCard(ctx, course, { showCategory = true } = {}) {
   <div class="course-card__top">
     ${showCategory && cat ? `<span class="course-card__cat">${categoryIcon(cat.icon)}${e(cat.name)}</span>` : ''}
     ${d.level ? `<span class="course-card__level">${e(d.level)}</span>` : ''}
-    ${course.status === 'draft' ? '<span class="ac-badge ac-badge--warn">草稿</span>' : ''}
+    ${course.status === 'draft' ? `<span class="ac-badge ac-badge--warn">${course.planned ? '規劃中' : '草稿'}</span>` : ''}
     ${d.legacy ? '<span class="ac-badge">舊版課程</span>' : ''}
   </div>
   <h3 class="course-card__title">${e(d.title)}</h3>
   <p class="course-card__summary">${e(d.summary || '')}</p>
   <div class="course-card__meta">
-    <span>${units} 個單元</span>${minutes ? `<span>${fmtMinutes(minutes)}</span>` : ''}${d.updated ? `<span>更新 ${e(d.updated)}</span>` : ''}
+    <span>${course.planned ? `規劃中 · ${course.chapters.length} 章` : `${units} 個單元`}</span>${minutes ? `<span>${fmtMinutes(minutes)}</span>` : ''}${d.updated ? `<span>更新 ${e(d.updated)}</span>` : ''}
   </div>
   <div class="course-card__progress" data-course-progress="${e(course.id)}" data-total="${units}" hidden><span class="course-card__bar"><i></i></span><span class="course-card__pct"></span></div>
 </a>`;
@@ -224,34 +224,36 @@ export function coursePage(ctx, { course }) {
       <nav class="crumbs" aria-label="麵包屑"><a href="${ctx.url('')}">首頁</a><span aria-hidden="true">/</span>${cat ? `<a href="${ctx.url(`category/${cat.id}/`)}">${e(cat.name)}</a>` : ''}</nav>
       <div class="course-hero__badges">
         ${d.level ? `<span class="ac-badge ac-badge--accent">${e(d.level)}</span>` : ''}
-        ${course.status === 'draft' ? '<span class="ac-badge ac-badge--warn">草稿（只在預覽出現）</span>' : ''}
+        ${course.status === 'draft' ? `<span class="ac-badge ac-badge--warn">${course.planned ? '規劃中（還沒有單元，只在預覽出現）' : '草稿（只在預覽出現）'}</span>` : ''}
         ${d.legacy ? '<span class="ac-badge">舊版課程</span>' : ''}
       </div>
       <h1 class="course-hero__title">${e(d.title)}</h1>
       <p class="course-hero__lead">${e(d.summary || '')}</p>
       <ul class="course-hero__meta">
-        <li><strong>${course.chapters.length}</strong> 章 · <strong>${units}</strong> 個單元</li>
+        <li><strong>${course.chapters.length}</strong> 章 · ${course.planned ? '單元規劃中' : `<strong>${units}</strong> 個單元`}</li>
         ${minutes ? `<li>${ICON.clock}約 ${fmtMinutes(minutes)}</li>` : ''}
         ${d.updated ? `<li>更新於 ${e(d.updated)}</li>` : ''}
       </ul>
       ${d.tags?.length ? `<ul class="tag-list" aria-label="標籤">${d.tags.map((t) => `<li><a href="${ctx.url(`search/?q=${encodeURIComponent(t)}`)}">${e(t)}</a></li>`).join('')}</ul>` : ''}
       <div class="course-hero__cta">
         ${first ? `<a class="ac-btn ac-btn--primary btn-lg" href="${ctx.url(`c/${course.id}/${first.id}/`)}" data-continue>開始學習 ${ICON.arrowR}</a>` : ''}
-        <div class="course-progress" data-course-progress="${e(course.id)}" data-total="${units}">
+        ${course.planned ? '' : `<div class="course-progress" data-course-progress="${e(course.id)}" data-total="${units}">
           <span class="course-progress__bar"><i></i></span>
           <span class="course-progress__text">尚未開始</span>
-        </div>
+        </div>`}
       </div>
     </div>
   </header>
   <div class="course-body">
     ${course.introHtml ? `<section class="course-intro ac-prose">${course.introHtml}</section>` : ''}
+    ${course.planned ? plannedSection(course) : ''}
     <ol class="chapters">
       ${course.chapters.map((ch, ci) => `<li class="chapter" id="ch-${e(ch.id)}">
         <div class="chapter__head">
           <span class="chapter__num" aria-hidden="true">${pad2(ci + 1)}</span>
           <div><h2 class="chapter__title"><span class="visually-hidden">第 ${ci + 1} 章 </span>${e(ch.title)}</h2>${ch.summary ? `<p class="chapter__summary">${e(ch.summary)}</p>` : ''}</div>
         </div>
+        ${ch.units.length ? '' : '<p class="chapter__empty">單元規劃中</p>'}
         <ol class="unit-list">
           ${ch.units.map((u, ui) => `<li><a class="unit-row" href="${ctx.url(`c/${course.id}/${u.id}/`)}" data-unit="${e(u.id)}">
             <span class="unit-row__num">${ci + 1}.${ui + 1}</span>
@@ -264,6 +266,16 @@ export function coursePage(ctx, { course }) {
   </div>
 </main>`;
   return layout(ctx, { title: d.title, description: d.summary, path: `c/${course.id}/`, bodyClass: 'page-course-body', main, ogType: 'website' });
+}
+
+/** 只有課綱的草稿課：「規劃中」說明＋課綱摘要（章節標題與摘要）＋ PLAN.md */
+function plannedSection(course) {
+  const chs = course.chapters;
+  return `<section class="course-plan" aria-labelledby="plan-h">
+      <h2 id="plan-h" class="course-plan__title"><span class="ac-badge ac-badge--warn">規劃中</span> 這門課還沒有單元</h2>
+      <p class="course-plan__lead">${chs.length ? `目前規劃了 ${chs.length} 章（見下方課綱）；單元完成後會出現在各章底下。` : '章節也還在規劃。'}</p>
+      ${course.planHtml ? `<details class="course-plan__doc" open><summary>規劃文件（PLAN.md）</summary><div class="ac-prose">${course.planHtml}</div></details>` : ''}
+    </section>`;
 }
 
 // ---------------------------------------------------------------------------
