@@ -1,7 +1,7 @@
 // <ac-playground>：
 //   mode="web"（預設）：```html／```css／```js 變成可編輯的編輯器＋即時預覽（sandbox iframe）＋console。
 //   mode="cases"：其他語言用預錄的多組輸入→輸出（agentclass.run/1）切換顯示。
-import { AcElement, define, h, uid, numAttr, boolAttr, copyButton, setupTablist, icons } from '../lib/index.js';
+import { AcElement, define, h, uid, numAttr, boolAttr, copyButton, setupTablist, icons, escapeHtml } from '../lib/index.js';
 import { codeTextOf } from '../../client/codeblock.js';
 import { stepHtml } from '../run/shared.js';
 import { runHeadHtml, wireRunFrame } from '../run/element.js';
@@ -69,6 +69,26 @@ function editorKeys(ta, { onEscape, onRun }) {
       if (indent || extra) { e.preventDefault(); insertText(ta, `\n${indent}${extra}`); }
     }
   });
+}
+
+/**
+ * 編輯器的語法上色：沿用建置期 shiki 的輸出（figure 裡的每一行），以「行的文字」為鍵對照。
+ * 讀者改過的行在 shiki 輸出裡找不到 → 那一行以純文字顯示；沒改的行（包括搬動位置的行）維持上色。
+ * 畫面是 textarea（文字透明、保留游標與選取）疊在上色的 <pre> 上，捲動同步。
+ */
+function lineHighlighter(fig) {
+  const map = new Map();
+  for (const line of fig.querySelectorAll('pre .line')) {
+    if (line.querySelector('.ac-anno')) continue;
+    const text = line.textContent;
+    if (!map.has(text)) map.set(text, line.innerHTML);
+  }
+  const pre = fig.querySelector('pre');
+  return {
+    size: map.size,
+    preStyle: pre?.getAttribute('style') || '',
+    html: (value) => value.split('\n').map((l) => `<span class="line">${map.get(l) ?? escapeHtml(l)}</span>`).join('\n'),
+  };
 }
 
 /** 把 figure 裡的 {{name}} 換成 <mark>（處理被語法上色拆成多個 span 的情形）；回傳 Map<name, mark[]> */
@@ -154,10 +174,26 @@ class AcPlayground extends AcElement {
         wrap: 'off', 'aria-label': `編輯 ${f.name}`, 'data-kind': f.kind,
       });
       ta.value = f.value;
-      ta.addEventListener('input', () => { f.value = ta.value; this.changed(); });
+      // 語法上色層（建置期 shiki 的逐行結果）
+      const hl = lineHighlighter(f.fig);
+      let hlPre = null;
+      const paint = () => {
+        if (!hlPre) return;
+        hlPre.firstChild.innerHTML = hl.html(ta.value);
+        hlPre.scrollTop = ta.scrollTop;
+        hlPre.scrollLeft = ta.scrollLeft;
+      };
+      if (hl.size) {
+        hlPre = h('pre', { class: 'ac-pg__hl shiki', 'aria-hidden': 'true', style: hl.preStyle }, h('code'));
+        ta.classList.add('has-hl');
+        ta.addEventListener('scroll', () => { hlPre.scrollTop = ta.scrollTop; hlPre.scrollLeft = ta.scrollLeft; }, { passive: true });
+      }
+      ta.addEventListener('input', () => { f.value = ta.value; paint(); this.changed(); });
       editorKeys(ta, { onEscape: () => tabs[files.indexOf(f)].focus(), onRun: () => this.run() });
       f.ta = ta;
-      const pane = h('div', { class: 'ac-pg__pane', id }, ta);
+      f.paint = paint;
+      const pane = h('div', { class: 'ac-pg__pane', id }, hlPre, ta);
+      paint();
       panes.push(pane);
       tabs.push(h('button', { type: 'button', class: 'ac-pg__tab' }, h('span', { class: `ac-pg__dot ac-pg__dot--${f.kind}`, 'aria-hidden': 'true' }), f.name));
     }
@@ -220,7 +256,7 @@ class AcPlayground extends AcElement {
   }
 
   resetCode() {
-    for (const f of this.files) { f.value = f.original; f.ta.value = f.original; }
+    for (const f of this.files) { f.value = f.original; f.ta.value = f.original; f.paint?.(); }
     this.store.set('code', undefined);
     this.run();
   }

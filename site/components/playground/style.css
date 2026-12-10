@@ -45,7 +45,18 @@ ac-playground { margin: 1.75rem 0; container-type: inline-size; }
 .ac-pg .ac-pg__dot--css { background: var(--ac-cat-3); }
 .ac-pg .ac-pg__dot--js { background: var(--ac-cat-4); }
 .ac-pg .ac-pg__panes { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
-.ac-pg .ac-pg__pane { flex: 1 1 auto; display: flex; min-height: 0; }
+.ac-pg .ac-pg__pane { flex: 1 1 auto; display: flex; min-height: 0; position: relative; background: var(--ac-code-bg); }
+/* 語法上色層：textarea 文字透明疊在上面；字型、行高、內距必須和 .ac-pg__ta 完全一致 */
+.ac-pg .ac-pg__hl {
+  position: absolute; inset: 0; margin: 0; padding: .85rem 1rem; overflow: hidden; pointer-events: none;
+  background: transparent !important; color: var(--ac-code-fg);
+  font-family: var(--ac-font-mono); font-size: .8125rem; line-height: 1.65; letter-spacing: normal;
+  tab-size: 2; -moz-tab-size: 2; white-space: pre;
+}
+.ac-pg .ac-pg__hl code { font: inherit; background: none; padding: 0; white-space: inherit; }
+.ac-pg .ac-pg__ta.has-hl { position: relative; background: transparent; color: transparent; caret-color: var(--ac-fg); }
+.ac-pg .ac-pg__ta.has-hl::selection { color: transparent; background: var(--ac-accent-soft); }
+@media (forced-colors: active) { .ac-pg .ac-pg__hl { display: none; } .ac-pg .ac-pg__ta.has-hl { color: CanvasText; } }
 .ac-pg .ac-pg__pane[hidden] { display: none; }
 .ac-pg .ac-pg__pane:focus { outline: none; }
 .ac-pg .ac-pg__ta {

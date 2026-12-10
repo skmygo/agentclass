@@ -11,7 +11,7 @@ import { loadRegistry, COMPONENTS_DIR } from '../lib/registry.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 // 元件章節的順序（沒列到的接在後面，依字母）
 const ORDER = ['callout', 'code', 'run', 'terminal', 'playground', 'quiz', 'steps', 'tabs', 'reveal', 'compare',
-  'checklist', 'filetree', 'diagram', 'flow', 'chart', 'glossary', 'regex', 'calc', 'widget'];
+  'checklist', 'filetree', 'diagram', 'flow', 'chart', 'timeline', 'glossary', 'regex', 'calc', 'widget'];
 
 export async function compose() {
   const dir = path.join(ROOT, 'docs/authoring');

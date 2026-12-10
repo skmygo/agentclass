@@ -2,7 +2,7 @@
 
 兩種模式：
 
-**`mode="web"`（預設）**：HTML／CSS／JavaScript 可編輯，右側（窄螢幕在下方）即時預覽，`console.log` 輸出顯示在預覽下方。預覽在 `sandbox="allow-scripts"` 的 iframe 執行（碰不到頁面、不能 `alert()`／存取 localStorage）。讀者的修改會記在瀏覽器，「重設」回到原始程式碼。
+**`mode="web"`（預設）**：HTML／CSS／JavaScript 可編輯（編輯器有語法上色：沿用建置期的上色結果，讀者改過的那幾行暫時以純文字顯示），右側（窄螢幕在下方）即時預覽，`console.log` 輸出顯示在預覽下方。預覽在 `sandbox="allow-scripts"` 的 iframe 執行（碰不到頁面、不能 `alert()`／存取 localStorage）。讀者的修改會記在瀏覽器，「重設」回到原始程式碼。
 
 | 屬性 | 說明 |
 |---|---|
