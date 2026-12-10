@@ -1,0 +1,27 @@
+title: 互動元件展示
+summary: 每一種互動元件的真實用例：給教材作者挑選元件、給審稿檢查外觀與操作。
+category: start
+tags: [元件, 展示, 教材製作]
+level: 入門
+status: draft
+updated: 2026-12-10
+description: |
+  這門課只在預覽建置出現（`status: draft`）。每個單元用資訊技術的真實題材示範元件，
+  也是元件庫的視覺與互動回歸測試頁：冒煙測試會逐頁檢查。
+chapters:
+  - id: text
+    title: 文字、程式碼與提示
+    summary: 讓說明更好讀的元件。
+    units: [text-and-code]
+  - id: runs
+    title: 真機實跑
+    summary: 實跑紀錄、終端機回放與預錄多組輸入的範例。
+    units: [real-runs]
+  - id: visuals
+    title: 圖解與資料
+    summary: 架構圖、時序圖、圖表與逐步圖解。
+    units: [visuals]
+  - id: practice
+    title: 練習與自訂互動
+    summary: 測驗、即時預覽、預錄多組輸入與單元專屬 widget。
+    units: [practice]

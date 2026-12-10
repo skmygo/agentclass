@@ -1,0 +1,49 @@
+{
+  "schema": "agentclass.run/1",
+  "id": "lookup-bench",
+  "title": "list 與 set 的成員查詢耗時",
+  "recorded_at": "2026-12-10T22:39:29+08:00",
+  "env": {
+    "kind": "docker-sandbox",
+    "image": "python:3.12-slim",
+    "image_digest": "sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+    "os": "Debian GNU/Linux 13 (trixie)",
+    "kernel": "7.0.0-34-generic",
+    "arch": "x86_64",
+    "cpus": 2,
+    "memory": "2g",
+    "gpu": null,
+    "tools": {
+      "python3": "3.12.16"
+    }
+  },
+  "steps": [
+    {
+      "cmd": "python3 bench.py",
+      "cwd": "/work",
+      "exit_code": 0,
+      "duration_ms": 658,
+      "output": "       n    list (µs)   set (µs)\n    1000         4.36      0.024\n   10000        42.41      0.024\n  100000       420.70      0.024\n 1000000      4378.85      0.024\n",
+      "chunks": [
+        [
+          95,
+          "       n    list (µs)   set (µs)\n    1000         4.36      0.024\n"
+        ],
+        [
+          107,
+          "   10000        42.41      0.024\n"
+        ],
+        [
+          156,
+          "  100000       420.70      0.024\n"
+        ],
+        [
+          637,
+          " 1000000      4378.85      0.024\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "查詢最後一個元素是否存在：list 要從頭掃到尾，set 用雜湊表直接定位"
+    }
+  ]
+}

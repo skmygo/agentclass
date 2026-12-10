@@ -1,0 +1,50 @@
+{
+  "schema": "agentclass.run/1",
+  "id": "http-headers",
+  "title": "看一次 HTTP 請求與回應的標頭",
+  "recorded_at": "2026-12-10T22:38:23+08:00",
+  "env": {
+    "kind": "docker-sandbox",
+    "image": "nginx:alpine",
+    "image_digest": "sha256:15306c4d74667b1bc983f3683fd35331b2eceb1325c860df6905b568b3a0ebbb",
+    "os": "Alpine Linux v3.24",
+    "kernel": "7.0.0-34-generic",
+    "arch": "x86_64",
+    "cpus": 2,
+    "memory": "2g",
+    "gpu": null,
+    "tools": {}
+  },
+  "steps": [
+    {
+      "cmd": "wget -S -O /dev/null http://127.0.0.1/ 2>&1",
+      "cwd": "/",
+      "exit_code": 0,
+      "duration_ms": 57,
+      "output": "Connecting to 127.0.0.1 (127.0.0.1:80)\n  HTTP/1.1 200 OK\n  Server: nginx/1.31.11\n  Date: Thu, 10 Dec 2026 14:38:23 GMT\n  Content-Type: text/html\n  Content-Length: 896\n  Last-Modified: Wed, 02 Dec 2026 18:21:47 GMT\n  Connection: close\n  ETag: \"6b1061bb-380\"\n  Accept-Ranges: bytes\n  \nsaving to '/dev/null'\n\rnull                 100% |****************************************************|   896  0:00:00 ETA\n'/dev/null' saved\n",
+      "chunks": [
+        [
+          55,
+          "Connecting to 127.0.0.1 (127.0.0.1:80)\n  HTTP/1.1 200 OK\n  Server: nginx/1.31.11\n  Date: Thu, 10 Dec 2026 14:38:23 GMT\n  Content-Type: text/html\n  Content-Length: 896\n  Last-Modified: Wed, 02 Dec 2026 18:21:47 GMT\n  Connection: close\n  ETag: \"6b1061bb-380\"\n  Accept-Ranges: bytes\n  \nsaving to '/dev/null'\n\rnull                 100% |****************************************************|   896  0:00:00 ETA\n'/dev/null' saved\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "用 wget 送出 GET 請求，-S 印出伺服器回應標頭"
+    },
+    {
+      "cmd": "wget -S -O /dev/null http://127.0.0.1/nope 2>&1",
+      "cwd": "/",
+      "exit_code": 1,
+      "duration_ms": 56,
+      "output": "Connecting to 127.0.0.1 (127.0.0.1:80)\n  HTTP/1.1 404 Not Found\nwget: server returned error: HTTP/1.1 404 Not Found\n",
+      "chunks": [
+        [
+          54,
+          "Connecting to 127.0.0.1 (127.0.0.1:80)\n  HTTP/1.1 404 Not Found\nwget: server returned error: HTTP/1.1 404 Not Found\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "請求不存在的路徑：伺服器回 404，BusyBox 版的 wget 結束碼是 1"
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "schema": "agentclass.run/1",
+  "id": "git-branch",
+  "title": "用 Git 開分支、合併",
+  "recorded_at": "2026-12-10T22:39:10+08:00",
+  "env": {
+    "kind": "docker-sandbox",
+    "image": "alpine:3.20",
+    "image_digest": "sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc",
+    "os": "Alpine Linux v3.20",
+    "kernel": "7.0.0-34-generic",
+    "arch": "x86_64",
+    "cpus": 2,
+    "memory": "2g",
+    "gpu": null,
+    "tools": {
+      "git": "2.45.4"
+    }
+  },
+  "steps": [
+    {
+      "cmd": "git init -q app && cd app && echo '# App' > README.md && git add . && git commit -m '初始化專案'",
+      "cwd": "/work",
+      "exit_code": 0,
+      "duration_ms": 36,
+      "output": "[main (root-commit) 0c1bc1d] 初始化專案\n 1 file changed, 1 insertion(+)\n create mode 100644 README.md\n",
+      "chunks": [
+        [
+          36,
+          "[main (root-commit) 0c1bc1d] 初始化專案\n 1 file changed, 1 insertion(+)\n create mode 100644 README.md\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "建立新的 repository 並做第一個 commit"
+    },
+    {
+      "cmd": "cd app && git switch -c feature/login",
+      "cwd": "/work",
+      "exit_code": 0,
+      "duration_ms": 80,
+      "output": "Switched to a new branch 'feature/login'\n",
+      "chunks": [
+        [
+          76,
+          "Switched to a new branch 'feature/login'\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "開一個功能分支並切過去"
+    },
+    {
+      "cmd": "cd app && echo 'login()' > login.js && git add login.js && git commit -m '新增登入功能'",
+      "cwd": "/work",
+      "exit_code": 0,
+      "duration_ms": 100,
+      "output": "[feature/login 68c916c] 新增登入功能\n 1 file changed, 1 insertion(+)\n create mode 100644 login.js\n",
+      "chunks": [
+        [
+          99,
+          "[feature/login 68c916c] 新增登入功能\n 1 file changed, 1 insertion(+)\n create mode 100644 login.js\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "在分支上修改並 commit"
+    },
+    {
+      "cmd": "cd app && git switch main && git merge --no-ff feature/login -m '合併 feature/login'",
+      "cwd": "/work",
+      "exit_code": 0,
+      "duration_ms": 100,
+      "output": "Switched to branch 'main'\nMerge made by the 'ort' strategy.\n login.js | 1 \u001b[32m+\u001b[m\n 1 file changed, 1 insertion(+)\n create mode 100644 login.js\n",
+      "chunks": [
+        [
+          95,
+          "Switched to branch 'main'\nMerge made by the 'ort' strategy.\n login.js | 1 \u001b[32m+\u001b[m\n 1 file changed, 1 insertion(+)\n create mode 100644 login.js\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "回到 main，用 --no-ff 合併分支（保留一個合併 commit）"
+    },
+    {
+      "cmd": "cd app && git log --oneline --graph --all",
+      "cwd": "/work",
+      "exit_code": 0,
+      "duration_ms": 84,
+      "output": "*   \u001b[33mc6acf15\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 合併 feature/login\n\u001b[31m|\u001b[m\u001b[32m\\\u001b[m  \n\u001b[31m|\u001b[m * \u001b[33m68c916c\u001b[m\u001b[33m (\u001b[m\u001b[1;32mfeature/login\u001b[m\u001b[33m)\u001b[m 新增登入功能\n\u001b[31m|\u001b[m\u001b[31m/\u001b[m  \n* \u001b[33m0c1bc1d\u001b[m 初始化專案\n",
+      "chunks": [
+        [
+          82,
+          "*   \u001b[33mc6acf15\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 合併 feature/login\n\u001b[31m|\u001b[m\u001b[32m\\\u001b[m  \n\u001b[31m|\u001b[m * \u001b[33m68c916c\u001b[m\u001b[33m (\u001b[m\u001b[1;32mfeature/login\u001b[m\u001b[33m)\u001b[m 新增登入功能\n\u001b[31m|\u001b[m\u001b[31m/\u001b[m  \n* \u001b[33m0c1bc1d\u001b[m 初始化專案\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "用圖形化的 log 看歷史：兩條線在合併 commit 會合"
+    }
+  ]
+}

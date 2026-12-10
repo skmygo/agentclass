@@ -1,0 +1,73 @@
+# 網站設定。分類的 icon 可用：terminal code network database container git pipeline test cloud shield ai book gear chart web compass
+title: AI 互動教室
+tagline: 動手做的資訊技術課
+headline:            # 字串，或分行的陣列
+  - 看得到真機輸出、
+  - 摸得到觀念的資訊技術課
+eyebrow: 資訊技術 · 互動課程 · 真機實跑
+description: 從 Linux、網路、資料庫到容器與 AI 工程，每個觀念都配一個可以操作的互動，每段指令輸出都來自真的機器。
+footer: 互動式資訊技術課程。指令與輸出皆為拋棄式容器中的真機實跑紀錄。
+url: https://class.itsmygo.uk
+lang: zh-Hant
+# 首頁右側的實跑紀錄卡（必須是已發布課程的紀錄）
+hero_run:
+  course: how-to-use
+  unit: interactive
+  run: first-steps
+  caption: 首頁這段也是真的：全新 Ubuntu 容器裡的前四個指令
+categories:
+  - id: start
+    name: 開始使用
+    description: 網站導覽、學習方法與互動元件怎麼操作
+    icon: compass
+    order: 0
+  - id: programming
+    name: 程式語言
+    description: Python、JavaScript、Go 等語言的核心觀念與實務
+    icon: code
+    order: 10
+  - id: linux
+    name: Linux 與命令列
+    description: 檔案系統、權限、行程、Shell 與系統管理
+    icon: terminal
+    order: 20
+  - id: networking
+    name: 網路
+    description: TCP/IP、DNS、HTTP、子網路與除錯工具
+    icon: network
+    order: 30
+  - id: database
+    name: 資料庫
+    description: SQL、索引、交易、NoSQL 與資料建模
+    icon: database
+    order: 40
+  - id: containers
+    name: Docker 與 Kubernetes
+    description: 映像、容器、網路、儲存與叢集編排
+    icon: container
+    order: 50
+  - id: git
+    name: Git 與協作
+    description: 版本控制、分支策略與程式碼審查
+    icon: git
+    order: 60
+  - id: devops
+    name: CI/CD 與測試自動化
+    description: 持續整合、部署流程、測試金字塔與自動化
+    icon: pipeline
+    order: 70
+  - id: cloud
+    name: 雲端
+    description: 雲端服務模型、基礎設施即程式碼與成本
+    icon: cloud
+    order: 80
+  - id: security
+    name: 資訊安全
+    description: 威脅模型、認證授權、加密與安全設定
+    icon: shield
+    order: 90
+  - id: ai
+    name: AI 工程
+    description: LLM 應用、RAG、Agent、模型部署與觀測
+    icon: ai
+    order: 100

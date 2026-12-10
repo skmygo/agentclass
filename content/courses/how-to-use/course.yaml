@@ -1,0 +1,13 @@
+title: 怎麼使用這個網站
+summary: 五分鐘認識課程結構、互動元件與學習進度：第一次來先看這門。
+category: start
+tags: [導覽, 新手]
+level: 入門
+status: published
+updated: 2026-12-10
+featured: true
+chapters:
+  - id: basics
+    title: 開始之前
+    summary: 網站怎麼組織，以及這裡的互動怎麼操作。
+    units: [tour, interactive]

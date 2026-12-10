@@ -1,0 +1,78 @@
+{
+  "schema": "agentclass.run/1",
+  "id": "sql-join",
+  "title": "四種 JOIN 的實際結果（SQLite）",
+  "recorded_at": "2026-12-10T22:39:20+08:00",
+  "env": {
+    "kind": "docker-sandbox",
+    "image": "python:3.12-slim",
+    "image_digest": "sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+    "os": "Debian GNU/Linux 13 (trixie)",
+    "kernel": "7.0.0-34-generic",
+    "arch": "x86_64",
+    "cpus": 2,
+    "memory": "2g",
+    "gpu": null,
+    "tools": {
+      "python3": "3.12.16"
+    }
+  },
+  "steps": [
+    {
+      "cmd": "python3 join.py INNER",
+      "cwd": "/work",
+      "exit_code": 0,
+      "duration_ms": 79,
+      "output": "SELECT u.name, o.item FROM users u INNER JOIN orders o ON o.user_id = u.id ORDER BY u.id, o.id\n------------------------\nalice    keyboard\nalice    mouse\nbob      monitor\n(3 rows)\n",
+      "chunks": [
+        [
+          75,
+          "SELECT u.name, o.item FROM users u INNER JOIN orders o ON o.user_id = u.id ORDER BY u.id, o.id\n------------------------\nalice    keyboard\nalice    mouse\nbob      monitor\n(3 rows)\n"
+        ]
+      ],
+      "truncated": false
+    },
+    {
+      "cmd": "python3 join.py LEFT",
+      "cwd": "/work",
+      "exit_code": 0,
+      "duration_ms": 47,
+      "output": "SELECT u.name, o.item FROM users u LEFT JOIN orders o ON o.user_id = u.id ORDER BY u.id, o.id\n------------------------\nalice    keyboard\nalice    mouse\nbob      monitor\ncarol    None\n(4 rows)\n",
+      "chunks": [
+        [
+          44,
+          "SELECT u.name, o.item FROM users u LEFT JOIN orders o ON o.user_id = u.id ORDER BY u.id, o.id\n------------------------\nalice    keyboard\nalice    mouse\nbob      monitor\ncarol    None\n(4 rows)\n"
+        ]
+      ],
+      "truncated": false
+    },
+    {
+      "cmd": "python3 join.py RIGHT",
+      "cwd": "/work",
+      "exit_code": 0,
+      "duration_ms": 57,
+      "output": "SELECT u.name, o.item FROM users u RIGHT JOIN orders o ON o.user_id = u.id ORDER BY o.id\n------------------------\nalice    keyboard\nalice    mouse\nbob      monitor\nNone     cable\n(4 rows)\n",
+      "chunks": [
+        [
+          54,
+          "SELECT u.name, o.item FROM users u RIGHT JOIN orders o ON o.user_id = u.id ORDER BY o.id\n------------------------\nalice    keyboard\nalice    mouse\nbob      monitor\nNone     cable\n(4 rows)\n"
+        ]
+      ],
+      "truncated": false
+    },
+    {
+      "cmd": "python3 join.py FULL",
+      "cwd": "/work",
+      "exit_code": 0,
+      "duration_ms": 67,
+      "output": "SELECT u.name, o.item FROM users u FULL JOIN orders o ON o.user_id = u.id ORDER BY u.id, o.id\n------------------------\nNone     cable\nalice    keyboard\nalice    mouse\nbob      monitor\ncarol    None\n(5 rows)\n",
+      "chunks": [
+        [
+          63,
+          "SELECT u.name, o.item FROM users u FULL JOIN orders o ON o.user_id = u.id ORDER BY u.id, o.id\n------------------------\nNone     cable\nalice    keyboard\nalice    mouse\nbob      monitor\ncarol    None\n(5 rows)\n"
+        ]
+      ],
+      "truncated": false
+    }
+  ]
+}
