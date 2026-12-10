@@ -1,0 +1,193 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "force-lease",
+ "title": "--force-with-lease 與 --force：Bob 先推了 commit 之後",
+ "recorded_at": "2026-12-11T02:22:50+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "alpine:3.22",
+  "image_digest": "sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f",
+  "os": "Alpine Linux v3.22",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {
+   "git": "2.49.1"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "git init -q --bare remote.git && git clone -q remote.git mei && cd mei && printf '美式咖啡 65\\n拿鐵（熱／冰） 90\\n卡布奇諾 85\\n燕麥拿鐵 95\\n熱可可 70\\n桂花拿鐵 100\\n' > menu.txt && git add menu.txt && git commit -qm '初始菜單' && git push -q origin main && git switch -c menu-v2 && echo '季節限定：桂花拿鐵' > NEWS.md && git add NEWS.md && git commit -qm '新增季節限定公告' && git push -q -u origin menu-v2 && git log --oneline --graph --all",
+   "cwd": "/work/lease",
+   "exit_code": 0,
+   "duration_ms": 188,
+   "output": "warning: You appear to have cloned an empty repository.\nSwitched to a new branch 'menu-v2'\n* \u001b[33m8abbe57\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmenu-v2\u001b[m\u001b[33m, \u001b[m\u001b[1;31morigin/menu-v2\u001b[m\u001b[33m)\u001b[m 新增季節限定公告\n* \u001b[33m6cb952d\u001b[m\u001b[33m (\u001b[m\u001b[1;31morigin/main\u001b[m\u001b[33m, \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 初始菜單\n",
+   "chunks": [
+    [
+     77,
+     "warning: You appear to have cloned an empty repository.\n"
+    ],
+    [
+     123,
+     "Switched to a new branch 'menu-v2'\n"
+    ],
+    [
+     181,
+     "* \u001b[33m8abbe57\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmenu-v2\u001b[m\u001b[33m, \u001b[m\u001b[1;31morigin/menu-v2\u001b[m\u001b[33m)\u001b[m 新增季節限定公告\n* \u001b[33m6cb952d\u001b[m\u001b[33m (\u001b[m\u001b[1;31morigin/main\u001b[m\u001b[33m, \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 初始菜單\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "另開一個 lease 實驗：bare repo 當遠端，Mei 推出 main 與 menu-v2"
+  },
+  {
+   "cmd": "git clone -q remote.git bob && cd bob && git config user.name Bob && git config user.email bob@example.com && git switch -q menu-v2 && sed -i 's/^桂花拿鐵 100$/桂花拿鐵 100（限量 50 杯）/' menu.txt && git commit -qam '桂花拿鐵註明限量' && git push -q && git log --oneline --graph",
+   "cwd": "/work/lease",
+   "exit_code": 0,
+   "duration_ms": 148,
+   "output": "* \u001b[33m818a9e6\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmenu-v2\u001b[m\u001b[33m, \u001b[m\u001b[1;31morigin/menu-v2\u001b[m\u001b[33m)\u001b[m 桂花拿鐵註明限量\n* \u001b[33m8abbe57\u001b[m 新增季節限定公告\n* \u001b[33m6cb952d\u001b[m\u001b[33m (\u001b[m\u001b[1;31morigin/main\u001b[m\u001b[33m, \u001b[m\u001b[1;31morigin/HEAD\u001b[m\u001b[33m, \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 初始菜單\n",
+   "chunks": [
+    [
+     141,
+     "* \u001b[33m818a9e6\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmenu-v2\u001b[m\u001b[33m, \u001b[m\u001b[1;31morigin/menu-v2\u001b[m\u001b[33m)\u001b[m 桂花拿鐵註明限量\n* \u001b[33m8abbe57\u001b[m 新增季節限定公告\n* \u001b[33m6cb952d\u001b[m\u001b[33m (\u001b[m\u001b[1;31morigin/main\u001b[m\u001b[33m, \u001b[m\u001b[1;31morigin/HEAD\u001b[m\u001b[33m, \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 初始菜單\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "Bob clone 下來，在 menu-v2 上 commit，**而且先推上去了**"
+  },
+  {
+   "cmd": "git switch -q main && echo '外送請洽櫃台' > README.md && git add README.md && git commit -qm 'README 加上外送說明' && git push -q && git switch -q menu-v2 && git rebase main && git log --oneline --graph --all",
+   "cwd": "/work/lease/mei",
+   "exit_code": 0,
+   "duration_ms": 148,
+   "output": "Rebasing (1/1)\r\r\u001b[KSuccessfully rebased and updated refs/heads/menu-v2.\n* \u001b[33mf4aa8c3\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmenu-v2\u001b[m\u001b[33m)\u001b[m 新增季節限定公告\n* \u001b[33m7d8f619\u001b[m\u001b[33m (\u001b[m\u001b[1;31morigin/main\u001b[m\u001b[33m, \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m README 加上外送說明\n\u001b[31m|\u001b[m * \u001b[33m8abbe57\u001b[m\u001b[33m (\u001b[m\u001b[1;31morigin/menu-v2\u001b[m\u001b[33m)\u001b[m 新增季節限定公告\n\u001b[31m|\u001b[m\u001b[31m/\u001b[m  \n* \u001b[33m6cb952d\u001b[m 初始菜單\n",
+   "chunks": [
+    [
+     130,
+     "Rebasing (1/1)\r\r\u001b[KSuccessfully rebased and updated refs/heads/menu-v2.\n"
+    ],
+    [
+     141,
+     "* \u001b[33mf4aa8c3\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmenu-v2\u001b[m\u001b[33m)\u001b[m 新增季節限定公告\n* \u001b[33m7d8f619\u001b[m\u001b[33m (\u001b[m\u001b[1;31morigin/main\u001b[m\u001b[33m, \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m README 加上外送說明\n\u001b[31m|\u001b[m * \u001b[33m8abbe57\u001b[m\u001b[33m (\u001b[m\u001b[1;31morigin/menu-v2\u001b[m\u001b[33m)\u001b[m 新增季節限定公告\n\u001b[31m|\u001b[m\u001b[31m/\u001b[m  \n* \u001b[33m6cb952d\u001b[m 初始菜單\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "Mei 沒有 fetch：在 main 加一個 commit 推上去，再把 menu-v2 rebase 到 main"
+  },
+  {
+   "cmd": "git push --force-with-lease",
+   "cwd": "/work/lease/mei",
+   "exit_code": 1,
+   "duration_ms": 107,
+   "output": "To /work/lease/remote.git\n \u001b[31m! [rejected]       \u001b[m menu-v2 -> menu-v2 (stale info)\n\u001b[31merror: failed to push some refs to '/work/lease/remote.git'\n\u001b[m",
+   "chunks": [
+    [
+     99,
+     "To /work/lease/remote.git\n \u001b[31m! [rejected]       \u001b[m menu-v2 -> menu-v2 (stale info)\n\u001b[31merror: failed to push some refs to '/work/lease/remote.git'\n"
+    ],
+    [
+     99,
+     "\u001b[m"
+    ]
+   ],
+   "truncated": false,
+   "note": "--force-with-lease 被拒絕：遠端的 menu-v2 已經不是 Mei 上次看到的 8abbe57（stale info）"
+  },
+  {
+   "cmd": "git log --oneline -1 origin/menu-v2",
+   "cwd": "/work/lease/mei",
+   "exit_code": 0,
+   "duration_ms": 66,
+   "output": "\u001b[33m8abbe57\u001b[m\u001b[33m (\u001b[m\u001b[1;31morigin/menu-v2\u001b[m\u001b[33m)\u001b[m 新增季節限定公告\n",
+   "chunks": [
+    [
+     64,
+     "\u001b[33m8abbe57\u001b[m\u001b[33m (\u001b[m\u001b[1;31morigin/menu-v2\u001b[m\u001b[33m)\u001b[m 新增季節限定公告\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "Mei 手上的 origin/menu-v2 還停在 8abbe57——她沒 fetch，不知道 Bob 推過"
+  },
+  {
+   "cmd": "git --git-dir=/work/lease/remote.git log --oneline menu-v2",
+   "cwd": "/work/lease/mei",
+   "exit_code": 0,
+   "duration_ms": 81,
+   "output": "\u001b[33m818a9e6\u001b[m\u001b[33m (\u001b[m\u001b[1;32mmenu-v2\u001b[m\u001b[33m)\u001b[m 桂花拿鐵註明限量\n\u001b[33m8abbe57\u001b[m 新增季節限定公告\n\u001b[33m6cb952d\u001b[m 初始菜單\n",
+   "chunks": [
+    [
+     79,
+     "\u001b[33m818a9e6\u001b[m\u001b[33m (\u001b[m\u001b[1;32mmenu-v2\u001b[m\u001b[33m)\u001b[m 桂花拿鐵註明限量\n\u001b[33m8abbe57\u001b[m 新增季節限定公告\n"
+    ],
+    [
+     79,
+     "\u001b[33m6cb952d\u001b[m 初始菜單\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "直接看遠端（bare repo）：Bob 的 818a9e6 好好的在 menu-v2 上"
+  },
+  {
+   "cmd": "git push --force",
+   "cwd": "/work/lease/mei",
+   "exit_code": 0,
+   "duration_ms": 126,
+   "output": "Enumerating objects: 4, done.\nCounting objects:  25% (1/4)\rCounting objects:  50% (2/4)\rCounting objects:  75% (3/4)\rCounting objects: 100% (4/4)\rCounting objects: 100% (4/4), done.\nDelta compression using up to 28 threads\nCompressing objects:  50% (1/2)\rCompressing objects: 100% (2/2)\rCompressing objects: 100% (2/2), done.\nWriting objects:  33% (1/3)\rWriting objects:  66% (2/3)\rWriting objects: 100% (3/3)\rWriting objects: 100% (3/3), 361 bytes | 361.00 KiB/s, done.\nTotal 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)\nTo /work/lease/remote.git\n + 818a9e6...f4aa8c3 menu-v2 -> menu-v2 (forced update)\n",
+   "chunks": [
+    [
+     100,
+     "Enumerating objects: 4, done.\n"
+    ],
+    [
+     100,
+     "Counting objects:  25% (1/4)\rCounting objects:  50% (2/4)\rCounting objects:  75% (3/4)\rCounting objects: 100% (4/4)\rCounting objects: 100% (4/4), done.\n"
+    ],
+    [
+     101,
+     "Delta compression using up to 28 threads\n"
+    ],
+    [
+     101,
+     "Compressing objects:  50% (1/2)\rCompressing objects: 100% (2/2)\rCompressing objects: 100% (2/2), done.\n"
+    ],
+    [
+     101,
+     "Writing objects:  33% (1/3)\rWriting objects:  66% (2/3)\rWriting objects: 100% (3/3)\rWriting objects: 100% (3/3), 361 bytes | 361.00 KiB/s, done.\nTotal 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)\n"
+    ],
+    [
+     118,
+     "To /work/lease/remote.git\n + 818a9e6...f4aa8c3 menu-v2 -> menu-v2 (forced update)\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "換成 --force：不檢查，直接蓋掉"
+  },
+  {
+   "cmd": "git --git-dir=/work/lease/remote.git log --oneline menu-v2",
+   "cwd": "/work/lease/mei",
+   "exit_code": 0,
+   "duration_ms": 69,
+   "output": "\u001b[33mf4aa8c3\u001b[m\u001b[33m (\u001b[m\u001b[1;32mmenu-v2\u001b[m\u001b[33m)\u001b[m 新增季節限定公告\n\u001b[33m7d8f619\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m README 加上外送說明\n\u001b[33m6cb952d\u001b[m 初始菜單\n",
+   "chunks": [
+    [
+     67,
+     "\u001b[33mf4aa8c3\u001b[m\u001b[33m (\u001b[m\u001b[1;32mmenu-v2\u001b[m\u001b[33m)\u001b[m 新增季節限定公告\n"
+    ],
+    [
+     67,
+     "\u001b[33m7d8f619\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m README 加上外送說明\n\u001b[33m6cb952d\u001b[m 初始菜單\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "再看遠端：menu-v2 變成 Mei 的 f4aa8c3，Bob 的 818a9e6 不在 menu-v2 的歷史裡了"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w261211021756b61c",
+  "signed_at": "2026-12-11T02:23:56+08:00",
+  "sig": "hmac-sha256:ee2f3ef7f850e42fbcd6c53f17593dfe13b128d8040026ec3c64888834268655"
+ }
+}

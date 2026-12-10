@@ -929,3 +929,9 @@ export function mount(el, ctx) {
 
 // 給測試用
 export const _test = { emptyState, run, resolve, reachable, mergeBase, layout };
+
+// 給同單元其他 widget 重用模型與繪圖（只增不改）：
+//   import { engine } from './gitsim.js';
+//   const S = engine.emptyState(hashes); engine.run(S, 'git commit -m A');
+//   const { svg } = engine.drawGraph(S, { showGhosts: true });  // 樣式要先插入 engine.CSS
+export const engine = { CSS, emptyState, run, resolve, reachable, isAncestor, headId, drawGraph, short };

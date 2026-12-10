@@ -1,0 +1,90 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "rebase-headlog",
+ "title": "rebase 之後的 HEAD reflog",
+ "recorded_at": "2026-12-11T02:44:34+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "alpine:3.22",
+  "image_digest": "sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f",
+  "os": "Alpine Linux v3.22",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {
+   "git": "2.49.1"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "git init -q . && echo \"風味\" > beans.txt && git add . && git commit -qm \"記錄風味\" && git switch -qc experiment && echo 92 > brew.txt && git add . && git commit -qm \"試水溫 92 度\" && echo 1:15 >> brew.txt && git commit -qam \"試粉水比 1:15\" && git switch -q main && echo 2026 >> beans.txt && git commit -qam \"記錄產季\" && git switch -q experiment && git rebase main",
+   "cwd": "/tmp/rb",
+   "exit_code": 0,
+   "duration_ms": 151,
+   "output": "Rebasing (1/2)\rRebasing (2/2)\r\r\u001b[KSuccessfully rebased and updated refs/heads/experiment.\n",
+   "chunks": [
+    [
+     132,
+     "Rebasing (1/2)\rRebasing (2/2)\r\r\u001b[KSuccessfully rebased and updated refs/heads/experiment.\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "和情境三一樣：experiment 兩個 commit、main 多一個 commit，然後在 experiment 上 rebase main"
+  },
+  {
+   "cmd": "git reflog -6",
+   "cwd": "/tmp/rb",
+   "exit_code": 0,
+   "duration_ms": 73,
+   "output": "\u001b[33m28abbec\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mexperiment\u001b[m\u001b[33m)\u001b[m HEAD@{0}: rebase (finish): returning to refs/heads/experiment\n\u001b[33m28abbec\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mexperiment\u001b[m\u001b[33m)\u001b[m HEAD@{1}: rebase (pick): 試粉水比 1:15\n\u001b[33m4f2dc2b\u001b[m HEAD@{2}: rebase (pick): 試水溫 92 度\n\u001b[33m5fc9c1e\u001b[m\u001b[33m (\u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m HEAD@{3}: rebase (start): checkout main\n\u001b[33m7032c04\u001b[m HEAD@{4}: checkout: moving from main to experiment\n\u001b[33m5fc9c1e\u001b[m\u001b[33m (\u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m HEAD@{5}: commit: 記錄產季\n",
+   "chunks": [
+    [
+     69,
+     "\u001b[33m28abbec\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mexperiment\u001b[m\u001b[33m)\u001b[m HEAD@{0}: rebase (finish): returning to refs/heads/experiment\n\u001b[33m28abbec\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mexperiment\u001b[m\u001b[33m)\u001b[m HEAD@{1}: rebase (pick): 試粉水比 1:15\n"
+    ],
+    [
+     69,
+     "\u001b[33m4f2dc2b\u001b[m HEAD@{2}: rebase (pick): 試水溫 92 度\n"
+    ],
+    [
+     69,
+     "\u001b[33m5fc9c1e\u001b[m\u001b[33m (\u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m HEAD@{3}: rebase (start): checkout main\n"
+    ],
+    [
+     69,
+     "\u001b[33m7032c04\u001b[m HEAD@{4}: checkout: moving from main to experiment\n\u001b[33m5fc9c1e\u001b[m\u001b[33m (\u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m HEAD@{5}: commit: 記錄產季\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "一次 rebase 在 HEAD 的 reflog 留下 4 筆：start、兩次 pick、finish。HEAD@{1} 只是最後一次 pick，rebase 前的位置要數到 HEAD@{4}"
+  },
+  {
+   "cmd": "git reflog show experiment && git rev-parse --short ORIG_HEAD",
+   "cwd": "/tmp/rb",
+   "exit_code": 0,
+   "duration_ms": 87,
+   "output": "\u001b[33m28abbec\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mexperiment\u001b[m\u001b[33m)\u001b[m experiment@{0}: rebase (finish): refs/heads/experiment onto 5fc9c1ee25348c51bb6582b74c0e9ce8c8996f00\n\u001b[33m7032c04\u001b[m experiment@{1}: commit: 試粉水比 1:15\n\u001b[33m8183d4c\u001b[m experiment@{2}: commit: 試水溫 92 度\n\u001b[33m8939f87\u001b[m experiment@{3}: branch: Created from HEAD\n7032c04\n",
+   "chunks": [
+    [
+     83,
+     "\u001b[33m28abbec\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mexperiment\u001b[m\u001b[33m)\u001b[m experiment@{0}: rebase (finish): refs/heads/experiment onto 5fc9c1ee25348c51bb6582b74c0e9ce8c8996f00\n\u001b[33m7032c04\u001b[m experiment@{1}: commit: 試粉水比 1:15\n\u001b[33m8183d4c\u001b[m experiment@{2}: commit: 試水溫 92 度\n\u001b[33m8939f87\u001b[m experiment@{3}: branch: Created from HEAD\n"
+    ],
+    [
+     84,
+     "7032c04\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "分支自己的 reflog 不記 rebase 中間的 pick：experiment@{1} 就是 rebase 前的 7032c04；ORIG_HEAD 也記著同一個位置"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w261211021756b61c",
+  "signed_at": "2026-12-11T02:44:35+08:00",
+  "sig": "hmac-sha256:7126c682c54c42ff00239b1fc768f15f1ec9cf301f9f3ffce1bde14a3dea64d1"
+ }
+}

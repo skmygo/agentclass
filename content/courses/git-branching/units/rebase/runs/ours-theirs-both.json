@@ -1,0 +1,261 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "ours-theirs-both",
+ "title": "merge 與 rebase 的衝突標記對照（另開的 ot repo）",
+ "recorded_at": "2026-12-11T02:22:21+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "alpine:3.22",
+  "image_digest": "sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f",
+  "os": "Alpine Linux v3.22",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {
+   "git": "2.49.1"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "git init -q ot && cd ot && git config merge.conflictStyle && printf '美式咖啡 65\\n拿鐵（熱／冰） 90\\n卡布奇諾 85\\n燕麥拿鐵 95\\n熱可可 70\\n桂花拿鐵 100\\n' > menu.txt && git add menu.txt && git commit -qm '初始菜單' && git log --oneline",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 59,
+   "output": "zdiff3\n\u001b[33mb119cfc\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 初始菜單\n",
+   "chunks": [
+    [
+     52,
+     "zdiff3\n"
+    ],
+    [
+     57,
+     "\u001b[33mb119cfc\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 初始菜單\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "另開一個乾淨的 repo，重現 rebase-conflict.json 的菜單：base 是「卡布奇諾 85」"
+  },
+  {
+   "cmd": "git switch -c drinks && sed -i 's/^卡布奇諾 85/卡布奇諾 90/' menu.txt && git commit -qam '卡布奇諾漲到 90 元' && echo '冰美式 70' >> menu.txt && git commit -qam '新增冰美式' && git switch main && sed -i 's/^卡布奇諾 85/卡布奇諾（可換燕麥奶） 85/' menu.txt && git commit -qam '卡布奇諾註明可換燕麥奶' && git switch drinks && git log --oneline --graph --all",
+   "cwd": "/work/ot",
+   "exit_code": 0,
+   "duration_ms": 67,
+   "output": "Switched to a new branch 'drinks'\nSwitched to branch 'main'\nSwitched to branch 'drinks'\n* \u001b[33me553246\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mdrinks\u001b[m\u001b[33m)\u001b[m 新增冰美式\n* \u001b[33m507cf2c\u001b[m 卡布奇諾漲到 90 元\n\u001b[31m|\u001b[m * \u001b[33ma584d95\u001b[m\u001b[33m (\u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 卡布奇諾註明可換燕麥奶\n\u001b[31m|\u001b[m\u001b[31m/\u001b[m  \n* \u001b[33mb119cfc\u001b[m 初始菜單\n",
+   "chunks": [
+    [
+     53,
+     "Switched to a new branch 'drinks'\n"
+    ],
+    [
+     60,
+     "Switched to branch 'main'\n"
+    ],
+    [
+     64,
+     "Switched to branch 'drinks'\n"
+    ],
+    [
+     65,
+     "* \u001b[33me553246\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mdrinks\u001b[m\u001b[33m)\u001b[m 新增冰美式\n* \u001b[33m507cf2c\u001b[m 卡布奇諾漲到 90 元\n"
+    ],
+    [
+     65,
+     "\u001b[31m|\u001b[m * \u001b[33ma584d95\u001b[m\u001b[33m (\u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 卡布奇諾註明可換燕麥奶\n\u001b[31m|\u001b[m\u001b[31m/\u001b[m  \n* \u001b[33mb119cfc\u001b[m 初始菜單\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "drinks 漲價成「卡布奇諾 90」再加冰美式；main 把同一行改成「卡布奇諾（可換燕麥奶） 85」"
+  },
+  {
+   "cmd": "git merge main",
+   "cwd": "/work/ot",
+   "exit_code": 1,
+   "duration_ms": 62,
+   "output": "Auto-merging menu.txt\nCONFLICT (content): Merge conflict in menu.txt\nAutomatic merge failed; fix conflicts and then commit the result.\n",
+   "chunks": [
+    [
+     55,
+     "Auto-merging menu.txt\nCONFLICT (content): Merge conflict in menu.txt\n"
+    ],
+    [
+     60,
+     "Automatic merge failed; fix conflicts and then commit the result.\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "(a) 站在 drinks 上 merge main：衝突"
+  },
+  {
+   "cmd": "cat menu.txt",
+   "cwd": "/work/ot",
+   "exit_code": 0,
+   "duration_ms": 56,
+   "output": "美式咖啡 65\n拿鐵（熱／冰） 90\n<<<<<<< HEAD\n卡布奇諾 90\n||||||| b119cfc\n卡布奇諾 85\n=======\n卡布奇諾（可換燕麥奶） 85\n>>>>>>> main\n燕麥拿鐵 95\n熱可可 70\n桂花拿鐵 100\n冰美式 70\n",
+   "chunks": [
+    [
+     54,
+     "美式咖啡 65\n拿鐵（熱／冰） 90\n<<<<<<< HEAD\n卡布奇諾 90\n||||||| b119cfc\n卡布奇諾 85\n=======\n卡布奇諾（可換燕麥奶） 85\n>>>>>>> main\n燕麥拿鐵 95\n熱可可 70\n桂花拿鐵 100\n冰美式 70\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "merge 的衝突標記：HEAD 那段是 drinks（你的分支），>>>>>>> main 那段是 main"
+  },
+  {
+   "cmd": "git checkout --ours menu.txt && grep 卡布奇諾 menu.txt",
+   "cwd": "/work/ot",
+   "exit_code": 0,
+   "duration_ms": 48,
+   "output": "Updated 1 path from the index\n卡布奇諾 90\n",
+   "chunks": [
+    [
+     45,
+     "Updated 1 path from the index\n"
+    ],
+    [
+     45,
+     "卡布奇諾 90\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "merge 時 --ours ＝ HEAD ＝ drinks"
+  },
+  {
+   "cmd": "git checkout --theirs menu.txt && grep 卡布奇諾 menu.txt",
+   "cwd": "/work/ot",
+   "exit_code": 0,
+   "duration_ms": 55,
+   "output": "Updated 1 path from the index\n卡布奇諾（可換燕麥奶） 85\n",
+   "chunks": [
+    [
+     53,
+     "Updated 1 path from the index\n"
+    ],
+    [
+     53,
+     "卡布奇諾（可換燕麥奶） 85\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "merge 時 --theirs ＝ 被合併進來的 main"
+  },
+  {
+   "cmd": "git merge --abort && git status --short --branch",
+   "cwd": "/work/ot",
+   "exit_code": 0,
+   "duration_ms": 79,
+   "output": "## \u001b[32mdrinks\u001b[m\n",
+   "chunks": [
+    [
+     75,
+     "## \u001b[32mdrinks\u001b[m\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "放棄這次合併，回到合併前"
+  },
+  {
+   "cmd": "git rebase main",
+   "cwd": "/work/ot",
+   "exit_code": 1,
+   "duration_ms": 44,
+   "output": "Rebasing (1/2)\rAuto-merging menu.txt\nCONFLICT (content): Merge conflict in menu.txt\nerror: could not apply 507cf2c... 卡布奇諾漲到 90 元\n\u001b[33mhint: Resolve all conflicts manually, mark them as resolved with\u001b[m\n\u001b[33mhint: \"git add/rm <conflicted_files>\", then run \"git rebase --continue\".\u001b[m\n\u001b[33mhint: You can instead skip this commit: run \"git rebase --skip\".\u001b[m\n\u001b[33mhint: To abort and get back to the state before \"git rebase\", run \"git rebase --abort\".\u001b[m\n\u001b[33mhint: Disable this message with \"git config set advice.mergeConflict false\"\u001b[m\nCould not apply 507cf2c... 卡布奇諾漲到 90 元\n",
+   "chunks": [
+    [
+     41,
+     "Rebasing (1/2)\rAuto-merging menu.txt\nCONFLICT (content): Merge conflict in menu.txt\n"
+    ],
+    [
+     42,
+     "error: could not apply 507cf2c... 卡布奇諾漲到 90 元\n\u001b[33mhint: Resolve all conflicts manually, mark them as resolved with\u001b[m\n\u001b[33mhint: \"git add/rm <conflicted_files>\", then run \"git rebase --continue\".\u001b[m\n\u001b[33mhint: You can instead skip this commit: run \"git rebase --skip\".\u001b[m\n\u001b[33mhint: To abort and get back to the state before \"git rebase\", run \"git rebase --abort\".\u001b[m\n\u001b[33mhint: Disable this message with \"git config set advice.mergeConflict false\"\u001b[m\n"
+    ],
+    [
+     42,
+     "Could not apply 507cf2c... 卡布奇諾漲到 90 元\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "(b) 同一個起點，改成 rebase main：第 1 個 commit 就衝突"
+  },
+  {
+   "cmd": "cat menu.txt",
+   "cwd": "/work/ot",
+   "exit_code": 0,
+   "duration_ms": 58,
+   "output": "美式咖啡 65\n拿鐵（熱／冰） 90\n<<<<<<< HEAD\n卡布奇諾（可換燕麥奶） 85\n||||||| parent of 507cf2c (卡布奇諾漲到 90 元)\n卡布奇諾 85\n=======\n卡布奇諾 90\n>>>>>>> 507cf2c (卡布奇諾漲到 90 元)\n燕麥拿鐵 95\n熱可可 70\n桂花拿鐵 100\n",
+   "chunks": [
+    [
+     56,
+     "美式咖啡 65\n拿鐵（熱／冰） 90\n<<<<<<< HEAD\n卡布奇諾（可換燕麥奶） 85\n||||||| parent of 507cf2c (卡布奇諾漲到 90 元)\n卡布奇諾 85\n=======\n卡布奇諾 90\n>>>>>>> 507cf2c (卡布奇諾漲到 90 元)\n燕麥拿鐵 95\n熱可可 70\n桂花拿鐵 100\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "rebase 的衝突標記：HEAD 那段變成 main，你的 drinks 修改在 >>>>>>> 那段"
+  },
+  {
+   "cmd": "git checkout --ours menu.txt && grep 卡布奇諾 menu.txt",
+   "cwd": "/work/ot",
+   "exit_code": 0,
+   "duration_ms": 44,
+   "output": "Updated 1 path from the index\n卡布奇諾（可換燕麥奶） 85\n",
+   "chunks": [
+    [
+     42,
+     "Updated 1 path from the index\n"
+    ],
+    [
+     42,
+     "卡布奇諾（可換燕麥奶） 85\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "rebase 時 --ours ＝ HEAD ＝ main 那一側"
+  },
+  {
+   "cmd": "git checkout --theirs menu.txt && grep 卡布奇諾 menu.txt",
+   "cwd": "/work/ot",
+   "exit_code": 0,
+   "duration_ms": 81,
+   "output": "Updated 1 path from the index\n卡布奇諾 90\n",
+   "chunks": [
+    [
+     78,
+     "Updated 1 path from the index\n"
+    ],
+    [
+     78,
+     "卡布奇諾 90\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "rebase 時 --theirs ＝ 正在重做的 drinks commit"
+  },
+  {
+   "cmd": "git rebase --abort && git log --oneline --graph --all",
+   "cwd": "/work/ot",
+   "exit_code": 0,
+   "duration_ms": 67,
+   "output": "* \u001b[33me553246\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mdrinks\u001b[m\u001b[33m)\u001b[m 新增冰美式\n* \u001b[33m507cf2c\u001b[m 卡布奇諾漲到 90 元\n\u001b[31m|\u001b[m * \u001b[33ma584d95\u001b[m\u001b[33m (\u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 卡布奇諾註明可換燕麥奶\n\u001b[31m|\u001b[m\u001b[31m/\u001b[m  \n* \u001b[33mb119cfc\u001b[m 初始菜單\n",
+   "chunks": [
+    [
+     64,
+     "* \u001b[33me553246\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mdrinks\u001b[m\u001b[33m)\u001b[m 新增冰美式\n* \u001b[33m507cf2c\u001b[m 卡布奇諾漲到 90 元\n\u001b[31m|\u001b[m * \u001b[33ma584d95\u001b[m\u001b[33m (\u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 卡布奇諾註明可換燕麥奶\n\u001b[31m|\u001b[m\u001b[31m/\u001b[m  \n"
+    ],
+    [
+     64,
+     "* \u001b[33mb119cfc\u001b[m 初始菜單\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "放棄 rebase，drinks 回到 rebase 前"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w261211021756b61c",
+  "signed_at": "2026-12-11T02:23:56+08:00",
+  "sig": "hmac-sha256:77ef35f0489279b10132ca7e435275947bae7890ed6422798c3024a2caa7904d"
+ }
+}

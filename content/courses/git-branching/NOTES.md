@@ -31,8 +31,23 @@
 - `reset-revert/widgets/trees.js`：HEAD／暫存區／工作目錄三欄，三種 reset 的結果與 `git status --short` 兩欄；「工作目錄有未 commit 修改」的 MM／ M／清空結果另外在沙盒驗證過（未錄製成 run，僅推算顯示）。
 - 其他共用元件：ac-steps（三方合併逐行、rebase 逐步）、ac-flow（Mei／遠端／Bob）、ac-diagram（合併中的狀態）、ac-playground cases（五種衝突案例）、各單元 ac-quiz／ac-checklist。
 
+## 2026-12-11 加深（自動精進第 1 輪：reflog、rebase）
+依審稿意見（reflog 83、rebase 84 分）補互動，其他單元只動了 gitsim.js 的匯出。
+- `gitsim.js` 檔尾新增 `export const engine = { CSS, emptyState, run, resolve, reachable, isAncestor, headId, drawGraph, short }`（只增不改，五份仍相同），讓同單元的新 widget 重用模型與繪圖。
+- reflog 單元：
+  - `widgets/shift.js`「HEAD@{n} 的編號會跑掉」挑戰：停在 reset --hard HEAD~2 之後，讀者先多做 switch／commit，黃框即時顯示 `HEAD@{1}` 指向哪裡，再從 reflog 選一筆救；選錯會說救回的是哪個 commit，可取消重選、可要提示。不在 main 時拒絕並解釋（再 switch 又會推一格）。狀態鍵 `shift`。
+  - `widgets/expire.js` reflog 過期與 gc：滑桿「再過幾天才 gc」、可選先建 spring 分支、`--prune=now`／預設 gc（2 週寬限）；先猜兩個試做 commit 的命運再執行。規則：條目的前後 commit 任一走不到 → 30 天，否則 90 天（實跑證實 6 週前的 `reset: moving to HEAD~1` 因 old 走不到而被清）。滑桿 0＋prune=now 時與 `runs/gc-expire.json` 第 6、7 步逐項比對並顯示一致。狀態鍵 `cfg`。
+  - 新實跑：`gc-expire.json`（用 `GIT_COMMITTER_DATE` 把 reflog 時間放回 120／45／10 天前，`git gc --prune=now` 後冬季限定 `ffa18ac` 被刪、春季 `760a12d` 保住；腳本 `make-history.sh` 在第 1 步 cat 出來）、`shift.json`（多做三步後 `HEAD@{1}` 救錯、改用雜湊值救回）、`rebase-headlog.json`（一次 rebase 在 HEAD reflog 留 4 筆，`experiment@{1}` 與 ORIG_HEAD 才是 rebase 前）。三份都在新的小 repo 錄，雜湊值與 rescue repo 不同。
+  - 每個情境前加 `ac-reveal`；新測驗 `reflog-match`（配對＋2 題單選）放在速查表前，速查表保留並加一列。原 `reflog-quiz`、`reflog-practice` 未動。
+- rebase 單元（子代理製作）：
+  - `widgets/oursTheirs.js`：merge／rebase／並排三種模式，先答「HEAD 段是 drinks 嗎」「--ours 拿到哪行」再揭曉，內容取自 `runs/ours-theirs-both.json`（另開 `ot` repo，12 步）。
+  - `widgets/shared.js`：Mei／遠端／Bob 三張 commit 圖（engine 繪圖）＋ stepper；最後一步選 `pull` 或 `pull --rebase`；情境二 `--force-with-lease`（stale info 被拒）vs `--force`（Bob 的 818a9e6 消失），用 `runs/force-lease.json`（8 步）。Bob 的 pull --rebase 在模型裡以 reset＋cherry-pick 呈現（engine 不會跳過已改寫的 commit），結果與實跑第 13 步一致。
+  - `widgets/todo.js`：可編輯的 rebase -i 待辦清單（select 改動作、上下移），六組錄過的清單顯示真實雜湊與輸出，其他組合只顯示結構、標「新的雜湊值」；`runs/rebase-i.json`（16 步，另開 `ri` repo）。
+  - 新測驗 `rebase-quiz-2`；原 `rebase-quiz`、`rebase-practice` 未動。
+
 ## 可以加深的方向
-- `git rebase -i`（squash、reword、fixup、`--autosquash`）與 `git commit --amend`。
+- `git commit --fixup` ＋ `git rebase -i --autosquash`、`git commit --amend`（rebase -i 的基本動作已在 rebase 單元）。
+- 審稿其他單元的待辦：revert 合併的 -m 1／-m 2 互動、改到一半切分支何時被擋的互動、gitsim 不模擬檔案（不會衝突）。
 - `git cherry-pick`、`git stash` 的完整用法、`git switch --detach` 與 detached HEAD 的救援。
 - 合併策略（`-X ours/theirs`、`ort` 的 rename 偵測）、`git rerere`、`git mergetool`／VS Code 解衝突。
 - 團隊分支策略（GitHub Flow、trunk-based、release 分支）與 PR 的 merge／squash／rebase 三種按鈕對應的歷史形狀（gitsim 可直接加 squash 指令）。
