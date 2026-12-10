@@ -34,8 +34,8 @@
 ## 實跑紀錄一覽（全部 sbx 真機實跑）
 - debug-map：`lab-tour`（正常時導覽，上一個願望錄的）、`symptoms`（七種故障，上一個願望錄的；封包旅程 widget 讀它）、`triage`（症狀分流器：10 題 × 故障／症狀／證據，30 步；31–33 步是反向題用的 /etc/hosts 過時（3089 ms）；curl 加了 `-w 'HTTP %{http_code}  time_total=…'`）
 - link-addr-route：`link`（網卡 down/up，預設路由不回來）、`route`（ip route／get／neigh，route-lookup widget 讀第 1、6、8 步的路由表）、`gateway`（閘道 .253，neigh FAILED）、`return`（web 刪預設路由）
-- ports-tcp：`ss`、`refused`（服務停／DROP／REJECT）、`handshake`（client 上 tcpdump：正常 10 包、RST 2 包、DROP 3 個 SYN）、`handshake-curl`（同時的 curl）、`synretry`（tcp_syn_retries=6、tcp_syn_linear_timeouts=4）
-- dns：`dig`、`faults`（NXDOMAIN、dnsmasq 停、resolv.conf 指錯、/etc/hosts 過時）、`resolve-cases`（24 步＝4 狀況 × getent/dig × web.lab/web/wbe.lab，給 playground cases）
+- ports-tcp：`listen`（第 2 輪：web 上 `python3 -m http.server 9000 --bind` 0.0.0.0／127.0.0.1／192.168.88.20，各 6 步：起服務、ss、web→127.0.0.1、web→192.168.88.20、client→192.168.88.20、關服務）、`race`（第 2 輪：`watch80` 包著 `nc -zv -w 3 web.lab 80`，正常／nginx 停／DROP／REJECT／web 刪預設路由）、`ss`、`refused`（服務停／DROP／REJECT）、`handshake`（client 上 tcpdump：正常 10 包、RST 2 包、DROP 3 個 SYN）、`handshake-curl`（同時的 curl）、`synretry`（tcp_syn_retries=6、tcp_syn_linear_timeouts=4）
+- dns：`dig`、`faults`（NXDOMAIN、dnsmasq 停、resolv.conf 指錯、/etc/hosts 過時）、`resolve-cases`（24 步＝4 狀況 × getent/dig × web.lab/web/wbe.lab，給 playground cases）、`dns-stopped`（2026-12-11 第 2 輪：dnsmasq 停掉後用 `watch53` 包著 dig／getent／curl／連續 3 次 dig，各間隔 8 秒讓 ICMP 額度回滿，每個之後在 router 看 `nstat -z IcmpOutDestUnreachs IcmpOutRateLimitHost`）、`search`（search／ndots／絕對名稱／hosts 短名字／沒有 search／`search example.com lab` 被 Refused 中止）
 - http-curl：`verbose`、`gateway`（504、502 與 error.log）、`curlv`（8 種情況的 curl -v，給 curlv-reader）、`timing`（curl -w；ac-chart 的數字由此相減而來）
 - tcpdump-drill：`counters`（甲乙丙 × 4 個計數器指令：web 的 INPUT、`nstat TcpExtIPReversePathFilter`〔curl 前先 `nstat -n` 記基準〕、`ip route get`、router 的 FORWARD；每情境前 `iptables -Z`）、`loss-rates`（router eth1 掉包 0／10／30／50%，各連 10 次 curl 印 time_connect 與 time_total；10% 這次 10 次都沒掉，文中照實寫並解釋機率）、`filters`（第 1 步在 client 背景 `tcpdump -w /tmp/mix.pcap` 錄 28 個混合封包，第 2 步全部讀出，3–15 步是 13 個常用過濾條件的 `tcpdump -r`，16–17 步是沒加引號與語法錯誤）、`points`（4 情境〔正常、甲、乙、丙〕× 4 抓包點〔client eth0、router eth0、router eth1、web eth0〕，每步 `timeout 7 tcpdump -c 6`，同時從主機背景觸發 client 的 curl）、`tcpdump`（-A、-i any、ARP）、`where`（甲 web DROP／乙 web 無回程路由＋rp_filter 計數／丙 router FORWARD DROP）、`loss`（netem delay 300ms、loss 30%）、`case-a`～`case-e`（診斷遊戲，每關 12 步：第 1 步是症狀，2–12 步固定是同一組工具指令）
 
@@ -59,6 +59,22 @@
 - 2026-12-11 也把兩個單元裡手機會截斷的多欄表格（五層表、耗時表、拆開第一行表、三種逾時 5 欄表）改成清單，或收進 widget 的無 JS 說明。
 - 其他：ac-diagram（拓撲、DNS 解析路徑）、ac-flow（ARP、反向代理 502/504）、ac-terminal 回放所有故障流程、ac-compare、ac-reveal、ac-chart（curl -w 時間拆解）、每單元 ac-quiz＋ac-checklist。
 
+## 第 2 輪（2026-12-11）新增的互動
+- 觀察腳本：`watch53`、`watch80` 放在 client 的 `/usr/local/bin/`（錄製時用 `sbx cp` 放進去；內容各印在 dns-stopped 第 2 步、race 第 1 步）。lab-up.sh 沒有內建，要重錄得先放進去。
+- **實測發現**：dnsmasq 停掉時 router 回 ICMP port unreachable，但核心對同一主機限速（`icmp_ratelimit=1000`，實測一口氣最多 6 個，之後每秒 1 個；`IcmpOutRateLimitHost` 計數）。glibc 一次解析送 8 個查詢（A／AAAA × 原名／search × 收到拒絕重試 1 次），第 7 個起沒有回音就等 5 秒；glibc 在 search 迴圈收到 ECONNREFUSED 會整個放棄、收到 Refused／逾時則放棄剩下的 search 網域再照原樣試一次（glibc res_search 的行為，與 search.json 第 10 步、resolve-cases 第 20 步一致）。resolve-cases 的耗時忽快忽慢就是額度被前一個指令用掉。
+- `dns/widgets/resolve-sim.js` 解析順序模擬器：可改 /etc/hosts 額外行、nameserver（正常／dnsmasq 停／不存在）、search、名字，按 getent 或 dig；先猜位址，再用 ctx.stepper 逐關（nsswitch→hosts→search 補全→DNS→結果）揭曉；有錄的組合（REAL 表）附真機輸出。`simulate()` 有 export，已在 node 對 18 組設定比對過真機結果。只模擬 A 查詢；DNS 伺服器模型：hosts 檔裡的名字有答案、其他 `.lab` NXDOMAIN、非 `.lab` Refused。
+- `dns/widgets/dns-race.js`：dns-stopped 的三條（或「連續 3 次 dig」一條）時間軸，先猜「立刻／約 5 秒」，照真實時間播放；封包由 tcpdump 輸出解析（`parseWatch` export），沒配到 ICMP 的查詢畫成橘色等待段；結束後列出封包數與 router 計數器。
+- `ports-tcp/widgets/listen-lab.js`：監聽位址 3 × 連線 3 的先猜再看，附 ss 那一行與 nc 真機輸出、九格結果表。
+- `ports-tcp/widgets/conn-race.js`：連線計時賽，5 種情況先猜（連上／立刻拒絕／3 秒逾時），計時條照真實時間跑、封包依時間冒出（`parseWatch80` export，會標出 seq 相同的重送 SYN），做過的依耗時排成表。
+- 兩個單元的多欄表格（ss 欄位、dig 欄位、四種 DNS 故障、三種連線故障）改成條列。
+
+## 第 2 輪審稿修改（2026-12-11）
+- 新錄：dns-stopped 11–18 步（getent hosts web 只送 4 個查詢就放棄；緊接著 `time getent hosts web.lab` 5.007 秒；dig 先 timed out 再 refused；curl `--connect-timeout 10` 5021 ms 印 `(6) Could not resolve host`）；search 13–15 步（`options ndots:2`）；ports-tcp `syn-w`（DROP 下 nc -w 1／3／10／不設：1、3、7、11 個 SYN；不設 -w 時 133.6 秒才 `Connection timed out`，修正了原文「tcp_syn_retries=6 是最多重送 6 次」的說法）。
+- `dns/widgets/icmp-bucket.js`：令牌桶模型（上限 6000 ms、每個 ICMP 1000 ms、等待 5000 ms；循序工具沒回音就等 5 秒再送下一個，curl 視為同時送出、上限 5 秒）。`runTool`／`startTokens` export，已在 node 對 5 組真機結果比對一致。
+- `resolve-sim.js`：nameserver 選項縮短、加 ndots 選單與「options ndots:2」範例、ICMP 規則說明改成和真機封包一致（as-is 收到拒絕繼續、search 清單裡收到拒絕整個放棄）、stopped 時顯示連到時間軸的提示。persist 版本升到 2。
+- `ports-tcp/widgets/syn-retry.js`（先猜 SYN 個數）、`pkt-judge.js`（看 client 端 tcpdump 判斷故障，DROP／回程路由兩題都接受兩個答案），兩者 import `conn-race.js` 的 `parseWatch80`。
+- conn-race 初始畫面不再先顯示 t=0 的封包；ports-tcp 的 ac-compare 換成一句總結；練習改成 `-D` 再 `-A`、加監聽位址練習；dns 練習給出 dnsmasq 完整指令、加 `time getent` 項目；新測驗 `dns-icmp-quiz`；playground 前加 reveal。
+
 ## 已知限制
 - `rp_filter=0` 時「回程路由不見」的計數器沒有實測（容器 /proc/sys 唯讀），文中只寫行為、不寫計數器名稱。
 - 實驗室只用 IPv4、HTTP（沒有 TLS）。
@@ -66,7 +82,8 @@
 - 課程目前 `status: draft`；課內互相連結會有 `link-draft` 警告（草稿課程的正常現象），改 published 後消失。
 
 ## 可以加深的方向
-- 審稿意見還沒做：診斷遊戲「選指令前先預測會看到什麼（三選一）」與指令預算；dns 單元的搜尋網域、ports-tcp 的監聽位址／拒絕 vs 逾時「先預測再驗證」互動（本輪只動 debug-map 與 tcpdump-drill）。
+- 全站的表格在窄螢幕的呈現（審稿建議全站處理）是 site 層級，這門課只把自己的多欄表格改成條列。
+- ICMP 限速可以再做一個「調 icmp_ratelimit」的實驗，但容器的 /proc/sys 唯讀，需要能改 sysctl 的環境。
 - TLS：`curl -v https://` 的憑證錯誤、SNI、`openssl s_client`；時間拆解多一段 `time_appconnect`。
 - MTU／PMTU 黑洞（`tracepath`、`ping -M do -s`）與 TCP MSS。
 - conntrack 與 NAT（`conntrack -L`、DNAT 埠轉送）、nftables 原生語法。

@@ -1,7 +1,7 @@
 ---
 title: 連線與埠：ss、nc 與 TCP 三向交握
 summary: 封包到了對方之後：有沒有程式在聽、聽在哪個位址、有沒有被防火牆擋。從真實封包看懂三向交握，以及「拒絕」與「逾時」的差別。
-duration: 20
+duration: 25
 objectives:
   - 用 `ss -tlnp` 看誰在聽哪個埠，分清楚 `0.0.0.0` 與 `127.0.0.1`
   - 用 `nc -zv` 只測 TCP 連線，不牽涉 HTTP
@@ -41,31 +41,27 @@ TCP 要保證資料按順序、不遺失地送到，所以雙方得先對好兩�
 
 在 web 上：`-t` 只看 TCP、`-l` 只看 LISTEN、`-n` 不把埠號翻成名稱、`-p` 顯示是哪個程式。
 
-<ac-run src="./runs/ss.json" step="1"></ac-run>
+<ac-run src="./runs/ss.json" step="1" focus='["127.0.0.1:8080", "0.0.0.0:80 "]'></ac-run>
 
-| 欄位 | 這裡的值 | 意思 |
-|---|---|---|
-| `Local Address:Port` | `0.0.0.0:80` | nginx 在**所有**位址的 80 埠等連線 |
-| `Local Address:Port` | `127.0.0.1:8080` | Python 後端只在**本機迴路**位址等連線 |
-| `Send-Q`（LISTEN 時） | `511`、`5` | 等待被程式接手的連線佇列上限 |
-| `Process` | `nginx`、`python3` | 哪個程式、哪個 PID 開的 |
+怎麼讀前兩行（第三行 `127.0.0.11` 是 Docker 內建的 DNS 轉送程式，和這個實驗無關）：
+
+- **`Local Address:Port`**——程式在等哪個位址、哪個埠。`0.0.0.0:80` 是 nginx 在**所有**位址的 80 埠等連線；`127.0.0.1:8080` 是 Python 後端只在**本機迴路**位址等連線。
+- **`Send-Q`**（LISTEN 時）——等待被程式接手的連線佇列上限：nginx 是 `511`、Python 是 `5`。
+- **`Process`**——哪個程式、哪個 PID 開的：`nginx`、`python3`。
 
 位址的差別直接決定外面連不連得到。從 client 測兩個埠（`nc -z` 只做三向交握、不送資料，`-v` 印出結果）：
 
 <ac-run src="./runs/ss.json" step="2-4"></ac-run>
 
-<ac-compare>
-<ac-pane label="`0.0.0.0:80`">
+規則看起來簡單，實際遇到時很容易猜錯：服務聽在 `127.0.0.1`，web 自己連自己的網卡位址也會被拒絕嗎？聽在 `192.168.88.20` 時，`curl localhost` 呢？下面九種組合都在實驗室真的跑過（web 上用 `python3 -m http.server 9000 --bind …` 開一個測試服務）。每一格先猜再看。
 
-任何網卡收到、目的埠是 80 的連線都接。client 連 192.168.88.20:80 成功。
+<ac-widget src="./widgets/listen-lab.js" height="620" title="監聽位址 × 連線來源：先猜，再看 nc 的真機結果">
 
-</ac-pane>
-<ac-pane label="`127.0.0.1:8080`">
+三種監聽位址（0.0.0.0、127.0.0.1、192.168.88.20）× 三種連線的真機結果：聽 `0.0.0.0` 時三種都連得上；聽 `127.0.0.1` 時只有 web 連 `127.0.0.1` 成功，web 連自己的 `192.168.88.20`、client 連 `192.168.88.20` 都是 `Connection refused`；聽 `192.168.88.20` 時 web 與 client 連 `192.168.88.20` 都成功，web 連 `127.0.0.1` 反而被拒絕。核心只看 SYN 的**目的位址:埠**有沒有對應的 socket，找不到就回 RST。
 
-只接目的地是 127.0.0.1 的連線，也就是 web 自己連自己。client 連 192.168.88.20:8080 被拒絕，在 web 上連 127.0.0.1:8080 才成功。
+</ac-widget>
 
-</ac-pane>
-</ac-compare>
+一句話總結九宮格：**`ss -tlnp` 的 Local Address 欄，就是「哪些目的位址進得來」**——`0.0.0.0` 全部、`127.0.0.1` 只有本機迴路、網卡位址只有那一個。
 
 這個實驗室是故意的：後端只讓同一台機器上的 nginx 轉進來。但如果是你**以為**有對外開放的服務只聽在 127.0.0.1，就會變成「本機測都好的，別人連不到」。
 
@@ -77,28 +73,54 @@ TCP 要保證資料按順序、不遺失地送到，所以雙方得先對好兩�
 
 ## 拒絕與逾時：服務沒開、DROP、REJECT
 
-依序製造三種故障，每次都在 client 上用 `nc -zv -w 3` 測 80 埠（`-w 3` 最多等 3 秒）：
+先別看答案。下面每一種故障都在實驗室真的做過，選一種、先猜 `nc -zv -w 3 web.lab 80` 會連上、立刻被拒絕，還是要等到 3 秒逾時，再按執行：計時條照**真實時間**跑，封包在它真正出現的那一刻冒出來（`-w 3` 是 nc 最多等 3 秒）。
+
+<ac-widget src="./widgets/conn-race.js" height="560" title="連線計時賽：拒絕還是逾時？">
+
+五種情況的真機結果（client 上用 tcpdump 同時錄封包）：一切正常 7 ms 連上（SYN → SYN-ACK → ACK）；nginx 停了 6 ms 就 `Connection refused`（web 回 RST）；防火牆 REJECT 5 ms `Connection refused`（防火牆回 ICMP port unreachable）；防火牆 DROP 與回程路由不見都是 3 秒後 `timed out`，期間只看到 client 自己的 SYN 在 1.02 秒、2.05 秒左右重送，對方什麼都沒回。
+
+</ac-widget>
+
+計時賽量的是 nc 本身花的時間。下面的回放是同一組故障用 `nc -zv -w 3` 在 client 上的另一次錄製，耗時多算了 `docker exec` 啟動的那幾十毫秒，也一併錄了 web 上的防火牆計數器：
 
 <ac-terminal src="./runs/refused.json" rows="14">
 </ac-terminal>
 
-| 故障 | client 看到 | 耗時（實跑） | 封包上發生什麼 |
-|---|---|---|---|
-| nginx 停了 | `Connection refused` | 78 ms | SYN 到了 web，核心回 TCP RST |
-| 防火牆 `DROP` | `timed out: Operation now in progress` | 3064 ms | SYN 被默默丟掉，client 重送到放棄 |
-| 防火牆 `REJECT` | `Connection refused` | 45 ms | 防火牆代替回覆 ICMP「埠不可達」 |
+三種故障，從 client 看到的差別：
+
+- **nginx 停了**：`Connection refused`，78 ms。SYN 到了 web，核心回 TCP RST。
+- **防火牆 `DROP`**：`timed out: Operation now in progress`，3064 ms。SYN 被默默丟掉，client 重送到放棄。
+- **防火牆 `REJECT`**：`Connection refused`，45 ms。防火牆代替回覆 ICMP「埠不可達」。
+
+計時賽裡的第四種「回程路由不見」，從 client 看和 DROP 一模一樣：SYN 其實到了 web，只是 SYN-ACK 回不來。要分辨這兩種，得到 web 上看計數器或抓封包（[tcpdump 單元](../tcpdump-drill/)會做）。
 
 DROP 時，`iptables -L INPUT -n -v` 的計數器顯示 3 個封包撞上規則：那是同一個 SYN 送了 3 次。client 這台核心的 SYN 重送設定如下：
 
 <ac-run src="./runs/synretry.json"></ac-run>
 
-`tcp_syn_retries = 6` 是最多重送 6 次；`tcp_syn_linear_timeouts = 4` 表示前 4 次重送用固定間隔（約 1 秒），之後才每次加倍，所以三向交握圖解裡的 SYN 大約每秒一個。沒有這個設定的較舊核心，從一開始就是 1、2、4 秒倍增。
+這兩個值怎麼變成實際的重送時間？直接看：web 加上 DROP 規則，client 用不同的 `-w` 各跑一次 `nc`，同時錄下送出的 SYN。先猜個數，再看真實的時間點：
+
+<ac-widget src="./widgets/syn-retry.js" height="420" title="DROP 時，nc -w 給多久，SYN 就重送幾次">
+
+真機結果：`-w 1` 只送 1 個 SYN；`-w 3` 送 3 個（0、1.04、2.07 秒）；`-w 10` 送 7 個，前 5 次重送間隔約 1 秒，第 7 個在 7.15 秒（間隔變成 2 秒）；不設 `-w` 時共送 11 個 SYN，間隔 1、1、1、1、1、2、4、8、16、32 秒，約 134 秒後才印出 `Connection timed out`。
+
+</ac-widget>
+
+`tcp_syn_linear_timeouts = 4` 讓前幾次重送（這台實測是 5 次）用固定約 1 秒的間隔，之後才每次加倍，所以三向交握圖解裡的 SYN 大約每秒一個；沒有這個設定的較舊核心，從一開始就是 1、2、4 秒倍增。`tcp_syn_retries = 6` 則**不是**單純的「最多送 6 次」：核心把它換算成「照倍增重送 6 次」所需的總時間當上限，前面固定間隔省下的時間讓它多送了幾次（實測 11 個 SYN）。實務上，用戶端程式自己的逾時（`nc -w`、`curl --connect-timeout`）通常比核心先到。
 
 <ac-reveal prompt="從 client 看，「nginx 停了」和「防火牆 REJECT」都是 Connection refused。只能在 client 上查的話分得出來嗎？到 web 上又該看什麼？">
 
 只看 `nc` 或 `curl` 的訊息分不出來。到 web 上看兩個地方：`ss -tlnp` 有沒有程式聽 80 埠；`iptables -L INPUT -n -v` 有沒有規則、計數器有沒有在增加。抓封包也看得出差別：服務沒開時回的是 TCP 的 `[R.]`，REJECT 預設回的是 ICMP「port unreachable」（規則寫 `--reject-with tcp-reset` 時則同樣是 RST）。
 
 </ac-reveal>
+
+上面那題只靠文字。換成真的封包練練看：每一題是 client 上錄到的 tcpdump，判斷是哪一種故障。
+
+<ac-widget src="./widgets/pkt-judge.js" height="420" title="看封包判斷故障">
+
+判斷依據：只有 client 自己的 `[S]` 每秒重送 → 防火牆 DROP 或回程路由不見（從 client 分不出來，要到 web 上看計數器與路由）；web 回 `[R.]` → 服務沒開；回 ICMP `tcp port 80 unreachable` → 防火牆 REJECT；有 `[S.]` 與 `[.]` → 三向交握完成、一切正常。
+
+</ac-widget>
 
 <ac-callout type="key">
 
@@ -134,8 +156,9 @@ DROP 時，`iptables -L INPUT -n -v` 的計數器顯示 3 個封包撞上規則�
 - [ ] `docker exec client nc -zv web.lab 80` 應該 `succeeded`；`nc -zv -w 3 web.lab 8080` 應該 `Connection refused`
 - [ ] `docker exec web iptables -A INPUT -p tcp --dport 80 -j DROP`，再從 client 測 80 埠：應該等約 3 秒後 `timed out`
 - [ ] `docker exec web iptables -L INPUT -n -v`：DROP 那一行的 `pkts` 應該大於 0
-- [ ] 把規則換成 REJECT（`iptables -R INPUT 1 -p tcp --dport 80 -j REJECT`），再測一次應該立刻 `Connection refused`
+- [ ] 把 DROP 換成 REJECT：先刪掉剛剛那條（`docker exec web iptables -D INPUT -p tcp --dport 80 -j DROP`），再加 `docker exec web iptables -A INPUT -p tcp --dport 80 -j REJECT`。`iptables -L INPUT -n --line-numbers` 應該只剩一條 REJECT；再測一次應該立刻 `Connection refused`
 - [ ] `docker exec web iptables -F INPUT` 清掉規則，確認 80 埠恢復
+- [ ] 監聽位址：先寫下你的預測，再執行 `docker exec -d web python3 -m http.server 9000 --bind 127.0.0.1`，分別跑 `docker exec web nc -zv 127.0.0.1 9000`、`docker exec web nc -zv 192.168.88.20 9000`、`docker exec client nc -zv -w 3 192.168.88.20 9000`：應該只有第一個 `succeeded`。用 `docker exec web sh -c 'kill $(ss -tlnpH "sport = :9000" | grep -o "pid=[0-9]*" | cut -d= -f2)'` 關掉，改成 `--bind 0.0.0.0` 再測，三個都應該成功
 
 </ac-checklist>
 

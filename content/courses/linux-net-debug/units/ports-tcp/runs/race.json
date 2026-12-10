@@ -1,0 +1,247 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "race",
+ "title": "連線計時賽：拒絕還是逾時，各花多久",
+ "recorded_at": "2026-12-11T04:48:05+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "netlab:24.04",
+  "image_digest": "sha256:8b3e50271b6d29ddcfca4010a6ce81ce3b6f1f0c0fdc735c32ebe5ae43ab433e",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "cat /usr/local/bin/watch80",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 93,
+   "output": "#!/bin/sh\n# watch80 指令…：一邊用 tcpdump 錄 client 和 web 之間 80 埠的 TCP 與 ICMP，一邊執行指令；結束後印出耗時與封包（時間從第一個封包起算）\ntcpdump -i eth0 -n -ttttt -l 'host 192.168.88.20 and (tcp port 80 or icmp)' > /tmp/watch80.txt 2>/dev/null &\nsleep 1\nstart=$(date +%s%N)\n\"$@\"\ncode=$?\necho \"== 結束碼 $code，耗時 $(( ($(date +%s%N) - start) / 1000000 )) ms\"\nsleep 0.3\nkill $! 2>/dev/null\nwait 2>/dev/null\necho \"== 封包\"\ncat /tmp/watch80.txt\n",
+   "chunks": [
+    [
+     87,
+     "#!/bin/sh\n# watch80 指令…：一邊用 tcpdump 錄 client 和 web 之間 80 埠的 TCP 與 ICMP，一邊執行指令；結束後印出耗時與封包（時間從第一個封包起算）\ntcpdump -i eth0 -n -ttttt -l 'host 192.168.88.20 and (tcp port 80 or icmp)' > /tmp/watch80.txt 2>/dev/null &\nsleep 1\nstart=$(date +%s%N)\n\"$@\"\ncode=$?\necho \"== 結束碼 $code，耗時 $(( ($(date +%s%N) - start) / 1000000 )) ms\"\nsleep 0.3\nkill $! 2>/dev/null\nwait 2>/dev/null\necho \"== 封包\"\ncat /tmp/watch80.txt\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：觀察用的小腳本。一邊錄 80 埠的 TCP 與 ICMP，一邊執行後面接的指令"
+  },
+  {
+   "cmd": "watch80 nc -zv -w 3 web.lab 80",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 1406,
+   "output": "Connection to web.lab (192.168.88.20) 80 port [tcp/http] succeeded!\n== 結束碼 0，耗時 7 ms\n== 封包\n 00:00:00.000000 IP 192.168.77.10.60784 > 192.168.88.20.80: Flags [S], seq 3651387503, win 64240, options [mss 1460,sackOK,TS val 4111225877 ecr 0,nop,wscale 10], length 0\n 00:00:00.000103 IP 192.168.88.20.80 > 192.168.77.10.60784: Flags [S.], seq 787994584, ack 3651387504, win 65160, options [mss 1460,sackOK,TS val 2618552283 ecr 4111225877,nop,wscale 10], length 0\n 00:00:00.000125 IP 192.168.77.10.60784 > 192.168.88.20.80: Flags [.], ack 1, win 63, options [nop,nop,TS val 4111225877 ecr 2618552283], length 0\n 00:00:00.000289 IP 192.168.77.10.60784 > 192.168.88.20.80: Flags [F.], seq 1, ack 1, win 63, options [nop,nop,TS val 4111225877 ecr 2618552283], length 0\n 00:00:00.000428 IP 192.168.88.20.80 > 192.168.77.10.60784: Flags [.], ack 2, win 64, options [nop,nop,TS val 2618552284 ecr 4111225877], length 0\n 00:00:00.000693 IP 192.168.88.20.80 > 192.168.77.10.60784: Flags [F.], seq 1, ack 2, win 64, options [nop,nop,TS val 2618552284 ecr 4111225877], length 0\n 00:00:00.000733 IP 192.168.77.10.60784 > 192.168.88.20.80: Flags [.], ack 2, win 63, options [nop,nop,TS val 4111225878 ecr 2618552284], length 0\n\n",
+   "chunks": [
+    [
+     1071,
+     "Connection to web.lab (192.168.88.20) 80 port [tcp/http] succeeded!\n"
+    ],
+    [
+     1074,
+     "== 結束碼 0，耗時 7 ms\n"
+    ],
+    [
+     1395,
+     "== 封包\n"
+    ],
+    [
+     1397,
+     " 00:00:00.000000 IP 192.168.77.10.60784 > 192.168.88.20.80: Flags [S], seq 3651387503, win 64240, options [mss 1460,sackOK,TS val 4111225877 ecr 0,nop,wscale 10], length 0\n 00:00:00.000103 IP 192.168.88.20.80 > 192.168.77.10.60784: Flags [S.], seq 787994584, ack 3651387504, win 65160, options [mss 1460,sackOK,TS val 2618552283 ecr 4111225877,nop,wscale 10], length 0\n 00:00:00.000125 IP 192.168.77.10.60784 > 192.168.88.20.80: Flags [.], ack 1, win 63, options [nop,nop,TS val 4111225877 ecr 2618552283], length 0\n 00:00:00.000289 IP 192.168.77.10.60784 > 192.168.88.20.80: Flags [F.], seq 1, ack 1, win 63, options [nop,nop,TS val 4111225877 ecr 2618552283], length 0\n 00:00:00.000428 IP 192.168.88.20.80 > 192.168.77.10.60784: Flags [.], ack 2, win 64, options [nop,nop,TS val 2618552284 ecr 4111225877], length 0\n 00:00:00.000693 IP 192.168.88.20.80 > 192.168.77.10.60784: Flags [F.], seq 1, ack 2, win 64, options [nop,nop,TS val 2618552284 ecr 4111225877], length 0\n 00:00:00.000733 IP 192.168.77.10.60784 > 192.168.88.20.80: Flags [.], ack 2, win 63, options [nop,nop,TS val 4111225878 ecr 2618552284], length 0\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "一切正常：SYN、SYN-ACK、ACK，nc 確認連得上就關閉"
+  },
+  {
+   "cmd": "nginx -s stop",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 70,
+   "output": "2026/12/10 20:48:07 [notice] 38#38: signal process started\n",
+   "chunks": [
+    [
+     65,
+     "2026/12/10 20:48:07 [notice] 38#38: signal process started\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "故障①：在 **web** 上停掉 nginx"
+  },
+  {
+   "cmd": "watch80 nc -zv -w 3 web.lab 80",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 1403,
+   "output": "nc: connect to web.lab (192.168.88.20) port 80 (tcp) failed: Connection refused\n== 結束碼 1，耗時 6 ms\n== 封包\n 00:00:00.000000 IP 192.168.77.10.60794 > 192.168.88.20.80: Flags [S], seq 643479267, win 64240, options [mss 1460,sackOK,TS val 766818738 ecr 0,nop,wscale 10], length 0\n 00:00:00.000147 IP 192.168.88.20.80 > 192.168.77.10.60794: Flags [R.], seq 0, ack 643479268, win 0, length 0\n\n",
+   "chunks": [
+    [
+     1069,
+     "nc: connect to web.lab (192.168.88.20) port 80 (tcp) failed: Connection refused\n"
+    ],
+    [
+     1072,
+     "== 結束碼 1，耗時 6 ms\n"
+    ],
+    [
+     1393,
+     "== 封包\n"
+    ],
+    [
+     1395,
+     " 00:00:00.000000 IP 192.168.77.10.60794 > 192.168.88.20.80: Flags [S], seq 643479267, win 64240, options [mss 1460,sackOK,TS val 766818738 ecr 0,nop,wscale 10], length 0\n 00:00:00.000147 IP 192.168.88.20.80 > 192.168.77.10.60794: Flags [R.], seq 0, ack 643479268, win 0, length 0\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：SYN 到了 web，web 的核心立刻回 RST"
+  },
+  {
+   "cmd": "nginx && iptables -A INPUT -p tcp --dport 80 -j DROP",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 83,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "在 **web** 上：把 nginx 開回來，改加一條丟掉 80 埠封包的規則（故障②：DROP）"
+  },
+  {
+   "cmd": "watch80 nc -zv -w 3 web.lab 80",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 4422,
+   "output": "nc: connect to web.lab (192.168.88.20) port 80 (tcp) timed out: Operation now in progress\n== 結束碼 1，耗時 3008 ms\n== 封包\n 00:00:00.000000 IP 192.168.77.10.60800 > 192.168.88.20.80: Flags [S], seq 2842233182, win 64240, options [mss 1460,sackOK,TS val 3261668776 ecr 0,nop,wscale 10], length 0\n 00:00:01.022854 IP 192.168.77.10.60800 > 192.168.88.20.80: Flags [S], seq 2842233182, win 64240, options [mss 1460,sackOK,TS val 3261669799 ecr 0,nop,wscale 10], length 0\n 00:00:02.046850 IP 192.168.77.10.60800 > 192.168.88.20.80: Flags [S], seq 2842233182, win 64240, options [mss 1460,sackOK,TS val 3261670823 ecr 0,nop,wscale 10], length 0\n\n",
+   "chunks": [
+    [
+     4084,
+     "nc: connect to web.lab (192.168.88.20) port 80 (tcp) timed out: Operation now in progress\n"
+    ],
+    [
+     4088,
+     "== 結束碼 1，耗時 3008 ms\n"
+    ],
+    [
+     4411,
+     "== 封包\n"
+    ],
+    [
+     4414,
+     " 00:00:00.000000 IP 192.168.77.10.60800 > 192.168.88.20.80: Flags [S], seq 2842233182, win 64240, options [mss 1460,sackOK,TS val 3261668776 ecr 0,nop,wscale 10], length 0\n 00:00:01.022854 IP 192.168.77.10.60800 > 192.168.88.20.80: Flags [S], seq 2842233182, win 64240, options [mss 1460,sackOK,TS val 3261669799 ecr 0,nop,wscale 10], length 0\n 00:00:02.046850 IP 192.168.77.10.60800 > 192.168.88.20.80: Flags [S], seq 2842233182, win 64240, options [mss 1460,sackOK,TS val 3261670823 ecr 0,nop,wscale 10], length 0\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：SYN 沒有任何回應，大約每秒重送一次，3 秒後 nc 放棄"
+  },
+  {
+   "cmd": "iptables -R INPUT 1 -p tcp --dport 80 -j REJECT",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 85,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "故障③：在 **web** 上把規則換成 REJECT"
+  },
+  {
+   "cmd": "watch80 nc -zv -w 3 web.lab 80",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 1428,
+   "output": "nc: connect to web.lab (192.168.88.20) port 80 (tcp) failed: Connection refused\n== 結束碼 1，耗時 5 ms\n== 封包\n 00:00:00.000000 IP 192.168.77.10.60738 > 192.168.88.20.80: Flags [S], seq 1459591866, win 64240, options [mss 1460,sackOK,TS val 1863045722 ecr 0,nop,wscale 10], length 0\n 00:00:00.000127 IP 192.168.88.20 > 192.168.77.10: ICMP 192.168.88.20 tcp port 80 unreachable, length 68\n\n",
+   "chunks": [
+    [
+     1090,
+     "nc: connect to web.lab (192.168.88.20) port 80 (tcp) failed: Connection refused\n"
+    ],
+    [
+     1093,
+     "== 結束碼 1，耗時 5 ms\n"
+    ],
+    [
+     1419,
+     "== 封包\n"
+    ],
+    [
+     1420,
+     " 00:00:00.000000 IP 192.168.77.10.60738 > 192.168.88.20.80: Flags [S], seq 1459591866, win 64240, options [mss 1460,sackOK,TS val 1863045722 ecr 0,nop,wscale 10], length 0\n 00:00:00.000127 IP 192.168.88.20 > 192.168.77.10: ICMP 192.168.88.20 tcp port 80 unreachable, length 68\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：防火牆代替回覆 ICMP「port unreachable」"
+  },
+  {
+   "cmd": "iptables -F INPUT && ip route del default",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 90,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "故障④：在 **web** 上清掉防火牆規則，改刪掉預設路由（回程路由不見）"
+  },
+  {
+   "cmd": "watch80 nc -zv -w 3 web.lab 80",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 4440,
+   "output": "nc: connect to web.lab (192.168.88.20) port 80 (tcp) timed out: Operation now in progress\n== 結束碼 1，耗時 3011 ms\n== 封包\n 00:00:00.000000 IP 192.168.77.10.60746 > 192.168.88.20.80: Flags [S], seq 770231558, win 64240, options [mss 1460,sackOK,TS val 158518530 ecr 0,nop,wscale 10], length 0\n 00:00:01.019130 IP 192.168.77.10.60746 > 192.168.88.20.80: Flags [S], seq 770231558, win 64240, options [mss 1460,sackOK,TS val 158519550 ecr 0,nop,wscale 10], length 0\n 00:00:02.043137 IP 192.168.77.10.60746 > 192.168.88.20.80: Flags [S], seq 770231558, win 64240, options [mss 1460,sackOK,TS val 158520574 ecr 0,nop,wscale 10], length 0\n\n",
+   "chunks": [
+    [
+     4097,
+     "nc: connect to web.lab (192.168.88.20) port 80 (tcp) timed out: Operation now in progress\n"
+    ],
+    [
+     4101,
+     "== 結束碼 1，耗時 3011 ms\n"
+    ],
+    [
+     4429,
+     "== 封包\n"
+    ],
+    [
+     4431,
+     " 00:00:00.000000 IP 192.168.77.10.60746 > 192.168.88.20.80: Flags [S], seq 770231558, win 64240, options [mss 1460,sackOK,TS val 158518530 ecr 0,nop,wscale 10], length 0\n 00:00:01.019130 IP 192.168.77.10.60746 > 192.168.88.20.80: Flags [S], seq 770231558, win 64240, options [mss 1460,sackOK,TS val 158519550 ecr 0,nop,wscale 10], length 0\n 00:00:02.043137 IP 192.168.77.10.60746 > 192.168.88.20.80: Flags [S], seq 770231558, win 64240, options [mss 1460,sackOK,TS val 158520574 ecr 0,nop,wscale 10], length 0\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：SYN 到得了 web，但 web 不知道怎麼把 SYN-ACK 送回 192.168.77.10，client 一樣只看到自己的 SYN"
+  },
+  {
+   "cmd": "ip route add default via 192.168.88.254",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 77,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "在 **web** 上：把預設路由加回來"
+  },
+  {
+   "cmd": "nc -zv -w 3 web.lab 80",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 69,
+   "output": "Connection to web.lab (192.168.88.20) 80 port [tcp/http] succeeded!\n",
+   "chunks": [
+    [
+     66,
+     "Connection to web.lab (192.168.88.20) 80 port [tcp/http] succeeded!\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：恢復正常"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w261211044233111e",
+  "signed_at": "2026-12-11T04:48:20+08:00",
+  "sig": "hmac-sha256:c4af3e7ebb47d90272dc0851f71d90047b6d744de3100b4f1a8bc53dd2660962"
+ }
+}

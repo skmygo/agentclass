@@ -1,0 +1,155 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "syn-w",
+ "title": "防火牆 DROP 時，nc -w 給多久，SYN 就重送幾次",
+ "recorded_at": "2026-12-11T05:08:09+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "netlab:24.04",
+  "image_digest": "sha256:8b3e50271b6d29ddcfca4010a6ce81ce3b6f1f0c0fdc735c32ebe5ae43ab433e",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "iptables -A INPUT -p tcp --dport 80 -j DROP",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 98,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "在 **web** 上：加一條丟掉 80 埠封包的規則"
+  },
+  {
+   "cmd": "watch80 nc -zv -w 1 web.lab 80",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 2413,
+   "output": "nc: connect to web.lab (192.168.88.20) port 80 (tcp) timed out: Operation now in progress\n== 結束碼 1，耗時 1008 ms\n== 封包\n 00:00:00.000000 IP 192.168.77.10.55466 > 192.168.88.20.80: Flags [S], seq 1382021506, win 64240, options [mss 1460,sackOK,TS val 2958739368 ecr 0,nop,wscale 10], length 0\n\n",
+   "chunks": [
+    [
+     2084,
+     "nc: connect to web.lab (192.168.88.20) port 80 (tcp) timed out: Operation now in progress\n"
+    ],
+    [
+     2087,
+     "== 結束碼 1，耗時 1008 ms\n"
+    ],
+    [
+     2403,
+     "== 封包\n"
+    ],
+    [
+     2404,
+     " 00:00:00.000000 IP 192.168.77.10.55466 > 192.168.88.20.80: Flags [S], seq 1382021506, win 64240, options [mss 1460,sackOK,TS val 2958739368 ecr 0,nop,wscale 10], length 0\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：`-w 1`，最多等 1 秒"
+  },
+  {
+   "cmd": "watch80 nc -zv -w 3 web.lab 80",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 4418,
+   "output": "nc: connect to web.lab (192.168.88.20) port 80 (tcp) timed out: Operation now in progress\n== 結束碼 1，耗時 3009 ms\n== 封包\n 00:00:00.000000 IP 192.168.77.10.55474 > 192.168.88.20.80: Flags [S], seq 1783849757, win 64240, options [mss 1460,sackOK,TS val 2450124818 ecr 0,nop,wscale 10], length 0\n 00:00:01.043534 IP 192.168.77.10.55474 > 192.168.88.20.80: Flags [S], seq 1783849757, win 64240, options [mss 1460,sackOK,TS val 2450125862 ecr 0,nop,wscale 10], length 0\n 00:00:02.067541 IP 192.168.77.10.55474 > 192.168.88.20.80: Flags [S], seq 1783849757, win 64240, options [mss 1460,sackOK,TS val 2450126886 ecr 0,nop,wscale 10], length 0\n\n",
+   "chunks": [
+    [
+     4083,
+     "nc: connect to web.lab (192.168.88.20) port 80 (tcp) timed out: Operation now in progress\n"
+    ],
+    [
+     4087,
+     "== 結束碼 1，耗時 3009 ms\n"
+    ],
+    [
+     4408,
+     "== 封包\n"
+    ],
+    [
+     4411,
+     " 00:00:00.000000 IP 192.168.77.10.55474 > 192.168.88.20.80: Flags [S], seq 1783849757, win 64240, options [mss 1460,sackOK,TS val 2450124818 ecr 0,nop,wscale 10], length 0\n 00:00:01.043534 IP 192.168.77.10.55474 > 192.168.88.20.80: Flags [S], seq 1783849757, win 64240, options [mss 1460,sackOK,TS val 2450125862 ecr 0,nop,wscale 10], length 0\n 00:00:02.067541 IP 192.168.77.10.55474 > 192.168.88.20.80: Flags [S], seq 1783849757, win 64240, options [mss 1460,sackOK,TS val 2450126886 ecr 0,nop,wscale 10], length 0\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：`-w 3`，最多等 3 秒"
+  },
+  {
+   "cmd": "watch80 nc -zv -w 10 web.lab 80",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 11443,
+   "output": "nc: connect to web.lab (192.168.88.20) port 80 (tcp) timed out: Operation now in progress\n== 結束碼 1，耗時 10017 ms\n== 封包\n 00:00:00.000000 IP 192.168.77.10.56704 > 192.168.88.20.80: Flags [S], seq 3438620116, win 64240, options [mss 1460,sackOK,TS val 2121629914 ecr 0,nop,wscale 10], length 0\n 00:00:01.003872 IP 192.168.77.10.56704 > 192.168.88.20.80: Flags [S], seq 3438620116, win 64240, options [mss 1460,sackOK,TS val 2121630918 ecr 0,nop,wscale 10], length 0\n 00:00:02.028871 IP 192.168.77.10.56704 > 192.168.88.20.80: Flags [S], seq 3438620116, win 64240, options [mss 1460,sackOK,TS val 2121631943 ecr 0,nop,wscale 10], length 0\n 00:00:03.051877 IP 192.168.77.10.56704 > 192.168.88.20.80: Flags [S], seq 3438620116, win 64240, options [mss 1460,sackOK,TS val 2121632966 ecr 0,nop,wscale 10], length 0\n 00:00:04.075872 IP 192.168.77.10.56704 > 192.168.88.20.80: Flags [S], seq 3438620116, win 64240, options [mss 1460,sackOK,TS val 2121633990 ecr 0,nop,wscale 10], length 0\n 00:00:05.099859 IP 192.168.77.10.56704 > 192.168.88.20.80: Flags [S], seq 3438620116, win 64240, options [mss 1460,sackOK,TS val 2121635014 ecr 0,nop,wscale 10], length 0\n 00:00:07.148872 IP 192.168.77.10.56704 > 192.168.88.20.80: Flags [S], seq 3438620116, win 64240, options [mss 1460,sackOK,TS val 2121637063 ecr 0,nop,wscale 10], length 0\n\n",
+   "chunks": [
+    [
+     11100,
+     "nc: connect to web.lab (192.168.88.20) port 80 (tcp) timed out: Operation now in progress\n"
+    ],
+    [
+     11104,
+     "== 結束碼 1，耗時 10017 ms\n"
+    ],
+    [
+     11434,
+     "== 封包\n"
+    ],
+    [
+     11436,
+     " 00:00:00.000000 IP 192.168.77.10.56704 > 192.168.88.20.80: Flags [S], seq 3438620116, win 64240, options [mss 1460,sackOK,TS val 2121629914 ecr 0,nop,wscale 10], length 0\n 00:00:01.003872 IP 192.168.77.10.56704 > 192.168.88.20.80: Flags [S], seq 3438620116, win 64240, options [mss 1460,sackOK,TS val 2121630918 ecr 0,nop,wscale 10], length 0\n 00:00:02.028871 IP 192.168.77.10.56704 > 192.168.88.20.80: Flags [S], seq 3438620116, win 64240, options [mss 1460,sackOK,TS val 2121631943 ecr 0,nop,wscale 10], length 0\n 00:00:03.051877 IP 192.168.77.10.56704 > 192.168.88.20.80: Flags [S], seq 3438620116, win 64240, options [mss 1460,sackOK,TS val 2121632966 ecr 0,nop,wscale 10], length 0\n 00:00:04.075872 IP 192.168.77.10.56704 > 192.168.88.20.80: Flags [S], seq 3438620116, win 64240, options [mss 1460,sackOK,TS val 2121633990 ecr 0,nop,wscale 10], length 0\n 00:00:05.099859 IP 192.168.77.10.56704 > 192.168.88.20.80: Flags [S], seq 3438620116, win 64240, options [mss 1460,sackOK,TS val 2121635014 ecr 0,nop,wscale 10], length 0\n 00:00:07.148872 IP 192.168.77.10.56704 > 192.168.88.20.80: Flags [S], seq 3438620116, win 64240, options [mss 1460,sackOK,TS val 2121637063 ecr 0,nop,wscale 10], length 0\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：`-w 10`：前 5 次重送間隔約 1 秒，第 6 次開始間隔加倍（2 秒），10 秒時 nc 放棄"
+  },
+  {
+   "cmd": "watch80 nc -zv web.lab 80",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 135017,
+   "output": "nc: connect to web.lab (192.168.88.20) port 80 (tcp) failed: Connection timed out\n== 結束碼 1，耗時 133621 ms\n== 封包\n 00:00:00.000000 IP 192.168.77.10.43042 > 192.168.88.20.80: Flags [S], seq 2210137971, win 64240, options [mss 1460,sackOK,TS val 219508430 ecr 0,nop,wscale 10], length 0\n 00:00:01.005743 IP 192.168.77.10.43042 > 192.168.88.20.80: Flags [S], seq 2210137971, win 64240, options [mss 1460,sackOK,TS val 219509436 ecr 0,nop,wscale 10], length 0\n 00:00:02.030727 IP 192.168.77.10.43042 > 192.168.88.20.80: Flags [S], seq 2210137971, win 64240, options [mss 1460,sackOK,TS val 219510461 ecr 0,nop,wscale 10], length 0\n 00:00:03.054736 IP 192.168.77.10.43042 > 192.168.88.20.80: Flags [S], seq 2210137971, win 64240, options [mss 1460,sackOK,TS val 219511485 ecr 0,nop,wscale 10], length 0\n 00:00:04.077845 IP 192.168.77.10.43042 > 192.168.88.20.80: Flags [S], seq 2210137971, win 64240, options [mss 1460,sackOK,TS val 219512508 ecr 0,nop,wscale 10], length 0\n 00:00:05.101754 IP 192.168.77.10.43042 > 192.168.88.20.80: Flags [S], seq 2210137971, win 64240, options [mss 1460,sackOK,TS val 219513532 ecr 0,nop,wscale 10], length 0\n 00:00:07.149738 IP 192.168.77.10.43042 > 192.168.88.20.80: Flags [S], seq 2210137971, win 64240, options [mss 1460,sackOK,TS val 219515580 ecr 0,nop,wscale 10], length 0\n 00:00:11.181838 IP 192.168.77.10.43042 > 192.168.88.20.80: Flags [S], seq 2210137971, win 64240, options [mss 1460,sackOK,TS val 219519612 ecr 0,nop,wscale 10], length 0\n 00:00:19.438719 IP 192.168.77.10.43042 > 192.168.88.20.80: Flags [S], seq 2210137971, win 64240, options [mss 1460,sackOK,TS val 219527869 ecr 0,nop,wscale 10], length 0\n 00:00:35.823793 IP 192.168.77.10.43042 > 192.168.88.20.80: Flags [S], seq 2210137971, win 64240, options [mss 1460,sackOK,TS val 219544254 ecr 0,nop,wscale 10], length 0\n 00:01:08.077839 IP 192.168.77.10.43042 > 192.168.88.20.80: Flags [S], seq 2210137971, win 64240, options [mss 1460,sackOK,TS val 219576508 ecr 0,nop,wscale 10], length 0\n\n",
+   "chunks": [
+    [
+     134678,
+     "nc: connect to web.lab (192.168.88.20) port 80 (tcp) failed: Connection timed out\n"
+    ],
+    [
+     134682,
+     "== 結束碼 1，耗時 133621 ms\n"
+    ],
+    [
+     135008,
+     "== 封包\n"
+    ],
+    [
+     135010,
+     " 00:00:00.000000 IP 192.168.77.10.43042 > 192.168.88.20.80: Flags [S], seq 2210137971, win 64240, options [mss 1460,sackOK,TS val 219508430 ecr 0,nop,wscale 10], length 0\n 00:00:01.005743 IP 192.168.77.10.43042 > 192.168.88.20.80: Flags [S], seq 2210137971, win 64240, options [mss 1460,sackOK,TS val 219509436 ecr 0,nop,wscale 10], length 0\n 00:00:02.030727 IP 192.168.77.10.43042 > 192.168.88.20.80: Flags [S], seq 2210137971, win 64240, options [mss 1460,sackOK,TS val 219510461 ecr 0,nop,wscale 10], length 0\n 00:00:03.054736 IP 192.168.77.10.43042 > 192.168.88.20.80: Flags [S], seq 2210137971, win 64240, options [mss 1460,sackOK,TS val 219511485 ecr 0,nop,wscale 10], length 0\n 00:00:04.077845 IP 192.168.77.10.43042 > 192.168.88.20.80: Flags [S], seq 2210137971, win 64240, options [mss 1460,sackOK,TS val 219512508 ecr 0,nop,wscale 10], length 0\n 00:00:05.101754 IP 192.168.77.10.43042 > 192.168.88.20.80: Flags [S], seq 2210137971, win 64240, options [mss 1460,sackOK,TS val 219513532 ecr 0,nop,wscale 10], length 0\n 00:00:07.149738 IP 192.168.77.10.43042 > 192.168.88.20.80: Flags [S], seq 2210137971, win 64240, options [mss 1460,sackOK,TS val 219515580 ecr 0,nop,wscale 10], length 0\n 00:00:11.181838 IP 192.168.77.10.43042 > 192.168.88.20.80: Flags [S], seq 2210137971, win 64240, options [mss 1460,sackOK,TS val 219519612 ecr 0,nop,wscale 10], length 0\n 00:00:19.438719 IP 192.168.77.10.43042 > 192.168.88.20.80: Flags [S], seq 2210137971, win 64240, options [mss 1460,sackOK,TS val 219527869 ecr 0,nop,wscale 10], length 0\n 00:00:35.823793 IP 192.168.77.10.43042 > 192.168.88.20.80: Flags [S], seq 2210137971, win 64240, options [mss 1460,sackOK,TS val 219544254 ecr 0,nop,wscale 10], length 0\n 00:01:08.077839 IP 192.168.77.10.43042 > 192.168.88.20.80: Flags [S], seq 2210137971, win 64240, options [mss 1460,sackOK,TS val 219576508 ecr 0,nop,wscale 10], length 0\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：沒有 `-w`，等核心自己放棄。前 5 次重送間隔約 1 秒，之後 2、4、8、16、32 秒倍增；一共 11 個 SYN、約 134 秒才印出 `Connection timed out`"
+  },
+  {
+   "cmd": "iptables -F INPUT",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 110,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "在 **web** 上：清掉規則"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w261211044233111e",
+  "signed_at": "2026-12-11T05:10:43+08:00",
+  "sig": "hmac-sha256:c402270f49b7c42a0fedafc0089f22f6e9cb1545a8639112a48c14c688835f42"
+ }
+}

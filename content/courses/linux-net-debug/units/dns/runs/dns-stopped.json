@@ -1,0 +1,344 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "dns-stopped",
+ "title": "DNS 服務停了：dig、getent、curl 各等了多久",
+ "recorded_at": "2026-12-11T04:45:28+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "netlab:24.04",
+  "image_digest": "sha256:8b3e50271b6d29ddcfca4010a6ce81ce3b6f1f0c0fdc735c32ebe5ae43ab433e",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "kill $(pidof dnsmasq)",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 75,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "在 **router** 上停掉 dnsmasq：192.168.77.254 的 UDP 53 埠沒有程式在聽了"
+  },
+  {
+   "cmd": "cat /usr/local/bin/watch53",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 86,
+   "output": "#!/bin/sh\n# watch53 指令…：一邊用 tcpdump 錄 DNS 查詢與 ICMP，一邊執行指令；結束後印出耗時與封包（時間從第一個封包起算）\ntcpdump -i eth0 -n -ttttt -l 'udp port 53 or icmp' > /tmp/watch53.txt 2>/dev/null &\nsleep 1\nstart=$(date +%s%N)\n\"$@\"\ncode=$?\necho \"== 結束碼 $code，耗時 $(( ($(date +%s%N) - start) / 1000000 )) ms\"\nsleep 0.3\nkill $! 2>/dev/null\nwait 2>/dev/null\necho \"== 封包\"\ncat /tmp/watch53.txt\n",
+   "chunks": [
+    [
+     85,
+     "#!/bin/sh\n# watch53 指令…：一邊用 tcpdump 錄 DNS 查詢與 ICMP，一邊執行指令；結束後印出耗時與封包（時間從第一個封包起算）\ntcpdump -i eth0 -n -ttttt -l 'udp port 53 or icmp' > /tmp/watch53.txt 2>/dev/null &\nsleep 1\nstart=$(date +%s%N)\n\"$@\"\ncode=$?\necho \"== 結束碼 $code，耗時 $(( ($(date +%s%N) - start) / 1000000 )) ms\"\nsleep 0.3\nkill $! 2>/dev/null\nwait 2>/dev/null\necho \"== 封包\"\ncat /tmp/watch53.txt\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：觀察用的小腳本。一邊用 tcpdump 錄 DNS 查詢與 ICMP，一邊執行後面接的指令，最後印出結束碼、耗時與封包"
+  },
+  {
+   "cmd": "watch53 dig +short web.lab",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 1426,
+   "output": ";; communications error to 192.168.77.254#53: connection refused\n;; communications error to 192.168.77.254#53: connection refused\n;; communications error to 192.168.77.254#53: connection refused\n;; no servers could be reached\n== 結束碼 9，耗時 29 ms\n== 封包\n 00:00:00.000000 IP 192.168.77.10.40717 > 192.168.77.254.53: 2744+ [1au] A? web.lab. (48)\n 00:00:00.000058 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 84\n 00:00:00.000121 IP 192.168.77.10.57676 > 192.168.77.254.53: 2744+ [1au] A? web.lab. (48)\n 00:00:00.000137 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 84\n 00:00:00.000179 IP 192.168.77.10.57302 > 192.168.77.254.53: 2744+ [1au] A? web.lab. (48)\n 00:00:00.000193 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 84\n\n",
+   "chunks": [
+    [
+     1089,
+     ";; communications error to 192.168.77.254#53: connection refused\n;; communications error to 192.168.77.254#53: connection refused\n;; communications error to 192.168.77.254#53: connection refused\n;; no servers could be reached\n"
+    ],
+    [
+     1093,
+     "== 結束碼 9，耗時 29 ms\n"
+    ],
+    [
+     1417,
+     "== 封包\n"
+    ],
+    [
+     1419,
+     " 00:00:00.000000 IP 192.168.77.10.40717 > 192.168.77.254.53: 2744+ [1au] A? web.lab. (48)\n 00:00:00.000058 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 84\n 00:00:00.000121 IP 192.168.77.10.57676 > 192.168.77.254.53: 2744+ [1au] A? web.lab. (48)\n 00:00:00.000137 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 84\n 00:00:00.000179 IP 192.168.77.10.57302 > 192.168.77.254.53: 2744+ [1au] A? web.lab. (48)\n 00:00:00.000193 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 84\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：dig 只送 1 個查詢、最多試 3 次，每次都立刻收到 ICMP「port unreachable」"
+  },
+  {
+   "cmd": "nstat -z IcmpOutDestUnreachs IcmpOutRateLimitHost",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 77,
+   "output": "#kernel\nIcmpOutRateLimitHost            0                  0.0\nIcmpOutDestUnreachs             3                  0.0\n",
+   "chunks": [
+    [
+     75,
+     "#kernel\nIcmpOutRateLimitHost            0                  0.0\nIcmpOutDestUnreachs             3                  0.0\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **router** 上：剛剛送出幾個 ICMP「埠不可達」、又有幾個因為限速沒送"
+  },
+  {
+   "cmd": "watch53 getent hosts web.lab",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 6440,
+   "output": "== 結束碼 2，耗時 5010 ms\n== 封包\n 00:00:00.000000 IP 192.168.77.10.52473 > 192.168.77.254.53: 64945+ AAAA? web.lab. (25)\n 00:00:00.000112 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 61\n 00:00:00.000147 IP 192.168.77.10.49774 > 192.168.77.254.53: 64945+ AAAA? web.lab. (25)\n 00:00:00.000178 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 61\n 00:00:00.000200 IP 192.168.77.10.50624 > 192.168.77.254.53: 32145+ AAAA? web.lab.lab. (29)\n 00:00:00.000226 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 65\n 00:00:00.000246 IP 192.168.77.10.35113 > 192.168.77.254.53: 32145+ AAAA? web.lab.lab. (29)\n 00:00:00.000275 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 65\n 00:00:00.000320 IP 192.168.77.10.50804 > 192.168.77.254.53: 4014+ A? web.lab. (25)\n 00:00:00.000347 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 61\n 00:00:00.000366 IP 192.168.77.10.38952 > 192.168.77.254.53: 4014+ A? web.lab. (25)\n 00:00:00.000393 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 61\n 00:00:00.000412 IP 192.168.77.10.60824 > 192.168.77.254.53: 24147+ A? web.lab.lab. (29)\n 00:00:05.005491 IP 192.168.77.10.60824 > 192.168.77.254.53: 24147+ A? web.lab.lab. (29)\n 00:00:05.005594 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 65\n\n",
+   "chunks": [
+    [
+     6092,
+     "== 結束碼 2，耗時 5010 ms\n"
+    ],
+    [
+     6430,
+     "== 封包\n"
+    ],
+    [
+     6432,
+     " 00:00:00.000000 IP 192.168.77.10.52473 > 192.168.77.254.53: 64945+ AAAA? web.lab. (25)\n 00:00:00.000112 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 61\n 00:00:00.000147 IP 192.168.77.10.49774 > 192.168.77.254.53: 64945+ AAAA? web.lab. (25)\n 00:00:00.000178 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 61\n 00:00:00.000200 IP 192.168.77.10.50624 > 192.168.77.254.53: 32145+ AAAA? web.lab.lab. (29)\n 00:00:00.000226 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 65\n 00:00:00.000246 IP 192.168.77.10.35113 > 192.168.77.254.53: 32145+ AAAA? web.lab.lab. (29)\n 00:00:00.000275 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 65\n 00:00:00.000320 IP 192.168.77.10.50804 > 192.168.77.254.53: 4014+ A? web.lab. (25)\n 00:00:00.000347 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 61\n 00:00:00.000366 IP 192.168.77.10.38952 > 192.168.77.254.53: 4014+ A? web.lab. (25)\n 00:00:00.000393 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 61\n 00:00:00.000412 IP 192.168.77.10.60824 > 192.168.77.254.53: 24147+ A? web.lab.lab. (29)\n 00:00:05.005491 IP 192.168.77.10.60824 > 192.168.77.254.53: 24147+ A? web.lab.lab. (29)\n 00:00:05.005594 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 65\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：getent 照 search 清單試 web.lab 與 web.lab.lab，A 與 AAAA 各問、每個問兩次，一共 8 個查詢"
+  },
+  {
+   "cmd": "nstat -z IcmpOutDestUnreachs IcmpOutRateLimitHost",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 83,
+   "output": "#kernel\nIcmpOutRateLimitHost            1                  0.0\nIcmpOutDestUnreachs             7                  0.0\n",
+   "chunks": [
+    [
+     82,
+     "#kernel\nIcmpOutRateLimitHost            1                  0.0\nIcmpOutDestUnreachs             7                  0.0\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **router** 上：第 7 個以後的 ICMP 被限速，沒有送出"
+  },
+  {
+   "cmd": "watch53 curl -sS --connect-timeout 5 http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 6432,
+   "output": "curl: (28) Resolving timed out after 5000 milliseconds\n== 結束碼 28，耗時 5016 ms\n== 封包\n 00:00:00.000000 IP 192.168.77.10.34887 > 192.168.77.254.53: 4352+ A? web.lab. (25)\n 00:00:00.000044 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 61\n 00:00:00.000052 IP 192.168.77.10.34887 > 192.168.77.254.53: 60674+ AAAA? web.lab. (25)\n 00:00:00.000062 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 61\n 00:00:00.000074 IP 192.168.77.10.54377 > 192.168.77.254.53: 4352+ A? web.lab. (25)\n 00:00:00.000086 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 61\n 00:00:00.000090 IP 192.168.77.10.54377 > 192.168.77.254.53: 60674+ AAAA? web.lab. (25)\n 00:00:00.000098 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 61\n 00:00:00.000109 IP 192.168.77.10.42916 > 192.168.77.254.53: 18295+ A? web.lab.lab. (29)\n 00:00:00.000121 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 65\n 00:00:00.000124 IP 192.168.77.10.42916 > 192.168.77.254.53: 63606+ AAAA? web.lab.lab. (29)\n 00:00:00.000133 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 65\n 00:00:00.000143 IP 192.168.77.10.55080 > 192.168.77.254.53: 18295+ A? web.lab.lab. (29)\n 00:00:00.000152 IP 192.168.77.10.55080 > 192.168.77.254.53: 63606+ AAAA? web.lab.lab. (29)\n\n",
+   "chunks": [
+    [
+     6089,
+     "curl: (28) Resolving timed out after 5000 milliseconds\n"
+    ],
+    [
+     6094,
+     "== 結束碼 28，耗時 5016 ms\n"
+    ],
+    [
+     6423,
+     "== 封包\n"
+    ],
+    [
+     6425,
+     " 00:00:00.000000 IP 192.168.77.10.34887 > 192.168.77.254.53: 4352+ A? web.lab. (25)\n 00:00:00.000044 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 61\n 00:00:00.000052 IP 192.168.77.10.34887 > 192.168.77.254.53: 60674+ AAAA? web.lab. (25)\n 00:00:00.000062 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 61\n 00:00:00.000074 IP 192.168.77.10.54377 > 192.168.77.254.53: 4352+ A? web.lab. (25)\n 00:00:00.000086 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 61\n 00:00:00.000090 IP 192.168.77.10.54377 > 192.168.77.254.53: 60674+ AAAA? web.lab. (25)\n 00:00:00.000098 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 61\n 00:00:00.000109 IP 192.168.77.10.42916 > 192.168.77.254.53: 18295+ A? web.lab.lab. (29)\n 00:00:00.000121 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 65\n 00:00:00.000124 IP 192.168.77.10.42916 > 192.168.77.254.53: 63606+ AAAA? web.lab.lab. (29)\n 00:00:00.000133 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 65\n 00:00:00.000143 IP 192.168.77.10.55080 > 192.168.77.254.53: 18295+ A? web.lab.lab. (29)\n 00:00:00.000152 IP 192.168.77.10.55080 > 192.168.77.254.53: 63606+ AAAA? web.lab.lab. (29)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：curl 透過 getaddrinfo 同時問 A 與 AAAA，最後兩個查詢沒有回音，curl 自己的 5 秒上限先到"
+  },
+  {
+   "cmd": "nstat -z IcmpOutDestUnreachs IcmpOutRateLimitHost",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 80,
+   "output": "#kernel\nIcmpOutRateLimitHost            2                  0.0\nIcmpOutDestUnreachs             6                  0.0\n",
+   "chunks": [
+    [
+     78,
+     "#kernel\nIcmpOutRateLimitHost            2                  0.0\nIcmpOutDestUnreachs             6                  0.0\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **router** 上：一樣有查詢被限速"
+  },
+  {
+   "cmd": "watch53 sh -c 'dig +short web.lab; dig +short web.lab; dig +short web.lab'",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 6506,
+   "output": ";; communications error to 192.168.77.254#53: connection refused\n;; communications error to 192.168.77.254#53: connection refused\n;; communications error to 192.168.77.254#53: connection refused\n;; no servers could be reached\n;; communications error to 192.168.77.254#53: connection refused\n;; communications error to 192.168.77.254#53: connection refused\n;; communications error to 192.168.77.254#53: connection refused\n;; no servers could be reached\n;; communications error to 192.168.77.254#53: timed out\n;; communications error to 192.168.77.254#53: connection refused\n;; communications error to 192.168.77.254#53: connection refused\n;; no servers could be reached\n== 結束碼 9，耗時 5093 ms\n== 封包\n 00:00:00.000000 IP 192.168.77.10.54360 > 192.168.77.254.53: 61214+ [1au] A? web.lab. (48)\n 00:00:00.000055 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 84\n 00:00:00.000120 IP 192.168.77.10.54516 > 192.168.77.254.53: 61214+ [1au] A? web.lab. (48)\n 00:00:00.000136 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 84\n 00:00:00.000178 IP 192.168.77.10.46989 > 192.168.77.254.53: 61214+ [1au] A? web.lab. (48)\n 00:00:00.000192 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 84\n 00:00:00.028840 IP 192.168.77.10.36899 > 192.168.77.254.53: 56430+ [1au] A? web.lab. (48)\n 00:00:00.029003 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 84\n 00:00:00.029255 IP 192.168.77.10.38647 > 192.168.77.254.53: 56430+ [1au] A? web.lab. (48)\n 00:00:00.029324 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 84\n 00:00:00.029500 IP 192.168.77.10.59796 > 192.168.77.254.53: 56430+ [1au] A? web.lab. (48)\n 00:00:00.029559 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 84\n 00:00:00.054670 IP 192.168.77.10.60202 > 192.168.77.254.53: 46342+ [1au] A? web.lab. (48)\n 00:00:05.060307 IP 192.168.77.10.46207 > 192.168.77.254.53: 46342+ [1au] A? web.lab. (48)\n 00:00:05.060466 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 84\n 00:00:05.060718 IP 192.168.77.10.42969 > 192.168.77.254.53: 46342+ [1au] A? web.lab. (48)\n 00:00:05.060791 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 84\n\n",
+   "chunks": [
+    [
+     1105,
+     ";; communications error to 192.168.77.254#53: connection refused\n;; communications error to 192.168.77.254#53: connection refused\n;; communications error to 192.168.77.254#53: connection refused\n;; no servers could be reached\n"
+    ],
+    [
+     1135,
+     ";; communications error to 192.168.77.254#53: connection refused\n;; communications error to 192.168.77.254#53: connection refused\n;; communications error to 192.168.77.254#53: connection refused\n;; no servers could be reached\n"
+    ],
+    [
+     6166,
+     ";; communications error to 192.168.77.254#53: timed out\n;; communications error to 192.168.77.254#53: connection refused\n;; communications error to 192.168.77.254#53: connection refused\n;; no servers could be reached\n"
+    ],
+    [
+     6172,
+     "== 結束碼 9，耗時 5093 ms\n"
+    ],
+    [
+     6497,
+     "== 封包\n"
+    ],
+    [
+     6499,
+     " 00:00:00.000000 IP 192.168.77.10.54360 > 192.168.77.254.53: 61214+ [1au] A? web.lab. (48)\n 00:00:00.000055 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 84\n 00:00:00.000120 IP 192.168.77.10.54516 > 192.168.77.254.53: 61214+ [1au] A? web.lab. (48)\n 00:00:00.000136 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 84\n 00:00:00.000178 IP 192.168.77.10.46989 > 192.168.77.254.53: 61214+ [1au] A? web.lab. (48)\n 00:00:00.000192 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 84\n 00:00:00.028840 IP 192.168.77.10.36899 > 192.168.77.254.53: 56430+ [1au] A? web.lab. (48)\n 00:00:00.029003 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 84\n 00:00:00.029255 IP 192.168.77.10.38647 > 192.168.77.254.53: 56430+ [1au] A? web.lab. (48)\n 00:00:00.029324 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 84\n 00:00:00.029500 IP 192.168.77.10.59796 > 192.168.77.254.53: 56430+ [1au] A? web.lab. (48)\n 00:00:00.029559 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 84\n 00:00:00.054670 IP 192.168.77.10.60202 > 192.168.77.254.53: 46342+ [1au] A? web.lab. (48)\n 00:00:05.060307 IP 192.168.77.10.46207 > 192.168.77.254.53: 46342+ [1au] A? web.lab. (48)\n 00:00:05.060466 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 84\n 00:00:05.060718 IP 192.168.77.10.42969 > 192.168.77.254.53: 46342+ [1au] A? web.lab. (48)\n 00:00:05.060791 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 84\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：連續跑 3 次 dig，共 9 個查詢，超過 router 一口氣肯回的 ICMP 數量"
+  },
+  {
+   "cmd": "nstat -z IcmpOutDestUnreachs IcmpOutRateLimitHost",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 62,
+   "output": "#kernel\nIcmpOutRateLimitHost            1                  0.0\nIcmpOutDestUnreachs             8                  0.0\n",
+   "chunks": [
+    [
+     59,
+     "#kernel\nIcmpOutRateLimitHost            1                  0.0\nIcmpOutDestUnreachs             8                  0.0\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **router** 上：被限速的查詢，在 client 那邊就變成 timed out"
+  },
+  {
+   "cmd": "kill $(pidof dnsmasq)",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 108,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "在 **router** 上：再停一次 dnsmasq（前面錄完已經開回來了）"
+  },
+  {
+   "cmd": "watch53 getent hosts web",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 1443,
+   "output": "== 結束碼 2，耗時 6 ms\n== 封包\n 00:00:00.000000 IP 192.168.77.10.33685 > 192.168.77.254.53: 9822+ AAAA? web.lab. (25)\n 00:00:00.000176 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 61\n 00:00:00.000251 IP 192.168.77.10.60331 > 192.168.77.254.53: 9822+ AAAA? web.lab. (25)\n 00:00:00.000316 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 61\n 00:00:00.000438 IP 192.168.77.10.35332 > 192.168.77.254.53: 30583+ A? web.lab. (25)\n 00:00:00.000501 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 61\n 00:00:00.000550 IP 192.168.77.10.51905 > 192.168.77.254.53: 30583+ A? web.lab. (25)\n 00:00:00.000614 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 61\n\n",
+   "chunks": [
+    [
+     1112,
+     "== 結束碼 2，耗時 6 ms\n"
+    ],
+    [
+     1433,
+     "== 封包\n"
+    ],
+    [
+     1435,
+     " 00:00:00.000000 IP 192.168.77.10.33685 > 192.168.77.254.53: 9822+ AAAA? web.lab. (25)\n 00:00:00.000176 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 61\n 00:00:00.000251 IP 192.168.77.10.60331 > 192.168.77.254.53: 9822+ AAAA? web.lab. (25)\n 00:00:00.000316 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 61\n 00:00:00.000438 IP 192.168.77.10.35332 > 192.168.77.254.53: 30583+ A? web.lab. (25)\n 00:00:00.000501 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 61\n 00:00:00.000550 IP 192.168.77.10.51905 > 192.168.77.254.53: 30583+ A? web.lab. (25)\n 00:00:00.000614 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 61\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：只打 `web`，先補 search 問 `web.lab`。AAAA 與 A 各送一次、收到拒絕各再送一次（共 4 個），在 search 清單裡收到拒絕，glibc 就放棄——`web.` 根本沒問，幾毫秒就結束"
+  },
+  {
+   "cmd": "time getent hosts web.lab; echo \"結束碼 $?\"",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 5102,
+   "output": "結束碼 2\n\nreal\t0m5.007s\nuser\t0m0.000s\nsys\t0m0.002s\n",
+   "chunks": [
+    [
+     5094,
+     "結束碼 2\n\nreal\t0m5.007s\nuser\t0m0.000s\nsys\t0m0.002s\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：緊接著用 `time` 量 `getent hosts web.lab`：額度剛被用掉 4 個，這次會快還是慢？"
+  },
+  {
+   "cmd": "dig +short web.lab",
+   "cwd": "/root",
+   "exit_code": 9,
+   "duration_ms": 5096,
+   "output": ";; communications error to 192.168.77.254#53: timed out\n;; communications error to 192.168.77.254#53: connection refused\n;; communications error to 192.168.77.254#53: connection refused\n;; no servers could be reached\n",
+   "chunks": [
+    [
+     5088,
+     ";; communications error to 192.168.77.254#53: timed out\n;; communications error to 192.168.77.254#53: connection refused\n;; communications error to 192.168.77.254#53: connection refused\n;; no servers could be reached\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：dig 直接問，說得最清楚"
+  },
+  {
+   "cmd": "dnsmasq --no-resolv --no-hosts --addn-hosts=/etc/lab.hosts --local=/lab/ --domain=lab --listen-address=192.168.77.254 --bind-interfaces",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 82,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "在 **router** 上：把 dnsmasq 開回來"
+  },
+  {
+   "cmd": "kill $(pidof dnsmasq)",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 64,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "在 **router** 上：再停一次 dnsmasq"
+  },
+  {
+   "cmd": "watch53 curl -sS --connect-timeout 10 http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 6453,
+   "output": "curl: (6) Could not resolve host: web.lab\n== 結束碼 6，耗時 5021 ms\n== 封包\n 00:00:00.000000 IP 192.168.77.10.49324 > 192.168.77.254.53: 33186+ A? web.lab. (25)\n 00:00:00.000055 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 61\n 00:00:00.000063 IP 192.168.77.10.49324 > 192.168.77.254.53: 64672+ AAAA? web.lab. (25)\n 00:00:00.000073 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 61\n 00:00:00.000086 IP 192.168.77.10.42200 > 192.168.77.254.53: 33186+ A? web.lab. (25)\n 00:00:00.000099 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 61\n 00:00:00.000102 IP 192.168.77.10.42200 > 192.168.77.254.53: 64672+ AAAA? web.lab. (25)\n 00:00:00.000111 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 61\n 00:00:00.000123 IP 192.168.77.10.44650 > 192.168.77.254.53: 52880+ A? web.lab.lab. (29)\n 00:00:00.000135 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 65\n 00:00:00.000139 IP 192.168.77.10.44650 > 192.168.77.254.53: 39569+ AAAA? web.lab.lab. (29)\n 00:00:00.000147 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 65\n 00:00:00.000157 IP 192.168.77.10.44869 > 192.168.77.254.53: 52880+ A? web.lab.lab. (29)\n 00:00:00.000166 IP 192.168.77.10.44869 > 192.168.77.254.53: 39569+ AAAA? web.lab.lab. (29)\n\n",
+   "chunks": [
+    [
+     6113,
+     "curl: (6) Could not resolve host: web.lab\n"
+    ],
+    [
+     6119,
+     "== 結束碼 6，耗時 5021 ms\n"
+    ],
+    [
+     6443,
+     "== 封包\n"
+    ],
+    [
+     6445,
+     " 00:00:00.000000 IP 192.168.77.10.49324 > 192.168.77.254.53: 33186+ A? web.lab. (25)\n 00:00:00.000055 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 61\n 00:00:00.000063 IP 192.168.77.10.49324 > 192.168.77.254.53: 64672+ AAAA? web.lab. (25)\n 00:00:00.000073 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 61\n 00:00:00.000086 IP 192.168.77.10.42200 > 192.168.77.254.53: 33186+ A? web.lab. (25)\n 00:00:00.000099 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 61\n 00:00:00.000102 IP 192.168.77.10.42200 > 192.168.77.254.53: 64672+ AAAA? web.lab. (25)\n 00:00:00.000111 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 61\n 00:00:00.000123 IP 192.168.77.10.44650 > 192.168.77.254.53: 52880+ A? web.lab.lab. (29)\n 00:00:00.000135 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 65\n 00:00:00.000139 IP 192.168.77.10.44650 > 192.168.77.254.53: 39569+ AAAA? web.lab.lab. (29)\n 00:00:00.000147 IP 192.168.77.254 > 192.168.77.10: ICMP 192.168.77.254 udp port 53 unreachable, length 65\n 00:00:00.000157 IP 192.168.77.10.44869 > 192.168.77.254.53: 52880+ A? web.lab.lab. (29)\n 00:00:00.000166 IP 192.168.77.10.44869 > 192.168.77.254.53: 39569+ AAAA? web.lab.lab. (29)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：把 curl 的上限放寬到 10 秒，看看 glibc 的 5 秒等待結束後會怎樣"
+  },
+  {
+   "cmd": "dnsmasq --no-resolv --no-hosts --addn-hosts=/etc/lab.hosts --local=/lab/ --domain=lab --listen-address=192.168.77.254 --bind-interfaces",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 97,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "在 **router** 上：把 dnsmasq 開回來"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w261211044233111e",
+  "signed_at": "2026-12-11T05:15:06+08:00",
+  "sig": "hmac-sha256:cf7baf3e7e33f382972fc61f8e95250b6cc9dd73e4519164e34c240c084c43d7"
+ }
+}
