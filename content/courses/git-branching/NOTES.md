@@ -45,9 +45,28 @@
   - `widgets/todo.js`：可編輯的 rebase -i 待辦清單（select 改動作、上下移），六組錄過的清單顯示真實雜湊與輸出，其他組合只顯示結構、標「新的雜湊值」；`runs/rebase-i.json`（16 步，另開 `ri` repo）。
   - 新測驗 `rebase-quiz-2`；原 `rebase-quiz`、`rebase-practice` 未動。
 
+## 2026-12-11 加深（自動精進第 2 輪：fast-forward、reset-revert）
+依審稿意見（兩單元各 83 分）補「先預測再驗證」的互動；其他單元只動了 gitsim.js（五份仍相同）。
+- `gitsim.js`：`intro` 改用 `inlineMd` 渲染（原本反引號直接露出）。
+- 新實跑都在 alpine:3.22、git 2.49.1 的新小 repo 錄（雜湊值與 cafe 不同），建 repo 的腳本在各紀錄第 1 步 `cat` 出來；`merge` 用 `--exec-env GIT_MERGE_AUTOEDIT=no` 免開編輯器，並以固定的 `GIT_AUTHOR_DATE`／`GIT_COMMITTER_DATE` 讓雜湊值可重現。每一格／每條路徑都從 `cp -r` 的副本開始（複製未錄製）。
+- fast-forward 單元：
+  - `runs/ff-matrix.json`（14 步）：ff（main 沒動）／div（main 也動）兩個起點 × merge、--no-ff、--ff-only，每格一步 merge＋一步 `log --graph`（第 3–14 步）。div 的 merge 與 --no-ff 雜湊值都是 `7a3211b`（內容、parent、時間都一樣）。
+  - `widgets/ffmatrix.js` 預測矩陣：選情境、選指令、先選「移動標籤／合併 commit／拒絕」再揭曉；合併前後兩張 engine 圖＋實跑輸出；做過的格子填進 2×3 表（點格子可跳過去）。狀態鍵 `matrix`。原本的表改放進 `ac-reveal` 當對照答案。
+  - `runs/judge.json`（5 步）：`merge-base` 與 `merge-base --is-ancestor` 在兩種情境的結果，第 5 步 promo 已是 main 祖先 → `Already up to date.`。
+  - `widgets/ffjudge.js`「這次會 fast-forward 嗎？」：依種子隨機長圖（前兩題固定是一般快轉與分岔各一，之後加入「早已合併」與「對方先 merge 過 main」兩種易錯題），讀者點 merge base、答「main 是祖先嗎」、選結果；檢查後從對方分支沿 parent 畫往回走的箭頭，main 的 commit 用綠圈（走得到）或紅虛線圈（走不到）。狀態鍵 `judge`（種子、題號、分數）。
+- reset-revert 單元：
+  - 模式表改成 4 欄（分支／暫存區／工作目錄），「常見用途」移到表下清單（手機原本被截斷）。
+  - `runs/reset-dirty.json`（5 步）：工作目錄有沒 add 的「黑糖拿鐵 99」時三種 reset 的真機結果（`MM`／` M`／清空），取代原本「推算、未錄製」。`trees.js` 按任一模式時在下方顯示對應實跑步驟（乾淨→reset-modes，有修改→reset-dirty）；正文加一題 ac-reveal。
+  - `runs/revert-m.json`（10 步）：main 加草莓拿鐵、combo 加早餐套餐後合併；`git diff HEAD^1/HEAD^2`、-m 1 路徑（第 5–7 步）與 -m 2 路徑（rv2 副本，第 8–10 步），各含再合併（Already up to date）與 revert 那個 revert（Reapply）。
+  - `widgets/revertm.js`：兩個 parent 與合併結果的 menu.txt 並排（行標出來自哪一邊），先選 -m 1／-m 2、預測撤掉哪一行再執行；之後可「再合併 combo」「revert 那個 revert」，圖與輸出跟著變。狀態鍵 `revertm`。
+- 測驗 `fast-forward-quiz`、`reset-revert-quiz` 與兩份練習清單未動。
+
+### 這一輪沒做的審稿意見
+- reset-revert 的「reset --hard＋push --force vs revert＋push」三方圖（重用 rebase 的 shared.js 的 Mei／遠端／Bob）：還沒做。目前由 revert.json 的終端回放（push 被拒 → revert → 正常 push）呈現。
+
 ## 可以加深的方向
 - `git commit --fixup` ＋ `git rebase -i --autosquash`、`git commit --amend`（rebase -i 的基本動作已在 rebase 單元）。
-- 審稿其他單元的待辦：revert 合併的 -m 1／-m 2 互動、改到一半切分支何時被擋的互動、gitsim 不模擬檔案（不會衝突）。
+- 審稿其他單元的待辦：改到一半切分支何時被擋的互動、gitsim 不模擬檔案（不會衝突）、reset+force 與 revert 對 Bob 的影響（三方圖）。
 - `git cherry-pick`、`git stash` 的完整用法、`git switch --detach` 與 detached HEAD 的救援。
 - 合併策略（`-X ours/theirs`、`ort` 的 rename 偵測）、`git rerere`、`git mergetool`／VS Code 解衝突。
 - 團隊分支策略（GitHub Flow、trunk-based、release 分支）與 PR 的 merge／squash／rebase 三種按鈕對應的歷史形狀（gitsim 可直接加 squash 指令）。

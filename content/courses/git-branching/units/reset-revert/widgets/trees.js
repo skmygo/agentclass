@@ -1,7 +1,8 @@
 // reset 的三棵樹：HEAD（分支指向的 commit）、暫存區（index）、工作目錄。
 // 按三種 reset，看哪幾個區域被改回上一個 commit 的內容，並推算 `git status --short` 的兩欄。
 // 「工作目錄還有沒 commit 的修改」打開時，示範 --hard 會把它一起清掉。
-// 內容與實跑 runs/reset-modes.json 一致（v1＝553f5f9、v2＝a8d88b2）。
+// 內容與實跑 runs/reset-modes.json 一致（v1＝553f5f9、v2＝a8d88b2）；「沒 commit 的修改」三種結果來自 runs/reset-dirty.json
+// （另一個小 repo 重現同樣兩個 commit，雜湊值不同）。按下任一模式時，下方直接顯示那一步的真機輸出。
 
 const CSS = `
 .rt { display: grid; gap: .8rem; font-size: .92rem; }
@@ -32,6 +33,10 @@ const CSS = `
 .rt-out .y { color: var(--ac-ansi-1, #f87171); }
 .rt-out .p { color: var(--ac-term-prompt); }
 .rt-note { margin: 0; padding: .55rem .8rem; border-left: 3px solid var(--ac-accent); background: var(--ac-accent-soft); border-radius: 0 var(--ac-radius-sm) var(--ac-radius-sm) 0; line-height: 1.7; }
+.rt-cap { margin: 0 0 -.5rem; font-size: .8rem; color: var(--ac-fg-muted); }
+.rt-real { display: grid; gap: .3rem; }
+.rt-real .ac-wterm { font-size: .78rem; }
+.rt-real figure { margin: 0; }
 .rt-note.is-danger { border-left-color: var(--ac-danger); background: var(--ac-danger-soft); }
 `;
 
@@ -43,13 +48,14 @@ const V = {
 };
 
 const MODES = {
-  soft: { cmd: 'git reset --soft HEAD~1', step: 2, note: '只移動分支：<strong>暫存區與工作目錄都不動</strong>。修改像是「已經 git add、還沒 commit」，馬上可以重新 commit（例如改訊息、把幾個 commit 併成一個）。' },
-  mixed: { cmd: 'git reset HEAD~1', step: 4, note: '移動分支，並把<strong>暫存區</strong>改成上一個 commit 的內容；工作目錄不動。修改還在檔案裡，但變回「還沒 git add」。這是不加選項時的預設。' },
-  hard: { cmd: 'git reset --hard HEAD~1', step: 6, note: '移動分支，<strong>暫存區與工作目錄全部</strong>改成上一個 commit 的內容。那個 commit 的修改從檔案裡消失（commit 本身還能用 reflog 找回）。' },
+  soft: { cmd: 'git reset --soft HEAD~1', step: 2, dirtyStep: 3, note: '只移動分支：<strong>暫存區與工作目錄都不動</strong>。修改像是「已經 git add、還沒 commit」，馬上可以重新 commit（例如改訊息、把幾個 commit 併成一個）。' },
+  mixed: { cmd: 'git reset HEAD~1', step: 4, dirtyStep: 4, note: '移動分支，並把<strong>暫存區</strong>改成上一個 commit 的內容；工作目錄不動。修改還在檔案裡，但變回「還沒 git add」。這是不加選項時的預設。' },
+  hard: { cmd: 'git reset --hard HEAD~1', step: 6, dirtyStep: 5, note: '移動分支，<strong>暫存區與工作目錄全部</strong>改成上一個 commit 的內容。那個 commit 的修改從檔案裡消失（commit 本身還能用 reflog 找回）。' },
 };
 
-export function mount(el, ctx) {
-  const { h } = ctx.lib;
+export async function mount(el, ctx) {
+  const { h, runStep, termFromStep } = ctx.lib;
+  const runs = await ctx.loadRuns(['reset-modes', 'reset-dirty']);
   el.append(h('style', {}, CSS));
   let mode = null;
   let dirty = false;
@@ -60,12 +66,13 @@ export function mount(el, ctx) {
   dirtyBox.addEventListener('change', () => { dirty = dirtyBox.checked; render(); }, { signal: ctx.signal });
   const graph = h('div', { class: 'rt-graph', 'aria-live': 'polite' });
   const trees = h('div', { class: 'rt-trees' });
-  const out = h('pre', { class: 'rt-out', 'aria-label': 'git status --short（推算）' });
+  const out = h('pre', { class: 'rt-out', 'aria-label': '依三棵樹推出來的 git status --short' });
+  const real = h('div', { class: 'rt-real' });
   const note = h('p', { class: 'rt-note', 'aria-live': 'polite' });
   el.append(h('div', { class: 'rt' },
     h('div', { class: 'rt-bar', role: 'group', 'aria-label': 'reset 模式' }, btns, reset),
     h('label', { class: 'rt-opt' }, dirtyBox, '工作目錄還有一個沒 commit 的修改（黑糖拿鐵改成 99 元）'),
-    graph, trees, out, note));
+    graph, trees, h('p', { class: 'rt-cap' }, '依三棵樹推出來的 git status --short：'), out, note, real));
 
   function tree(title, sub, ver, before, lost) {
     const changed = before !== ver;
@@ -108,6 +115,16 @@ export function mount(el, ctx) {
     if (s) out.append(h('span', { class: 'x' }, s[0]), h('span', { class: 'y' }, s[1]), s.slice(2));
     else out.append('（沒有輸出：三個區域內容一致）');
 
+    // 真機對照：乾淨的情況取 reset-modes.json，有沒 commit 的修改時取 reset-dirty.json
+    real.replaceChildren();
+    const runName = dirty ? 'reset-dirty' : 'reset-modes';
+    const n = mode ? (dirty ? MODES[mode].dirtyStep : MODES[mode].step) : (dirty ? 2 : null);
+    const rs = n ? runStep(runs[runName], n) : null;
+    if (rs) {
+      real.append(h('p', { class: 'rt-cap' }, `真機對照：runs/${runName}.json 第 ${n} 步${dirty ? '（另一個小 repo，雜湊值不同）' : ''}`),
+        termFromStep(rs, { prompt: '$', ansi: true, label: `實跑紀錄 ${runName} 第 ${n} 步` }));
+    }
+
     if (!mode) {
       note.className = 'rt-note';
       note.innerHTML = dirty
@@ -119,7 +136,7 @@ export function mount(el, ctx) {
     note.className = `rt-note${dirty && mode === 'hard' ? ' is-danger' : ''}`;
     note.innerHTML = m.note + (dirty
       ? (mode === 'hard' ? ' <strong>你那個沒 commit 的「黑糖拿鐵 99」也一起被清掉了，而且從來沒有 commit 過，reflog 救不回來。</strong>' : ' 你沒 commit 的「黑糖拿鐵 99」還在工作目錄裡。')
-      : ` 對照實跑紀錄第 ${m.step} 步的 <code>git status --short</code>。`);
+      : ` 下方是實跑紀錄第 ${m.step} 步的真機輸出。`);
   }
   render();
 }

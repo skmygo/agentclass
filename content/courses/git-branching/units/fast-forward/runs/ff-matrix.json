@@ -1,0 +1,279 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "ff-matrix",
+ "title": "預測矩陣：兩種情境 × 三種 merge",
+ "recorded_at": "2026-12-11T03:02:57+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "alpine:3.22",
+  "image_digest": "sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f",
+  "os": "Alpine Linux v3.22",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {
+   "git": "2.49.1"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "cat mk-matrix.sh",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 62,
+   "output": "# 建兩個起點：ff（main 沒動過）與 div（main 也有新 commit），共用前兩個 commit\nset -e\nexport GIT_AUTHOR_DATE='2026-12-11T09:00:00+08:00' GIT_COMMITTER_DATE='2026-12-11T09:00:00+08:00'\nfor r in ff div; do\n  rm -rf /work/$r && git init -q /work/$r && cd /work/$r\n  printf '美式咖啡 60\\n拿鐵 80\\n' > menu.txt && git add . && git commit -qm \"建立菜單\"\n  echo '小巷咖啡' > README.md && git add . && git commit -qm \"加入 README\"\n  git switch -qc promo && echo '週三買一送一' >> README.md && git commit -qam \"加入週三優惠\"\n  git switch -q main\ndone\ncd /work/div && sed -i 's/拿鐵 80/拿鐵 85/' menu.txt && git commit -qam \"拿鐵調整為 85 元\"\n",
+   "chunks": [
+    [
+     60,
+     "# 建兩個起點：ff（main 沒動過）與 div（main 也有新 commit），共用前兩個 commit\nset -e\nexport GIT_AUTHOR_DATE='2026-12-11T09:00:00+08:00' GIT_COMMITTER_DATE='2026-12-11T09:00:00+08:00'\nfor r in ff div; do\n  rm -rf /work/$r && git init -q /work/$r && cd /work/$r\n  printf '美式咖啡 60\\n拿鐵 80\\n' > menu.txt && git add . && git commit -qm \"建立菜單\"\n  echo '小巷咖啡' > README.md && git add . && git commit -qm \"加入 README\"\n  git switch -qc promo && echo '週三買一送一' >> README.md && git commit -qam \"加入週三優惠\"\n  git switch -q main\ndone\ncd /work/div && sed -i 's/拿鐵 80/拿鐵 85/' menu.txt && git commit -qam \"拿鐵調整為 85 元\"\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "建兩個起點的腳本：ff（promo 分出去後 main 沒動）與 div（main 也改了拿鐵價格）；前兩個 commit 用固定時間，兩邊雜湊值相同"
+  },
+  {
+   "cmd": "sh mk-matrix.sh && cd /work/ff && git log --oneline --graph --all && cd /work/div && echo ---- && git log --oneline --graph --all",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 216,
+   "output": "* \u001b[33me17e109\u001b[m\u001b[33m (\u001b[m\u001b[1;32mpromo\u001b[m\u001b[33m)\u001b[m 加入週三優惠\n* \u001b[33mf20752c\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 加入 README\n* \u001b[33m5d58094\u001b[m 建立菜單\n----\n* \u001b[33m8b79fb1\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 拿鐵調整為 85 元\n\u001b[31m|\u001b[m * \u001b[33me17e109\u001b[m\u001b[33m (\u001b[m\u001b[1;32mpromo\u001b[m\u001b[33m)\u001b[m 加入週三優惠\n\u001b[31m|\u001b[m\u001b[31m/\u001b[m  \n* \u001b[33mf20752c\u001b[m 加入 README\n* \u001b[33m5d58094\u001b[m 建立菜單\n",
+   "chunks": [
+    [
+     204,
+     "* \u001b[33me17e109\u001b[m\u001b[33m (\u001b[m\u001b[1;32mpromo\u001b[m\u001b[33m)\u001b[m 加入週三優惠\n* \u001b[33mf20752c\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 加入 README\n* \u001b[33m5d58094\u001b[m 建立菜單\n"
+    ],
+    [
+     205,
+     "----\n"
+    ],
+    [
+     209,
+     "* \u001b[33m8b79fb1\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 拿鐵調整為 85 元\n\u001b[31m|\u001b[m * \u001b[33me17e109\u001b[m\u001b[33m (\u001b[m\u001b[1;32mpromo\u001b[m\u001b[33m)\u001b[m 加入週三優惠\n\u001b[31m|\u001b[m\u001b[31m/\u001b[m  \n* \u001b[33mf20752c\u001b[m 加入 README\n"
+    ],
+    [
+     210,
+     "* \u001b[33m5d58094\u001b[m 建立菜單\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "執行腳本，看兩個起點的圖：ff 是一直線，div 分岔了"
+  },
+  {
+   "cmd": "git merge promo",
+   "cwd": "/work/ff-merge",
+   "exit_code": 0,
+   "duration_ms": 77,
+   "output": "Updating f20752c..e17e109\nFast-forward\n README.md | 1 \u001b[32m+\u001b[m\n 1 file changed, 1 insertion(+)\n",
+   "chunks": [
+    [
+     73,
+     "Updating f20752c..e17e109\n"
+    ],
+    [
+     74,
+     "Fast-forward\n"
+    ],
+    [
+     75,
+     " README.md | 1 \u001b[32m+\u001b[m\n 1 file changed, 1 insertion(+)\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "情境 ff（main 沒動過）× git merge：能快轉就快轉"
+  },
+  {
+   "cmd": "git log --oneline --graph --all",
+   "cwd": "/work/ff-merge",
+   "exit_code": 0,
+   "duration_ms": 67,
+   "output": "* \u001b[33me17e109\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m, \u001b[m\u001b[1;32mpromo\u001b[m\u001b[33m)\u001b[m 加入週三優惠\n* \u001b[33mf20752c\u001b[m 加入 README\n* \u001b[33m5d58094\u001b[m 建立菜單\n",
+   "chunks": [
+    [
+     65,
+     "* \u001b[33me17e109\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m, \u001b[m\u001b[1;32mpromo\u001b[m\u001b[33m)\u001b[m 加入週三優惠\n* \u001b[33mf20752c\u001b[m 加入 README\n* \u001b[33m5d58094\u001b[m 建立菜單\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "合併後的圖：還是一直線，main 和 promo 指向同一個 commit"
+  },
+  {
+   "cmd": "git merge --no-ff promo",
+   "cwd": "/work/ff-noff",
+   "exit_code": 0,
+   "duration_ms": 84,
+   "output": "Merge made by the 'ort' strategy.\n README.md | 1 \u001b[32m+\u001b[m\n 1 file changed, 1 insertion(+)\n",
+   "chunks": [
+    [
+     79,
+     "Merge made by the 'ort' strategy.\n"
+    ],
+    [
+     81,
+     " README.md | 1 \u001b[32m+\u001b[m\n 1 file changed, 1 insertion(+)\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "情境 ff × --no-ff：明明能快轉，還是做出合併 commit"
+  },
+  {
+   "cmd": "git log --oneline --graph --all",
+   "cwd": "/work/ff-noff",
+   "exit_code": 0,
+   "duration_ms": 80,
+   "output": "*   \u001b[33m6edb9e4\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m Merge branch 'promo'\n\u001b[31m|\u001b[m\u001b[32m\\\u001b[m  \n\u001b[31m|\u001b[m * \u001b[33me17e109\u001b[m\u001b[33m (\u001b[m\u001b[1;32mpromo\u001b[m\u001b[33m)\u001b[m 加入週三優惠\n\u001b[31m|\u001b[m\u001b[31m/\u001b[m  \n* \u001b[33mf20752c\u001b[m 加入 README\n* \u001b[33m5d58094\u001b[m 建立菜單\n",
+   "chunks": [
+    [
+     78,
+     "*   \u001b[33m6edb9e4\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m Merge branch 'promo'\n\u001b[31m|\u001b[m\u001b[32m\\\u001b[m  \n\u001b[31m|\u001b[m * \u001b[33me17e109\u001b[m\u001b[33m (\u001b[m\u001b[1;32mpromo\u001b[m\u001b[33m)\u001b[m 加入週三優惠\n\u001b[31m|\u001b[m\u001b[31m/\u001b[m  \n* \u001b[33mf20752c\u001b[m 加入 README\n* \u001b[33m5d58094\u001b[m 建立菜單\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "合併後的圖：旁邊鼓起一個泡泡，合併 commit 有兩個 parent"
+  },
+  {
+   "cmd": "git merge --ff-only promo",
+   "cwd": "/work/ff-ffonly",
+   "exit_code": 0,
+   "duration_ms": 75,
+   "output": "Updating f20752c..e17e109\nFast-forward\n README.md | 1 \u001b[32m+\u001b[m\n 1 file changed, 1 insertion(+)\n",
+   "chunks": [
+    [
+     69,
+     "Updating f20752c..e17e109\n"
+    ],
+    [
+     70,
+     "Fast-forward\n"
+    ],
+    [
+     71,
+     " README.md | 1 \u001b[32m+\u001b[m\n 1 file changed, 1 insertion(+)\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "情境 ff × --ff-only：可以快轉，所以照做"
+  },
+  {
+   "cmd": "git log --oneline --graph --all",
+   "cwd": "/work/ff-ffonly",
+   "exit_code": 0,
+   "duration_ms": 66,
+   "output": "* \u001b[33me17e109\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m, \u001b[m\u001b[1;32mpromo\u001b[m\u001b[33m)\u001b[m 加入週三優惠\n* \u001b[33mf20752c\u001b[m 加入 README\n* \u001b[33m5d58094\u001b[m 建立菜單\n",
+   "chunks": [
+    [
+     64,
+     "* \u001b[33me17e109\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m, \u001b[m\u001b[1;32mpromo\u001b[m\u001b[33m)\u001b[m 加入週三優惠\n* \u001b[33mf20752c\u001b[m 加入 README\n* \u001b[33m5d58094\u001b[m 建立菜單\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "合併後的圖：和預設 merge 一模一樣"
+  },
+  {
+   "cmd": "git merge promo",
+   "cwd": "/work/div-merge",
+   "exit_code": 0,
+   "duration_ms": 113,
+   "output": "Merge made by the 'ort' strategy.\n README.md | 1 \u001b[32m+\u001b[m\n 1 file changed, 1 insertion(+)\n",
+   "chunks": [
+    [
+     102,
+     "Merge made by the 'ort' strategy.\n"
+    ],
+    [
+     106,
+     " README.md | 1 \u001b[32m+\u001b[m\n 1 file changed, 1 insertion(+)\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "情境 div（main 也有新 commit）× git merge：沒辦法快轉，做三方合併"
+  },
+  {
+   "cmd": "git log --oneline --graph --all",
+   "cwd": "/work/div-merge",
+   "exit_code": 0,
+   "duration_ms": 87,
+   "output": "*   \u001b[33m7a3211b\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m Merge branch 'promo'\n\u001b[31m|\u001b[m\u001b[32m\\\u001b[m  \n\u001b[31m|\u001b[m * \u001b[33me17e109\u001b[m\u001b[33m (\u001b[m\u001b[1;32mpromo\u001b[m\u001b[33m)\u001b[m 加入週三優惠\n* \u001b[32m|\u001b[m \u001b[33m8b79fb1\u001b[m 拿鐵調整為 85 元\n\u001b[32m|\u001b[m\u001b[32m/\u001b[m  \n* \u001b[33mf20752c\u001b[m 加入 README\n* \u001b[33m5d58094\u001b[m 建立菜單\n",
+   "chunks": [
+    [
+     82,
+     "*   \u001b[33m7a3211b\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m Merge branch 'promo'\n\u001b[31m|\u001b[m\u001b[32m\\\u001b[m  \n\u001b[31m|\u001b[m * \u001b[33me17e109\u001b[m\u001b[33m (\u001b[m\u001b[1;32mpromo\u001b[m\u001b[33m)\u001b[m 加入週三優惠\n* \u001b[32m|\u001b[m \u001b[33m8b79fb1\u001b[m 拿鐵調整為 85 元\n\u001b[32m|\u001b[m\u001b[32m/\u001b[m  \n* \u001b[33mf20752c\u001b[m 加入 README\n* \u001b[33m5d58094\u001b[m 建立菜單\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "合併後的圖：兩條線匯成一個合併 commit"
+  },
+  {
+   "cmd": "git merge --no-ff promo",
+   "cwd": "/work/div-noff",
+   "exit_code": 0,
+   "duration_ms": 78,
+   "output": "Merge made by the 'ort' strategy.\n README.md | 1 \u001b[32m+\u001b[m\n 1 file changed, 1 insertion(+)\n",
+   "chunks": [
+    [
+     73,
+     "Merge made by the 'ort' strategy.\n"
+    ],
+    [
+     75,
+     " README.md | 1 \u001b[32m+\u001b[m\n 1 file changed, 1 insertion(+)\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "情境 div × --no-ff：反正要三方合併，--no-ff 沒有差別"
+  },
+  {
+   "cmd": "git log --oneline --graph --all",
+   "cwd": "/work/div-noff",
+   "exit_code": 0,
+   "duration_ms": 85,
+   "output": "*   \u001b[33m7a3211b\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m Merge branch 'promo'\n\u001b[31m|\u001b[m\u001b[32m\\\u001b[m  \n\u001b[31m|\u001b[m * \u001b[33me17e109\u001b[m\u001b[33m (\u001b[m\u001b[1;32mpromo\u001b[m\u001b[33m)\u001b[m 加入週三優惠\n* \u001b[32m|\u001b[m \u001b[33m8b79fb1\u001b[m 拿鐵調整為 85 元\n\u001b[32m|\u001b[m\u001b[32m/\u001b[m  \n* \u001b[33mf20752c\u001b[m 加入 README\n* \u001b[33m5d58094\u001b[m 建立菜單\n",
+   "chunks": [
+    [
+     83,
+     "*   \u001b[33m7a3211b\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m Merge branch 'promo'\n\u001b[31m|\u001b[m\u001b[32m\\\u001b[m  \n\u001b[31m|\u001b[m * \u001b[33me17e109\u001b[m\u001b[33m (\u001b[m\u001b[1;32mpromo\u001b[m\u001b[33m)\u001b[m 加入週三優惠\n* \u001b[32m|\u001b[m \u001b[33m8b79fb1\u001b[m 拿鐵調整為 85 元\n\u001b[32m|\u001b[m\u001b[32m/\u001b[m  \n* \u001b[33mf20752c\u001b[m 加入 README\n* \u001b[33m5d58094\u001b[m 建立菜單\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "合併後的圖：和預設 merge 一模一樣"
+  },
+  {
+   "cmd": "git merge --ff-only promo",
+   "cwd": "/work/div-ffonly",
+   "exit_code": 128,
+   "duration_ms": 100,
+   "output": "\u001b[33mhint: Diverging branches can't be fast-forwarded, you need to either:\u001b[m\n\u001b[33mhint:\u001b[m\n\u001b[33mhint: \tgit merge --no-ff\u001b[m\n\u001b[33mhint:\u001b[m\n\u001b[33mhint: or:\u001b[m\n\u001b[33mhint:\u001b[m\n\u001b[33mhint: \tgit rebase\u001b[m\n\u001b[33mhint:\u001b[m\n\u001b[33mhint: Disable this message with \"git config set advice.diverging false\"\u001b[m\nfatal: Not possible to fast-forward, aborting.\n",
+   "chunks": [
+    [
+     98,
+     "\u001b[33mhint: Diverging branches can't be fast-forwarded, you need to either:\u001b[m\n\u001b[33mhint:\u001b[m\n\u001b[33mhint: \tgit merge --no-ff\u001b[m\n\u001b[33mhint:\u001b[m\n\u001b[33mhint: or:\u001b[m\n\u001b[33mhint:\u001b[m\n\u001b[33mhint: \tgit rebase\u001b[m\n\u001b[33mhint:\u001b[m\n\u001b[33mhint: Disable this message with \"git config set advice.diverging false\"\u001b[m\nfatal: Not possible to fast-forward, aborting.\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "情境 div × --ff-only：不能快轉，拒絕並什麼都不做"
+  },
+  {
+   "cmd": "git log --oneline --graph --all",
+   "cwd": "/work/div-ffonly",
+   "exit_code": 0,
+   "duration_ms": 55,
+   "output": "* \u001b[33m8b79fb1\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 拿鐵調整為 85 元\n\u001b[31m|\u001b[m * \u001b[33me17e109\u001b[m\u001b[33m (\u001b[m\u001b[1;32mpromo\u001b[m\u001b[33m)\u001b[m 加入週三優惠\n\u001b[31m|\u001b[m\u001b[31m/\u001b[m  \n* \u001b[33mf20752c\u001b[m 加入 README\n* \u001b[33m5d58094\u001b[m 建立菜單\n",
+   "chunks": [
+    [
+     54,
+     "* \u001b[33m8b79fb1\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 拿鐵調整為 85 元\n\u001b[31m|\u001b[m * \u001b[33me17e109\u001b[m\u001b[33m (\u001b[m\u001b[1;32mpromo\u001b[m\u001b[33m)\u001b[m 加入週三優惠\n\u001b[31m|\u001b[m\u001b[31m/\u001b[m  \n* \u001b[33mf20752c\u001b[m 加入 README\n* \u001b[33m5d58094\u001b[m 建立菜單\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "合併後的圖：和合併前一樣，main 沒有移動"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w261211030113251c",
+  "signed_at": "2026-12-11T03:04:02+08:00",
+  "sig": "hmac-sha256:c4fd3a13fb0de908dfbb30d27e6e512eda4e4a2a1aa32cad7a09b1f50f897a5f"
+ }
+}

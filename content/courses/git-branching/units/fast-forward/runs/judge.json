@@ -1,0 +1,116 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "judge",
+ "title": "判斷會不會快轉：main 是不是對方的祖先",
+ "recorded_at": "2026-12-11T03:03:34+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "alpine:3.22",
+  "image_digest": "sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f",
+  "os": "Alpine Linux v3.22",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {
+   "git": "2.49.1"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "git rev-parse --short main && git merge-base main promo | cut -c1-7",
+   "cwd": "/work/ff",
+   "exit_code": 0,
+   "duration_ms": 81,
+   "output": "f20752c\nf20752c\n",
+   "chunks": [
+    [
+     77,
+     "f20752c\n"
+    ],
+    [
+     78,
+     "f20752c\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "情境 ff：merge-base 印出的就是 main 自己指向的 commit"
+  },
+  {
+   "cmd": "git merge-base --is-ancestor main promo && echo \"main 是 promo 的祖先：會 fast-forward\"",
+   "cwd": "/work/ff",
+   "exit_code": 0,
+   "duration_ms": 62,
+   "output": "main 是 promo 的祖先：會 fast-forward\n",
+   "chunks": [
+    [
+     59,
+     "main 是 promo 的祖先：會 fast-forward\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "用 `--is-ancestor` 直接問「main 是 promo 的祖先嗎」：結束碼 0 代表是"
+  },
+  {
+   "cmd": "git rev-parse --short main && git merge-base main promo | cut -c1-7",
+   "cwd": "/work/div",
+   "exit_code": 0,
+   "duration_ms": 42,
+   "output": "8b79fb1\nf20752c\n",
+   "chunks": [
+    [
+     40,
+     "8b79fb1\n"
+    ],
+    [
+     41,
+     "f20752c\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "情境 div：merge-base 是分岔點 f20752c，不是 main 現在的 8b79fb1"
+  },
+  {
+   "cmd": "git merge-base --is-ancestor main promo && echo \"會 fast-forward\" || echo \"main 不是 promo 的祖先：要三方合併\"",
+   "cwd": "/work/div",
+   "exit_code": 0,
+   "duration_ms": 53,
+   "output": "main 不是 promo 的祖先：要三方合併\n",
+   "chunks": [
+    [
+     51,
+     "main 不是 promo 的祖先：要三方合併\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`--is-ancestor` 回傳結束碼 1（main 不是祖先），所以走到 `||` 後面：要三方合併"
+  },
+  {
+   "cmd": "git merge-base --is-ancestor promo main && echo \"promo 是 main 的祖先\" && git merge promo",
+   "cwd": "/work/ff-noff",
+   "exit_code": 0,
+   "duration_ms": 61,
+   "output": "promo 是 main 的祖先\nAlready up to date.\n",
+   "chunks": [
+    [
+     58,
+     "promo 是 main 的祖先\n"
+    ],
+    [
+     59,
+     "Already up to date.\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "第三種情況：promo 早已併進 main（promo 是 main 的祖先），merge 什麼都不做"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w261211030113251c",
+  "signed_at": "2026-12-11T03:04:02+08:00",
+  "sig": "hmac-sha256:cf3cf9afba7edeb151ca0ef5f54f050e10bf9980adcffa4e14d30e6a644cc64b"
+ }
+}

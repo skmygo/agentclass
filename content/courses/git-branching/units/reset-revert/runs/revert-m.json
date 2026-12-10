@@ -1,0 +1,255 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "revert-m",
+ "title": "revert 合併 commit：-m 1 與 -m 2",
+ "recorded_at": "2026-12-11T03:03:48+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "alpine:3.22",
+  "image_digest": "sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f",
+  "os": "Alpine Linux v3.22",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {
+   "git": "2.49.1"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "cat mk-revert.sh",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 49,
+   "output": "# main 與 combo 各自加一行，再合併：兩個 parent 各帶來不同的修改\nset -e\nexport GIT_AUTHOR_DATE='2026-12-11T10:00:00+08:00' GIT_COMMITTER_DATE='2026-12-11T10:00:00+08:00'\nrm -rf /work/rv && git init -q /work/rv && cd /work/rv\nprintf '美式咖啡 60\\n拿鐵 85\\n' > menu.txt && git add . && git commit -qm \"建立菜單\"\ngit switch -qc combo && echo '早餐套餐 120' >> menu.txt && git commit -qam \"新增早餐套餐\"\ngit switch -q main && sed -i '1i 草莓拿鐵 110' menu.txt && git commit -qam \"新增草莓拿鐵\"\ngit merge -q --no-edit combo\n",
+   "chunks": [
+    [
+     47,
+     "# main 與 combo 各自加一行，再合併：兩個 parent 各帶來不同的修改\nset -e\nexport GIT_AUTHOR_DATE='2026-12-11T10:00:00+08:00' GIT_COMMITTER_DATE='2026-12-11T10:00:00+08:00'\nrm -rf /work/rv && git init -q /work/rv && cd /work/rv\nprintf '美式咖啡 60\\n拿鐵 85\\n' > menu.txt && git add . && git commit -qm \"建立菜單\"\ngit switch -qc combo && echo '早餐套餐 120' >> menu.txt && git commit -qam \"新增早餐套餐\"\ngit switch -q main && sed -i '1i 草莓拿鐵 110' menu.txt && git commit -qam \"新增草莓拿鐵\"\ngit merge -q --no-edit combo\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "準備腳本：main 在最前面加草莓拿鐵、combo 在最後加早餐套餐，再合併"
+  },
+  {
+   "cmd": "sh /work/mk-revert.sh && cd /work/rv && git log --oneline --graph && cat menu.txt",
+   "cwd": "/work/",
+   "exit_code": 0,
+   "duration_ms": 76,
+   "output": "Auto-merging menu.txt\n*   \u001b[33m533aa38\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m Merge branch 'combo'\n\u001b[31m|\u001b[m\u001b[32m\\\u001b[m  \n\u001b[31m|\u001b[m * \u001b[33md0788af\u001b[m\u001b[33m (\u001b[m\u001b[1;32mcombo\u001b[m\u001b[33m)\u001b[m 新增早餐套餐\n* \u001b[32m|\u001b[m \u001b[33m49677be\u001b[m 新增草莓拿鐵\n\u001b[32m|\u001b[m\u001b[32m/\u001b[m  \n* \u001b[33ma3c6169\u001b[m 建立菜單\n草莓拿鐵 110\n美式咖啡 60\n拿鐵 85\n早餐套餐 120\n",
+   "chunks": [
+    [
+     71,
+     "Auto-merging menu.txt\n"
+    ],
+    [
+     73,
+     "*   \u001b[33m533aa38\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m Merge branch 'combo'\n\u001b[31m|\u001b[m\u001b[32m\\\u001b[m  \n\u001b[31m|\u001b[m * \u001b[33md0788af\u001b[m\u001b[33m (\u001b[m\u001b[1;32mcombo\u001b[m\u001b[33m)\u001b[m 新增早餐套餐\n* \u001b[32m|\u001b[m \u001b[33m49677be\u001b[m 新增草莓拿鐵\n\u001b[32m|\u001b[m\u001b[32m/\u001b[m  \n* \u001b[33ma3c6169\u001b[m 建立菜單\n"
+    ],
+    [
+     73,
+     "草莓拿鐵 110\n美式咖啡 60\n拿鐵 85\n早餐套餐 120\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "執行腳本，看合併後的圖與 menu.txt：兩邊的修改都在"
+  },
+  {
+   "cmd": "git diff HEAD^1 HEAD",
+   "cwd": "/work/rv",
+   "exit_code": 0,
+   "duration_ms": 57,
+   "output": "\u001b[1mdiff --git a/menu.txt b/menu.txt\u001b[m\n\u001b[1mindex 37561fd..38cecbd 100644\u001b[m\n\u001b[1m--- a/menu.txt\u001b[m\n\u001b[1m+++ b/menu.txt\u001b[m\n\u001b[36m@@ -1,3 +1,4 @@\u001b[m\n 草莓拿鐵 110\u001b[m\n 美式咖啡 60\u001b[m\n 拿鐵 85\u001b[m\n\u001b[32m+\u001b[m\u001b[32m早餐套餐 120\u001b[m\n",
+   "chunks": [
+    [
+     55,
+     "\u001b[1mdiff --git a/menu.txt b/menu.txt\u001b[m\n\u001b[1mindex 37561fd..38cecbd 100644\u001b[m\n\u001b[1m--- a/menu.txt\u001b[m\n\u001b[1m+++ b/menu.txt\u001b[m\n\u001b[36m@@ -1,3 +1,4 @@\u001b[m\n 草莓拿鐵 110\u001b[m\n 美式咖啡 60\u001b[m\n 拿鐵 85\u001b[m\n\u001b[32m+\u001b[m\u001b[32m早餐套餐 120\u001b[m\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "第 1 個 parent（HEAD^1）是合併當時的 main：相對它，合併帶進來的是早餐套餐"
+  },
+  {
+   "cmd": "git diff HEAD^2 HEAD",
+   "cwd": "/work/rv",
+   "exit_code": 0,
+   "duration_ms": 57,
+   "output": "\u001b[1mdiff --git a/menu.txt b/menu.txt\u001b[m\n\u001b[1mindex 0dc311d..38cecbd 100644\u001b[m\n\u001b[1m--- a/menu.txt\u001b[m\n\u001b[1m+++ b/menu.txt\u001b[m\n\u001b[36m@@ -1,3 +1,4 @@\u001b[m\n\u001b[32m+\u001b[m\u001b[32m草莓拿鐵 110\u001b[m\n 美式咖啡 60\u001b[m\n 拿鐵 85\u001b[m\n 早餐套餐 120\u001b[m\n",
+   "chunks": [
+    [
+     55,
+     "\u001b[1mdiff --git a/menu.txt b/menu.txt\u001b[m\n\u001b[1mindex 0dc311d..38cecbd 100644\u001b[m\n\u001b[1m--- a/menu.txt\u001b[m\n\u001b[1m+++ b/menu.txt\u001b[m\n\u001b[36m@@ -1,3 +1,4 @@\u001b[m\n\u001b[32m+\u001b[m\u001b[32m草莓拿鐵 110\u001b[m\n 美式咖啡 60\u001b[m\n 拿鐵 85\u001b[m\n 早餐套餐 120\u001b[m\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "第 2 個 parent（HEAD^2）是 combo：相對它，合併帶進來的是草莓拿鐵"
+  },
+  {
+   "cmd": "git revert -m 1 --no-edit HEAD && cat menu.txt",
+   "cwd": "/work/rv",
+   "exit_code": 0,
+   "duration_ms": 56,
+   "output": "[main 21a971d] Revert \"Merge branch 'combo'\"\n Date: Fri Dec 11 10:05:00 2026 +0800\n 1 file changed, 1 deletion(-)\n草莓拿鐵 110\n美式咖啡 60\n拿鐵 85\n",
+   "chunks": [
+    [
+     54,
+     "[main 21a971d] Revert \"Merge branch 'combo'\"\n Date: Fri Dec 11 10:05:00 2026 +0800\n"
+    ],
+    [
+     54,
+     " 1 file changed, 1 deletion(-)\n"
+    ],
+    [
+     54,
+     "草莓拿鐵 110\n美式咖啡 60\n拿鐵 85\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "-m 1：以 main 為主線，撤銷「相對 main 多出來的」——早餐套餐"
+  },
+  {
+   "cmd": "git merge combo",
+   "cwd": "/work/rv",
+   "exit_code": 0,
+   "duration_ms": 64,
+   "output": "Already up to date.\n",
+   "chunks": [
+    [
+     61,
+     "Already up to date.\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "combo 修好了想再合併一次：Git 說已經合併過"
+  },
+  {
+   "cmd": "git revert --no-edit HEAD && cat menu.txt && git log --oneline --graph",
+   "cwd": "/work/rv",
+   "exit_code": 0,
+   "duration_ms": 60,
+   "output": "[main 0c0535b] Reapply \"Merge branch 'combo'\"\n Date: Fri Dec 11 10:05:00 2026 +0800\n 1 file changed, 1 insertion(+)\n草莓拿鐵 110\n美式咖啡 60\n拿鐵 85\n早餐套餐 120\n* \u001b[33m0c0535b\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m Reapply \"Merge branch 'combo'\"\n* \u001b[33m21a971d\u001b[m Revert \"Merge branch 'combo'\"\n*   \u001b[33m533aa38\u001b[m Merge branch 'combo'\n\u001b[32m|\u001b[m\u001b[33m\\\u001b[m  \n\u001b[32m|\u001b[m * \u001b[33md0788af\u001b[m\u001b[33m (\u001b[m\u001b[1;32mcombo\u001b[m\u001b[33m)\u001b[m 新增早餐套餐\n* \u001b[33m|\u001b[m \u001b[33m49677be\u001b[m 新增草莓拿鐵\n\u001b[33m|\u001b[m\u001b[33m/\u001b[m  \n* \u001b[33ma3c6169\u001b[m 建立菜單\n",
+   "chunks": [
+    [
+     57,
+     "[main 0c0535b] Reapply \"Merge branch 'combo'\"\n Date: Fri Dec 11 10:05:00 2026 +0800\n"
+    ],
+    [
+     57,
+     " 1 file changed, 1 insertion(+)\n"
+    ],
+    [
+     57,
+     "草莓拿鐵 110\n美式咖啡 60\n拿鐵 85\n早餐套餐 120\n"
+    ],
+    [
+     58,
+     "* \u001b[33m0c0535b\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m Reapply \"Merge branch 'combo'\"\n"
+    ],
+    [
+     58,
+     "* \u001b[33m21a971d\u001b[m Revert \"Merge branch 'combo'\"\n"
+    ],
+    [
+     58,
+     "*   \u001b[33m533aa38\u001b[m Merge branch 'combo'\n\u001b[32m|\u001b[m\u001b[33m\\\u001b[m  \n"
+    ],
+    [
+     58,
+     "\u001b[32m|\u001b[m * \u001b[33md0788af\u001b[m\u001b[33m (\u001b[m\u001b[1;32mcombo\u001b[m\u001b[33m)\u001b[m 新增早餐套餐\n"
+    ],
+    [
+     58,
+     "* \u001b[33m|\u001b[m \u001b[33m49677be\u001b[m 新增草莓拿鐵\n\u001b[33m|\u001b[m\u001b[33m/\u001b[m  \n"
+    ],
+    [
+     59,
+     "* \u001b[33ma3c6169\u001b[m 建立菜單\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "revert 那個 revert，早餐套餐才回來"
+  },
+  {
+   "cmd": "git revert -m 2 --no-edit HEAD && cat menu.txt",
+   "cwd": "/work/rv2",
+   "exit_code": 0,
+   "duration_ms": 49,
+   "output": "[main 10b4f9d] Revert \"Merge branch 'combo'\"\n Date: Fri Dec 11 10:05:00 2026 +0800\n 1 file changed, 1 deletion(-)\n美式咖啡 60\n拿鐵 85\n早餐套餐 120\n",
+   "chunks": [
+    [
+     46,
+     "[main 10b4f9d] Revert \"Merge branch 'combo'\"\n Date: Fri Dec 11 10:05:00 2026 +0800\n 1 file changed, 1 deletion(-)\n"
+    ],
+    [
+     46,
+     "美式咖啡 60\n拿鐵 85\n早餐套餐 120\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "另一個副本，改用 -m 2：以 combo 為主線，撤銷的反而是 main 這邊的草莓拿鐵"
+  },
+  {
+   "cmd": "git merge combo",
+   "cwd": "/work/rv2",
+   "exit_code": 0,
+   "duration_ms": 51,
+   "output": "Already up to date.\n",
+   "chunks": [
+    [
+     48,
+     "Already up to date.\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "-m 2 之後再合併 combo：一樣是已經合併過"
+  },
+  {
+   "cmd": "git revert --no-edit HEAD && cat menu.txt && git log --oneline --graph",
+   "cwd": "/work/rv2",
+   "exit_code": 0,
+   "duration_ms": 53,
+   "output": "[main 2bb80af] Reapply \"Merge branch 'combo'\"\n Date: Fri Dec 11 10:05:00 2026 +0800\n 1 file changed, 1 insertion(+)\n草莓拿鐵 110\n美式咖啡 60\n拿鐵 85\n早餐套餐 120\n* \u001b[33m2bb80af\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m Reapply \"Merge branch 'combo'\"\n* \u001b[33m10b4f9d\u001b[m Revert \"Merge branch 'combo'\"\n*   \u001b[33m533aa38\u001b[m Merge branch 'combo'\n\u001b[32m|\u001b[m\u001b[33m\\\u001b[m  \n\u001b[32m|\u001b[m * \u001b[33md0788af\u001b[m\u001b[33m (\u001b[m\u001b[1;32mcombo\u001b[m\u001b[33m)\u001b[m 新增早餐套餐\n* \u001b[33m|\u001b[m \u001b[33m49677be\u001b[m 新增草莓拿鐵\n\u001b[33m|\u001b[m\u001b[33m/\u001b[m  \n* \u001b[33ma3c6169\u001b[m 建立菜單\n",
+   "chunks": [
+    [
+     49,
+     "[main 2bb80af] Reapply \"Merge branch 'combo'\"\n Date: Fri Dec 11 10:05:00 2026 +0800\n"
+    ],
+    [
+     49,
+     " 1 file changed, 1 insertion(+)\n"
+    ],
+    [
+     50,
+     "草莓拿鐵 110\n美式咖啡 60\n拿鐵 85\n早餐套餐 120\n"
+    ],
+    [
+     51,
+     "* \u001b[33m2bb80af\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m Reapply \"Merge branch 'combo'\"\n* \u001b[33m10b4f9d\u001b[m Revert \"Merge branch 'combo'\"\n"
+    ],
+    [
+     51,
+     "*   \u001b[33m533aa38\u001b[m Merge branch 'combo'\n\u001b[32m|\u001b[m\u001b[33m\\\u001b[m  \n"
+    ],
+    [
+     51,
+     "\u001b[32m|\u001b[m * \u001b[33md0788af\u001b[m\u001b[33m (\u001b[m\u001b[1;32mcombo\u001b[m\u001b[33m)\u001b[m 新增早餐套餐\n"
+    ],
+    [
+     51,
+     "* \u001b[33m|\u001b[m \u001b[33m49677be\u001b[m 新增草莓拿鐵\n\u001b[33m|\u001b[m\u001b[33m/\u001b[m  \n* \u001b[33ma3c6169\u001b[m 建立菜單\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "revert 那個 revert：草莓拿鐵回來"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w261211030113251c",
+  "signed_at": "2026-12-11T03:04:02+08:00",
+  "sig": "hmac-sha256:3aa0b3bc905281ae5c686faa0df7e223a5666a98f780479c3f9ec2142cb8d194"
+ }
+}

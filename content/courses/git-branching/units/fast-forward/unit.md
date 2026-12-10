@@ -1,7 +1,7 @@
 ---
 title: fast-forward 與三方合併
 summary: 同樣一個 git merge，目標分支沒動過時只是把指標往前移；兩邊都動過時，Git 用三個版本算出一個有兩個 parent 的合併 commit。
-duration: 18
+duration: 24
 objectives:
   - 判斷一次合併會是 fast-forward 還是三方合併
   - 說出三方合併的「三方」是哪三個版本，以及合併 commit 為什麼有兩個 parent
@@ -138,9 +138,36 @@ oat-latte 和祖先一樣，表示它沒碰這行；main 改了，就用 main �
 
 </ac-callout>
 
+## 練習判斷：這次會 fast-forward 嗎？
+
+「祖先」的意思很具體：從一個 commit 出發，**沿著 parent 一直往回走**，走得到的都是它的祖先。所以判斷只要一個動作：從要合併進來的分支往回走，看走不走得到 main 現在指的 commit。
+
+下面每一題都是一張隨機長出來的 commit 圖，HEAD 在 main。先點出共同祖先，再回答兩個問題；按「檢查」後，圖上會畫出從對方分支往回走的箭頭。前兩題是基本型，之後會出現兩種容易看走眼的圖：對方早就被合併進 main 了，以及對方曾經把 main 合併進自己。
+
+<ac-widget src="./widgets/ffjudge.js" height="760" title="這次會 fast-forward 嗎？">
+
+（互動載入失敗時的文字版）判斷步驟：① `git merge-base main 對方` 找出共同祖先；② 從對方沿 parent 往回走，走得到 main 指的 commit，main 就是祖先 → fast-forward；③ 走不到、而且從 main 往回走也走不到對方 → 三方合併；④ 反過來從 main 往回走走得到對方 → 對方早已併進來，`Already up to date.`。特別的情況：對方曾經 `git merge main`，圖上看起來分岔，但 main 已經是它的祖先，一樣是 fast-forward。
+
+</ac-widget>
+
+Git 自己也是這樣判斷的。`git merge-base --is-ancestor A B` 不印任何東西，只用結束碼回答「A 是不是 B 的祖先」（0 是、1 不是）。在 promo 分支的兩種情境各問一次：
+
+<ac-terminal src="./runs/judge.json" rows="10">
+</ac-terminal>
+
+注意第 1 步與第 3 步的差別：main 沒動過時，`merge-base` 印出的 `f20752c` 就是 main 自己；main 往前走了（`8b79fb1`），共同祖先就停在分岔點 `f20752c`，兩者不同，所以第 4 步走到 `||` 後面。第 5 步是反過來的情況：promo 已經是 main 的祖先，merge 只回一句 `Already up to date.`。
+
 ## 控制合併方式：`--no-ff` 與 `--ff-only`
 
-預設的 `git merge` 能快轉就快轉。兩個選項可以改變這個行為：
+預設的 `git merge` 能快轉就快轉。`--no-ff` 與 `--ff-only` 兩個選項可以改變這個行為。兩種情境乘上三種指令，一共六種組合，最容易混淆。先別看答案，在下面一格一格猜：選情境、選指令、選你認為會發生的事，再按「揭曉」看合併前後的圖和真機輸出。猜過的格子會填進下方的表。
+
+<ac-widget src="./widgets/ffmatrix.js" height="900" title="預測矩陣：merge、--no-ff、--ff-only">
+
+（互動載入失敗時的文字版）情境 A（main 沒動過）：`git merge` 與 `--ff-only` 都是 fast-forward，`--no-ff` 產生合併 commit。情境 B（main 也有新 commit）：`git merge` 與 `--no-ff` 都產生合併 commit，`--ff-only` 以 `fatal: Not possible to fast-forward, aborting.` 拒絕。六種組合都在 `runs/ff-matrix.json` 實跑過。
+
+</ac-widget>
+
+<ac-reveal prompt="六格都填完了嗎？對照一下整理好的表。" label="看整理好的表">
 
 | 指令 | 可以 fast-forward 時 | 兩邊分岔時 |
 |---|---|---|
@@ -148,7 +175,13 @@ oat-latte 和祖先一樣，表示它沒碰這行；main 改了，就用 main �
 | `git merge --no-ff X` | **還是**產生合併 commit | 三方合併 |
 | `git merge --ff-only X` | 移動指標 | **拒絕**，什麼都不做 |
 
+記法：`--no-ff` 只改變「可以快轉」那一欄，`--ff-only` 只改變「分岔」那一欄；另一欄都和預設一樣。
+
+</ac-reveal>
+
 `--no-ff` 的用途：保留「這幾個 commit 是一起進來的一個功能」的痕跡。GitHub 上預設的「Create a merge commit」就是這種合併。`--ff-only` 的用途：確保歷史是一直線，有分岔就停下來讓你先處理（例如先 rebase，第 4 單元會講）。
+
+回到 cafe repo，再看一次這兩個選項在真實專案裡的樣子：
 
 <ac-terminal src="./runs/ff-options.json" step="1-5" rows="16">
 </ac-terminal>
@@ -196,6 +229,7 @@ oat-latte 和祖先一樣，表示它沒碰這行；main 改了，就用 main �
 
 ## 小結
 
-- 目前分支沒動過（是對方的祖先）→ fast-forward，只移指標；兩邊都動過 → 三方合併，產生兩個 parent 的合併 commit。
+- 目前分支沒動過（是對方的祖先）→ fast-forward，只移指標；兩邊都動過 → 三方合併，產生兩個 parent 的合併 commit。判斷方法：從對方沿 parent 往回走，看走不走得到 main（`git merge-base --is-ancestor`）。
+- `--no-ff` 讓能快轉的情況也做合併 commit；`--ff-only` 讓分岔的情況直接拒絕。
 - 三方合併以共同祖先為基準：只有一邊改就用那邊，兩邊改成不同內容才需要人決定。
 - 「兩邊改成不同內容」就是衝突。下一單元：[解衝突](../conflicts/)。

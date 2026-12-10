@@ -695,6 +695,7 @@ function makeSim(root, cfg, ctx, key) {
   const chips = cfg.chips || ['commit', 'switch-c', 'switch', 'merge'];
   const panels = new Set(cfg.panels || []);
   const guide = cfg.guide || [];
+  const introHtml = cfg.intro ? ctx.lib.inlineMd(cfg.intro) : '';
   let S;
   let history = [];
   let undo = [];
@@ -861,8 +862,8 @@ function makeSim(root, cfg, ctx, key) {
     } else elGraph.append(h('div', { class: 'gs-empty' }, '還沒有任何 commit。按「git commit」開始。'));
     firstRender = false;
     elInfo.classList.toggle('is-err', !!last.err);
-    elInfo.innerHTML = last.err ? `指令失敗（圖沒有改變）：${code(last.out.split('\n').filter((l) => !l.startsWith('hint')).pop() || last.out)}` : last.info || (last.out ? '' : cfg.intro || '');
-    if (!elInfo.innerHTML) elInfo.innerHTML = cfg.intro || '試著操作看看。';
+    elInfo.innerHTML = last.err ? `指令失敗（圖沒有改變）：${code(last.out.split('\n').filter((l) => !l.startsWith('hint')).pop() || last.out)}` : last.info || (last.out ? '' : introHtml);
+    if (!elInfo.innerHTML) elInfo.innerHTML = introHtml || '試著操作看看。';
     renderDetail();
     renderGuide();
     renderChips();

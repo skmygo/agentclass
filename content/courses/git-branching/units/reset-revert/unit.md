@@ -1,7 +1,7 @@
 ---
 title: reset 與 revert：撤銷 commit 的兩個方向
 summary: reset 把分支往回移，改寫歷史，適合還沒推出去的 commit；revert 新增一個反向的 commit，歷史只增不減，適合已經分享出去的 commit。
-duration: 20
+duration: 26
 objectives:
   - 分辨 `reset --soft`、`--mixed`、`--hard` 各自改動 HEAD、暫存區、工作目錄的哪幾個
   - 已經推出去的 commit 用 `git revert` 撤銷，並說出為什麼不能用 reset
@@ -59,11 +59,15 @@ Git 裡同一個檔案同時存在三個地方：**HEAD**（分支指向的 comm
 
 </ac-widget>
 
-| 模式 | HEAD（分支） | 暫存區 | 工作目錄 | 常見用途 |
-|---|---|---|---|---|
-| `--soft` | 移回去 | 不動 | 不動 | 重新 commit：改訊息、把幾個 commit 併成一個 |
-| `--mixed`（預設） | 移回去 | 改回去 | 不動 | 重新挑選要 add 哪些修改 |
-| `--hard` | 移回去 | 改回去 | 改回去 | 整個丟掉，回到某個乾淨的狀態 |
+| 模式 | 分支 | 暫存區 | 工作目錄 |
+|---|---|---|---|
+| `--soft` | 移回 | 不動 | 不動 |
+| `--mixed` | 移回 | 改回 | 不動 |
+| `--hard` | 移回 | 改回 | 改回 |
+
+- `--soft`：重新 commit，例如改訊息、把幾個 commit 併成一個。
+- `--mixed`（不加選項時的預設）：重新挑選要 add 哪些修改。
+- `--hard`：整個丟掉，回到某個乾淨的狀態。
 
 真機上依序試三種模式（每次試完用 `ORIG_HEAD` 回到 reset 前，第 6 單元會解釋它）：
 
@@ -71,6 +75,16 @@ Git 裡同一個檔案同時存在三個地方：**HEAD**（分支指向的 comm
 </ac-terminal>
 
 `git status --short` 的兩欄：第一欄（綠色）是「暫存區和 HEAD 不同」，第二欄（紅色）是「工作目錄和暫存區不同」。第 2 步 `--soft` 的 `M ` 在第一欄，第 4 步 `--mixed` 的 ` M` 在第二欄，第 6 步 `--hard` 什麼都沒印，`tail` 顯示黑糖拿鐵那一行已經不在檔案裡。
+
+<ac-reveal prompt="如果 reset 之前，你已經把工作目錄的黑糖拿鐵改成 99 元、還沒 add，`git reset --soft HEAD~1` 之後 `git status --short` 會印出什麼？（提示：分別比較 HEAD 與暫存區、暫存區與工作目錄）">
+
+兩欄都是 `M`：暫存區還是 95 元的版本，和退回去的 HEAD 不同（第一欄）；工作目錄是 99 元，又和暫存區不同（第二欄）。`--mixed` 只剩第二欄，`--hard` 連 99 元都清掉。在另一個重現同樣兩個 commit 的小 repo 真的跑一次（雜湊值和上面不同）：
+
+<ac-run src="./runs/reset-dirty.json" step="3-5" focus='["MM", "黑糖拿鐵 99"]'></ac-run>
+
+上面的三棵樹模擬器勾選「工作目錄還有一個沒 commit 的修改」，按三種 reset，下方也會顯示這三步的真機輸出。
+
+</ac-reveal>
 
 <ac-callout type="danger" title="--hard 會清掉沒 commit 的修改">
 
@@ -91,7 +105,21 @@ revert 不改寫任何東西：第 5 步的 log 裡原本的 commit 還在，後
 
 ## revert 一個合併 commit
 
-合併 commit 有兩個 parent，「反向修改」要相對於哪一個？Git 不會替你決定：
+合併 commit 有兩個 parent，「反向修改」要相對於哪一個？Git 不會替你決定，要用 `-m 1` 或 `-m 2` 指定。
+
+先在一個兩邊都有修改的小 repo 裡猜：main 在第一行加了草莓拿鐵，combo 在最後加了早餐套餐，合併成 `533aa38`。選一個參數、猜它會撤掉哪一行，再執行；之後試試「再合併 combo」與「revert 那個 revert」。
+
+<ac-widget src="./widgets/revertm.js" height="980" title="revert -m 1 還是 -m 2？">
+
+（互動載入失敗時的文字版）`git revert -m 1 HEAD` 把檔案改回第 1 個 parent（main，`49677be`）的樣子，撤掉 combo 帶來的「早餐套餐 120」，產生 `21a971d`；`-m 2` 改回第 2 個 parent（combo，`d0788af`）的樣子，撤掉的反而是 main 這邊的「草莓拿鐵 110」，產生 `10b4f9d`。兩種情況之後再 `git merge combo` 都是 `Already up to date.`，要 `git revert HEAD`（`Reapply "Merge branch 'combo'"`）修改才回來。全部輸出在 `runs/revert-m.json`。
+
+</ac-widget>
+
+規則是：`-m N` 把第 N 個 parent 當主線，revert 把檔案改回**那個 parent 的樣子**。用 `git diff` 看得更清楚——相對第 1 個 parent，合併帶進來的是早餐套餐；相對第 2 個 parent，帶進來的是草莓拿鐵：
+
+<ac-run src="./runs/revert-m.json" step="3-4" focus='["早餐套餐 120", "草莓拿鐵 110"]'></ac-run>
+
+回到 cafe repo，實際撤銷 combo 的合併：
 
 <ac-terminal src="./runs/revert-merge.json" rows="14">
 </ac-terminal>
@@ -118,7 +146,7 @@ revert 不改寫任何東西：第 5 步的 log 裡原本的 commit 還在，後
 | 還沒推，想重新挑選要 commit 哪些修改 | `git reset HEAD~1`（mixed） |
 | 還沒推，整個不要了 | `git reset --hard HEAD~1`（先確認沒有未 commit 的修改） |
 | 已經推出去，或在共用分支上 | `git revert <commit>` |
-| 要撤銷的是合併 commit | `git revert -m 1 <合併 commit>` |
+| 要撤銷的是合併 commit（撤掉合併進來的那一邊） | `git revert -m 1 <合併 commit>` |
 
 ## 小測驗
 
@@ -149,5 +177,5 @@ revert 不改寫任何東西：第 5 步的 log 裡原本的 commit 還在，後
 ## 小結
 
 - reset 把分支往回移（`--soft` 只動分支、`--mixed` 再動暫存區、`--hard` 連工作目錄一起改），改寫歷史，只用在還沒推出去的 commit。
-- revert 新增反向 commit，歷史只增不減，用在已經分享的 commit；合併 commit 要加 `-m 1`。
+- revert 新增反向 commit，歷史只增不減，用在已經分享的 commit；合併 commit 要加 `-m 1`（`-m 2` 撤掉的是自己這邊），revert 合併後要再帶回修改得 revert 那個 revert。
 - reset 掉的 commit 真的消失了嗎？下一單元：[用 reflog 救回來](../reflog/)。
