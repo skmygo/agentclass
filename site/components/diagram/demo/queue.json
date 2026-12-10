@@ -1,0 +1,21 @@
+{
+  "layout": "lr",
+  "nodes": [
+    { "id": "api", "label": "API 閘道", "sub": "Kong", "kind": "net", "detail": "對外唯一入口：驗證 **JWT**、限流，再把 `POST /orders` 轉給訂單服務。" },
+    { "id": "order", "label": "訂單服務", "sub": "Go", "kind": "server", "detail": "寫入訂單後**不等**寄信與扣庫存完成，只把 `OrderCreated` 事件丟進佇列就回應使用者。" },
+    { "id": "mq", "label": "訊息佇列", "sub": "RabbitMQ", "kind": "queue", "detail": "暫存事件。消費者掛掉時訊息還在，恢復後會補處理——這就是**非同步解耦**。" },
+    { "id": "mail", "label": "寄信服務", "sub": "Python", "kind": "server", "detail": "訂閱 `OrderCreated`，寄出訂單確認信。" },
+    { "id": "stock", "label": "庫存服務", "sub": "Java", "kind": "server", "detail": "訂閱 `OrderCreated`，扣掉對應商品的庫存。" }
+  ],
+  "edges": [
+    { "from": "api", "to": "order", "label": "同步呼叫", "both": true },
+    { "from": "order", "to": "mq", "label": "發布事件" },
+    { "from": "mq", "to": "mail", "label": "訂閱", "dashed": true },
+    { "from": "mq", "to": "stock", "label": "訂閱", "dashed": true }
+  ],
+  "steps": [
+    { "title": "同步的部分", "text": "使用者送出訂單，API 閘道呼叫訂單服務並**等待回應**（雙向箭頭）。", "edges": ["api->order"] },
+    { "title": "丟進佇列就回應", "text": "訂單服務只負責發布事件，馬上回 `201 Created`，使用者不用等寄信。", "edges": ["order->mq"] },
+    { "title": "各自消費", "text": "寄信與庫存服務各自從佇列取事件處理（虛線＝非同步），任何一個慢或暫時掛掉都不影響下單。", "nodes": ["mq", "mail", "stock"] }
+  ]
+}

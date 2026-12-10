@@ -1,0 +1,21 @@
+{
+  "actors": [
+    { "id": "pc", "label": "瀏覽器" },
+    { "id": "res", "label": "遞迴解析器" },
+    { "id": "root", "label": "根伺服器" },
+    { "id": "tld", "label": ".com 伺服器" },
+    { "id": "auth", "label": "權威伺服器" }
+  ],
+  "messages": [
+    { "from": "pc", "to": "pc", "label": "查本機快取", "note": "瀏覽器與作業系統都有 DNS 快取；**沒命中**才往外問。" },
+    { "from": "pc", "to": "res", "label": "example.com A?", "note": "問設定好的遞迴解析器（ISP 的，或 `1.1.1.1`、`8.8.8.8`）。之後的工作都由它代勞。" },
+    { "from": "res", "to": "root", "label": "example.com A?", "note": "解析器自己也沒有快取，就從**根伺服器**問起（全世界 13 組位址）。" },
+    { "from": "root", "to": "res", "label": "改問 .com", "kind": "res", "note": "根伺服器不知道答案，只回 `.com` 頂級網域伺服器在哪裡——這叫 *referral*。" },
+    { "from": "res", "to": "tld", "label": "example.com A?" },
+    { "from": "tld", "to": "res", "label": "改問 ns1", "kind": "res", "note": "`.com` 伺服器知道 `example.com` 由哪台**權威伺服器**負責（`ns1.example.com`）。" },
+    { "from": "res", "to": "auth", "label": "example.com A?" },
+    { "from": "auth", "to": "res", "label": "93.184.215.14", "kind": "res", "note": "權威伺服器給出真正的答案，並附上 **TTL 3600**（可快取 1 小時）。" },
+    { "from": "res", "to": "res", "label": "快取 3600 秒", "note": "接下來一小時，任何人問同一個名稱都直接從快取回答，不必再跑一輪。" },
+    { "from": "res", "to": "pc", "label": "93.184.215.14", "kind": "res", "note": "瀏覽器拿到 IP，接著才能建立 TCP 連線。" }
+  ]
+}

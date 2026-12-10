@@ -1,0 +1,32 @@
+/* <ac-compare>：寬時並排、窄時上下；用 flex-wrap，不需要 container query */
+ac-compare {
+  display: flex; flex-wrap: wrap; gap: .9rem;
+  margin: 1.6rem 0;
+}
+ac-pane {
+  --c: var(--ac-border-strong);
+  --c-soft: var(--ac-surface);
+  flex: 1 1 17rem; min-width: 0;
+  display: flex; flex-direction: column;
+  border: 1px solid var(--ac-border);
+  border-top: 3px solid var(--c);
+  border-radius: var(--ac-radius-sm);
+  background: var(--ac-bg-elev);
+  padding: .8rem 1rem .95rem;
+}
+ac-pane[tone="bad"] { --c: var(--ac-danger); --c-soft: var(--ac-danger-soft); }
+ac-pane[tone="good"] { --c: var(--ac-ok); --c-soft: var(--ac-ok-soft); }
+.ac-pane__head {
+  display: flex; align-items: center; gap: .5rem;
+  margin: 0 0 .5rem; font-size: .9375rem; font-weight: 700; line-height: 1.5;
+}
+.ac-pane__mark {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 1.4rem; height: 1.4rem; border-radius: 50%;
+  background: var(--c-soft); color: var(--c);
+}
+.ac-pane__mark .ac-icon { width: .9rem; height: .9rem; stroke-width: 2.4; }
+ac-pane > .ac-pane__head + * { margin-top: 0; }
+ac-pane > :last-child { margin-bottom: 0; }
+ac-pane :where(p, li) { font-size: .9375rem; line-height: 1.75; }
+ac-pane :where(.ac-codeblock) { margin: .5rem 0 .75rem; }

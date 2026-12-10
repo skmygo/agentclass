@@ -1,0 +1,100 @@
+// 測驗的判分與資料檢查（同構：瀏覽器與建置期共用，不碰 DOM）
+export const TYPES = ['single', 'multi', 'fill', 'order', 'match'];
+export const TYPE_LABEL = { single: '單選', multi: '多選', fill: '填空', order: '排序', match: '配對' };
+
+export function hashStr(s) {
+  let x = 2166136261;
+  for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 16777619); }
+  return (x >>> 0).toString(36);
+}
+
+/** 題目文字裡的空格數（___，三個以上底線） */
+export function blankCount(q) {
+  return Math.max(0, String(q?.q ?? '').split(/_{3,}/).length - 1);
+}
+
+/** 每一格的可接受答案：[[…], […]]。接受 answers（每格一個陣列）或 answer（單格：字串或字串陣列） */
+export function blanksOf(q) {
+  if (Array.isArray(q?.answers)) return q.answers.map((a) => (Array.isArray(a) ? a.map(String) : [String(a)]));
+  if (Array.isArray(q?.answer)) return [q.answer.map(String)];
+  if (q?.answer != null) return [[String(q.answer)]];
+  return [];
+}
+
+export function normalizeAnswer(s, q) {
+  let v = String(s ?? '').normalize('NFKC').trim().replace(/\s+/g, ' ');
+  if (!q?.case_sensitive) v = v.toLowerCase();
+  return v;
+}
+
+export function isCorrect(q, v) {
+  const type = q?.type || 'single';
+  if (type === 'single') return v === q.answer;
+  if (type === 'multi') {
+    const a = [...(q.answer || [])].sort((x, y) => x - y);
+    const b = [...(v || [])].sort((x, y) => x - y);
+    return a.length === b.length && a.every((x, i) => x === b[i]);
+  }
+  if (type === 'fill') {
+    const blanks = blanksOf(q);
+    return blanks.length > 0 && blanks.every((acc, k) => acc.some((a) => normalizeAnswer(a, q) === normalizeAnswer(v?.[k], q)));
+  }
+  if (type === 'order') return Array.isArray(v) && v.length === (q.items || []).length && v.every((x, i) => x === i);
+  if (type === 'match') return Array.isArray(v) && v.length === (q.pairs || []).length && v.every((x, i) => x === i);
+  return false;
+}
+
+/** 決定性的洗牌（同一題每次順序相同）；保證不是原本的順序（n ≥ 2） */
+export function seededOrder(n, seed) {
+  let x = parseInt(hashStr(String(seed)), 36) || 1;
+  const rnd = () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return ((x >>> 0) % 100000) / 100000; };
+  const a = Array.from({ length: n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  if (n >= 2 && a.every((v, i) => v === i)) a.push(a.shift());
+  return a;
+}
+
+/** 資料檢查：回傳 [{level, message}] */
+export function validateQuiz(data) {
+  const out = [];
+  const err = (m) => out.push({ level: 'error', message: `<ac-quiz> ${m}` });
+  const warn = (m) => out.push({ level: 'warning', message: `<ac-quiz> ${m}` });
+  if (!data || typeof data !== 'object') { err('資料必須是 JSON 物件 {"questions": […]}'); return out; }
+  if (!Array.isArray(data.questions) || !data.questions.length) { err('需要 questions 陣列（至少一題）'); return out; }
+  data.questions.forEach((q, i) => {
+    const p = `第 ${i + 1} 題`;
+    if (!q || typeof q !== 'object') { err(`${p} 必須是物件`); return; }
+    const type = q.type || 'single';
+    if (!TYPES.includes(type)) { err(`${p} 的 type「${type}」不合法（可用：${TYPES.join('、')}）`); return; }
+    if (typeof q.q !== 'string' || !q.q.trim()) err(`${p} 缺少題目文字 q`);
+    if (q.explain != null && typeof q.explain !== 'string') err(`${p} 的 explain 必須是字串`);
+    if (type === 'single' || type === 'multi') {
+      if (!Array.isArray(q.options) || q.options.length < 2) { err(`${p} 需要 options 陣列（至少 2 個選項）`); return; }
+      const n = q.options.length;
+      if (type === 'single') {
+        if (!Number.isInteger(q.answer)) err(`${p}（單選）的 answer 必須是選項索引整數（從 0 開始）`);
+        else if (q.answer < 0 || q.answer >= n) err(`${p} 的 answer = ${q.answer} 超出範圍（0–${n - 1}，從 0 開始）`);
+      } else if (!Array.isArray(q.answer) || !q.answer.length || !q.answer.every(Number.isInteger)) {
+        err(`${p}（多選）的 answer 必須是索引陣列，例如 [0, 2]（從 0 開始）`);
+      } else {
+        const bad = q.answer.filter((k) => k < 0 || k >= n);
+        if (bad.length) err(`${p} 的 answer 有超出範圍的索引：${bad.join(', ')}（0–${n - 1}）`);
+        if (new Set(q.answer).size !== q.answer.length) warn(`${p} 的 answer 有重複的索引`);
+      }
+    } else if (type === 'fill') {
+      const blanks = blanksOf(q);
+      const nb = Math.max(1, blankCount(q));
+      if (!blanks.length) err(`${p}（填空）需要 answer（可接受答案的字串陣列）或 answers（每格一個陣列）`);
+      else if (blanks.length !== nb) err(`${p} 題目有 ${blankCount(q)} 個空格（___），但給了 ${blanks.length} 組答案`);
+      if (blanks.some((a) => !a.length || a.some((x) => !String(x).trim()))) err(`${p} 有空的可接受答案`);
+    } else if (type === 'order') {
+      if (!Array.isArray(q.items) || q.items.length < 2) err(`${p}（排序）需要 items 陣列（照正確順序，至少 2 項）`);
+      else if (new Set(q.items).size !== q.items.length) err(`${p} 的 items 有重複的項目`);
+    } else if (type === 'match') {
+      if (!Array.isArray(q.pairs) || q.pairs.length < 2) err(`${p}（配對）需要 pairs 陣列 [[左, 右], …]（至少 2 組）`);
+      else if (!q.pairs.every((x) => Array.isArray(x) && x.length === 2)) err(`${p} 的 pairs 每一組都要是 [左, 右]`);
+      else if (new Set(q.pairs.map((x) => String(x[1]))).size !== q.pairs.length) err(`${p} 的右側選項有重複，會無法判斷對錯`);
+    }
+  });
+  return out;
+}

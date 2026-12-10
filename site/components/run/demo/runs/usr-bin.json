@@ -1,0 +1,50 @@
+{
+  "schema": "agentclass.run/1",
+  "id": "usr-bin",
+  "title": "/usr/bin 裡有多少指令",
+  "recorded_at": "2026-12-10T22:23:45+08:00",
+  "env": {
+    "kind": "docker-sandbox",
+    "image": "ubuntu:24.04",
+    "image_digest": "sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391",
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "7.0.0-34-generic",
+    "arch": "x86_64",
+    "cpus": 2,
+    "memory": "2g",
+    "gpu": null,
+    "tools": {}
+  },
+  "steps": [
+    {
+      "cmd": "ls -l --color=always /usr/bin | head -n 48",
+      "cwd": "/root",
+      "exit_code": 0,
+      "duration_ms": 85,
+      "output": "total 22556\n-rwxr-xr-x 1 root root     55744 Aug 25 15:09 \u001b[0m\u001b[01;32m[\u001b[0m\n-rwxr-xr-x 1 root root     14720 Aug 19 16:47 \u001b[01;32maddpart\u001b[0m\n-rwxr-xr-x 1 root root     18824 Nov  2 12:55 \u001b[01;32mapt\u001b[0m\n-rwxr-xr-x 1 root root     88544 Nov  2 12:55 \u001b[01;32mapt-cache\u001b[0m\n-rwxr-xr-x 1 root root     27104 Nov  2 12:55 \u001b[01;32mapt-cdrom\u001b[0m\n-rwxr-xr-x 1 root root     31120 Nov  2 12:55 \u001b[01;32mapt-config\u001b[0m\n-rwxr-xr-x 1 root root     51680 Nov  2 12:55 \u001b[01;32mapt-get\u001b[0m\n-rwxr-xr-x 1 root root     28664 Nov  2 12:55 \u001b[01;32mapt-key\u001b[0m\n-rwxr-xr-x 1 root root     55776 Nov  2 12:55 \u001b[01;32mapt-mark\u001b[0m\n-rwxr-xr-x 1 root root     35336 Aug 25 15:09 \u001b[01;32march\u001b[0m\nlrwxrwxrwx 1 root root        21 Apr  8  2024 \u001b[01;36mawk\u001b[0m -> /etc/alternatives/awk\n-rwxr-xr-x 1 root root     55816 Aug 25 15:09 \u001b[01;32mb2sum\u001b[0m\n-rwxr-xr-x 1 root root     39432 Aug 25 15:09 \u001b[01;32mbase32\u001b[0m\n-rwxr-xr-x 1 root root     39432 Aug 25 15:09 \u001b[01;32mbase64\u001b[0m\n-rwxr-xr-x 1 root root     35336 Aug 25 15:09 \u001b[01;32mbasename\u001b[0m\n-rwxr-xr-x 1 root root     47624 Aug 25 15:09 \u001b[01;32mbasenc\u001b[0m\n-rwxr-xr-x 1 root root   1446024 Mar 31  2024 \u001b[01;32mbash\u001b[0m\n-rwxr-xr-x 1 root root      6988 Mar 31  2024 \u001b[01;32mbashbug\u001b[0m\nlrwxrwxrwx 1 root root         3 Aug 31 11:36 \u001b[01;36mcaptoinfo\u001b[0m -> tic\n-rwxr-xr-x 1 root root     39384 Aug 25 15:09 \u001b[01;32mcat\u001b[0m\n-rwxr-sr-x 1 root shadow   72184 May 30  2024 \u001b[30;43mchage\u001b[0m\n-rwxr-xr-x 1 root root     14656 Apr 28  2024 \u001b[01;32mchattr\u001b[0m\n-rwxr-xr-x 1 root root     59912 Aug 25 15:09 \u001b[01;32mchcon\u001b[0m\n-rwsr-xr-x 1 root root     72792 May 30  2024 \u001b[37;41mchfn\u001b[0m\n-rwxr-xr-x 1 root root     59912 Aug 25 15:09 \u001b[01;32mchgrp\u001b[0m\n-rwxr-xr-x 1 root root     55816 Aug 25 15:09 \u001b[01;32mchmod\u001b[0m\n-rwxr-xr-x 1 root root     22912 Aug 19 16:47 \u001b[01;32mchoom\u001b[0m\n-rwxr-xr-x 1 root root     59912 Aug 25 15:09 \u001b[01;32mchown\u001b[0m\n-rwxr-xr-x 1 root root     31104 Aug 19 16:47 \u001b[01;32mchrt\u001b[0m\n-rwsr-xr-x 1 root root     44760 May 30  2024 \u001b[37;41mchsh\u001b[0m\n-rwxr-xr-x 1 root root    104984 Aug 25 15:09 \u001b[01;32mcksum\u001b[0m\n-rwxr-xr-x 1 root root     14656 Aug 31 11:36 \u001b[01;32mclear\u001b[0m\n-rwxr-xr-x 1 root root     14568 Mar 31  2024 \u001b[01;32mclear_console\u001b[0m\n-rwxr-xr-x 1 root root     43408 Aug 26 18:15 \u001b[01;32mcmp\u001b[0m\n-rwxr-xr-x 1 root root     39440 Aug 25 15:09 \u001b[01;32mcomm\u001b[0m\n-rwxr-xr-x 1 root root    141848 Aug 25 15:09 \u001b[01;32mcp\u001b[0m\n-rwxr-xr-x 1 root root     51720 Aug 25 15:09 \u001b[01;32mcsplit\u001b[0m\n-rwxr-xr-x 1 root root     39432 Aug 25 15:09 \u001b[01;32mcut\u001b[0m\n-rwxr-xr-x 1 root root    129784 Mar 31  2024 \u001b[01;32mdash\u001b[0m\n-rwxr-xr-x 1 root root    109064 Aug 25 15:09 \u001b[01;32mdate\u001b[0m\n-rwxr-xr-x 1 root root     72232 Aug 25 15:09 \u001b[01;32mdd\u001b[0m\n-rwxr-xr-x 1 root root     24358 Dec  6  2023 \u001b[01;32mdeb-systemd-helper\u001b[0m\n-rwxr-xr-x 1 root root      7135 Dec  6  2023 \u001b[01;32mdeb-systemd-invoke\u001b[0m\n-rwxr-xr-x 1 root root      2870 Apr 12  2024 \u001b[01;32mdebconf\u001b[0m\n-rwxr-xr-x 1 root root     11846 Apr 12  2024 \u001b[01;32mdebconf-apt-progress\u001b[0m\n-rwxr-xr-x 1 root root       623 Apr 12  2024 \u001b[01;32mdebconf-communicate\u001b[0m\n-rwxr-xr-x 1 root root      1718 Apr 12  2024 \u001b[01;32mdebconf-copydb\u001b[0m\n",
+      "chunks": [
+        [
+          82,
+          "total 22556\n-rwxr-xr-x 1 root root     55744 Aug 25 15:09 \u001b[0m\u001b[01;32m[\u001b[0m\n-rwxr-xr-x 1 root root     14720 Aug 19 16:47 \u001b[01;32maddpart\u001b[0m\n-rwxr-xr-x 1 root root     18824 Nov  2 12:55 \u001b[01;32mapt\u001b[0m\n-rwxr-xr-x 1 root root     88544 Nov  2 12:55 \u001b[01;32mapt-cache\u001b[0m\n-rwxr-xr-x 1 root root     27104 Nov  2 12:55 \u001b[01;32mapt-cdrom\u001b[0m\n-rwxr-xr-x 1 root root     31120 Nov  2 12:55 \u001b[01;32mapt-config\u001b[0m\n-rwxr-xr-x 1 root root     51680 Nov  2 12:55 \u001b[01;32mapt-get\u001b[0m\n-rwxr-xr-x 1 root root     28664 Nov  2 12:55 \u001b[01;32mapt-key\u001b[0m\n-rwxr-xr-x 1 root root     55776 Nov  2 12:55 \u001b[01;32mapt-mark\u001b[0m\n-rwxr-xr-x 1 root root     35336 Aug 25 15:09 \u001b[01;32march\u001b[0m\nlrwxrwxrwx 1 root root        21 Apr  8  2024 \u001b[01;36mawk\u001b[0m -> /etc/alternatives/awk\n-rwxr-xr-x 1 root root     55816 Aug 25 15:09 \u001b[01;32mb2sum\u001b[0m\n-rwxr-xr-x 1 root root     39432 Aug 25 15:09 \u001b[01;32mbase32\u001b[0m\n-rwxr-xr-x 1 root root     39432 Aug 25 15:09 \u001b[01;32mbase64\u001b[0m\n-rwxr-xr-x 1 root root     35336 Aug 25 15:09 \u001b[01;32mbasename\u001b[0m\n-rwxr-xr-x 1 root root     47624 Aug 25 15:09 \u001b[01;32mbasenc\u001b[0m\n-rwxr-xr-x 1 root root   1446024 Mar 31  2024 \u001b[01;32mbash\u001b[0m\n-rwxr-xr-x 1 root root      6988 Mar 31  2024 \u001b[01;32mbashbug\u001b[0m\nlrwxrwxrwx 1 root root         3 Aug 31 11:36 \u001b[01;36mcaptoinfo\u001b[0m -> tic\n-rwxr-xr-x 1 root root     39384 Aug 25 15:09 \u001b[01;32mcat\u001b[0m\n-rwxr-sr-x 1 root shadow   72184 May 30  2024 \u001b[30;43mchage\u001b[0m\n-rwxr-xr-x 1 root root     14656 Apr 28  2024 \u001b[01;32mchattr\u001b[0m\n-rwxr-xr-x 1 root root     59912 Aug 25 15:09 \u001b[01;32mchcon\u001b[0m\n-rwsr-xr-x 1 root root     72792 May 30  2024 \u001b[37;41mchfn\u001b[0m\n-rwxr-xr-x 1 root root     59912 Aug 25 15:09 \u001b[01;32mchgrp\u001b[0m\n-rwxr-xr-x 1 root root     55816 Aug 25 15:09 \u001b[01;32mchmod\u001b[0m\n-rwxr-xr-x 1 root root     22912 Aug 19 16:47 \u001b[01;32mchoom\u001b[0m\n-rwxr-xr-x 1 root root     59912 Aug 25 15:09 \u001b[01;32mchown\u001b[0m\n-rwxr-xr-x 1 root root     31104 Aug 19 16:47 \u001b[01;32mchrt\u001b[0m\n-rwsr-xr-x 1 root root     44760 May 30  2024 \u001b[37;41mchsh\u001b[0m\n-rwxr-xr-x 1 root root    104984 Aug 25 15:09 \u001b[01;32mcksum\u001b[0m\n-rwxr-xr-x 1 root root     14656 Aug 31 11:36 \u001b[01;32mclear\u001b[0m\n-rwxr-xr-x 1 root root     14568 Mar 31  2024 \u001b[01;32mclear_console\u001b[0m\n-rwxr-xr-x 1 root root     43408 Aug 26 18:15 \u001b[01;32mcmp\u001b[0m\n-rwxr-xr-x 1 root root     39440 Aug 25 15:09 \u001b[01;32mcomm\u001b[0m\n-rwxr-xr-x 1 root root    141848 Aug 25 15:09 \u001b[01;32mcp\u001b[0m\n-rwxr-xr-x 1 root root     51720 Aug 25 15:09 \u001b[01;32mcsplit\u001b[0m\n-rwxr-xr-x 1 root root     39432 Aug 25 15:09 \u001b[01;32mcut\u001b[0m\n-rwxr-xr-x 1 root root    129784 Mar 31  2024 \u001b[01;32mdash\u001b[0m\n-rwxr-xr-x 1 root root    109064 Aug 25 15:09 \u001b[01;32mdate\u001b[0m\n-rwxr-xr-x 1 root root     72232 Aug 25 15:09 \u001b[01;32mdd\u001b[0m\n-rwxr-xr-x 1 root root     24358 Dec  6  2023 \u001b[01;32mdeb-systemd-helper\u001b[0m\n-rwxr-xr-x 1 root root      7135 Dec  6  2023 \u001b[01;32mdeb-systemd-invoke\u001b[0m\n-rwxr-xr-x 1 root root      2870 Apr 12  2024 \u001b[01;32mdebconf\u001b[0m\n-rwxr-xr-x 1 root root     11846 Apr 12  2024 \u001b[01;32mdebconf-apt-progress\u001b[0m\n-rwxr-xr-x 1 root root       623 Apr 12  2024 \u001b[01;32mdebconf-communicate\u001b[0m\n-rwxr-xr-x 1 root root      1718 Apr 12  2024 \u001b[01;32mdebconf-copydb\u001b[0m\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "`/usr/bin` 放的是一般使用者可以執行的程式。輸出很長時預設只顯示前幾行。"
+    },
+    {
+      "cmd": "ls /usr/bin | wc -l",
+      "cwd": "/root",
+      "exit_code": 0,
+      "duration_ms": 93,
+      "output": "297\n",
+      "chunks": [
+        [
+          91,
+          "297\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "用 `wc -l` 直接數有幾個項目。"
+    }
+  ]
+}

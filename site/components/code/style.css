@@ -1,0 +1,116 @@
+/* <ac-code>：程式碼分頁、標頭列、註解圓點、換行切換。程式碼區塊本身的樣式在 components-common.css。 */
+ac-code { margin: 1.6rem 0; container-type: inline-size; }
+
+.ac-code__frame {
+  position: relative; min-width: 0;
+  border: 1px solid var(--ac-border); border-radius: var(--ac-radius);
+  background: var(--ac-code-bg);
+}
+.ac-code__frame .ac-code__bar {
+  display: flex; align-items: stretch; justify-content: space-between; gap: .5rem;
+  min-height: 2.6rem; padding-right: .3rem;
+  border-bottom: 1px solid var(--ac-border);
+  border-radius: calc(var(--ac-radius) - 1px) calc(var(--ac-radius) - 1px) 0 0;
+  background: var(--ac-surface);
+}
+.ac-code__frame .ac-code__tabs {
+  display: flex; flex: 1 1 auto; min-width: 0;
+  overflow-x: auto; scrollbar-width: none;
+}
+.ac-code__frame .ac-code__tabs::-webkit-scrollbar { display: none; }
+.ac-code__frame .ac-code__tab {
+  -webkit-appearance: none; appearance: none; position: relative;
+  flex: none; min-height: 2.6rem; padding: .45rem .95rem;
+  border: 0; background: transparent; cursor: pointer;
+  color: var(--ac-fg-muted); font: inherit; font-family: var(--ac-font-mono); font-size: .8125rem; white-space: nowrap;
+  transition: color .15s var(--ac-ease), background-color .15s var(--ac-ease);
+}
+.ac-code__frame .ac-code__tab:first-child { border-top-left-radius: calc(var(--ac-radius) - 1px); }
+.ac-code__frame .ac-code__tab + .ac-code__tab { border-left: 1px solid var(--ac-border); }
+.ac-code__frame .ac-code__tab:hover { color: var(--ac-fg); }
+.ac-code__frame .ac-code__tab.is-active { color: var(--ac-fg); font-weight: 600; background: var(--ac-code-bg); }
+.ac-code__frame .ac-code__tab.is-active::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--ac-accent);
+}
+.ac-code__frame .ac-code__tab:last-child.is-active { box-shadow: 1px 0 0 var(--ac-border); }
+.ac-code__frame .ac-code__tab:focus-visible { outline: none; box-shadow: inset var(--ac-focus-ring); }
+
+.ac-code__frame .ac-code__label {
+  display: flex; align-items: center; gap: .5rem; min-width: 0; padding: .4rem .85rem;
+  font-family: var(--ac-font-mono); font-size: .8125rem; color: var(--ac-fg-muted);
+}
+.ac-code__frame .ac-code__fileicon { color: var(--ac-fg-subtle); }
+.ac-code__frame .ac-code__name { color: var(--ac-fg); font-weight: 500; overflow-wrap: anywhere; }
+.ac-code__frame .ac-code__lang {
+  flex: none; padding: 0 .5em; border: 1px solid var(--ac-border-strong); border-radius: 999px;
+  font-family: var(--ac-font-sans); font-size: .6875rem; line-height: 1.6; color: var(--ac-fg-subtle);
+}
+.ac-code__frame .ac-code__actions { display: flex; align-items: center; gap: .1rem; flex: none; }
+.ac-code__frame .ac-code__actions .ac-btn {
+  width: 2.25rem; min-width: 2.25rem; min-height: 2.25rem;
+  background: transparent; border-color: transparent; color: var(--ac-fg-muted);
+}
+.ac-code__frame .ac-code__actions .ac-btn:hover { background: var(--ac-surface-2); color: var(--ac-fg); }
+.ac-code__frame .ac-code__actions .ac-btn.is-done { color: var(--ac-ok); }
+.ac-code__frame .ac-code__wrap[aria-pressed="true"] { color: var(--ac-accent); background: var(--ac-accent-soft); }
+
+/* 程式碼區塊在框裡：去掉自己的框線與標題（標題已在分頁／標頭列） */
+.ac-code__frame .ac-codeblock {
+  margin: 0; border: 0; border-radius: 0 0 calc(var(--ac-radius) - 1px) calc(var(--ac-radius) - 1px);
+  background: transparent; overflow: hidden;
+}
+.ac-code__frame .ac-codeblock[hidden] { display: none; }
+.ac-code__frame .ac-codeblock__title { display: none; }
+.ac-code__frame .ac-codeblock pre:focus-visible { box-shadow: inset var(--ac-focus-ring); }
+
+/* 長行換行 */
+.ac-code__frame.is-wrap .ac-codeblock pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ac-code__frame.is-wrap .ac-codeblock code { min-width: 0; }
+.ac-code__frame.is-wrap .ac-codeblock .line { width: 100%; }
+
+/* 註解：JS 版把說明收成編號圓點，點開顯示泡泡 */
+.ac-code__frame.has-anno-js .ac-anno::before { content: none; display: none; }
+.ac-code__frame.has-anno-js .ac-anno__text { display: none; }
+.ac-code__frame.has-anno-js .ac-anno { margin-left: .75rem; }
+.ac-code__frame .ac-code__dot {
+  -webkit-appearance: none; appearance: none; position: relative;
+  display: inline-grid; place-items: center; width: 1.3rem; height: 1.3rem; padding: 0;
+  border: 0; border-radius: 50%; cursor: pointer;
+  background: var(--ac-mark); color: var(--ac-accent-fg);
+  font-family: var(--ac-font-sans); font-size: .7rem; font-weight: 700; font-style: normal; line-height: 1;
+  transition: transform .12s var(--ac-ease), box-shadow .12s var(--ac-ease);
+}
+:root[data-theme="dark"] .ac-code__frame .ac-code__dot { color: var(--ac-bg); }
+.ac-code__frame .ac-code__dot::after { content: ""; position: absolute; inset: -.5rem; }
+.ac-code__frame .ac-code__dot:hover { transform: scale(1.08); }
+.ac-code__frame .ac-code__dot[aria-expanded="true"] { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac-mark) 30%, transparent); }
+.ac-code__frame .ac-code__dot:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac-mark) 45%, transparent); }
+.ac-code__frame .ac-code__bubble {
+  position: absolute; z-index: 6;
+  display: flex; gap: .55rem; align-items: flex-start;
+  width: max-content; max-width: min(24rem, calc(100% - 16px));
+  padding: .55rem .8rem;
+  border-radius: var(--ac-radius-sm);
+  background: var(--ac-fg); color: var(--ac-bg);
+  font-family: var(--ac-font-sans); font-size: .8125rem; line-height: 1.6;
+  box-shadow: var(--ac-shadow-2);
+}
+.ac-code__frame .ac-code__bubble[hidden] { display: none; }
+.ac-code__frame .ac-code__bubble::before {
+  content: ""; position: absolute; top: -5px; left: var(--ac-arrow-x, 1rem);
+  width: 10px; height: 10px; margin-left: -5px; transform: rotate(45deg);
+  background: inherit; border-radius: 2px;
+}
+.ac-code__frame .ac-code__bubblen {
+  flex: none; display: inline-grid; place-items: center; width: 1.2rem; height: 1.2rem; margin-top: .1rem;
+  border-radius: 50%; background: var(--ac-mark); color: var(--ac-accent-fg); font-size: .68rem; font-weight: 700;
+}
+:root[data-theme="dark"] .ac-code__frame .ac-code__bubblen { color: var(--ac-bg); }
+
+/* 重點行、diff、行號在框裡的補強 */
+.ac-code__frame .ac-codeblock .line.diff.add { box-shadow: inset 3px 0 0 var(--ac-ok); }
+.ac-code__frame .ac-codeblock .line.diff.remove { box-shadow: inset 3px 0 0 var(--ac-danger); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ac-code__frame .ac-code__dot, .ac-code__frame .ac-code__tab { transition: none; }
+}

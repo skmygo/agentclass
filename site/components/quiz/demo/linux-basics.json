@@ -1,0 +1,43 @@
+{
+  "title": "Linux 檔案權限小測驗",
+  "questions": [
+    {
+      "type": "single",
+      "q": "`ls -l` 顯示 `-rwxr-x---`，**群組**的成員對這個檔案有哪些權限？",
+      "options": ["讀、寫、執行", "讀、執行", "只有讀", "沒有任何權限"],
+      "answer": 1,
+      "explain": "權限字串去掉第一個字元後三個一組：擁有者 `rwx`、群組 `r-x`、其他人 `---`。"
+    },
+    {
+      "type": "multi",
+      "q": "哪些指令可以讓 `deploy.sh` 變成擁有者可執行？（可複選）",
+      "options": ["`chmod u+x deploy.sh`", "`chmod 744 deploy.sh`", "`chown root deploy.sh`", "`chmod 644 deploy.sh`"],
+      "answer": [0, 1],
+      "explain": "`744` 的第一位 7 ＝ 4＋2＋1 ＝ rwx；`644` 的 6 ＝ rw-，沒有 x。`chown` 改的是擁有者，不是權限。"
+    },
+    {
+      "type": "fill",
+      "q": "把 `notes.txt` 的權限設成 `rw-r--r--`：`chmod ___ notes.txt`",
+      "answer": ["644", "0644", "u=rw,go=r"],
+      "explain": "r＝4、w＝2、x＝1。`rw-` ＝ 6，`r--` ＝ 4。"
+    },
+    {
+      "type": "fill",
+      "q": "執行沒有 x 權限的腳本，shell 回報的結束碼是 ___；指令不存在時是 ___。",
+      "answers": [["126"], ["127"]],
+      "explain": "126：找到了但不能執行；127：找不到指令。"
+    },
+    {
+      "type": "order",
+      "q": "把「讓新腳本可以執行並跑起來」的步驟排成正確順序：",
+      "items": ["用編輯器寫好 `deploy.sh`", "`chmod u+x deploy.sh`", "`ls -l` 確認多了 `x`", "`./deploy.sh` 執行"],
+      "explain": "先有檔案、再加權限、確認後執行。"
+    },
+    {
+      "type": "match",
+      "q": "把八進位數字和權限配對：",
+      "pairs": [["`7`", "rwx"], ["`6`", "rw-"], ["`5`", "r-x"], ["`4`", "r--"]],
+      "explain": "r＝4、w＝2、x＝1，加起來就是八進位的一位數。"
+    }
+  ]
+}

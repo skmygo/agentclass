@@ -1,0 +1,107 @@
+{
+  "schema": "agentclass.run/1",
+  "id": "chmod",
+  "title": "檔案權限：讓腳本可以執行",
+  "recorded_at": "2026-12-10T22:23:23+08:00",
+  "env": {
+    "kind": "docker-sandbox",
+    "image": "ubuntu:24.04",
+    "image_digest": "sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391",
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "7.0.0-34-generic",
+    "arch": "x86_64",
+    "cpus": 2,
+    "memory": "2g",
+    "gpu": null,
+    "tools": {}
+  },
+  "steps": [
+    {
+      "cmd": "ls -l --color=always",
+      "cwd": "/work",
+      "exit_code": 0,
+      "duration_ms": 103,
+      "output": "total 8\n-rw-r--r-- 1 root root 192 Dec 10 14:23 deploy.sh\n-rw-r--r-- 1 root root  16 Dec 10 14:23 notes.txt\n",
+      "chunks": [
+        [
+          99,
+          "total 8\n-rw-r--r-- 1 root root 192 Dec 10 14:23 deploy.sh\n-rw-r--r-- 1 root root  16 Dec 10 14:23 notes.txt\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "先看兩個檔案的權限：開頭的 `-rw-r--r--` 表示擁有者可讀寫、其他人只能讀，**沒有人能執行**。"
+    },
+    {
+      "cmd": "./deploy.sh",
+      "cwd": "/work",
+      "exit_code": 126,
+      "duration_ms": 112,
+      "output": "bash: line 1: ./deploy.sh: Permission denied\n",
+      "chunks": [
+        [
+          107,
+          "bash: line 1: ./deploy.sh: Permission denied\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "直接執行 `deploy.sh` 會被拒絕：結束碼 **126** 代表「找到檔案但沒有執行權限」。"
+    },
+    {
+      "cmd": "chmod u+x deploy.sh && ls -l --color=always",
+      "cwd": "/work",
+      "exit_code": 0,
+      "duration_ms": 91,
+      "output": "total 8\n-rwxr--r-- 1 root root 192 Dec 10 14:23 \u001b[0m\u001b[01;32mdeploy.sh\u001b[0m\n-rw-r--r-- 1 root root  16 Dec 10 14:23 notes.txt\n",
+      "chunks": [
+        [
+          89,
+          "total 8\n-rwxr--r-- 1 root root 192 Dec 10 14:23 \u001b[0m\u001b[01;32mdeploy.sh\u001b[0m\n-rw-r--r-- 1 root root  16 Dec 10 14:23 notes.txt\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "`chmod u+x` 只替擁有者（user）加上執行權限（x）。再看一次，多了 `x`，ls 也把它標成綠色。"
+    },
+    {
+      "cmd": "./deploy.sh",
+      "cwd": "/work",
+      "exit_code": 0,
+      "duration_ms": 2953,
+      "output": "開始部署 v1.4.2…\n[1/3] 檢查設定檔   ok\n[2/3] 複製檔案     ok\n[3/3] 重新載入服務 ok\n部署完成\n",
+      "chunks": [
+        [
+          41,
+          "開始部署 v1.4.2…\n"
+        ],
+        [
+          842,
+          "[1/3] 檢查設定檔   ok\n"
+        ],
+        [
+          1345,
+          "[2/3] 複製檔案     ok\n"
+        ],
+        [
+          2947,
+          "[3/3] 重新載入服務 ok\n部署完成\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "這次就能執行了。注意輸出是一段一段出現的——回放保留了真實的節奏。"
+    },
+    {
+      "cmd": "stat -c '%A  %a  %n' deploy.sh notes.txt",
+      "cwd": "/work",
+      "exit_code": 0,
+      "duration_ms": 108,
+      "output": "-rwxr--r--  744  deploy.sh\n-rw-r--r--  644  notes.txt\n",
+      "chunks": [
+        [
+          107,
+          "-rwxr--r--  744  deploy.sh\n-rw-r--r--  644  notes.txt\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "`stat` 同時顯示符號與八進位：`rwxr--r--` ＝ `744`。"
+    }
+  ]
+}

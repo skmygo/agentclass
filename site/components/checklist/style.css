@@ -1,0 +1,42 @@
+/* <ac-checklist>：動手清單 */
+ac-checklist {
+  margin: 1.6rem 0;
+  padding: .9rem 1.1rem 1rem;
+  border: 1px solid var(--ac-border);
+  border-radius: var(--ac-radius);
+  background: var(--ac-bg-elev);
+}
+.ac-checklist__head {
+  display: flex; align-items: center; gap: .5rem; flex-wrap: wrap;
+  font-size: .9375rem; font-weight: 700; line-height: 1.5;
+}
+.ac-checklist__icon {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 1.4rem; height: 1.4rem; border-radius: 6px;
+  background: var(--ac-accent); color: var(--ac-accent-fg);
+}
+.ac-checklist__icon .ac-icon { width: .9rem; height: .9rem; stroke-width: 2.6; }
+.ac-checklist__title { flex: 1 1 auto; min-width: 0; }
+.ac-checklist__count { font-size: .8125rem; font-weight: 600; color: var(--ac-fg-muted); font-variant-numeric: tabular-nums; }
+ac-checklist[data-complete] .ac-checklist__count { color: var(--ac-ok); }
+.ac-checklist__reset { margin: -.3rem -.4rem -.3rem 0; }
+.ac-checklist__bar { display: block; height: 3px; margin: .6rem 0 .2rem; border-radius: 3px; background: var(--ac-surface-2); overflow: hidden; }
+.ac-checklist__fill { display: block; height: 100%; width: 0; background: var(--ac-accent); transition: width .25s var(--ac-ease); }
+ac-checklist[data-complete] .ac-checklist__fill { background: var(--ac-ok); }
+
+ac-checklist ul { list-style: none; padding-left: 0; margin: .5rem 0 0; }
+ac-checklist li, ac-checklist li.ac-task-item { position: relative; margin: 0; padding: .45rem 0 .45rem 2rem; border-top: 1px dashed var(--ac-border); line-height: 1.75; }
+ac-checklist li:first-child { border-top: 0; }
+ac-checklist input.ac-task {
+  position: absolute; left: .1rem; top: .72rem;
+  width: 1.15rem; height: 1.15rem; margin: 0;
+  accent-color: var(--ac-accent); cursor: pointer;
+}
+ac-checklist input.ac-task:disabled { cursor: default; }
+ac-checklist input.ac-task:focus-visible { outline: none; box-shadow: var(--ac-focus-ring); border-radius: 3px; }
+.ac-checklist__label { cursor: pointer; }
+ac-checklist li.is-done > .ac-checklist__label {
+  color: var(--ac-fg-muted);
+  text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--ac-fg-muted) 55%, transparent);
+}
+@media (prefers-reduced-motion: reduce) { .ac-checklist__fill { transition: none; } }

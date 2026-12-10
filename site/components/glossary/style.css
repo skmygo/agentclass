@@ -1,0 +1,54 @@
+/* <ac-term>：行內術語 */
+ac-term {
+  display: inline;
+  text-decoration: underline dotted;
+  text-decoration-color: color-mix(in srgb, var(--ac-accent) 70%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: .22em;
+}
+/* 沒有 JS：定義直接接在後面 */
+ac-term[def]:not([data-ac-ready])::after {
+  content: "（" attr(def) "）";
+  color: var(--ac-fg-muted);
+  font-size: .92em;
+  text-decoration: none;
+}
+ac-term[data-ac-ready] { cursor: help; border-radius: 3px; }
+ac-term[data-ac-ready]:hover, ac-term[aria-expanded="true"] { color: var(--ac-accent); background: var(--ac-accent-soft); }
+ac-term:focus-visible { outline: none; box-shadow: var(--ac-focus-ring); }
+ac-term[data-missing] { text-decoration-color: var(--ac-fg-subtle); cursor: default; }
+
+.ac-term__pop {
+  position: absolute; z-index: 60;
+  padding: .7rem .85rem .75rem;
+  border: 1px solid var(--ac-border-strong);
+  border-radius: var(--ac-radius-sm);
+  background: var(--ac-bg-elev); color: var(--ac-fg);
+  box-shadow: var(--ac-shadow-2);
+  font-family: var(--ac-font-sans); font-size: .875rem; line-height: 1.7; font-weight: 400;
+  text-align: left; letter-spacing: normal;
+}
+.ac-term__pop[hidden] { display: none; }
+.ac-term__name { display: block; margin-bottom: .15rem; font-size: .8125rem; color: var(--ac-accent); }
+.ac-term__def { display: block; }
+.ac-term__def > p { margin: 0; }
+.ac-term__def code { font-size: .86em; padding: .05em .3em; border-radius: 4px; background: var(--ac-inline-code-bg); }
+.ac-term__more { display: inline-block; margin-top: .35rem; font-size: .8125rem; color: var(--ac-accent); }
+
+/* <ac-glossary>：詞彙表 */
+ac-glossary {
+  margin: 1.8rem 0;
+  padding: .9rem 1.1rem 1rem;
+  border: 1px solid var(--ac-border);
+  border-radius: var(--ac-radius);
+  background: var(--ac-bg-elev);
+}
+.ac-glossary__title { margin: 0 0 .3rem; font-size: .8125rem; font-weight: 700; letter-spacing: .08em; color: var(--ac-fg-muted); }
+ac-glossary ul, ac-glossary ol { list-style: none; padding-left: 0; margin: 0; }
+ac-glossary li {
+  margin: 0; padding: .55rem 0; border-top: 1px solid var(--ac-border);
+  font-size: .9375rem; line-height: 1.75;
+}
+ac-glossary li:first-child { border-top: 0; }
+ac-glossary li > strong:first-child, ac-glossary li > p:first-child > strong:first-child { color: var(--ac-fg); }
+ac-glossary li:target { background: var(--ac-accent-soft); margin: 0 -.6rem; padding: .55rem .6rem; border-radius: var(--ac-radius-sm); }

@@ -1,0 +1,26 @@
+/* <ac-widget>：單元專屬互動元件的外框與載入狀態。widget 自己的樣式由模組負責。 */
+ac-widget { margin: 1.75rem 0; }
+.ac-widget__frame { margin: 0; min-width: 0; }
+.ac-widget__frame .ac-widget__title {
+  margin: 0 0 .5rem; font-family: var(--ac-font-sans); font-size: .8125rem; font-weight: 600;
+  color: var(--ac-fg-muted); letter-spacing: .02em; text-align: left;
+}
+.ac-widget__frame .ac-widget__title::before { content: "互動"; margin-right: .5rem; padding: .05rem .4rem; border-radius: 3px; background: var(--ac-accent-soft); color: var(--ac-accent); font-size: .6875rem; letter-spacing: .1em; }
+.ac-widget__root {
+  container-type: inline-size;
+  position: relative; min-width: 0; max-width: 100%;
+  border: 1px solid var(--ac-border); border-radius: var(--ac-radius);
+  background: var(--ac-bg-elev); box-shadow: var(--ac-shadow-1);
+  overflow: hidden;
+}
+.ac-widget__loading {
+  display: flex; align-items: center; justify-content: center; gap: .6rem;
+  min-height: inherit; padding: 2rem 1rem; color: var(--ac-fg-subtle); font-size: .875rem;
+}
+.ac-widget__spinner {
+  width: 1rem; height: 1rem; border-radius: 50%;
+  border: 2px solid var(--ac-border-strong); border-top-color: var(--ac-accent);
+  animation: ac-widget-spin .8s linear infinite;
+}
+@keyframes ac-widget-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ac-widget__spinner { animation: none; } }

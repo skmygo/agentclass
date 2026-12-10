@@ -1,0 +1,110 @@
+/* ac-flow：時序／流程圖 */
+/* inline-size 包含：內部 SVG 再寬也不會撐大外層 */
+ac-flow { display: block; margin: 1.75rem 0; min-width: 0; max-width: 100%; container-type: inline-size; }
+ac-flow > .ac-panel { margin: 0; }
+
+.ac-flow__meta { font-size: .8125rem; color: var(--ac-fg-muted); }
+
+.ac-flow__canvas {
+  overflow-x: auto; overflow-y: hidden;
+  padding: 14px 12px 8px;
+  background: var(--ac-bg-elev);
+  -webkit-overflow-scrolling: touch;
+}
+.ac-flow__canvas:focus { outline: none; }
+.ac-flow__canvas:focus-visible { box-shadow: inset var(--ac-focus-ring); }
+.ac-flow__svg { display: block; margin: 0 auto; max-width: none; overflow: visible; font-family: var(--ac-font-sans); -webkit-user-select: none; user-select: none; }
+
+.ac-flow__scrollhint {
+  padding: .15rem .9rem .35rem; text-align: right;
+  font-size: .75rem; color: var(--ac-fg-subtle); background: var(--ac-bg-elev);
+}
+.ac-flow__scrollhint[hidden] { display: none; }
+
+/* 角色與生命線 */
+.ac-flow__actor rect { fill: var(--ac-surface); stroke: var(--ac-border-strong); stroke-width: 1.2; }
+.ac-flow__actor text { fill: var(--ac-fg); font-size: 13.5px; font-weight: 600; }
+.ac-flow__lifeline { stroke: var(--ac-border-strong); stroke-width: 1.2; stroke-dasharray: 4 4; }
+
+/* 訊息 */
+.ac-flow__hit { fill: transparent; cursor: pointer; }
+.ac-flow__band { fill: transparent; pointer-events: none; transition: fill .2s var(--ac-ease); }
+.ac-flow__msg:hover .ac-flow__band { fill: color-mix(in srgb, var(--ac-surface) 70%, transparent); }
+.ac-flow__msg > :not(.ac-flow__hit) { pointer-events: none; }
+.ac-flow__msg { transition: opacity .25s var(--ac-ease); }
+.ac-flow__line { fill: none; stroke: var(--ac-fg-muted); stroke-width: 1.5; stroke-linejoin: round; }
+.ac-flow__arrow { fill: var(--ac-fg-muted); }
+.ac-flow__msg.is-res .ac-flow__line { stroke-dasharray: 6 4; }
+.ac-flow__msg.is-err .ac-flow__line { stroke: var(--ac-danger); }
+.ac-flow__msg.is-err .ac-flow__arrow { fill: var(--ac-danger); }
+.ac-flow__lbl rect { fill: var(--ac-bg-elev); }
+.ac-flow__label { fill: var(--ac-fg); font-size: 12.5px; }
+.ac-flow__msg.is-err .ac-flow__label { fill: var(--ac-danger); }
+.ac-flow__notebox { fill: var(--ac-warn-soft); stroke: color-mix(in srgb, var(--ac-warn) 45%, transparent); stroke-width: 1; }
+.ac-flow__num-bg { fill: var(--ac-bg-elev); stroke: var(--ac-border-strong); stroke-width: 1; }
+.ac-flow__num { fill: var(--ac-fg-muted); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* 逐步：目前訊息強調、之後的訊息變淡 */
+.ac-flow__msg.is-future { opacity: .18; }
+.ac-flow__msg.is-current .ac-flow__band { fill: color-mix(in srgb, var(--ac-accent-soft) 85%, transparent); }
+.ac-flow__msg.is-current .ac-flow__line { stroke: var(--ac-accent); stroke-width: 2.2; }
+.ac-flow__msg.is-current .ac-flow__arrow { fill: var(--ac-accent); }
+.ac-flow__msg.is-current.is-err .ac-flow__line { stroke: var(--ac-danger); }
+.ac-flow__msg.is-current.is-err .ac-flow__arrow { fill: var(--ac-danger); }
+.ac-flow__msg.is-current .ac-flow__lbl rect { fill: var(--ac-bg-elev); stroke: var(--ac-accent); stroke-width: 1; }
+.ac-flow__msg.is-current.is-err .ac-flow__lbl rect { stroke: var(--ac-danger); }
+.ac-flow__msg.is-current .ac-flow__label { font-weight: 600; }
+.ac-flow__msg.is-current .ac-flow__num-bg { fill: var(--ac-accent); stroke: var(--ac-accent); }
+.ac-flow__msg.is-current .ac-flow__num { fill: var(--ac-accent-fg); }
+.ac-flow__msg.is-current .ac-flow__notebox { stroke: var(--ac-warn); stroke-width: 1.5; }
+
+.ac-flow__packet { fill: var(--ac-accent); stroke: var(--ac-bg-elev); stroke-width: 2; pointer-events: none; }
+.ac-flow__packet.is-err { fill: var(--ac-danger); }
+.ac-flow__packet.is-note { display: none; }
+
+/* 下方說明區 */
+.ac-flow__note {
+  border-top: 1px solid var(--ac-border);
+  padding: .7rem 1rem .8rem;
+  min-height: 4.6rem;
+  font-size: .9375rem; line-height: 1.65; color: var(--ac-fg);
+  overflow-wrap: anywhere;
+}
+.ac-flow__note-head { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; font-size: .8125rem; color: var(--ac-fg-muted); }
+.ac-flow__note-num {
+  display: inline-grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 50%;
+  background: var(--ac-accent); color: var(--ac-accent-fg); font-size: .72rem; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.ac-flow__note-route { font-weight: 600; color: var(--ac-fg-muted); }
+.ac-flow__note-label { margin-top: .2rem; font-family: var(--ac-font-mono); font-size: .875rem; font-weight: 600; color: var(--ac-fg); }
+.ac-flow__note-label.is-err { color: var(--ac-danger); }
+.ac-flow__note-body { margin-top: .25rem; color: var(--ac-fg); }
+.ac-flow__note-intro { color: var(--ac-fg-muted); font-size: .875rem; }
+
+/* 播放控制列（與 ac-steps／ac-diagram 一致） */
+.ac-flow__bar {
+  display: flex; gap: .35rem; align-items: center; flex-wrap: wrap;
+  padding: .4rem .6rem;
+  border-top: 1px solid var(--ac-border);
+  background: var(--ac-surface);
+}
+.ac-flow__play { min-width: 4.6rem; }
+.ac-flow__count { margin-left: auto; padding: 0 .25rem; font-size: .8125rem; color: var(--ac-fg-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* 沒有 JS（或載入失敗）時的靜態版本 */
+ac-flow:not([data-ac-ready]) > .ac-fallback,
+ac-flow[data-ac-ready="error"] > .ac-fallback {
+  border: 1px solid var(--ac-border); border-radius: var(--ac-radius);
+  background: var(--ac-bg-elev); padding: .9rem 1.1rem;
+}
+.ac-flow__fb-title { font-weight: 600; margin: 0 0 .5rem; }
+.ac-flow__fb-list { margin: 0; padding-left: 1.5rem; }
+.ac-flow__fb-list li + li { margin-top: .35rem; }
+.ac-flow__fb-label { font-family: var(--ac-font-mono); font-size: .9em; }
+.ac-flow__fb-err { color: var(--ac-danger); }
+.ac-flow__fb-note { color: var(--ac-fg-muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ac-flow__msg, .ac-flow__band { transition: none; }
+  .ac-flow__packet { display: none; }
+}

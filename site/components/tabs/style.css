@@ -1,0 +1,41 @@
+/* <ac-tabs>：分頁列在上，面板是 <ac-tab> 本身 */
+ac-tabs { margin: 1.5rem 0; }
+ac-tab { display: block; min-width: 0; }
+
+/* 沒有 JS：每個分頁依序列出，名稱當小標 */
+ac-tabs:not([data-ac-ready]) > ac-tab { padding: .1rem 0 .1rem 1rem; border-left: 2px solid var(--ac-border-strong); margin: 0 0 1rem; }
+.ac-tab__label { margin: 0 0 .4rem; font-size: .8125rem; font-weight: 700; color: var(--ac-fg-muted); letter-spacing: .04em; }
+ac-tabs[data-ac-ready] .ac-tab__label { display: none; }
+
+/* 升級後 */
+ac-tabs[data-ac-ready] {
+  border: 1px solid var(--ac-border);
+  border-radius: var(--ac-radius);
+  background: var(--ac-bg-elev);
+  overflow: hidden;
+}
+.ac-tabs__bar { background: var(--ac-surface); border-bottom: 1px solid var(--ac-border); }
+.ac-tabs__list {
+  display: flex; gap: .15rem; padding: 0 .5rem;
+  overflow-x: auto; scrollbar-width: thin;
+}
+.ac-tabs__tab {
+  -webkit-appearance: none; appearance: none; flex: none;
+  position: relative; min-height: 2.6rem; padding: .5rem .85rem;
+  border: 0; background: transparent; color: var(--ac-fg-muted);
+  font: inherit; font-size: .875rem; font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+.ac-tabs__tab:hover { color: var(--ac-fg); }
+.ac-tabs__tab::after {
+  content: ""; position: absolute; left: .6rem; right: .6rem; bottom: -1px; height: 2px;
+  border-radius: 2px 2px 0 0; background: transparent;
+}
+.ac-tabs__tab[aria-selected="true"] { color: var(--ac-accent); }
+.ac-tabs__tab[aria-selected="true"]::after { background: var(--ac-accent); }
+.ac-tabs__tab:focus-visible { outline: none; box-shadow: inset var(--ac-focus-ring); border-radius: var(--ac-radius-sm); }
+.ac-tabs__panel { padding: 1rem 1.15rem 1.1rem; }
+.ac-tabs__panel:focus-visible { outline: none; box-shadow: inset var(--ac-focus-ring); }
+.ac-tabs__panel > :nth-child(2) { margin-top: 0; }  /* 第一個是隱藏的 label */
+.ac-tabs__panel > :last-child { margin-bottom: 0; }
+.ac-tabs__panel :where(.ac-codeblock) { margin: .75rem 0; }
+@container (max-width: 420px) { .ac-tabs__panel { padding: .85rem .9rem; } }

@@ -1,0 +1,98 @@
+{
+  "schema": "agentclass.run/1",
+  "id": "etc-tour",
+  "title": "在 Ubuntu 24.04 看 /etc",
+  "recorded_at": "2026-12-10T22:23:02+08:00",
+  "env": {
+    "kind": "docker-sandbox",
+    "image": "ubuntu:24.04",
+    "image_digest": "sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391",
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "7.0.0-34-generic",
+    "arch": "x86_64",
+    "cpus": 2,
+    "memory": "2g",
+    "gpu": null,
+    "tools": {
+      "bash": "5.2.21",
+      "ls": "9.4"
+    }
+  },
+  "steps": [
+    {
+      "cmd": "cat /etc/os-release",
+      "cwd": "/root",
+      "exit_code": 0,
+      "duration_ms": 99,
+      "output": "PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.5 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo\n",
+      "chunks": [
+        [
+          98,
+          "PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.5 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "先確認自己在哪一個發行版：`/etc/os-release` 是所有發行版都有的標準檔案。"
+    },
+    {
+      "cmd": "ls -la --color=always /etc | head -n 12",
+      "cwd": "/root",
+      "exit_code": 0,
+      "duration_ms": 97,
+      "output": "total 296\ndrwxr-xr-x 1 root root    4096 Dec 10 14:23 \u001b[0m\u001b[01;34m.\u001b[0m\ndrwxr-xr-x 1 root root    4096 Dec 10 14:23 \u001b[01;34m..\u001b[0m\n-rw------- 1 root root       0 Nov 20 14:03 .pwd.lock\ndrwxr-xr-x 2 root root    4096 Nov 20 14:09 \u001b[01;34malternatives\u001b[0m\ndrwxr-xr-x 8 root root    4096 Nov 20 14:03 \u001b[01;34mapt\u001b[0m\n-rw-r--r-- 1 root root    2319 Mar 31  2024 bash.bashrc\n-rw-r--r-- 1 root root     367 Aug  2  2022 bindresvport.blacklist\ndrwxr-xr-x 2 root root    4096 Nov 20 14:09 \u001b[01;34mcloud\u001b[0m\ndrwxr-xr-x 2 root root    4096 Nov 20 14:09 \u001b[01;34mcron.d\u001b[0m\ndrwxr-xr-x 2 root root    4096 Nov 20 14:09 \u001b[01;34mcron.daily\u001b[0m\n-rw-r--r-- 1 root root    2967 Apr 12  2024 debconf.conf\n",
+      "chunks": [
+        [
+          95,
+          "total 296\ndrwxr-xr-x 1 root root    4096 Dec 10 14:23 \u001b[0m\u001b[01;34m.\u001b[0m\ndrwxr-xr-x 1 root root    4096 Dec 10 14:23 \u001b[01;34m..\u001b[0m\n-rw------- 1 root root       0 Nov 20 14:03 .pwd.lock\ndrwxr-xr-x 2 root root    4096 Nov 20 14:09 \u001b[01;34malternatives\u001b[0m\ndrwxr-xr-x 8 root root    4096 Nov 20 14:03 \u001b[01;34mapt\u001b[0m\n-rw-r--r-- 1 root root    2319 Mar 31  2024 bash.bashrc\n-rw-r--r-- 1 root root     367 Aug  2  2022 bindresvport.blacklist\ndrwxr-xr-x 2 root root    4096 Nov 20 14:09 \u001b[01;34mcloud\u001b[0m\ndrwxr-xr-x 2 root root    4096 Nov 20 14:09 \u001b[01;34mcron.d\u001b[0m\ndrwxr-xr-x 2 root root    4096 Nov 20 14:09 \u001b[01;34mcron.daily\u001b[0m\n-rw-r--r-- 1 root root    2967 Apr 12  2024 debconf.conf\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "`ls -la` 列出 `/etc` 的前幾個項目；`--color=always` 讓 ls 在管線裡也保留顏色。"
+    },
+    {
+      "cmd": "cat /etc/hostname && uname -a",
+      "cwd": "/root",
+      "exit_code": 0,
+      "duration_ms": 87,
+      "output": "34c7bd41342d\nLinux 34c7bd41342d 7.0.0-34-generic #34~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep  4 15:38:29 UTC 2 x86_64 x86_64 x86_64 GNU/Linux\n",
+      "chunks": [
+        [
+          85,
+          "34c7bd41342d\nLinux 34c7bd41342d 7.0.0-34-generic #34~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep  4 15:38:29 UTC 2 x86_64 x86_64 x86_64 GNU/Linux\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "`/etc/hostname` 存的是主機名稱；容器的主機名稱預設是容器 ID。"
+    },
+    {
+      "cmd": "cat /etc/shadow-backup",
+      "cwd": "/root",
+      "exit_code": 1,
+      "duration_ms": 89,
+      "output": "cat: /etc/shadow-backup: No such file or directory\n",
+      "chunks": [
+        [
+          87,
+          "cat: /etc/shadow-backup: No such file or directory\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "讀一個不存在的檔案：`cat` 會印出錯誤到 stderr，結束碼是 **1**。"
+    },
+    {
+      "cmd": "wc -l /etc/passwd && head -n 3 /etc/passwd",
+      "cwd": "/root",
+      "exit_code": 0,
+      "duration_ms": 72,
+      "output": "19 /etc/passwd\nroot:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nbin:x:2:2:bin:/bin:/usr/sbin/nologin\n",
+      "chunks": [
+        [
+          69,
+          "19 /etc/passwd\nroot:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nbin:x:2:2:bin:/bin:/usr/sbin/nologin\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "`wc -l` 數行數；`/etc/passwd` 每一行是一個帳號。"
+    }
+  ]
+}

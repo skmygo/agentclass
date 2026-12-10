@@ -1,0 +1,42 @@
+/* <ac-reveal>：先想再看 */
+ac-reveal {
+  margin: 1.6rem 0;
+  padding: 1rem 1.15rem 1.05rem;
+  border: 1px dashed var(--ac-border-strong);
+  border-radius: var(--ac-radius);
+  background: var(--ac-bg-elev);
+}
+.ac-reveal__head { margin-bottom: .6rem; }
+.ac-reveal__badge {
+  display: inline-flex; align-items: center; gap: .35rem;
+  font-size: .75rem; font-weight: 700; letter-spacing: .08em; color: var(--ac-mark);
+}
+.ac-reveal__badge .ac-icon { width: .95rem; height: .95rem; }
+.ac-reveal__prompt { margin: .35rem 0 0; font-size: 1.03rem; font-weight: 600; line-height: 1.75; color: var(--ac-fg); }
+.ac-reveal__answer-label {
+  margin: .9rem 0 .3rem; padding-top: .7rem; border-top: 1px solid var(--ac-border);
+  font-size: .8125rem; font-weight: 700; color: var(--ac-fg-muted);
+}
+
+.ac-reveal__actions { display: flex; gap: .6rem; align-items: stretch; flex-wrap: wrap; }
+.ac-reveal__guess {
+  flex: 1 1 16rem; min-width: 0; min-height: 2.5rem; resize: vertical;
+  padding: .5rem .7rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm);
+  background: var(--ac-bg); color: var(--ac-fg); font: inherit; font-size: .9375rem; line-height: 1.6;
+}
+.ac-reveal__guess::placeholder { color: var(--ac-fg-subtle); }
+.ac-reveal__guess:focus-visible { outline: none; border-color: var(--ac-accent); box-shadow: var(--ac-focus-ring); }
+.ac-reveal__btn { align-self: flex-start; min-height: 2.5rem; }
+.ac-reveal__btn-icon { display: inline-flex; }
+
+.ac-reveal__body {
+  margin-top: .9rem; padding: .85rem 1rem; border-radius: var(--ac-radius-sm);
+  background: var(--ac-accent-soft); border-left: 3px solid var(--ac-accent);
+}
+.ac-reveal__body:focus { outline: none; }
+.ac-reveal__body > :first-child { margin-top: 0; }
+.ac-reveal__body > :last-child { margin-bottom: 0; }
+ac-reveal[data-open] .ac-reveal__body { animation: ac-reveal-in .22s var(--ac-ease); }
+@keyframes ac-reveal-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { ac-reveal[data-open] .ac-reveal__body { animation: none; } }
+ac-reveal:not([data-ac-ready]) > :last-child { margin-bottom: 0; }

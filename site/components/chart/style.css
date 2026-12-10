@@ -1,0 +1,137 @@
+/* <ac-chart>：SVG 圖表。顏色全部取自 --ac-*；系列色以 --c 傳給圖形（--ac-cat-N）。 */
+ac-chart { container-type: inline-size; }
+
+.ac-chart__body { padding: .8rem 1rem 1rem; }
+@container (max-width: 480px) {
+  .ac-chart__body { padding: .6rem .6rem .75rem; }
+}
+
+/* ---- 圖例（可切換系列） ---- */
+.ac-chart__legend {
+  display: flex; flex-wrap: wrap; gap: 0 .15rem;
+  margin: -.3rem 0 .25rem -.45rem;
+}
+.ac-chart__key {
+  -webkit-appearance: none; appearance: none;
+  display: inline-flex; align-items: center; gap: .45rem;
+  min-height: 36px; padding: 0 .5rem;
+  border: 0; border-radius: var(--ac-radius-sm);
+  background: transparent; color: var(--ac-fg);
+  font: inherit; font-size: .8125rem; line-height: 1.3; text-align: left;
+  cursor: pointer;
+  transition: background-color .15s var(--ac-ease), color .15s var(--ac-ease);
+}
+.ac-chart__key:hover { background: var(--ac-surface); }
+.ac-chart__key:focus-visible { outline: none; box-shadow: var(--ac-focus-ring); }
+.ac-chart__key[aria-pressed="false"] { color: var(--ac-fg-subtle); }
+.ac-chart__key[aria-pressed="false"] .ac-chart__keyname { text-decoration: line-through; text-decoration-thickness: 1px; }
+.ac-chart__swatch {
+  flex: none; box-sizing: border-box;
+  width: 10px; height: 10px; border-radius: 3px;
+  background: var(--c); border: 2px solid var(--c);
+}
+.ac-chart__swatch--dot { border-radius: 50%; }
+.ac-chart__swatch--line { position: relative; width: 16px; height: 2px; border: 0; border-radius: 1px; }
+.ac-chart__swatch--line::after {
+  content: ""; position: absolute; left: 50%; top: 50%;
+  width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--c);
+}
+.ac-chart__key[aria-pressed="false"] .ac-chart__swatch { background: transparent; }
+.ac-chart__key[aria-pressed="false"] .ac-chart__swatch--line { background: var(--ac-border-strong); }
+.ac-chart__key[aria-pressed="false"] .ac-chart__swatch--line::after { background: var(--ac-bg-elev); box-shadow: inset 0 0 0 2px var(--c); }
+@media (prefers-reduced-motion: no-preference) {
+  .ac-chart__key.is-denied { animation: ac-chart-deny .32s var(--ac-ease); }
+}
+@keyframes ac-chart-deny {
+  25% { transform: translateX(-3px); } 50% { transform: translateX(3px); } 75% { transform: translateX(-2px); }
+}
+
+/* ---- 繪圖區 ---- */
+.ac-chart__plot {
+  position: relative; min-width: 0;
+  border-radius: var(--ac-radius-sm);
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.ac-chart__plot:focus-visible { box-shadow: var(--ac-focus-ring); }
+.ac-chart__svg { display: block; max-width: 100%; overflow: hidden; }
+.ac-chart__svg text {
+  font-size: 12px; fill: var(--ac-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+.ac-chart__svg .ac-chart__axis-title { fill: var(--ac-fg-muted); font-weight: 600; }
+.ac-chart__svg .ac-chart__val { fill: var(--ac-fg); }
+.ac-chart__grid line { stroke: var(--ac-border); stroke-width: 1; shape-rendering: crispEdges; }
+.ac-chart__grid line.is-zero { stroke: var(--ac-border-strong); }
+
+.ac-chart__bar { fill: var(--c); }
+.ac-chart__line { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.ac-chart__area { fill: var(--c); fill-opacity: .1; stroke: none; }
+.ac-chart__area.is-stacked { fill-opacity: .2; }
+.ac-chart__dot { fill: var(--c); stroke: var(--ac-bg-elev); stroke-width: 2; }
+.ac-chart__dot.is-scatter { fill-opacity: .92; }
+
+/* 標亮：長條的類別底、折線的十字準線、散布點的外圈 */
+.ac-chart__hl { pointer-events: none; }
+.ac-chart__band { fill: color-mix(in srgb, var(--ac-fg) 6%, transparent); }
+.ac-chart__cross { stroke: var(--ac-fg-subtle); stroke-width: 1; shape-rendering: crispEdges; }
+.ac-chart__ring { fill: none; stroke: var(--ac-fg); stroke-width: 1.5; }
+
+/* ---- 提示框 ---- */
+.ac-chart__tip {
+  position: absolute; left: 0; top: 0; z-index: 2;
+  min-width: 7.5rem; max-width: min(17rem, calc(100% - 8px));
+  padding: .45rem .65rem .5rem;
+  border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm);
+  background: var(--ac-bg-elev); color: var(--ac-fg);
+  box-shadow: var(--ac-shadow-2);
+  font-size: .8125rem; line-height: 1.5;
+  pointer-events: none;
+}
+.ac-chart__tip[hidden] { display: none; }
+.ac-chart__tiphead {
+  display: flex; align-items: center; gap: .4rem;
+  margin-bottom: .2rem; font-weight: 600; color: var(--ac-fg-muted);
+  overflow-wrap: anywhere;
+}
+.ac-chart__tipdot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.ac-chart__tiprow { display: flex; align-items: center; gap: .5rem; white-space: nowrap; }
+.ac-chart__tipkey { flex: none; width: 12px; height: 3px; border-radius: 2px; background: var(--c); }
+.ac-chart__tipkey.is-none { background: transparent; width: 0; margin-right: -.5rem; }
+.ac-chart__tipval { font-weight: 650; font-variant-numeric: tabular-nums; color: var(--ac-fg); }
+.ac-chart__tipname { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--ac-fg-muted); }
+.ac-chart__tiprow.is-total { margin-top: .2rem; padding-top: .2rem; padding-left: calc(12px + .5rem); border-top: 1px solid var(--ac-border); }
+
+.ac-chart__note { margin: .75rem 0 0; font-size: .8125rem; line-height: 1.6; color: var(--ac-fg-muted); }
+.ac-fallback .ac-chart__note { margin: -.6rem 0 1.25rem; }
+
+/* 螢幕閱讀器專用（資料表、鍵盤導覽的即時播報） */
+.ac-chart__sr {
+  position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ---- 資料表（沒有 JS 時的後備內容） ---- */
+.ac-chart__tablewrap {
+  margin: 1.5rem 0; max-width: 100%; overflow-x: auto;
+  border: 1px solid var(--ac-border); border-radius: var(--ac-radius);
+  background: var(--ac-bg-elev);
+}
+.ac-chart__table {
+  width: 100%; border-collapse: collapse;
+  font-size: .875rem; line-height: 1.5; font-variant-numeric: tabular-nums;
+}
+.ac-chart__table caption {
+  caption-side: top; text-align: left;
+  padding: .55rem .85rem; border-bottom: 1px solid var(--ac-border);
+  background: var(--ac-surface); color: var(--ac-fg); font-weight: 600;
+}
+.ac-chart__cap-unit { margin-left: .25rem; font-weight: 400; font-size: .8125rem; color: var(--ac-fg-muted); }
+.ac-chart__table th, .ac-chart__table td {
+  padding: .4rem .85rem; border-bottom: 1px solid var(--ac-border);
+  text-align: right; white-space: nowrap;
+}
+.ac-chart__table thead th { font-size: .8125rem; font-weight: 600; color: var(--ac-fg-muted); }
+.ac-chart__table th[scope="row"], .ac-chart__table thead th:first-child { text-align: left; font-weight: 500; color: var(--ac-fg); }
+.ac-chart__table thead th:first-child { color: var(--ac-fg-muted); font-weight: 600; }
+.ac-chart__table tbody tr:last-child > * { border-bottom: 0; }
