@@ -33,7 +33,7 @@ bash .claude/skills/make-lesson/scripts/new-lesson.sh <id> "<課名>" <topic> "<
 → 驗證：外部軌 verify-ext.sh <topic> <id> [關鍵字]；純瀏覽器 marimo export html（CPython）
 → bash .claude/skills/make-lesson/scripts/smoke-all.sh --build   # build + 起 server + 全站冒煙 + 收 server
 → node .claude/skills/make-lesson/scripts/preview-shots.mjs / /<topic>/ "/<id>/@#按鈕"   # 預覽（可先點 hero）
-→ npx wrangler pages deploy dist --project-name=agentclass          # 憑證見 homelab-infra skill
+→ npx wrangler pages deploy dist --project-name=agentclass --branch=main   # 先 commit；憑證與流程見 MIGRATION.md
 → smoke-all.sh --base https://agentclass.pages.dev                   # 線上冒煙（CDN 冷資產自動重試）
 → 外部軌課另需 git push（molab 直讀 GitHub main）
 ```

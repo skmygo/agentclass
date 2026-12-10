@@ -37,7 +37,7 @@ bash .claude/skills/make-lesson/scripts/smoke-all.sh --build          # build + 
 bash .claude/skills/make-lesson/scripts/smoke-all.sh --base https://agentclass.pages.dev   # 線上冒煙
 node content/<topic>/<id>/smoke-test.mjs http://127.0.0.1:8787/<id>/  # 單課冒煙（純瀏覽器課網址是 /<id>/nb/index.html）
 ruff check .                              # lint（全域 ruff，設定在 ruff.toml）
-npx wrangler pages deploy dist --project-name=agentclass              # 部署（憑證見 homelab-infra skill）
+npx wrangler pages deploy dist --project-name=agentclass --branch=main   # 部署（工作副本、憑證、流程見 MIGRATION.md）
 ```
 
 建課／驗課（皆在 repo 根執行）：

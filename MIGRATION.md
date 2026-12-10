@@ -10,6 +10,32 @@
 - **Pages 沒連 GitHub**：push 不會觸發部署，deploy 一律手動跑。反過來，molab 課改完**一定要 push**（molab 讀 main）。
 - **上線後有 5 堂課依賴 homelab**（見「執行期依賴」），homelab 停機時網站照常、只有那 5 堂的 LLM 呼叫會失敗。
 
+## 目前的工作副本與部署方式（2026-12-10 實測）
+
+- **唯一的工作副本**在公司共用主機 chtti-gpu 的 `~/work/agentclass`。acer 上的舊副本不再保留（不要再從那台改或部署）；
+  修改與部署一律從這份做，其他電腦要接手就照下面「新電腦步驟」重新 clone。
+- **部署憑證**：這台 `npx wrangler login` 的 OAuth 登入（存在 `~/.config/.wrangler/config/default.toml`，
+  會自動 refresh）。`npx wrangler whoami` 列得出帳號、scope 含 `pages (write)` 就能部署，不必設環境變數。
+- **登入失效時**：在這台重跑 `npx wrangler login`（沒有桌面，要先開 `ssh -L 8976:localhost:8976` 轉發，見下面第 2 步）；
+  或改用 API token 環境變數 `CLOUDFLARE_API_TOKEN`＋`CLOUDFLARE_ACCOUNT_ID`。token 正本在私人 repo 的 homelab-infra
+  skill（`references/infra.md`），只放 600 權限的暫存 env 檔、用完刪掉，絕不寫進這個 repo。
+- **上傳的只有 `dist/`**：`scripts/build.sh` 只從 `content/` 組 `dist/`，`video/` 的 mp4、`ref_data/`、`.venv/`、
+  `node_modules/` 都不會進去（部署前 `find dist -name '*.mp4' | wc -l` 應為 0）。
+
+```bash
+git fetch && git status -sb                                    # 必須是 main...origin/main、沒有本機修改
+bash .claude/skills/make-lesson/scripts/smoke-all.sh --build   # build + 全站冒煙（約 7 分鐘）
+git commit … && git push origin main                           # 先 commit 再部署，deployment 的 Source 才會是新 commit
+npx wrangler pages deployment list --project-name agentclass --environment production   # 線上 Source 要是 HEAD 的祖先，否則會蓋掉別人的版本
+npx wrangler pages deploy dist --project-name=agentclass --branch=main                  # production branch＝main
+npx wrangler pages deployment list --project-name agentclass --environment production   # 最新一筆 Source＝HEAD
+curl -s https://class.itsmygo.uk/ | grep -c '最後更新'                                   # 線上抽查
+```
+
+- **回退**：wrangler 4.x 沒有 rollback 子指令。到 Cloudflare dashboard → Pages → agentclass → Deployments，
+  在要回去的那筆 Production deployment 選 Rollback；或 `git checkout <舊 commit>` 重新 build 後再
+  `pages deploy … --branch=main`（之後記得切回 main）。
+
 ## 新電腦步驟
 
 ### 1. 工具與環境
@@ -57,7 +83,8 @@ uv run "$UP" --check-auth    # exit 0＝可用；exit 3＝要重新登入；exit
 ### 4. Claude Code 環境
 
 - repo 內的 skill（`make-lesson`、`publish-videos`）與 OpenSpec 指令都在 `.claude/`，跟著 git 走。
-- CLAUDE.md 裡「憑證見 homelab-infra skill」指的是 user scope 的 homelab plugin，要另外裝：
+- 部署的 API token 備援與 homelab 服務資訊在 user scope 的 homelab plugin（homelab-infra skill），要另外裝
+  （chtti-gpu 沒裝這個 plugin，直接讀本機 clone 的 `~/work/sk-plugins` 即可）：
 
   ```bash
   claude plugin marketplace add skmygo/sk-plugins
@@ -72,12 +99,12 @@ uv run "$UP" --check-auth    # exit 0＝可用；exit 3＝要重新登入；exit
 ```bash
 git pull                                                         # ⚠️ 先確認是最新 main
 bash .claude/skills/make-lesson/scripts/smoke-all.sh --build     # build + 起 server + 全站冒煙
-npx wrangler pages deploy dist --project-name=agentclass
+npx wrangler pages deploy dist --project-name=agentclass --branch=main
 bash .claude/skills/make-lesson/scripts/smoke-all.sh --base https://agentclass.pages.dev
 ```
 
 **部署是拿本機 `dist/` 整包覆蓋線上**：在舊的 checkout 上 deploy 會把線上退回舊內容。
-兩台電腦都能部署的期間，deploy 前一律先 `git pull`，改完一律 push。
+目前只有一份工作副本（見上面「目前的工作副本與部署方式」）；換機期間若又有兩份，deploy 前一律先 `git pull`，改完一律 push。
 
 ## 只在舊電腦、不在任何 repo 的東西
 

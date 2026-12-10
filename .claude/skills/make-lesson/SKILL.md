@@ -136,7 +136,7 @@ python3 .claude/skills/make-lesson/scripts/page-fill.py content/<topic>/<id>
    - wiring 自檢：`grep -o '/<id>/' dist/<topic-slug>/index.html` 有中、首頁課數已更新
 6. **給使用者預覽**：`node .claude/skills/make-lesson/scripts/preview-shots.mjs / /<topic-slug>/ "/<id>/@#hero-按鈕"`
    （`@selector` 會先點再截，驗 hero 互動真的會動；加 `--vp 390x844` 補手機版樣張），等確認再部署。
-7. **部署**：`npx wrangler pages deploy dist --project-name=agentclass`（憑證見 homelab-infra skill），
+7. **部署**：`npx wrangler pages deploy dist --project-name=agentclass --branch=main`（先 commit；憑證與流程見 repo 根 `MIGRATION.md`），
    然後 `smoke-all.sh --base https://agentclass.pages.dev` 線上冒煙（CDN 冷資產會自動重試一次）。
    外部軌課記得 **git push**（molab 直讀 GitHub main，不 push 連結是死的），並請使用者在 molab 實跑一次。
 8. **記錄**：新踩的坑寫進該課 `NOTES.md`（一個系列可以共用主題層的 `content/<topic>/NOTES.md`）；
