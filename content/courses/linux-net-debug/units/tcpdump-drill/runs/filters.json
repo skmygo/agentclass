@@ -1,0 +1,402 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "filters",
+ "title": "過濾條件：同一份封包檔，換不同條件讀",
+ "recorded_at": "2026-12-11T04:08:45+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "netlab:24.04",
+  "image_digest": "sha256:8b3e50271b6d29ddcfca4010a6ce81ce3b6f1f0c0fdc735c32ebe5ae43ab433e",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "tcpdump -i eth0 -nn -U -w /tmp/mix.pcap & sleep 1; ip neigh flush dev eth0; dig +short web.lab; ping -c 2 -q 192.168.88.20 | tail -n 2; curl -sS http://web.lab/; nc -zv -w 2 web.lab 81; sleep 1; kill %1; wait",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 3191,
+   "output": "tcpdump: listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n192.168.88.20\n2 packets transmitted, 2 received, 0% packet loss, time 1025ms\nrtt min/avg/max/mdev = 0.173/0.197/0.221/0.024 ms\nhello from web.lab\nnc: connect to web.lab (192.168.88.20) port 81 (tcp) failed: Connection refused\n28 packets captured\n28 packets received by filter\n0 packets dropped by kernel\n",
+   "chunks": [
+    [
+     97,
+     "tcpdump: listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes\n"
+    ],
+    [
+     1104,
+     "192.168.88.20\n"
+    ],
+    [
+     2146,
+     "2 packets transmitted, 2 received, 0% packet loss, time 1025ms\nrtt min/avg/max/mdev = 0.173/0.197/0.221/0.024 ms\n"
+    ],
+    [
+     2156,
+     "hello from web.lab\n"
+    ],
+    [
+     2160,
+     "nc: connect to web.lab (192.168.88.20) port 81 (tcp) failed: Connection refused\n"
+    ],
+    [
+     3163,
+     "28 packets captured\n28 packets received by filter\n0 packets dropped by kernel\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 **client** 上：背景開 tcpdump 存檔，同時產生 DNS、ping、HTTP、連到沒開的 81 埠等流量，最後停掉 tcpdump"
+  },
+  {
+   "cmd": "tcpdump -nn -r /tmp/mix.pcap",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 84,
+   "output": "reading from file /tmp/mix.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n20:08:42.987891 ARP, Request who-has 192.168.77.254 tell 192.168.77.10, length 28\n20:08:42.987960 ARP, Reply 192.168.77.254 is-at 7e:35:12:70:39:80, length 28\n20:08:42.987975 IP 192.168.77.10.56857 > 192.168.77.254.53: 37790+ [1au] A? web.lab. (48)\n20:08:42.988261 IP 192.168.77.254.53 > 192.168.77.10.56857: 37790* 1/0/1 A 192.168.88.20 (52)\n20:08:43.005161 IP 192.168.77.10 > 192.168.88.20: ICMP echo request, id 62662, seq 1, length 64\n20:08:43.005346 IP 192.168.88.20 > 192.168.77.10: ICMP echo reply, id 62662, seq 1, length 64\n20:08:44.030190 IP 192.168.77.10 > 192.168.88.20: ICMP echo request, id 62662, seq 2, length 64\n20:08:44.030318 IP 192.168.88.20 > 192.168.77.10: ICMP echo reply, id 62662, seq 2, length 64\n20:08:44.040084 IP 192.168.77.10.37370 > 192.168.77.254.53: 60215+ A? web.lab. (25)\n20:08:44.040119 IP 192.168.77.10.37370 > 192.168.77.254.53: 17970+ AAAA? web.lab. (25)\n20:08:44.040198 IP 192.168.77.254.53 > 192.168.77.10.37370: 60215* 1/0/0 A 192.168.88.20 (41)\n20:08:44.040217 IP 192.168.77.254.53 > 192.168.77.10.37370: 17970 0/0/0 (25)\n20:08:44.040362 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [S], seq 2546820914, win 64240, options [mss 1460,sackOK,TS val 970957758 ecr 0,nop,wscale 10], length 0\n20:08:44.040405 IP 192.168.88.20.80 > 192.168.77.10.55742: Flags [S.], seq 1686549965, ack 2546820915, win 65160, options [mss 1460,sackOK,TS val 3955868934 ecr 970957758,nop,wscale 10], length 0\n20:08:44.040414 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [.], ack 1, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 0\n20:08:44.040457 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [P.], seq 1:71, ack 1, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 70: HTTP: GET / HTTP/1.1\n20:08:44.040473 IP 192.168.88.20.80 > 192.168.77.10.55742: Flags [.], ack 71, win 64, options [nop,nop,TS val 3955868934 ecr 970957758], length 0\n20:08:44.040701 IP 192.168.88.20.80 > 192.168.77.10.55742: Flags [P.], seq 1:265, ack 71, win 64, options [nop,nop,TS val 3955868934 ecr 970957758], length 264: HTTP: HTTP/1.1 200 OK\n20:08:44.040708 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [.], ack 265, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 0\n20:08:44.040803 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [F.], seq 71, ack 265, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 0\n20:08:44.040873 IP 192.168.88.20.80 > 192.168.77.10.55742: Flags [F.], seq 265, ack 72, win 64, options [nop,nop,TS val 3955868934 ecr 970957758], length 0\n20:08:44.040877 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [.], ack 266, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 0\n20:08:44.044006 IP 192.168.77.10.34397 > 192.168.77.254.53: 45825+ A? web.lab. (25)\n20:08:44.044159 IP 192.168.77.10.34397 > 192.168.77.254.53: 13062+ AAAA? web.lab. (25)\n20:08:44.044335 IP 192.168.77.254.53 > 192.168.77.10.34397: 45825* 1/0/0 A 192.168.88.20 (41)\n20:08:44.044414 IP 192.168.77.254.53 > 192.168.77.10.34397: 13062 0/0/0 (25)\n20:08:44.044536 IP 192.168.77.10.43296 > 192.168.88.20.81: Flags [S], seq 833007651, win 64240, options [mss 1460,sackOK,TS val 1792691566 ecr 0,nop,wscale 10], length 0\n20:08:44.044702 IP 192.168.88.20.81 > 192.168.77.10.43296: Flags [R.], seq 0, ack 833007652, win 0, length 0\n",
+   "chunks": [
+    [
+     71,
+     "reading from file /tmp/mix.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n"
+    ],
+    [
+     72,
+     "20:08:42.987891 ARP, Request who-has 192.168.77.254 tell 192.168.77.10, length 28\n20:08:42.987960 ARP, Reply 192.168.77.254 is-at 7e:35:12:70:39:80, length 28\n20:08:42.987975 IP 192.168.77.10.56857 > 192.168.77.254.53: 37790+ [1au] A? web.lab. (48)\n20:08:42.988261 IP 192.168.77.254.53 > 192.168.77.10.56857: 37790* 1/0/1 A 192.168.88.20 (52)\n"
+    ],
+    [
+     78,
+     "20:08:43.005161 IP 192.168.77.10 > 192.168.88.20: ICMP echo request, id 62662, seq 1, length 64\n20:08:43.005346 IP 192.168.88.20 > 192.168.77.10: ICMP echo reply, id 62662, seq 1, length 64\n20:08:44.030190 IP 192.168.77.10 > 192.168.88.20: ICMP echo request, id 62662, seq 2, length 64\n20:08:44.030318 IP 192.168.88.20 > 192.168.77.10: ICMP echo reply, id 62662, seq 2, length 64\n20:08:44.040084 IP 192.168.77.10.37370 > 192.168.77.254.53: 60215+ A? web.lab. (25)\n20:08:44.040119 IP 192.168.77.10.37370 > 192.168.77.254.53: 17970+ AAAA? web.lab. (25)\n20:08:44.040198 IP 192.168.77.254.53 > 192.168.77.10.37370: 60215* 1/0/0 A 192.168.88.20 (41)\n20:08:44.040217 IP 192.168.77.254.53 > 192.168.77.10.37370: 17970 0/0/0 (25)\n"
+    ],
+    [
+     78,
+     "20:08:44.040362 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [S], seq 2546820914, win 64240, options [mss 1460,sackOK,TS val 970957758 ecr 0,nop,wscale 10], length 0\n20:08:44.040405 IP 192.168.88.20.80 > 192.168.77.10.55742: Flags [S.], seq 1686549965, ack 2546820915, win 65160, options [mss 1460,sackOK,TS val 3955868934 ecr 970957758,nop,wscale 10], length 0\n20:08:44.040414 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [.], ack 1, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 0\n20:08:44.040457 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [P.], seq 1:71, ack 1, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 70: HTTP: GET / HTTP/1.1\n20:08:44.040473 IP 192.168.88.20.80 > 192.168.77.10.55742: Flags [.], ack 71, win 64, options [nop,nop,TS val 3955868934 ecr 970957758], length 0\n20:08:44.040701 IP 192.168.88.20.80 > 192.168.77.10.55742: Flags [P.], seq 1:265, ack 71, win 64, options [nop,nop,TS val 3955868934 ecr 970957758], length 264: HTTP: HTTP/1.1 200 OK\n20:08:44.040708 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [.], ack 265, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 0\n20:08:44.040803 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [F.], seq 71, ack 265, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 0\n"
+    ],
+    [
+     78,
+     "20:08:44.040873 IP 192.168.88.20.80 > 192.168.77.10.55742: Flags [F.], seq 265, ack 72, win 64, options [nop,nop,TS val 3955868934 ecr 970957758], length 0\n20:08:44.040877 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [.], ack 266, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 0\n20:08:44.044006 IP 192.168.77.10.34397 > 192.168.77.254.53: 45825+ A? web.lab. (25)\n20:08:44.044159 IP 192.168.77.10.34397 > 192.168.77.254.53: 13062+ AAAA? web.lab. (25)\n"
+    ],
+    [
+     78,
+     "20:08:44.044335 IP 192.168.77.254.53 > 192.168.77.10.34397: 45825* 1/0/0 A 192.168.88.20 (41)\n20:08:44.044414 IP 192.168.77.254.53 > 192.168.77.10.34397: 13062 0/0/0 (25)\n"
+    ],
+    [
+     78,
+     "20:08:44.044536 IP 192.168.77.10.43296 > 192.168.88.20.81: Flags [S], seq 833007651, win 64240, options [mss 1460,sackOK,TS val 1792691566 ecr 0,nop,wscale 10], length 0\n20:08:44.044702 IP 192.168.88.20.81 > 192.168.77.10.43296: Flags [R.], seq 0, ack 833007652, win 0, length 0\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "把存下來的檔案全部讀出來（不加過濾條件）"
+  },
+  {
+   "cmd": "tcpdump -nn -r /tmp/mix.pcap 'tcp port 80'",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 69,
+   "output": "reading from file /tmp/mix.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n20:08:44.040362 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [S], seq 2546820914, win 64240, options [mss 1460,sackOK,TS val 970957758 ecr 0,nop,wscale 10], length 0\n20:08:44.040405 IP 192.168.88.20.80 > 192.168.77.10.55742: Flags [S.], seq 1686549965, ack 2546820915, win 65160, options [mss 1460,sackOK,TS val 3955868934 ecr 970957758,nop,wscale 10], length 0\n20:08:44.040414 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [.], ack 1, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 0\n20:08:44.040457 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [P.], seq 1:71, ack 1, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 70: HTTP: GET / HTTP/1.1\n20:08:44.040473 IP 192.168.88.20.80 > 192.168.77.10.55742: Flags [.], ack 71, win 64, options [nop,nop,TS val 3955868934 ecr 970957758], length 0\n20:08:44.040701 IP 192.168.88.20.80 > 192.168.77.10.55742: Flags [P.], seq 1:265, ack 71, win 64, options [nop,nop,TS val 3955868934 ecr 970957758], length 264: HTTP: HTTP/1.1 200 OK\n20:08:44.040708 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [.], ack 265, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 0\n20:08:44.040803 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [F.], seq 71, ack 265, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 0\n20:08:44.040873 IP 192.168.88.20.80 > 192.168.77.10.55742: Flags [F.], seq 265, ack 72, win 64, options [nop,nop,TS val 3955868934 ecr 970957758], length 0\n20:08:44.040877 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [.], ack 266, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 0\n",
+   "chunks": [
+    [
+     66,
+     "reading from file /tmp/mix.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n"
+    ],
+    [
+     66,
+     "20:08:44.040362 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [S], seq 2546820914, win 64240, options [mss 1460,sackOK,TS val 970957758 ecr 0,nop,wscale 10], length 0\n20:08:44.040405 IP 192.168.88.20.80 > 192.168.77.10.55742: Flags [S.], seq 1686549965, ack 2546820915, win 65160, options [mss 1460,sackOK,TS val 3955868934 ecr 970957758,nop,wscale 10], length 0\n20:08:44.040414 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [.], ack 1, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 0\n20:08:44.040457 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [P.], seq 1:71, ack 1, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 70: HTTP: GET / HTTP/1.1\n20:08:44.040473 IP 192.168.88.20.80 > 192.168.77.10.55742: Flags [.], ack 71, win 64, options [nop,nop,TS val 3955868934 ecr 970957758], length 0\n20:08:44.040701 IP 192.168.88.20.80 > 192.168.77.10.55742: Flags [P.], seq 1:265, ack 71, win 64, options [nop,nop,TS val 3955868934 ecr 970957758], length 264: HTTP: HTTP/1.1 200 OK\n"
+    ],
+    [
+     66,
+     "20:08:44.040708 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [.], ack 265, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 0\n20:08:44.040803 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [F.], seq 71, ack 265, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 0\n20:08:44.040873 IP 192.168.88.20.80 > 192.168.77.10.55742: Flags [F.], seq 265, ack 72, win 64, options [nop,nop,TS val 3955868934 ecr 970957758], length 0\n"
+    ],
+    [
+     66,
+     "20:08:44.040877 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [.], ack 266, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 0\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "過濾：和 80 埠有關的 TCP（兩個方向）"
+  },
+  {
+   "cmd": "tcpdump -nn -r /tmp/mix.pcap 'dst port 80'",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 89,
+   "output": "reading from file /tmp/mix.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n20:08:44.040362 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [S], seq 2546820914, win 64240, options [mss 1460,sackOK,TS val 970957758 ecr 0,nop,wscale 10], length 0\n20:08:44.040414 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [.], ack 1686549966, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 0\n20:08:44.040457 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [P.], seq 0:70, ack 1, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 70: HTTP: GET / HTTP/1.1\n20:08:44.040708 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [.], ack 265, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 0\n20:08:44.040803 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [F.], seq 70, ack 265, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 0\n20:08:44.040877 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [.], ack 266, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 0\n",
+   "chunks": [
+    [
+     84,
+     "reading from file /tmp/mix.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n"
+    ],
+    [
+     84,
+     "20:08:44.040362 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [S], seq 2546820914, win 64240, options [mss 1460,sackOK,TS val 970957758 ecr 0,nop,wscale 10], length 0\n20:08:44.040414 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [.], ack 1686549966, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 0\n20:08:44.040457 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [P.], seq 0:70, ack 1, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 70: HTTP: GET / HTTP/1.1\n20:08:44.040708 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [.], ack 265, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 0\n20:08:44.040803 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [F.], seq 70, ack 265, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 0\n20:08:44.040877 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [.], ack 266, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 0\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "過濾：只要**送往** 80 埠的"
+  },
+  {
+   "cmd": "tcpdump -nn -r /tmp/mix.pcap 'udp port 53'",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 59,
+   "output": "reading from file /tmp/mix.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n20:08:42.987975 IP 192.168.77.10.56857 > 192.168.77.254.53: 37790+ [1au] A? web.lab. (48)\n20:08:42.988261 IP 192.168.77.254.53 > 192.168.77.10.56857: 37790* 1/0/1 A 192.168.88.20 (52)\n20:08:44.040084 IP 192.168.77.10.37370 > 192.168.77.254.53: 60215+ A? web.lab. (25)\n20:08:44.040119 IP 192.168.77.10.37370 > 192.168.77.254.53: 17970+ AAAA? web.lab. (25)\n20:08:44.040198 IP 192.168.77.254.53 > 192.168.77.10.37370: 60215* 1/0/0 A 192.168.88.20 (41)\n20:08:44.040217 IP 192.168.77.254.53 > 192.168.77.10.37370: 17970 0/0/0 (25)\n20:08:44.044006 IP 192.168.77.10.34397 > 192.168.77.254.53: 45825+ A? web.lab. (25)\n20:08:44.044159 IP 192.168.77.10.34397 > 192.168.77.254.53: 13062+ AAAA? web.lab. (25)\n20:08:44.044335 IP 192.168.77.254.53 > 192.168.77.10.34397: 45825* 1/0/0 A 192.168.88.20 (41)\n20:08:44.044414 IP 192.168.77.254.53 > 192.168.77.10.34397: 13062 0/0/0 (25)\n",
+   "chunks": [
+    [
+     56,
+     "reading from file /tmp/mix.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n"
+    ],
+    [
+     56,
+     "20:08:42.987975 IP 192.168.77.10.56857 > 192.168.77.254.53: 37790+ [1au] A? web.lab. (48)\n20:08:42.988261 IP 192.168.77.254.53 > 192.168.77.10.56857: 37790* 1/0/1 A 192.168.88.20 (52)\n20:08:44.040084 IP 192.168.77.10.37370 > 192.168.77.254.53: 60215+ A? web.lab. (25)\n20:08:44.040119 IP 192.168.77.10.37370 > 192.168.77.254.53: 17970+ AAAA? web.lab. (25)\n20:08:44.040198 IP 192.168.77.254.53 > 192.168.77.10.37370: 60215* 1/0/0 A 192.168.88.20 (41)\n20:08:44.040217 IP 192.168.77.254.53 > 192.168.77.10.37370: 17970 0/0/0 (25)\n20:08:44.044006 IP 192.168.77.10.34397 > 192.168.77.254.53: 45825+ A? web.lab. (25)\n20:08:44.044159 IP 192.168.77.10.34397 > 192.168.77.254.53: 13062+ AAAA? web.lab. (25)\n"
+    ],
+    [
+     56,
+     "20:08:44.044335 IP 192.168.77.254.53 > 192.168.77.10.34397: 45825* 1/0/0 A 192.168.88.20 (41)\n20:08:44.044414 IP 192.168.77.254.53 > 192.168.77.10.34397: 13062 0/0/0 (25)\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "過濾：DNS 查詢與回答"
+  },
+  {
+   "cmd": "tcpdump -nn -r /tmp/mix.pcap 'arp'",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 53,
+   "output": "reading from file /tmp/mix.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n20:08:42.987891 ARP, Request who-has 192.168.77.254 tell 192.168.77.10, length 28\n20:08:42.987960 ARP, Reply 192.168.77.254 is-at 7e:35:12:70:39:80, length 28\n",
+   "chunks": [
+    [
+     50,
+     "reading from file /tmp/mix.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n"
+    ],
+    [
+     50,
+     "20:08:42.987891 ARP, Request who-has 192.168.77.254 tell 192.168.77.10, length 28\n20:08:42.987960 ARP, Reply 192.168.77.254 is-at 7e:35:12:70:39:80, length 28\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "過濾：ARP"
+  },
+  {
+   "cmd": "tcpdump -nn -r /tmp/mix.pcap 'icmp'",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 68,
+   "output": "reading from file /tmp/mix.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n20:08:43.005161 IP 192.168.77.10 > 192.168.88.20: ICMP echo request, id 62662, seq 1, length 64\n20:08:43.005346 IP 192.168.88.20 > 192.168.77.10: ICMP echo reply, id 62662, seq 1, length 64\n20:08:44.030190 IP 192.168.77.10 > 192.168.88.20: ICMP echo request, id 62662, seq 2, length 64\n20:08:44.030318 IP 192.168.88.20 > 192.168.77.10: ICMP echo reply, id 62662, seq 2, length 64\n",
+   "chunks": [
+    [
+     65,
+     "reading from file /tmp/mix.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n"
+    ],
+    [
+     65,
+     "20:08:43.005161 IP 192.168.77.10 > 192.168.88.20: ICMP echo request, id 62662, seq 1, length 64\n20:08:43.005346 IP 192.168.88.20 > 192.168.77.10: ICMP echo reply, id 62662, seq 1, length 64\n20:08:44.030190 IP 192.168.77.10 > 192.168.88.20: ICMP echo request, id 62662, seq 2, length 64\n20:08:44.030318 IP 192.168.88.20 > 192.168.77.10: ICMP echo reply, id 62662, seq 2, length 64\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "過濾：ping 的 ICMP"
+  },
+  {
+   "cmd": "tcpdump -nn -r /tmp/mix.pcap 'host 192.168.77.254'",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 64,
+   "output": "reading from file /tmp/mix.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n20:08:42.987891 ARP, Request who-has 192.168.77.254 tell 192.168.77.10, length 28\n20:08:42.987960 ARP, Reply 192.168.77.254 is-at 7e:35:12:70:39:80, length 28\n20:08:42.987975 IP 192.168.77.10.56857 > 192.168.77.254.53: 37790+ [1au] A? web.lab. (48)\n20:08:42.988261 IP 192.168.77.254.53 > 192.168.77.10.56857: 37790* 1/0/1 A 192.168.88.20 (52)\n20:08:44.040084 IP 192.168.77.10.37370 > 192.168.77.254.53: 60215+ A? web.lab. (25)\n20:08:44.040119 IP 192.168.77.10.37370 > 192.168.77.254.53: 17970+ AAAA? web.lab. (25)\n20:08:44.040198 IP 192.168.77.254.53 > 192.168.77.10.37370: 60215* 1/0/0 A 192.168.88.20 (41)\n20:08:44.040217 IP 192.168.77.254.53 > 192.168.77.10.37370: 17970 0/0/0 (25)\n20:08:44.044006 IP 192.168.77.10.34397 > 192.168.77.254.53: 45825+ A? web.lab. (25)\n20:08:44.044159 IP 192.168.77.10.34397 > 192.168.77.254.53: 13062+ AAAA? web.lab. (25)\n20:08:44.044335 IP 192.168.77.254.53 > 192.168.77.10.34397: 45825* 1/0/0 A 192.168.88.20 (41)\n20:08:44.044414 IP 192.168.77.254.53 > 192.168.77.10.34397: 13062 0/0/0 (25)\n",
+   "chunks": [
+    [
+     61,
+     "reading from file /tmp/mix.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n"
+    ],
+    [
+     61,
+     "20:08:42.987891 ARP, Request who-has 192.168.77.254 tell 192.168.77.10, length 28\n20:08:42.987960 ARP, Reply 192.168.77.254 is-at 7e:35:12:70:39:80, length 28\n20:08:42.987975 IP 192.168.77.10.56857 > 192.168.77.254.53: 37790+ [1au] A? web.lab. (48)\n20:08:42.988261 IP 192.168.77.254.53 > 192.168.77.10.56857: 37790* 1/0/1 A 192.168.88.20 (52)\n20:08:44.040084 IP 192.168.77.10.37370 > 192.168.77.254.53: 60215+ A? web.lab. (25)\n20:08:44.040119 IP 192.168.77.10.37370 > 192.168.77.254.53: 17970+ AAAA? web.lab. (25)\n20:08:44.040198 IP 192.168.77.254.53 > 192.168.77.10.37370: 60215* 1/0/0 A 192.168.88.20 (41)\n20:08:44.040217 IP 192.168.77.254.53 > 192.168.77.10.37370: 17970 0/0/0 (25)\n"
+    ],
+    [
+     61,
+     "20:08:44.044006 IP 192.168.77.10.34397 > 192.168.77.254.53: 45825+ A? web.lab. (25)\n20:08:44.044159 IP 192.168.77.10.34397 > 192.168.77.254.53: 13062+ AAAA? web.lab. (25)\n20:08:44.044335 IP 192.168.77.254.53 > 192.168.77.10.34397: 45825* 1/0/0 A 192.168.88.20 (41)\n20:08:44.044414 IP 192.168.77.254.53 > 192.168.77.10.34397: 13062 0/0/0 (25)\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "過濾：和 router（192.168.77.254）有關的一切，包括 ARP"
+  },
+  {
+   "cmd": "tcpdump -nn -r /tmp/mix.pcap 'tcp[tcpflags] & tcp-syn != 0'",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 94,
+   "output": "reading from file /tmp/mix.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n20:08:44.040362 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [S], seq 2546820914, win 64240, options [mss 1460,sackOK,TS val 970957758 ecr 0,nop,wscale 10], length 0\n20:08:44.040405 IP 192.168.88.20.80 > 192.168.77.10.55742: Flags [S.], seq 1686549965, ack 2546820915, win 65160, options [mss 1460,sackOK,TS val 3955868934 ecr 970957758,nop,wscale 10], length 0\n20:08:44.044536 IP 192.168.77.10.43296 > 192.168.88.20.81: Flags [S], seq 833007651, win 64240, options [mss 1460,sackOK,TS val 1792691566 ecr 0,nop,wscale 10], length 0\n",
+   "chunks": [
+    [
+     86,
+     "reading from file /tmp/mix.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n"
+    ],
+    [
+     87,
+     "20:08:44.040362 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [S], seq 2546820914, win 64240, options [mss 1460,sackOK,TS val 970957758 ecr 0,nop,wscale 10], length 0\n20:08:44.040405 IP 192.168.88.20.80 > 192.168.77.10.55742: Flags [S.], seq 1686549965, ack 2546820915, win 65160, options [mss 1460,sackOK,TS val 3955868934 ecr 970957758,nop,wscale 10], length 0\n"
+    ],
+    [
+     87,
+     "20:08:44.044536 IP 192.168.77.10.43296 > 192.168.88.20.81: Flags [S], seq 833007651, win 64240, options [mss 1460,sackOK,TS val 1792691566 ecr 0,nop,wscale 10], length 0\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "過濾：SYN 旗標有開的（連線嘗試，含 SYN-ACK）"
+  },
+  {
+   "cmd": "tcpdump -nn -r /tmp/mix.pcap 'tcp[tcpflags] & tcp-rst != 0'",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 66,
+   "output": "reading from file /tmp/mix.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n20:08:44.044702 IP 192.168.88.20.81 > 192.168.77.10.43296: Flags [R.], seq 0, ack 833007652, win 0, length 0\n",
+   "chunks": [
+    [
+     62,
+     "reading from file /tmp/mix.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n"
+    ],
+    [
+     62,
+     "20:08:44.044702 IP 192.168.88.20.81 > 192.168.77.10.43296: Flags [R.], seq 0, ack 833007652, win 0, length 0\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "過濾：RST（被拒絕）"
+  },
+  {
+   "cmd": "tcpdump -nn -r /tmp/mix.pcap 'tcp[tcpflags] & tcp-push != 0'",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 55,
+   "output": "reading from file /tmp/mix.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n20:08:44.040457 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [P.], seq 2546820915:2546820985, ack 1686549966, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 70: HTTP: GET / HTTP/1.1\n20:08:44.040701 IP 192.168.88.20.80 > 192.168.77.10.55742: Flags [P.], seq 1:265, ack 70, win 64, options [nop,nop,TS val 3955868934 ecr 970957758], length 264: HTTP: HTTP/1.1 200 OK\n",
+   "chunks": [
+    [
+     52,
+     "reading from file /tmp/mix.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n"
+    ],
+    [
+     52,
+     "20:08:44.040457 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [P.], seq 2546820915:2546820985, ack 1686549966, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 70: HTTP: GET / HTTP/1.1\n20:08:44.040701 IP 192.168.88.20.80 > 192.168.77.10.55742: Flags [P.], seq 1:265, ack 70, win 64, options [nop,nop,TS val 3955868934 ecr 970957758], length 264: HTTP: HTTP/1.1 200 OK\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "過濾：帶資料（PSH）的"
+  },
+  {
+   "cmd": "tcpdump -nn -r /tmp/mix.pcap 'tcp[tcpflags] == tcp-syn'",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 45,
+   "output": "reading from file /tmp/mix.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n20:08:44.040362 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [S], seq 2546820914, win 64240, options [mss 1460,sackOK,TS val 970957758 ecr 0,nop,wscale 10], length 0\n20:08:44.044536 IP 192.168.77.10.43296 > 192.168.88.20.81: Flags [S], seq 833007651, win 64240, options [mss 1460,sackOK,TS val 1792691566 ecr 0,nop,wscale 10], length 0\n",
+   "chunks": [
+    [
+     42,
+     "reading from file /tmp/mix.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n"
+    ],
+    [
+     42,
+     "20:08:44.040362 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [S], seq 2546820914, win 64240, options [mss 1460,sackOK,TS val 970957758 ecr 0,nop,wscale 10], length 0\n20:08:44.044536 IP 192.168.77.10.43296 > 192.168.88.20.81: Flags [S], seq 833007651, win 64240, options [mss 1460,sackOK,TS val 1792691566 ecr 0,nop,wscale 10], length 0\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "過濾：**只有** SYN 旗標（排除 SYN-ACK）"
+  },
+  {
+   "cmd": "tcpdump -nn -r /tmp/mix.pcap 'port 81'",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 65,
+   "output": "reading from file /tmp/mix.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n20:08:44.044536 IP 192.168.77.10.43296 > 192.168.88.20.81: Flags [S], seq 833007651, win 64240, options [mss 1460,sackOK,TS val 1792691566 ecr 0,nop,wscale 10], length 0\n20:08:44.044702 IP 192.168.88.20.81 > 192.168.77.10.43296: Flags [R.], seq 0, ack 833007652, win 0, length 0\n",
+   "chunks": [
+    [
+     62,
+     "reading from file /tmp/mix.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n"
+    ],
+    [
+     62,
+     "20:08:44.044536 IP 192.168.77.10.43296 > 192.168.88.20.81: Flags [S], seq 833007651, win 64240, options [mss 1460,sackOK,TS val 1792691566 ecr 0,nop,wscale 10], length 0\n20:08:44.044702 IP 192.168.88.20.81 > 192.168.77.10.43296: Flags [R.], seq 0, ack 833007652, win 0, length 0\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "過濾：81 埠（沒有服務在聽的那個）"
+  },
+  {
+   "cmd": "tcpdump -nn -r /tmp/mix.pcap 'host 192.168.88.20 and not icmp'",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 55,
+   "output": "reading from file /tmp/mix.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n20:08:44.040362 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [S], seq 2546820914, win 64240, options [mss 1460,sackOK,TS val 970957758 ecr 0,nop,wscale 10], length 0\n20:08:44.040405 IP 192.168.88.20.80 > 192.168.77.10.55742: Flags [S.], seq 1686549965, ack 2546820915, win 65160, options [mss 1460,sackOK,TS val 3955868934 ecr 970957758,nop,wscale 10], length 0\n20:08:44.040414 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [.], ack 1, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 0\n20:08:44.040457 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [P.], seq 1:71, ack 1, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 70: HTTP: GET / HTTP/1.1\n20:08:44.040473 IP 192.168.88.20.80 > 192.168.77.10.55742: Flags [.], ack 71, win 64, options [nop,nop,TS val 3955868934 ecr 970957758], length 0\n20:08:44.040701 IP 192.168.88.20.80 > 192.168.77.10.55742: Flags [P.], seq 1:265, ack 71, win 64, options [nop,nop,TS val 3955868934 ecr 970957758], length 264: HTTP: HTTP/1.1 200 OK\n20:08:44.040708 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [.], ack 265, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 0\n20:08:44.040803 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [F.], seq 71, ack 265, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 0\n20:08:44.040873 IP 192.168.88.20.80 > 192.168.77.10.55742: Flags [F.], seq 265, ack 72, win 64, options [nop,nop,TS val 3955868934 ecr 970957758], length 0\n20:08:44.040877 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [.], ack 266, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 0\n20:08:44.044536 IP 192.168.77.10.43296 > 192.168.88.20.81: Flags [S], seq 833007651, win 64240, options [mss 1460,sackOK,TS val 1792691566 ecr 0,nop,wscale 10], length 0\n20:08:44.044702 IP 192.168.88.20.81 > 192.168.77.10.43296: Flags [R.], seq 0, ack 833007652, win 0, length 0\n",
+   "chunks": [
+    [
+     52,
+     "reading from file /tmp/mix.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n"
+    ],
+    [
+     52,
+     "20:08:44.040362 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [S], seq 2546820914, win 64240, options [mss 1460,sackOK,TS val 970957758 ecr 0,nop,wscale 10], length 0\n20:08:44.040405 IP 192.168.88.20.80 > 192.168.77.10.55742: Flags [S.], seq 1686549965, ack 2546820915, win 65160, options [mss 1460,sackOK,TS val 3955868934 ecr 970957758,nop,wscale 10], length 0\n20:08:44.040414 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [.], ack 1, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 0\n"
+    ],
+    [
+     52,
+     "20:08:44.040457 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [P.], seq 1:71, ack 1, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 70: HTTP: GET / HTTP/1.1\n20:08:44.040473 IP 192.168.88.20.80 > 192.168.77.10.55742: Flags [.], ack 71, win 64, options [nop,nop,TS val 3955868934 ecr 970957758], length 0\n20:08:44.040701 IP 192.168.88.20.80 > 192.168.77.10.55742: Flags [P.], seq 1:265, ack 71, win 64, options [nop,nop,TS val 3955868934 ecr 970957758], length 264: HTTP: HTTP/1.1 200 OK\n20:08:44.040708 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [.], ack 265, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 0\n20:08:44.040803 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [F.], seq 71, ack 265, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 0\n20:08:44.040873 IP 192.168.88.20.80 > 192.168.77.10.55742: Flags [F.], seq 265, ack 72, win 64, options [nop,nop,TS val 3955868934 ecr 970957758], length 0\n20:08:44.040877 IP 192.168.77.10.55742 > 192.168.88.20.80: Flags [.], ack 266, win 63, options [nop,nop,TS val 970957758 ecr 3955868934], length 0\n20:08:44.044536 IP 192.168.77.10.43296 > 192.168.88.20.81: Flags [S], seq 833007651, win 64240, options [mss 1460,sackOK,TS val 1792691566 ecr 0,nop,wscale 10], length 0\n"
+    ],
+    [
+     52,
+     "20:08:44.044702 IP 192.168.88.20.81 > 192.168.77.10.43296: Flags [R.], seq 0, ack 833007652, win 0, length 0\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "過濾：組合條件——和 web 有關，但不要 ping"
+  },
+  {
+   "cmd": "tcpdump -nn -r /tmp/mix.pcap 'not tcp'",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 61,
+   "output": "reading from file /tmp/mix.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n20:08:42.987891 ARP, Request who-has 192.168.77.254 tell 192.168.77.10, length 28\n20:08:42.987960 ARP, Reply 192.168.77.254 is-at 7e:35:12:70:39:80, length 28\n20:08:42.987975 IP 192.168.77.10.56857 > 192.168.77.254.53: 37790+ [1au] A? web.lab. (48)\n20:08:42.988261 IP 192.168.77.254.53 > 192.168.77.10.56857: 37790* 1/0/1 A 192.168.88.20 (52)\n20:08:43.005161 IP 192.168.77.10 > 192.168.88.20: ICMP echo request, id 62662, seq 1, length 64\n20:08:43.005346 IP 192.168.88.20 > 192.168.77.10: ICMP echo reply, id 62662, seq 1, length 64\n20:08:44.030190 IP 192.168.77.10 > 192.168.88.20: ICMP echo request, id 62662, seq 2, length 64\n20:08:44.030318 IP 192.168.88.20 > 192.168.77.10: ICMP echo reply, id 62662, seq 2, length 64\n20:08:44.040084 IP 192.168.77.10.37370 > 192.168.77.254.53: 60215+ A? web.lab. (25)\n20:08:44.040119 IP 192.168.77.10.37370 > 192.168.77.254.53: 17970+ AAAA? web.lab. (25)\n20:08:44.040198 IP 192.168.77.254.53 > 192.168.77.10.37370: 60215* 1/0/0 A 192.168.88.20 (41)\n20:08:44.040217 IP 192.168.77.254.53 > 192.168.77.10.37370: 17970 0/0/0 (25)\n20:08:44.044006 IP 192.168.77.10.34397 > 192.168.77.254.53: 45825+ A? web.lab. (25)\n20:08:44.044159 IP 192.168.77.10.34397 > 192.168.77.254.53: 13062+ AAAA? web.lab. (25)\n20:08:44.044335 IP 192.168.77.254.53 > 192.168.77.10.34397: 45825* 1/0/0 A 192.168.88.20 (41)\n20:08:44.044414 IP 192.168.77.254.53 > 192.168.77.10.34397: 13062 0/0/0 (25)\n",
+   "chunks": [
+    [
+     59,
+     "reading from file /tmp/mix.pcap, link-type EN10MB (Ethernet), snapshot length 262144\n20:08:42.987891 ARP, Request who-has 192.168.77.254 tell 192.168.77.10, length 28\n20:08:42.987960 ARP, Reply 192.168.77.254 is-at 7e:35:12:70:39:80, length 28\n20:08:42.987975 IP 192.168.77.10.56857 > 192.168.77.254.53: 37790+ [1au] A? web.lab. (48)\n20:08:42.988261 IP 192.168.77.254.53 > 192.168.77.10.56857: 37790* 1/0/1 A 192.168.88.20 (52)\n20:08:43.005161 IP 192.168.77.10 > 192.168.88.20: ICMP echo request, id 62662, seq 1, length 64\n20:08:43.005346 IP 192.168.88.20 > 192.168.77.10: ICMP echo reply, id 62662, seq 1, length 64\n20:08:44.030190 IP 192.168.77.10 > 192.168.88.20: ICMP echo request, id 62662, seq 2, length 64\n20:08:44.030318 IP 192.168.88.20 > 192.168.77.10: ICMP echo reply, id 62662, seq 2, length 64\n20:08:44.040084 IP 192.168.77.10.37370 > 192.168.77.254.53: 60215+ A? web.lab. (25)\n20:08:44.040119 IP 192.168.77.10.37370 > 192.168.77.254.53: 17970+ AAAA? web.lab. (25)\n20:08:44.040198 IP 192.168.77.254.53 > 192.168.77.10.37370: 60215* 1/0/0 A 192.168.88.20 (41)\n20:08:44.040217 IP 192.168.77.254.53 > 192.168.77.10.37370: 17970 0/0/0 (25)\n20:08:44.044006 IP 192.168.77.10.34397 > 192.168.77.254.53: 45825+ A? web.lab. (25)\n20:08:44.044159 IP 192.168.77.10.34397 > 192.168.77.254.53: 13062+ AAAA? web.lab. (25)\n20:08:44.044335 IP 192.168.77.254.53 > 192.168.77.10.34397: 45825* 1/0/0 A 192.168.88.20 (41)\n20:08:44.044414 IP 192.168.77.254.53 > 192.168.77.10.34397: 13062 0/0/0 (25)\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "過濾：TCP 以外的全部"
+  },
+  {
+   "cmd": "tcpdump -nn -r /tmp/mix.pcap tcp[tcpflags] & tcp-syn != 0",
+   "cwd": "/root",
+   "exit_code": 127,
+   "duration_ms": 75,
+   "output": "bash: line 1: tcp-syn: command not found\n",
+   "chunks": [
+    [
+     67,
+     "bash: line 1: tcp-syn: command not found\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "常見錯誤：過濾條件沒用引號包起來，`&` 被 shell 當成「丟到背景」"
+  },
+  {
+   "cmd": "tcpdump -nn -r /tmp/mix.pcap 'tcp port 80 and'",
+   "cwd": "/root",
+   "exit_code": 1,
+   "duration_ms": 74,
+   "output": "reading from file /tmp/mix.pcap, link-type EN10MB (Ethernet), snapshot length 262144\ntcpdump: can't parse filter expression: syntax error\n",
+   "chunks": [
+    [
+     70,
+     "reading from file /tmp/mix.pcap, link-type EN10MB (Ethernet), snapshot length 262144\ntcpdump: can't parse filter expression: syntax error\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "常見錯誤：條件寫錯（and 後面沒東西）"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w261211040310ef07",
+  "signed_at": "2026-12-11T04:09:00+08:00",
+  "sig": "hmac-sha256:e6e8d9785dc4d08a8b9d7ad2e06c2b91602c2f5466e5c60c828fdefe00ef7c04"
+ }
+}

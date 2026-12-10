@@ -32,12 +32,12 @@
 - 有幾步是「背景跑 curl、前景錄 tcpdump」：tcpdump 那一步的 note 會寫「同時 client 執行 curl」，背景的 curl 本身沒有錄。
 
 ## 實跑紀錄一覽（全部 sbx 真機實跑）
-- debug-map：`lab-tour`（正常時導覽，上一個願望錄的）、`symptoms`（七種故障，上一個願望錄的；封包旅程 widget 讀它）
+- debug-map：`lab-tour`（正常時導覽，上一個願望錄的）、`symptoms`（七種故障，上一個願望錄的；封包旅程 widget 讀它）、`triage`（症狀分流器：10 題 × 故障／症狀／證據，30 步；31–33 步是反向題用的 /etc/hosts 過時（3089 ms）；curl 加了 `-w 'HTTP %{http_code}  time_total=…'`）
 - link-addr-route：`link`（網卡 down/up，預設路由不回來）、`route`（ip route／get／neigh，route-lookup widget 讀第 1、6、8 步的路由表）、`gateway`（閘道 .253，neigh FAILED）、`return`（web 刪預設路由）
 - ports-tcp：`ss`、`refused`（服務停／DROP／REJECT）、`handshake`（client 上 tcpdump：正常 10 包、RST 2 包、DROP 3 個 SYN）、`handshake-curl`（同時的 curl）、`synretry`（tcp_syn_retries=6、tcp_syn_linear_timeouts=4）
 - dns：`dig`、`faults`（NXDOMAIN、dnsmasq 停、resolv.conf 指錯、/etc/hosts 過時）、`resolve-cases`（24 步＝4 狀況 × getent/dig × web.lab/web/wbe.lab，給 playground cases）
 - http-curl：`verbose`、`gateway`（504、502 與 error.log）、`curlv`（8 種情況的 curl -v，給 curlv-reader）、`timing`（curl -w；ac-chart 的數字由此相減而來）
-- tcpdump-drill：`tcpdump`（-A、-i any、ARP）、`where`（甲 web DROP／乙 web 無回程路由＋rp_filter 計數／丙 router FORWARD DROP）、`loss`（netem delay 300ms、loss 30%）、`case-a`～`case-e`（診斷遊戲，每關 12 步：第 1 步是症狀，2–12 步固定是同一組工具指令）
+- tcpdump-drill：`counters`（甲乙丙 × 4 個計數器指令：web 的 INPUT、`nstat TcpExtIPReversePathFilter`〔curl 前先 `nstat -n` 記基準〕、`ip route get`、router 的 FORWARD；每情境前 `iptables -Z`）、`loss-rates`（router eth1 掉包 0／10／30／50%，各連 10 次 curl 印 time_connect 與 time_total；10% 這次 10 次都沒掉，文中照實寫並解釋機率）、`filters`（第 1 步在 client 背景 `tcpdump -w /tmp/mix.pcap` 錄 28 個混合封包，第 2 步全部讀出，3–15 步是 13 個常用過濾條件的 `tcpdump -r`，16–17 步是沒加引號與語法錯誤）、`points`（4 情境〔正常、甲、乙、丙〕× 4 抓包點〔client eth0、router eth0、router eth1、web eth0〕，每步 `timeout 7 tcpdump -c 6`，同時從主機背景觸發 client 的 curl）、`tcpdump`（-A、-i any、ARP）、`where`（甲 web DROP／乙 web 無回程路由＋rp_filter 計數／丙 router FORWARD DROP）、`loss`（netem delay 300ms、loss 30%）、`case-a`～`case-e`（診斷遊戲，每關 12 步：第 1 步是症狀，2–12 步固定是同一組工具指令）
 
 ## 互動設計
 - `debug-map/widgets/packet-journey.js`：七種故障的封包旅程 SVG 動畫，停在哪一格、curl 真機輸出（讀 symptoms.json）、該查哪一層。
@@ -46,6 +46,17 @@
 - `dns`：`ac-playground mode="cases"`（狀況 × 工具 × 名字），加上 ac-diagram 的解析路徑。
 - `http-curl/widgets/curlv-reader.js`：curl -v 逐行分類（DNS／TCP／送出／收到／各種 ✗）、五關判定、點行看解釋、下一步指令。純函式 `classifyLine`、`stages`、`diagnose` 有 export。
 - `tcpdump-drill/widgets/diag-game.js`：診斷遊戲。5 關，工具箱 11 個指令（client 5、router 2、web 4），輸出全取自 case-*.json；每關每個指令有一句解讀（CASES.hints），關鍵證據標亮；8 個根因選項；進度存在 localStorage。
+- `debug-map/widgets/packet-journey.js` 的「失敗得多快」計時軸（2026-12-11 加）：七種故障的 curl 耗時（優先解析輸出裡的 `after N ms`／`total: Xs`，否則用 duration_ms），目前的故障隨播放依 `times` 長出來，經過 3 秒（ARP 放棄）、5 秒（curl 逾時）時刻度點亮；點列也能切換故障。
+- `debug-map/widgets/triage.js` 症狀分流器（2026-12-11 加）：10 題依序解鎖，照真實耗時「等」curl（可略過），讀者選五層之一；三級回饋（best／ok 也說得通／bad，部分題有 trap 說明），揭曉故障指令＋證據輸出＋單元連結；做完列出十題依耗時排序。答案存在 `ctx.persist('answers')`。第 4、7、8 題同為 0 ms 但根因分屬服務、監聽位址、本機路由；第 10 題 3 秒但是 HTTP 504（反 ARP 聯想）。
+- `tcpdump-drill/widgets/tcpdump-line.js` 一行解碼器（2026-12-11 加）：11 個範例行（router -i any 的交握 4 行、client 混合流量的 GET、RST、ARP、DNS、ICMP），`tokenize()` 把一行切成欄位並產生白話說明，ctx.stepper 逐段走；有 export 可在 node 測（拼回去必須等於原行）。
+- `tcpdump-drill/widgets/bpf-lab.js` 過濾條件試驗台（2026-12-11 加）：自寫的小型 BPF 子集（host／net／port／src／dst、tcp／udp／icmp／arp／ip、and／or／not／括號、`tcp[tcpflags]`／`tcp[13]` 的 & 與比較）。13 個預設條件的模擬結果已在 node 對照 filters.json 3–15 步，全部一致；輸入與預設相同時顯示真機對照。5 個挑戰（目標集合由參考條件算出，任何等價條件都算過）。注意站上等寬字型有連字（`!=` 會變 ≠），widget 已關掉 ligatures。
+- `tcpdump-drill/widgets/capture-points.js` 抓包點（2026-12-11 加）：路徑圖＋四個抓包點，4 情境（含「神秘逾時」隨機甲乙丙），點顏色：綠＝有去有回、黃＝只有 SYN、紅＝0 個；神秘模式記抓了幾個點並對照「最少 1 個點（web eth0）」。
+- `diag-game.js` 破關時加了「你的路徑 vs 參考路徑」（每關 `path`／`pathWhy`）。第 2 輪：點指令前先預測「和正常時一樣／不一樣／不確定」（每關 `diff` 列出和正常不同的步驟），紀錄裡標猜中與否；預算 5 個指令（超過顯示提醒，不擋）；破關顯示預測命中率。狀態沿用 `progress`，新增 `preds`。
+- `capture-points.js` 第 2 輪：神秘逾時的第一問改成「有沒有到 web」（web eth0 一個點即可回答）；新增「第二步：計數器」（讀 counters.json，12 個輸出，每個附一句判讀），神秘模式最後選甲乙丙並對照「最少 2 步」。persist 版本升到 2。
+- `tcpdump-drill/widgets/retrans.js` 重送指紋（第 2 輪）：選掉包率→先用滑桿猜「10 次有幾次慢 0.1 秒以上」→逐列出現 10 次的耗時，拆成交握（time_connect）與交握後兩段；點列看推論（交握 ≥0.5 秒＝SYN 重送、交握後 ≥0.15 秒＝請求重送）。
+- `debug-map/widgets/reverse.js` 反向題（第 2 輪）：選耗時（立刻／約 3 秒／約 5 秒），勾出所有可能的故障（11 種，都來自 triage.json），對答案後列出每一種的 curl 輸出並標出區分的字串。
+- `packet-journey.js` 第 2 輪：「考考我：先猜再播」模式（預設）：選故障先看 curl 輸出與耗時，從 6 個位置（client 網卡、lan 段、dmz 段、web、回程、沒斷）猜停在哪，答完自動播放；`ctx.state('mode')`。直排時 lan／dmz 標籤移到線右側並加底色描邊。
+- 2026-12-11 也把兩個單元裡手機會截斷的多欄表格（五層表、耗時表、拆開第一行表、三種逾時 5 欄表）改成清單，或收進 widget 的無 JS 說明。
 - 其他：ac-diagram（拓撲、DNS 解析路徑）、ac-flow（ARP、反向代理 502/504）、ac-terminal 回放所有故障流程、ac-compare、ac-reveal、ac-chart（curl -w 時間拆解）、每單元 ac-quiz＋ac-checklist。
 
 ## 已知限制
@@ -55,6 +66,7 @@
 - 課程目前 `status: draft`；課內互相連結會有 `link-draft` 警告（草稿課程的正常現象），改 published 後消失。
 
 ## 可以加深的方向
+- 審稿意見還沒做：診斷遊戲「選指令前先預測會看到什麼（三選一）」與指令預算；dns 單元的搜尋網域、ports-tcp 的監聽位址／拒絕 vs 逾時「先預測再驗證」互動（本輪只動 debug-map 與 tcpdump-drill）。
 - TLS：`curl -v https://` 的憑證錯誤、SNI、`openssl s_client`；時間拆解多一段 `time_appconnect`。
 - MTU／PMTU 黑洞（`tracepath`、`ping -M do -s`）與 TCP MSS。
 - conntrack 與 NAT（`conntrack -L`、DNAT 埠轉送）、nftables 原生語法。

@@ -1,0 +1,518 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "triage",
+ "title": "症狀分流器：十個故障的症狀與證據",
+ "recorded_at": "2026-12-11T04:07:38+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "netlab:24.04",
+  "image_digest": "sha256:8b3e50271b6d29ddcfca4010a6ce81ce3b6f1f0c0fdc735c32ebe5ae43ab433e",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "ip link set eth0 down",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 79,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "題 1 故障：在 **client** 上把網卡關掉"
+  },
+  {
+   "cmd": "curl -sS --connect-timeout 5 -w 'HTTP %{http_code}  time_total=%{time_total}s\\n' http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 6,
+   "duration_ms": 79,
+   "output": "curl: (6) Could not resolve host: web.lab\nHTTP 000  time_total=0.000188s\n",
+   "chunks": [
+    [
+     73,
+     "curl: (6) Could not resolve host: web.lab\nHTTP 000  time_total=0.000188s\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "題 1 症狀：在 **client** 上連 web.lab"
+  },
+  {
+   "cmd": "ip -br link",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 100,
+   "output": "lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> \neth0@if984       DOWN           ae:3c:ff:4c:50:ca <BROADCAST,MULTICAST> \n",
+   "chunks": [
+    [
+     97,
+     "lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> \neth0@if984       DOWN           ae:3c:ff:4c:50:ca <BROADCAST,MULTICAST> \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "題 1 證據：網卡是 DOWN"
+  },
+  {
+   "cmd": "ip route replace default via 192.168.77.253",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 77,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "題 2 故障：在 **client** 上把預設閘道改成不存在的 192.168.77.253"
+  },
+  {
+   "cmd": "curl -sS --connect-timeout 5 -w 'HTTP %{http_code}  time_total=%{time_total}s\\n' http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 7,
+   "duration_ms": 3181,
+   "output": "curl: (7) Failed to connect to web.lab port 80 after 3104 ms: Couldn't connect to server\nHTTP 000  time_total=3.104609s\n",
+   "chunks": [
+    [
+     3173,
+     "curl: (7) Failed to connect to web.lab port 80 after 3104 ms: Couldn't connect to server\nHTTP 000  time_total=3.104609s\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "題 2 症狀"
+  },
+  {
+   "cmd": "ip route; ip neigh show dev eth0",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 76,
+   "output": "default via 192.168.77.253 dev eth0 \n192.168.77.0/24 dev eth0 proto kernel scope link src 192.168.77.10 \n192.168.77.254 lladdr 7e:35:12:70:39:80 REACHABLE \n192.168.77.253 FAILED \n",
+   "chunks": [
+    [
+     73,
+     "default via 192.168.77.253 dev eth0 \n192.168.77.0/24 dev eth0 proto kernel scope link src 192.168.77.10 \n"
+    ],
+    [
+     74,
+     "192.168.77.254 lladdr 7e:35:12:70:39:80 REACHABLE \n192.168.77.253 FAILED \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "題 2 證據：閘道 .253 的 ARP 沒有結果"
+  },
+  {
+   "cmd": "printf 'nameserver 192.168.77.53\\nsearch lab\\n' > /etc/resolv.conf",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 60,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "題 3 故障：在 **client** 上把 DNS 伺服器改成不存在的 192.168.77.53"
+  },
+  {
+   "cmd": "curl -sS --connect-timeout 5 -w 'HTTP %{http_code}  time_total=%{time_total}s\\n' http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 28,
+   "duration_ms": 5131,
+   "output": "curl: (28) Resolving timed out after 5001 milliseconds\nHTTP 000  time_total=5.001199s\n",
+   "chunks": [
+    [
+     5121,
+     "curl: (28) Resolving timed out after 5001 milliseconds\n"
+    ],
+    [
+     5121,
+     "HTTP 000  time_total=5.001199s\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "題 3 症狀"
+  },
+  {
+   "cmd": "cat /etc/resolv.conf",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 72,
+   "output": "nameserver 192.168.77.53\nsearch lab\n",
+   "chunks": [
+    [
+     70,
+     "nameserver 192.168.77.53\nsearch lab\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "題 3 證據：DNS 伺服器指錯"
+  },
+  {
+   "cmd": "nginx -s stop",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 54,
+   "output": "2026/12/10 20:07:53 [notice] 815#815: signal process started\n",
+   "chunks": [
+    [
+     51,
+     "2026/12/10 20:07:53 [notice] 815#815: signal process started\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "題 4 故障：在 **web** 上停掉 nginx"
+  },
+  {
+   "cmd": "curl -sS --connect-timeout 5 -w 'HTTP %{http_code}  time_total=%{time_total}s\\n' http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 7,
+   "duration_ms": 72,
+   "output": "curl: (7) Failed to connect to web.lab port 80 after 0 ms: Couldn't connect to server\nHTTP 000  time_total=0.000732s\n",
+   "chunks": [
+    [
+     67,
+     "curl: (7) Failed to connect to web.lab port 80 after 0 ms: Couldn't connect to server\n"
+    ],
+    [
+     68,
+     "HTTP 000  time_total=0.000732s\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "題 4 症狀"
+  },
+  {
+   "cmd": "ss -tlnp",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 70,
+   "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                          \nLISTEN 0      5          127.0.0.1:8080       0.0.0.0:*    users:((\"python3\",pid=604,fd=3))\nLISTEN 0      4096      127.0.0.11:41677      0.0.0.0:*                                    \n",
+   "chunks": [
+    [
+     68,
+     "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                          \nLISTEN 0      5          127.0.0.1:8080       0.0.0.0:*    users:((\"python3\",pid=604,fd=3))\nLISTEN 0      4096      127.0.0.11:41677      0.0.0.0:*                                    \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "題 4 證據：web 上沒有程式聽 80 埠"
+  },
+  {
+   "cmd": "iptables -A INPUT -p tcp --dport 80 -j DROP",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 62,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "題 5 故障：在 **web** 上用防火牆丟掉送往 80 埠的封包"
+  },
+  {
+   "cmd": "curl -sS --connect-timeout 5 -w 'HTTP %{http_code}  time_total=%{time_total}s\\n' http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 28,
+   "duration_ms": 5091,
+   "output": "curl: (28) Failed to connect to web.lab port 80 after 5002 ms: Timeout was reached\nHTTP 000  time_total=5.002051s\n",
+   "chunks": [
+    [
+     5083,
+     "curl: (28) Failed to connect to web.lab port 80 after 5002 ms: Timeout was reached\n"
+    ],
+    [
+     5083,
+     "HTTP 000  time_total=5.002051s\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "題 5 症狀"
+  },
+  {
+   "cmd": "ip route get 192.168.88.20; nc -zv -w 3 web.lab 80",
+   "cwd": "/root",
+   "exit_code": 1,
+   "duration_ms": 3083,
+   "output": "192.168.88.20 via 192.168.77.254 dev eth0 src 192.168.77.10 uid 0 \n    cache \nnc: connect to web.lab (192.168.88.20) port 80 (tcp) timed out: Operation now in progress\n",
+   "chunks": [
+    [
+     71,
+     "192.168.88.20 via 192.168.77.254 dev eth0 src 192.168.77.10 uid 0 \n    cache \n"
+    ],
+    [
+     3076,
+     "nc: connect to web.lab (192.168.88.20) port 80 (tcp) timed out: Operation now in progress\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "題 5 證據 1：路由沒問題，但連 80 埠逾時"
+  },
+  {
+   "cmd": "iptables -L INPUT -n -v",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 60,
+   "output": "Chain INPUT (policy ACCEPT 50 packets, 3501 bytes)\n pkts bytes target     prot opt in     out     source               destination         \n    8   480 DROP       6    --  *      *       0.0.0.0/0            0.0.0.0/0            tcp dpt:80\n",
+   "chunks": [
+    [
+     55,
+     "Chain INPUT (policy ACCEPT 50 packets, 3501 bytes)\n pkts bytes target     prot opt in     out     source               destination         \n"
+    ],
+    [
+     56,
+     "    8   480 DROP       6    --  *      *       0.0.0.0/0            0.0.0.0/0            tcp dpt:80\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "題 5 證據 2：web 的防火牆計數器在增加"
+  },
+  {
+   "cmd": "ip route del default",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 78,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "題 6 故障：在 **web** 上刪掉預設路由"
+  },
+  {
+   "cmd": "curl -sS --connect-timeout 5 -w 'HTTP %{http_code}  time_total=%{time_total}s\\n' http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 28,
+   "duration_ms": 5109,
+   "output": "curl: (28) Failed to connect to web.lab port 80 after 5001 ms: Timeout was reached\nHTTP 000  time_total=5.001896s\n",
+   "chunks": [
+    [
+     5100,
+     "curl: (28) Failed to connect to web.lab port 80 after 5001 ms: Timeout was reached\nHTTP 000  time_total=5.001896s\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "題 6 症狀"
+  },
+  {
+   "cmd": "ip route get 192.168.77.10",
+   "cwd": "/root",
+   "exit_code": 2,
+   "duration_ms": 67,
+   "output": "RTNETLINK answers: Network is unreachable\n",
+   "chunks": [
+    [
+     65,
+     "RTNETLINK answers: Network is unreachable\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "題 6 證據：web 回不了 client"
+  },
+  {
+   "cmd": "sed -i 's/listen 80/listen 127.0.0.1:80/' /etc/nginx/sites-available/default && nginx -s stop && sleep 0.5 && nginx",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 577,
+   "output": "2026/12/10 20:08:14 [notice] 1024#1024: signal process started\n",
+   "chunks": [
+    [
+     58,
+     "2026/12/10 20:08:14 [notice] 1024#1024: signal process started\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "題 7 故障：在 **web** 上讓 nginx 只聽 127.0.0.1"
+  },
+  {
+   "cmd": "curl -sS --connect-timeout 5 -w 'HTTP %{http_code}  time_total=%{time_total}s\\n' http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 7,
+   "duration_ms": 76,
+   "output": "curl: (7) Failed to connect to web.lab port 80 after 0 ms: Couldn't connect to server\nHTTP 000  time_total=0.000699s\n",
+   "chunks": [
+    [
+     71,
+     "curl: (7) Failed to connect to web.lab port 80 after 0 ms: Couldn't connect to server\n"
+    ],
+    [
+     71,
+     "HTTP 000  time_total=0.000699s\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "題 7 症狀"
+  },
+  {
+   "cmd": "ss -tlnp",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 110,
+   "output": "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                          \nLISTEN 0      511        127.0.0.1:80         0.0.0.0:*    users:((\"nginx\",pid=1026,fd=5)) \nLISTEN 0      5          127.0.0.1:8080       0.0.0.0:*    users:((\"python3\",pid=604,fd=3))\nLISTEN 0      4096      127.0.0.11:41677      0.0.0.0:*                                    \n",
+   "chunks": [
+    [
+     107,
+     "State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                          \nLISTEN 0      511        127.0.0.1:80         0.0.0.0:*    users:((\"nginx\",pid=1026,fd=5)) \nLISTEN 0      5          127.0.0.1:8080       0.0.0.0:*    users:((\"python3\",pid=604,fd=3))\nLISTEN 0      4096      127.0.0.11:41677      0.0.0.0:*                                    \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "題 7 證據：nginx 在聽，但只聽 127.0.0.1"
+  },
+  {
+   "cmd": "ip route del default",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 102,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "題 8 故障：在 **client** 上刪掉預設路由"
+  },
+  {
+   "cmd": "curl -sS --connect-timeout 5 -w 'HTTP %{http_code}  time_total=%{time_total}s\\n' http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 7,
+   "duration_ms": 114,
+   "output": "curl: (7) Failed to connect to web.lab port 80 after 0 ms: Couldn't connect to server\nHTTP 000  time_total=0.000518s\n",
+   "chunks": [
+    [
+     111,
+     "curl: (7) Failed to connect to web.lab port 80 after 0 ms: Couldn't connect to server\n"
+    ],
+    [
+     111,
+     "HTTP 000  time_total=0.000518s\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "題 8 症狀"
+  },
+  {
+   "cmd": "ip route; ip route get 192.168.88.20",
+   "cwd": "/root",
+   "exit_code": 2,
+   "duration_ms": 63,
+   "output": "192.168.77.0/24 dev eth0 proto kernel scope link src 192.168.77.10 \nRTNETLINK answers: Network is unreachable\n",
+   "chunks": [
+    [
+     59,
+     "192.168.77.0/24 dev eth0 proto kernel scope link src 192.168.77.10 \n"
+    ],
+    [
+     60,
+     "RTNETLINK answers: Network is unreachable\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "題 8 證據：client 沒有路去 192.168.88.20"
+  },
+  {
+   "cmd": "kill $(pidof python3)",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 62,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "題 9 故障：在 **web** 上停掉 Python 後端"
+  },
+  {
+   "cmd": "curl -sS --connect-timeout 5 -w 'HTTP %{http_code}  time_total=%{time_total}s\\n' http://web.lab/api/hello",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 79,
+   "output": "<html>\n<head><title>502 Bad Gateway</title></head>\n<body>\n<center><h1>502 Bad Gateway</h1></center>\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\n</body>\n</html>\nHTTP 502  time_total=0.001503s\n",
+   "chunks": [
+    [
+     75,
+     "<html>\n<head><title>502 Bad Gateway</title></head>\n<body>\n<center><h1>502 Bad Gateway</h1></center>\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\n</body>\n</html>\nHTTP 502  time_total=0.001503s\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "題 9 症狀：連 /api/hello"
+  },
+  {
+   "cmd": "tail -n 1 /var/log/nginx/error.log",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 73,
+   "output": "2026/12/10 20:08:19 [error] 1102#1102: *1 connect() failed (111: Connection refused) while connecting to upstream, client: 192.168.77.10, server: web.lab, request: \"GET /api/hello HTTP/1.1\", upstream: \"http://127.0.0.1:8080/hello\", host: \"web.lab\"\n",
+   "chunks": [
+    [
+     71,
+     "2026/12/10 20:08:19 [error] 1102#1102: *1 connect() failed (111: Connection refused) while connecting to upstream, client: 192.168.77.10, server: web.lab, request: \"GET /api/hello HTTP/1.1\", upstream: \"http://127.0.0.1:8080/hello\", host: \"web.lab\"\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "題 9 證據：nginx 連不上後端"
+  },
+  {
+   "cmd": "curl -sS --connect-timeout 5 -w 'HTTP %{http_code}  time_total=%{time_total}s\\n' http://web.lab/api/stuck",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 3094,
+   "output": "<html>\n<head><title>504 Gateway Time-out</title></head>\n<body>\n<center><h1>504 Gateway Time-out</h1></center>\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\n</body>\n</html>\nHTTP 504  time_total=3.005354s\n",
+   "chunks": [
+    [
+     3084,
+     "<html>\n<head><title>504 Gateway Time-out</title></head>\n<body>\n<center><h1>504 Gateway Time-out</h1></center>\n<hr><center>nginx/1.24.0 (Ubuntu)</center>\n</body>\n</html>\nHTTP 504  time_total=3.005354s\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "題 10 症狀：後端正常，但 /api/stuck 要 10 秒才回應（nginx 只等 3 秒）"
+  },
+  {
+   "cmd": "tail -n 1 /var/log/nginx/error.log",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 59,
+   "output": "2026/12/10 20:08:24 [error] 1170#1170: *1 upstream timed out (110: Connection timed out) while reading response header from upstream, client: 192.168.77.10, server: web.lab, request: \"GET /api/stuck HTTP/1.1\", upstream: \"http://127.0.0.1:8080/stuck\", host: \"web.lab\"\n",
+   "chunks": [
+    [
+     56,
+     "2026/12/10 20:08:24 [error] 1170#1170: *1 upstream timed out (110: Connection timed out) while reading response header from upstream, client: 192.168.77.10, server: web.lab, request: \"GET /api/stuck HTTP/1.1\", upstream: \"http://127.0.0.1:8080/stuck\", host: \"web.lab\"\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "題 10 證據：nginx 等後端逾時"
+  },
+  {
+   "cmd": "echo '192.168.88.99 web.lab' >> /etc/hosts",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 73,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "題 11 故障：在 **client** 的 /etc/hosts 加一行過時的紀錄（web.lab 指到不存在的 192.168.88.99）"
+  },
+  {
+   "cmd": "curl -sS --connect-timeout 5 -w 'HTTP %{http_code}  time_total=%{time_total}s\\n' http://web.lab/",
+   "cwd": "/root",
+   "exit_code": 7,
+   "duration_ms": 3178,
+   "output": "curl: (7) Failed to connect to web.lab port 80 after 3089 ms: Couldn't connect to server\nHTTP 000  time_total=3.089251s\n",
+   "chunks": [
+    [
+     3170,
+     "curl: (7) Failed to connect to web.lab port 80 after 3089 ms: Couldn't connect to server\nHTTP 000  time_total=3.089251s\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "題 11 症狀"
+  },
+  {
+   "cmd": "getent hosts web.lab",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 57,
+   "output": "192.168.88.99   web.lab\n",
+   "chunks": [
+    [
+     55,
+     "192.168.88.99   web.lab\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "題 11 證據：程式拿到的位址是 192.168.88.99"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w261211040310ef07",
+  "signed_at": "2026-12-11T04:30:24+08:00",
+  "sig": "hmac-sha256:6377156c58e21c596a5dc54d141059f4fc90f5a58f1c929d00278389d194fd97"
+ }
+}

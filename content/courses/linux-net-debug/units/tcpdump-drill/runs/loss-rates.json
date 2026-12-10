@@ -1,0 +1,261 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "loss-rates",
+ "title": "掉包率 0／10／30／50% 各連 10 次 curl",
+ "recorded_at": "2026-12-11T04:31:10+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "netlab:24.04",
+  "image_digest": "sha256:8b3e50271b6d29ddcfca4010a6ce81ce3b6f1f0c0fdc735c32ebe5ae43ab433e",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {}
+ },
+ "steps": [
+  {
+   "cmd": "for i in $(seq 10); do curl -sS -o /dev/null --connect-timeout 5 -w \"$i connect=%{time_connect} total=%{time_total}\\n\" http://web.lab/; done",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 125,
+   "output": "1 connect=0.000614 total=0.000908\n2 connect=0.000476 total=0.000760\n3 connect=0.000670 total=0.000905\n4 connect=0.000415 total=0.000569\n5 connect=0.000394 total=0.000528\n6 connect=0.000417 total=0.000527\n7 connect=0.000648 total=0.000939\n8 connect=0.000866 total=0.001226\n9 connect=0.000283 total=0.000386\n10 connect=0.001239 total=0.001638\n",
+   "chunks": [
+    [
+     52,
+     "1 connect=0.000614 total=0.000908\n"
+    ],
+    [
+     57,
+     "2 connect=0.000476 total=0.000760\n"
+    ],
+    [
+     65,
+     "3 connect=0.000670 total=0.000905\n"
+    ],
+    [
+     72,
+     "4 connect=0.000415 total=0.000569\n"
+    ],
+    [
+     77,
+     "5 connect=0.000394 total=0.000528\n"
+    ],
+    [
+     82,
+     "6 connect=0.000417 total=0.000527\n"
+    ],
+    [
+     89,
+     "7 connect=0.000648 total=0.000939\n"
+    ],
+    [
+     96,
+     "8 connect=0.000866 total=0.001226\n"
+    ],
+    [
+     106,
+     "9 connect=0.000283 total=0.000386\n"
+    ],
+    [
+     115,
+     "10 connect=0.001239 total=0.001638\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "掉包 0%（router 沒有加任何設定）：在 **client** 上連續 curl 10 次，印出交握完成的時間（connect）與總耗時（total）"
+  },
+  {
+   "cmd": "tc qdisc replace dev eth1 root netem loss 10%",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 76,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "在 **router** 往 web 的 eth1 設定 10% 掉包"
+  },
+  {
+   "cmd": "for i in $(seq 10); do curl -sS -o /dev/null --connect-timeout 5 -w \"$i connect=%{time_connect} total=%{time_total}\\n\" http://web.lab/; done",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 187,
+   "output": "1 connect=0.000665 total=0.000914\n2 connect=0.000627 total=0.000763\n3 connect=0.001340 total=0.001843\n4 connect=0.000300 total=0.000407\n5 connect=0.001039 total=0.001421\n6 connect=0.001336 total=0.001826\n7 connect=0.000325 total=0.000404\n8 connect=0.001334 total=0.001940\n9 connect=0.001309 total=0.001921\n10 connect=0.001305 total=0.001803\n",
+   "chunks": [
+    [
+     73,
+     "1 connect=0.000665 total=0.000914\n"
+    ],
+    [
+     83,
+     "2 connect=0.000627 total=0.000763\n"
+    ],
+    [
+     94,
+     "3 connect=0.001340 total=0.001843\n"
+    ],
+    [
+     106,
+     "4 connect=0.000300 total=0.000407\n"
+    ],
+    [
+     116,
+     "5 connect=0.001039 total=0.001421\n"
+    ],
+    [
+     130,
+     "6 connect=0.001336 total=0.001826\n"
+    ],
+    [
+     142,
+     "7 connect=0.000325 total=0.000404\n"
+    ],
+    [
+     148,
+     "8 connect=0.001334 total=0.001940\n"
+    ],
+    [
+     161,
+     "9 connect=0.001309 total=0.001921\n"
+    ],
+    [
+     178,
+     "10 connect=0.001305 total=0.001803\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "掉包 10%：在 **client** 上連續 curl 10 次"
+  },
+  {
+   "cmd": "tc qdisc replace dev eth1 root netem loss 30%",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 81,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "在 **router** 往 web 的 eth1 設定 30% 掉包"
+  },
+  {
+   "cmd": "for i in $(seq 10); do curl -sS -o /dev/null --connect-timeout 5 -w \"$i connect=%{time_connect} total=%{time_total}\\n\" http://web.lab/; done",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 4488,
+   "output": "1 connect=0.000490 total=0.000656\n2 connect=0.000530 total=0.000839\n3 connect=0.000816 total=0.001137\n4 connect=0.000528 total=0.203947\n5 connect=0.000649 total=0.411774\n6 connect=0.000979 total=0.001273\n7 connect=0.001871 total=0.002650\n8 connect=1.011403 total=1.012398\n9 connect=1.009873 total=1.010875\n10 connect=0.000668 total=1.650381\n",
+   "chunks": [
+    [
+     81,
+     "1 connect=0.000490 total=0.000656\n"
+    ],
+    [
+     87,
+     "2 connect=0.000530 total=0.000839\n"
+    ],
+    [
+     96,
+     "3 connect=0.000816 total=0.001137\n"
+    ],
+    [
+     310,
+     "4 connect=0.000528 total=0.203947\n"
+    ],
+    [
+     734,
+     "5 connect=0.000649 total=0.411774\n"
+    ],
+    [
+     750,
+     "6 connect=0.000979 total=0.001273\n"
+    ],
+    [
+     765,
+     "7 connect=0.001871 total=0.002650\n"
+    ],
+    [
+     1790,
+     "8 connect=1.011403 total=1.012398\n"
+    ],
+    [
+     2814,
+     "9 connect=1.009873 total=1.010875\n"
+    ],
+    [
+     4478,
+     "10 connect=0.000668 total=1.650381\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "掉包 30%：在 **client** 上連續 curl 10 次"
+  },
+  {
+   "cmd": "tc qdisc replace dev eth1 root netem loss 50%",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 72,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "在 **router** 往 web 的 eth1 設定 50% 掉包"
+  },
+  {
+   "cmd": "for i in $(seq 10); do curl -sS -o /dev/null --connect-timeout 5 -w \"$i connect=%{time_connect} total=%{time_total}\\n\" http://web.lab/; done",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 14201,
+   "output": "1 connect=1.043790 total=1.045013\n2 connect=0.002001 total=0.002577\n3 connect=0.001481 total=3.299266\n4 connect=0.001912 total=0.204387\n5 connect=4.122754 total=4.331116\n6 connect=0.001870 total=0.203986\n7 connect=0.000636 total=0.000854\n8 connect=0.001867 total=0.002727\n9 connect=3.057741 total=3.882510\n10 connect=1.019819 total=1.020825\n",
+   "chunks": [
+    [
+     1136,
+     "1 connect=1.043790 total=1.045013\n"
+    ],
+    [
+     1153,
+     "2 connect=0.002001 total=0.002577\n"
+    ],
+    [
+     4464,
+     "3 connect=0.001481 total=3.299266\n"
+    ],
+    [
+     4680,
+     "4 connect=0.001912 total=0.204387\n"
+    ],
+    [
+     9023,
+     "5 connect=4.122754 total=4.331116\n"
+    ],
+    [
+     9239,
+     "6 connect=0.001870 total=0.203986\n"
+    ],
+    [
+     9251,
+     "7 connect=0.000636 total=0.000854\n"
+    ],
+    [
+     9263,
+     "8 connect=0.001867 total=0.002727\n"
+    ],
+    [
+     13159,
+     "9 connect=3.057741 total=3.882510\n"
+    ],
+    [
+     14191,
+     "10 connect=1.019819 total=1.020825\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "掉包 50%：在 **client** 上連續 curl 10 次"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w261211040310ef07",
+  "signed_at": "2026-12-11T04:31:31+08:00",
+  "sig": "hmac-sha256:14f2c58327567d025bd119f520c2d7eea013f0ff5c1a205ec7a07431ac41db1c"
+ }
+}

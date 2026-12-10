@@ -43,9 +43,26 @@ const CSS = `
 .dg-verdict.is-ok { border-color: var(--ac-ok); background: var(--ac-ok-soft); }
 .dg-verdict.is-bad { border-color: var(--ac-danger); background: var(--ac-danger-soft); }
 .dg-verdict strong { display: block; margin-bottom: .15rem; }
+.dg-pred { display: grid; gap: .45rem; padding: .6rem .75rem; border: 2px solid var(--ac-accent); border-radius: var(--ac-radius-sm); background: var(--ac-accent-soft); }
+.dg-pred p { margin: 0; font-size: .92rem; line-height: 1.7; }
+.dg-pred code { font-family: var(--ac-font-mono); font-size: .88em; overflow-wrap: anywhere; }
+.dg-pred__btns { display: flex; flex-wrap: wrap; gap: .4rem; }
+.dg-pred__btns button { min-height: 36px; padding: .3rem .7rem; border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm);
+  background: var(--ac-bg); color: var(--ac-fg); font: inherit; font-size: .88rem; cursor: pointer; }
+.dg-predtag { margin: 0; font-size: .82rem; color: var(--ac-fg-muted); }
+.dg-predtag.is-hit { color: var(--ac-ok); font-weight: 700; } .dg-predtag.is-miss { color: var(--ac-danger); font-weight: 700; }
+.dg-budget { font-variant-numeric: tabular-nums; }
+.dg-budget.is-over { color: var(--ac-danger); font-weight: 700; }
 .dg-empty { margin: 0; font-size: .88rem; color: var(--ac-fg-subtle); }
 @container (max-width: 640px) {
   .dg-tools { grid-template-columns: 1fr; }
+}
+.dg-path { display: grid; gap: .25rem; margin-top: .45rem; font-size: .86rem; }
+.dg-path__row { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: .4rem; align-items: baseline; }
+.dg-path__row > span:first-child { font-weight: 700; color: var(--ac-fg-muted); }
+.dg-path code { font-family: var(--ac-font-mono); font-size: .86em; overflow-wrap: anywhere; }
+@container (max-width: 640px) {
+  .dg-path__row { grid-template-columns: 1fr; gap: .1rem; }
 }
 `;
 
@@ -62,6 +79,9 @@ const TOOLS = [
   { step: 7, host: 'router' }, { step: 8, host: 'router' },
   { step: 9, host: 'web' }, { step: 10, host: 'web' }, { step: 11, host: 'web' }, { step: 12, host: 'web' },
 ];
+
+const BUDGET = 5; // 每關建議的指令預算
+const PRED = { same: '和正常時一樣', diff: '和正常時不一樣', unsure: '不確定' };
 
 const CAUSES = [
   { id: 'link', label: 'client 的網卡或位址有問題' },
@@ -86,7 +106,7 @@ const OK_IN = 'INPUT 鏈是空的，web 的防火牆沒有擋東西。';
 
 const CASES = [
   {
-    id: 'a', label: '關卡 1', answer: 'listen', key: [9],
+    id: 'a', diff: [6, 9, 10], path: [6, 9], pathWhy: '`nc` 立刻被拒絕（0 ms）＝網路通、對方沒在聽 → 直接到 web 看 `ss -tlnp`。', label: '關卡 1', answer: 'listen', key: [9],
     story: '使用者回報：「網站打不開，一按就說連不上。」你在 client 上重現了一次：',
     hints: {
       2: OK_LINK, 3: OK_ROUTE, 4: OK_NAME,
@@ -100,7 +120,7 @@ const CASES = [
     explain: '設定檔的 `listen 80` 被改成 `listen 127.0.0.1:80`。修法：改回 `listen 80` 再重啟 nginx。判斷順序：**0 ms 就被拒絕 → 網路是通的 → 到伺服器上用 `ss -tlnp` 看 Local Address**。',
   },
   {
-    id: 'b', label: '關卡 2', answer: 'fwd', key: [10, 7],
+    id: 'b', diff: [6, 7, 10], path: [6, 10, 7], pathWhy: '`nc` 逾時＝封包消失 → 在終點 web 抓封包，一個都沒有 → 往前一站看 router 的 FORWARD 計數器。', label: '關卡 2', answer: 'fwd', key: [10, 7],
     story: '使用者回報：「網站轉很久，最後顯示逾時。」你在 client 上重現了一次：',
     hints: {
       2: OK_LINK, 3: OK_ROUTE, 4: OK_NAME,
@@ -114,7 +134,7 @@ const CASES = [
     explain: 'router 上被加了 `iptables -A FORWARD -p tcp --dport 80 -j DROP`。判斷順序：**逾時 → 在終點抓封包 → 終點沒看到 SYN → 往前一站（router）查**。',
   },
   {
-    id: 'c', label: '關卡 3', answer: 'name', key: [4],
+    id: 'c', diff: [4, 5, 6, 10], path: [3, 4], pathWhy: '約 3 秒連不上，路由卻正常 → 懷疑「要去的位址」本身：`getent hosts` 看程式拿到哪個 IP。', label: '關卡 3', answer: 'name', key: [4],
     story: '使用者回報：「網站打不開，等了幾秒才出現錯誤。」你在 client 上重現了一次：',
     hints: {
       2: OK_LINK,
@@ -129,7 +149,7 @@ const CASES = [
     explain: 'client 的 `/etc/hosts` 有一行過時的 `192.168.88.99 web.lab`，比 DNS 優先。用 `dig` 查會拿到正確的 192.168.88.20（dig 不看 /etc/hosts），很容易誤判；要用 `getent hosts` 看程式實際拿到的位址。',
   },
   {
-    id: 'd', label: '關卡 4', answer: 'loss', key: [8],
+    id: 'd', diff: [8], path: [8], pathWhy: '「時快時慢」而且有時完全正常 → 設定沒壞，是路況：直接看路上的 router 有沒有被加上 `netem`。', label: '關卡 4', answer: 'loss', key: [8],
     story: '使用者回報：「網站時快時慢，有時候要等一秒多。」你在 client 上連續連了 6 次，印出每次的總耗時（秒）：',
     hints: {
       2: OK_LINK, 3: OK_ROUTE, 4: OK_NAME,
@@ -144,7 +164,7 @@ const CASES = [
     explain: '6 次裡有 4 次約 **1.0 秒**、1 次約 **0.2 秒**，只有 1 次是正常的 0.001 秒。1 秒是 SYN 遺失後的重送間隔，0.2 秒是資料封包遺失後的重送（Linux 的最小重送逾時是 200 ms）。看到耗時是「固定間隔的倍數」，就要懷疑掉包。修法：在 router 上 `tc qdisc del dev eth1 root`。',
   },
   {
-    id: 'e', label: '關卡 5', answer: 'ret', key: [10, 11],
+    id: 'e', diff: [5, 6, 10, 11], path: [6, 10, 11], pathWhy: '`nc` 逾時 → 在終點 web 抓封包，SYN 有到卻沒回 → 查 web 自己的回程路由。', label: '關卡 5', answer: 'ret', key: [10, 11],
     story: '使用者回報：「網站轉很久，最後顯示逾時。」（跟關卡 2 一樣？）你在 client 上重現了一次：',
     hints: {
       2: OK_LINK, 3: OK_ROUTE, 4: OK_NAME,
@@ -184,12 +204,13 @@ export async function mount(el, ctx) {
   const count = h('span', { class: 'dg-bar__count', 'aria-live': 'polite' });
   const btnReset = h('button', { type: 'button', class: 'ac-btn ac-btn--sm ac-btn--ghost' }, '重玩這一關');
   const log = h('ol', { class: 'dg-log', 'aria-label': '調查紀錄', 'aria-live': 'polite' });
+  const predBox = h('div', { 'aria-live': 'polite' });
   const causes = h('div', { class: 'dg-causes', role: 'group', 'aria-label': '根因選項' });
   const verdict = h('div', { 'aria-live': 'polite' });
 
   el.append(h('div', { class: 'dg' },
     caseBar, story, symptom,
-    h('p', { class: 'dg-h' }, '工具箱：下一步要在哪台機器、下哪個指令？'), tools,
+    h('p', { class: 'dg-h' }, '工具箱：下一步要在哪台機器、下哪個指令？（下之前會先請你預測結果）'), tools, predBox,
     h('div', { class: 'dg-bar' }, count, btnReset),
     log,
     h('p', { class: 'dg-h' }, '我知道原因了：'), causes, verdict));
@@ -218,7 +239,7 @@ export async function mount(el, ctx) {
       for (const t of TOOLS.filter((x) => x.host === k)) {
         const step = run.steps[t.step - 1];
         const b = h('button', { type: 'button', class: `dg-tool${used.has(t.step) ? ' is-used' : ''}` }, step.cmd);
-        b.addEventListener('click', () => use(t), { signal: ctx.signal });
+        b.addEventListener('click', () => ask(t), { signal: ctx.signal });
         box.append(b);
       }
       return box;
@@ -231,12 +252,17 @@ export async function mount(el, ctx) {
     const isKey = cur.key.includes(t.step);
     const pre = h('pre', { class: 'dg-term' });
     pre.innerHTML = termHtml(t.host, step);
-    return h('li', { class: 'dg-entry' }, pre, h('p', { class: `dg-hint${isKey ? ' is-key' : ''}`, html: inlineMd(hint) }));
+    const pred = st(cur.id).preds?.[t.step];
+    const actual = cur.diff.includes(t.step) ? 'diff' : 'same';
+    const tag = pred ? h('p', { class: `dg-predtag${pred === 'unsure' ? '' : pred === actual ? ' is-hit' : ' is-miss'}` },
+      `你預測：${PRED[pred]} → 實際：${PRED[actual]}${pred === 'unsure' ? '' : pred === actual ? '（猜中）' : '（沒猜中）'}`) : null;
+    return h('li', { class: 'dg-entry' }, tag, pre, h('p', { class: `dg-hint${isKey ? ' is-key' : ''}`, html: inlineMd(hint) }));
   }
 
   function renderLog() {
     const s = st(cur.id);
-    count.textContent = `已下 ${s.used.length} 個指令`;
+    count.replaceChildren(h('span', { class: `dg-budget${s.used.length > BUDGET ? ' is-over' : ''}` },
+      `已下 ${s.used.length}／預算 ${BUDGET} 個指令${s.used.length > BUDGET ? '：超過預算了，回頭看症狀，想想它指向哪一層' : ''}`));
     if (!s.used.length) {
       log.replaceChildren(h('li', {}, h('p', { class: 'dg-empty' }, '還沒有下任何指令。先想想：這個症狀最可能是哪一層的問題？')));
       return;
@@ -257,7 +283,7 @@ export async function mount(el, ctx) {
       const keyCmds = cur.key.map((n) => `\`${runs[cur.id].steps[n - 1].cmd}\``).join(' → ');
       verdict.replaceChildren(h('div', { class: 'dg-verdict is-ok' },
         h('strong', {}, `破關：用了 ${s.used.length} 個指令${s.wrong.length ? `，猜錯 ${s.wrong.length} 次` : ''}`),
-        h('span', { html: inlineMd(`${cur.explain}　最關鍵的證據：${keyCmds}。`) })));
+        h('span', { html: inlineMd(`${cur.explain}　最關鍵的證據：${keyCmds}。`) }), pathCompare(s)));
     } else if (s.wrong.length) {
       const last = CAUSES.find((c) => c.id === s.wrong[s.wrong.length - 1]);
       verdict.replaceChildren(h('div', { class: 'dg-verdict is-bad' },
@@ -270,9 +296,49 @@ export async function mount(el, ctx) {
     }
   }
 
-  function use(t) {
+  // 下指令前先預測：輸出會和「一切正常」時一樣嗎？
+  let pending = null;
+  function ask(t) {
+    const s0 = st(cur.id);
+    if (s0.used.includes(t.step)) { use(t); return; }
+    pending = t;
+    const step = runs[cur.id].steps[t.step - 1];
+    const btns = Object.entries(PRED).map(([k, label]) => {
+      const b = h('button', { type: 'button' }, label);
+      b.addEventListener('click', () => { pending = null; predBox.replaceChildren(); use(t, k); });
+      return b;
+    });
+    const cancel = h('button', { type: 'button', class: 'ac-btn ac-btn--sm ac-btn--ghost' }, '先不下這個');
+    cancel.addEventListener('click', () => { pending = null; predBox.replaceChildren(); });
+    predBox.replaceChildren(h('div', { class: 'dg-pred' },
+      h('p', { html: inlineMd(`要在 **${t.host}** 上執行 \`${step.cmd}\`。先預測：這一關的輸出會和一切正常時一樣嗎？`) }),
+      h('div', { class: 'dg-pred__btns' }, ...btns, cancel)));
+    btns[0].focus({ preventScroll: true });
+  }
+
+  // 破關時對照：讀者實際下的指令順序 vs 參考的最短路徑
+  function pathCompare(s) {
+    const run = runs[cur.id];
+    const host = (n) => TOOLS.find((t) => t.step === n)?.host || '';
+    const fmt = (list) => list.map((n) => `${host(n)}: \`${run.steps[n - 1].cmd}\``).join(' → ');
+    const extra = s.used.length - cur.path.length;
+    const preds = Object.entries(s.preds || {}).filter(([, v]) => v !== 'unsure');
+    const hit = preds.filter(([k, v]) => (cur.diff.includes(Number(k)) ? 'diff' : 'same') === v).length;
+    const verdictTxt0 = extra <= 0 ? '和參考路徑一樣短，漂亮。' : `比參考路徑多了 ${extra} 步——多查的不算錯，排除法也是證據，但下次可以先想「這個症狀指向哪一層」。`;
+    const verdictTxt = `${verdictTxt0}${preds.length ? ` 預測命中 ${hit}／${preds.length}。` : ''}${s.used.length > BUDGET ? `（超過預算 ${BUDGET} 個指令）` : ''}`;
+    return h('div', { class: 'dg-path' },
+      h('div', { class: 'dg-path__row' }, h('span', {}, `你的路徑（${s.used.length} 步）`), h('span', { html: inlineMd(fmt(s.used)) })),
+      h('div', { class: 'dg-path__row' }, h('span', {}, `參考路徑（${cur.path.length} 步）`), h('span', { html: inlineMd(fmt(cur.path)) })),
+      h('div', { class: 'dg-path__row' }, h('span', {}, '為什麼'), h('span', { html: inlineMd(`${cur.pathWhy} ${verdictTxt}`) })));
+  }
+
+  function use(t, pred) {
     const s = st(cur.id);
-    if (!s.used.includes(t.step)) { s.used.push(t.step); save(); }
+    if (!s.used.includes(t.step)) {
+      s.used.push(t.step);
+      if (pred) s.preds = { ...(s.preds || {}), [t.step]: pred };
+      save();
+    }
     renderTools();
     renderLog();
     renderVerdict();
@@ -292,6 +358,8 @@ export async function mount(el, ctx) {
 
   function select(c) {
     cur = c;
+    pending = null;
+    predBox.replaceChildren();
     ctx.state.set('case', c.id);
     story.innerHTML = inlineMd(c.story);
     symptom.innerHTML = termHtml('client', runs[c.id].steps[0]);
