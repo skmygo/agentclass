@@ -18,3 +18,6 @@ nohup.out
 
 # 參考教材（含內網資訊，不公開）
 ref_data/
+
+# Python 快取
+__pycache__/
