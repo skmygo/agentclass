@@ -14,6 +14,10 @@ ac-widget { margin: 1.75rem 0; }
   background: var(--ac-bg-elev); box-shadow: var(--ac-shadow-1);
   overflow: hidden;
 }
+/* 預設內距：mount 後由 element.js 判斷 widget 沒有自帶內距才加上；--ac-widget-pad 可覆寫（0 為退出）。 */
+.ac-widget__frame { container-type: inline-size; }
+.ac-widget__root--pad { padding: var(--ac-widget-pad, .85rem); }
+@container (max-width: 420px) { .ac-widget__root--pad { padding: var(--ac-widget-pad, .6rem); } }
 .ac-widget__loading {
   display: flex; align-items: center; justify-content: center; gap: .6rem;
   min-height: inherit; padding: 2rem 1rem; color: var(--ac-fg-subtle); font-size: .875rem;

@@ -238,6 +238,7 @@ class AcWidget extends AcElement {
       throw this.decorate(e, 'mount 失敗');
     }
     if (typeof ret === 'function') cleanups.push(ret);
+    this.applyPad(root);
     this.onDispose(() => {
       try { mod.unmount?.(root, ctx); } catch { /* 忽略 */ }
       for (const fn of cleanups.reverse()) { try { fn(); } catch { /* 忽略 */ } }
@@ -293,4 +294,16 @@ class AcWidget extends AcElement {
     this.prepend(box);
   }
 }
+
+// 外框預設內距：widget 自己的頂層元素已有左右內距（舊寫法）時不再加，避免雙重內距。
+// 作者可在 <ac-widget pad="0"> 或 CSS 變數 --ac-widget-pad 退出／調整。
+AcWidget.prototype.applyPad = function applyPad(root) {
+  if (this.getAttribute('pad') === '0') return;
+  const kids = [...root.children].filter((c) => !/^(STYLE|SCRIPT|LINK|TEMPLATE)$/.test(c.tagName) && getComputedStyle(c).display !== 'none');
+  const own = kids.length > 0 && kids.every((c) => {
+    const cs = getComputedStyle(c);
+    return parseFloat(cs.paddingLeft) >= 6 && parseFloat(cs.paddingRight) >= 6;
+  });
+  if (!own) root.classList.add('ac-widget__root--pad');
+};
 define('ac-widget', AcWidget);
