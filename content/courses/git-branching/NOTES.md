@@ -21,7 +21,7 @@
 - conflicts 的五種案例用 `assets/merge-lab.tar.gz`（`lab/try-merge.sh`＋`lab/cases/*/{base,ours,theirs}.txt`），在容器裡打包；腳本內固定 `-c merge.conflictStyle=merge`，所以和全域 zdiff3 無關。`leftover.json`、`ours-theirs.json` 在 `/tmp/<案例>` 的衝突狀態上接著錄。
 
 ## 互動設計
-- `widgets/gitsim.js`（why-branches、fast-forward、rebase、reset-revert、reflog 五份**內容完全相同**；改一份後用 `cp` 同步，`md5sum units/*/widgets/gitsim.js` 檢查）。
+- `_shared/gitsim.js`（課程層級，**只有這一份**）；why-branches、fast-forward、rebase、reset-revert、reflog 的 `widgets/gitsim.js` 只是一行轉出 `export { mount, engine, _test } from '../../_shared/gitsim.js';`，所以 ffmatrix／ffjudge／shared／revertm／shift 照舊 `import { engine } from './gitsim.js'`。改模擬器只改 `_shared/` 那一份。
   - 只模擬 commit 圖與指標（commit、branch、switch/checkout、merge 含 --no-ff/--ff-only、rebase、reset、revert 含 -m、cherry-pick、reflog、log、status），不模擬檔案，所以合併不衝突。
   - 輸出字串照 git 2.49.1 的實際格式（`Updating a..b`／`Fast-forward`、`Merge made by the 'ort' strategy.`、reflog 的 `checkout: moving from …`、`rebase (start|pick|finish)`、revert 兩次變 `Reapply "…"` 等都對照過實跑）。
   - 設定在 `<ac-widget>` 內嵌 JSON：`init`、`guide`（導覽，對應實跑的指令順序）、`chips`、`panels`（`refs`／`reflog`）、`hashes`（讓模擬雜湊值等於實跑雜湊值；同訊息出現多次用陣列，例如 rebase 前後）、`split`（並排兩個模擬器：rebase、reset-revert 單元）。
@@ -63,6 +63,12 @@
 
 ### 這一輪沒做的審稿意見
 - reset-revert 的「reset --hard＋push --force vs revert＋push」三方圖（重用 rebase 的 shared.js 的 Mei／遠端／Bob）：還沒做。目前由 revert.json 的終端回放（push 被拒 → revert → 正常 push）呈現。
+
+## 2026-12-11 修正（擁有者指定的三件事，其他內容未動）
+- gitsim 搬到 `_shared/gitsim.js`（手冊 §6.5），五個單元改成一行轉出；行為不變（五頁用 Playwright 走完導覽、點 commit、輸入指令，1280 深色／390 淺色都正常，其他依賴 engine 的 widget 也都正常掛載）。
+- gitsim 的 `title` 改用 `ctx.lib.inlineMd` 渲染（`intro`、`done`、導覽 `note` 前一輪已經是）；設定裡的文字欄位現在都支援行內 Markdown。
+- reflog `shift.js`：commit 圓點原本有 role="button" 卻沒有反應。改成真的可以點（滑鼠或 Tab＋Enter／空白鍵）：圖上標出選取、下方說明框顯示它**現在**是 `HEAD@{幾}` 並列出對應的 reflog 行，reflog 清單裡同一行加左側色條；之後每做一個動作（或取消救援），會顯示「剛才是 HEAD@{n}，最上面多了／少了幾筆」。HEAD 從沒停過的 commit 會說明沒有 `HEAD@{n}`、只能用雜湊值。選取不存檔（`shift` 狀態鍵的格式沒變）。
+- 已知：fast-forward 的 ffmatrix、rebase 的 shared、reset-revert 的 revertm 也用 `engine.drawGraph`，圓點同樣有 role="button"、可 Tab 到但點了沒反應（這次願望沒有要求改）。要修可以在 drawGraph 加一個選項讓它不輸出 role／tabindex，或照 shift.js 的做法接上點選。
 
 ## 可以加深的方向
 - `git commit --fixup` ＋ `git rebase -i --autosquash`、`git commit --amend`（rebase -i 的基本動作已在 rebase 單元）。

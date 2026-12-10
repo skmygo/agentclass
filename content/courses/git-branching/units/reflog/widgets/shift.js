@@ -1,4 +1,5 @@
 // HEAD@{n} 位移挑戰：手滑 reset 之後先多做幾個動作，再從 reflog 選出「出事前那一筆」來救。
+// 點圖上的 commit：標出它現在是 HEAD@{幾}、在 reflog 標亮對應的行；之後每做一個動作，會顯示它從 HEAD@{n} 推到哪裡。
 // 模型與繪圖重用 gitsim.js 的 engine（同一個 commit 圖模擬器），雜湊值與 runs/reset-rescue.json 一致。
 // 設定（ctx.data）：{ hashes, init: [指令…], accident: '指令', goal: '要救回的 commit 訊息', main: 'main' }
 
@@ -28,6 +29,14 @@ const CSS = `
 .sf-log li.is-picked-bad { background: var(--ac-danger-soft); }
 .sf-log .sf-n { color: var(--ac-accent); font-weight: 700; }
 .sf-tools { display: flex; flex-wrap: wrap; gap: .4rem; }
+.sf-pick { margin: 0; padding: .5rem .75rem; border: 1px solid var(--ac-border); border-left: 4px solid var(--ac-accent); border-radius: var(--ac-radius-sm); line-height: 1.7; }
+.sf-pick code { font-family: var(--ac-font-mono); }
+.sf-pick .sf-line { display: block; margin-top: .25rem; padding: .15rem .4rem; border-radius: 6px; background: var(--ac-surface); font-family: var(--ac-font-mono); font-size: .82rem; overflow-wrap: anywhere; }
+.sf-pick .sf-was { color: var(--ac-fg-muted); }
+.sf-log li.is-sel { box-shadow: inset 4px 0 0 var(--ac-accent); background: var(--ac-surface); }
+.sf-log li.is-sel.is-picked-ok { background: var(--ac-ok-soft); }
+.sf-log li.is-sel.is-picked-bad { background: var(--ac-danger-soft); }
+.sf-graph .gs-node { cursor: pointer; }
 `;
 
 export function mount(el, ctx) {
@@ -49,6 +58,8 @@ export function mount(el, ctx) {
   let rescued = null;     // { n, ok, id, cmdLine }
   let hint = false;
   let lastAt1 = null;
+  let sel = null;          // 讀者點選的 commit（完整雜湊）
+  let selWas = null;       // 上一次畫面上它是 HEAD@{幾}（用來顯示「剛才是…」）
   const saved = ctx.persist('shift', { default: { acts: [] }, validate: (v) => Array.isArray(v?.acts), version: 1 });
 
   function build(list) {
@@ -70,13 +81,14 @@ export function mount(el, ctx) {
   const elTask = h('p', { class: 'sf-task' });
   const elGraph = h('div', { class: 'sf-graph', tabindex: '0', role: 'region', 'aria-label': 'commit 圖' });
   const elAt1 = h('p', { class: 'sf-at1', 'aria-live': 'polite' });
+  const elPick = h('p', { class: 'sf-pick', 'aria-live': 'polite' });
   const elActs = h('div', { class: 'sf-acts', role: 'group', 'aria-label': '救援前先多做的動作' });
   const elLog = h('div', { class: 'sf-log' });
   const msg = note({ tone: 'info', text: '' });
   const btnHint = h('button', { type: 'button', class: 'ac-btn' }, '給我提示');
   const btnUndo = h('button', { type: 'button', class: 'ac-btn' }, '取消這次救援，再選一次');
   const btnReset = h('button', { type: 'button', class: 'ac-btn ac-btn--ghost' }, '重來');
-  box.append(elTask, elGraph, elAt1, elActs, elLog, msg, h('div', { class: 'sf-tools' }, btnHint, btnUndo, btnReset));
+  box.append(elTask, elGraph, elPick, elAt1, elActs, elLog, msg, h('div', { class: 'sf-tools' }, btnHint, btnUndo, btnReset));
 
   function nextBranch() {
     for (const n of ['notes', 'try', 'idea', 'temp']) if (!(n in S.branches)) return n;
@@ -138,14 +150,70 @@ export function mount(el, ctx) {
 
   function esc(s) { return ctx.lib.escapeHtml(String(s)); }
 
+  // 某個 commit 目前出現在 reflog 的哪幾個 HEAD@{n}（由新到舊）
+  function entriesOf(id) {
+    const out = [];
+    for (let n = 0; n < S.reflog.length; n++) if (at(S, n).id === id) out.push(n);
+    return out;
+  }
+
+  let keepOnSelect = false;
+  function selectCommit(id) {
+    if (sel === id) return;
+    sel = id;
+    selWas = entriesOf(id)[0] ?? null;
+    keepOnSelect = true;
+    render(false);
+  }
+
+  function renderPick() {
+    if (!sel) {
+      elPick.innerHTML = '點圖上任一個圓點（或用 Tab 移過去按 Enter），看它<strong>現在</strong>是 <code>HEAD@{幾}</code>、對應 reflog 的哪一行。';
+      return;
+    }
+    const c = S.commits[sel];
+    const ns = entriesOf(sel);
+    const head = `<code>${short(sel)}</code>「${esc(c.msg)}」`;
+    if (!ns.length) {
+      elPick.innerHTML = `${head}目前<strong>不在</strong> HEAD 的 reflog 裡：HEAD 從來沒有停在它上面，所以沒有 <code>HEAD@{n}</code> 可以用，只能寫雜湊值 <code>${short(sel)}</code>。`;
+      selWas = null;
+      return;
+    }
+    const n = ns[0];
+    const moved = selWas !== null && selWas !== n
+      ? ` <span class="sf-was">（剛才是 <code>HEAD@{${selWas}}</code>：${n > selWas
+        ? `reflog 最上面多了 ${n - selWas} 筆，它就往後推 ${n - selWas} 格`
+        : `reflog 最上面少了 ${selWas - n} 筆，它就往前 ${selWas - n} 格`}）</span>` : '';
+    const more = ns.length > 1 ? `它在 reflog 出現 ${ns.length} 次（${ns.map((k) => `<code>HEAD@{${k}}</code>`).join('、')}），每一筆都指向同一個 commit，用哪個都行；下方 reflog 已標出全部。` : '下方 reflog 裡標出了這一行。';
+    const lines = ns.map((k) => `<span class="sf-line">${short(at(S, k).id)} HEAD@{${k}}: ${esc(at(S, k).msg)}</span>`).join('');
+    elPick.innerHTML = `${head}現在是 <strong><code>HEAD@{${n}}</code></strong>${moved}。${more}${lines}`;
+    selWas = n;
+  }
+
   function render(flash) {
-    const g = engine.drawGraph(S, { showGhosts: true, reduced: ctx.reducedMotion });
+    if (sel && !S.commits[sel]) sel = null;
+    const keepLeft = elGraph.scrollLeft;
+    const g = engine.drawGraph(S, { showGhosts: true, sel, reduced: ctx.reducedMotion });
     elGraph.textContent = '';
-    if (g) { elGraph.append(g.svg); elGraph.scrollLeft = elGraph.scrollWidth; }
+    if (g) {
+      elGraph.append(g.svg);
+      g.svg.querySelectorAll('.gs-node').forEach((node) => {
+        const id = node.dataset.id;
+        const n = entriesOf(id);
+        node.setAttribute('aria-label', `${node.getAttribute('aria-label')}。${n.length ? `目前是 HEAD@{${n[0]}}` : '目前不在 HEAD 的 reflog 裡'}，按下在 reflog 標出來`);
+        node.setAttribute('aria-pressed', String(id === sel));
+        const choose = () => { selectCommit(id); elGraph.querySelector(`[data-id="${id}"]`)?.focus({ preventScroll: true }); };
+        node.addEventListener('click', choose);
+        node.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(); } });
+      });
+      elGraph.scrollLeft = keepOnSelect ? keepLeft : elGraph.scrollWidth;
+    }
+    keepOnSelect = false;
+    renderPick();
 
     elTask.innerHTML = rescued
       ? '看圖：淡色虛線的 commit 是沒有分支指向的。'
-      : `已經發生的事：<code>${esc(accident)}</code>，「${esc(goalMsg)}」和「記錄烘焙度」變成淡色。<strong>先別急著救</strong>：按下面的按鈕多做幾個動作，看 <code>HEAD@{1}</code> 怎麼變；再從 reflog 選出能救回「${esc(goalMsg)}」的那一筆。`;
+      : `已經發生的事：<code>${esc(accident)}</code>，「${esc(goalMsg)}」和「記錄烘焙度」變成淡色。<strong>先別急著救</strong>：按下面的按鈕多做幾個動作，看 <code>HEAD@{1}</code> 怎麼變；再從 reflog 選出能救回「${esc(goalMsg)}」的那一筆。點圖上的「${esc(goalMsg)}」可以隨時看它現在排在 <code>HEAD@{幾}</code>。`;
 
     const e1 = S.reflog.length > 1 ? at(S, 1) : null;
     const changed = e1 && lastAt1 !== null && lastAt1 !== `${e1.id}|${e1.msg}`;
@@ -171,6 +239,7 @@ export function mount(el, ctx) {
       const li = h('li', {}, h('span', {}, `${short(e.id)} `, h('span', { class: 'sf-n' }, `HEAD@{${n}}`), `: ${e.msg}`));
       if (hint && e.id === gid) li.classList.add('is-hint');
       if (rescued && rescued.n === n) li.classList.add(rescued.ok ? 'is-picked-ok' : 'is-picked-bad');
+      if (sel && e.id === sel) li.classList.add('is-sel');
       if (!rescued && n > 0) {
         li.append(h('button', { type: 'button', class: 'ac-btn', 'aria-label': `用 HEAD@{${n}} 救（git reset --hard HEAD@{${n}}）`, onclick: () => pick(n) }, '用這筆救'));
       }
@@ -201,6 +270,8 @@ export function mount(el, ctx) {
     saved.reset();
     S = build([]).st;
     lastAt1 = null;
+    sel = null;
+    selWas = null;
     defaultMsg();
     render(false);
   });
