@@ -2,7 +2,7 @@
  "schema": "agentclass.run/1",
  "id": "bind",
  "title": "bind mount：把主機的資料夾直接接進容器",
- "recorded_at": "2026-12-11T00:22:39+08:00",
+ "recorded_at": "2026-12-11T01:04:21+08:00",
  "env": {
   "kind": "docker-host",
   "image": null,
@@ -22,12 +22,12 @@
    "cmd": "docker run -d --name site -v ./site:/usr/share/nginx/html nginx:1.31",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 230,
-   "output": "43c6a9f4623ea5150794fd7cf487d296f14584681791df5dceced91a1f2a9bc5\n",
+   "duration_ms": 159,
+   "output": "b309ae94ecb778de36f0bf24e552c61f3d43e17d004050ff91029f9419a893eb\n",
    "chunks": [
     [
-     47,
-     "43c6a9f4623ea5150794fd7cf487d296f14584681791df5dceced91a1f2a9bc5\n"
+     38,
+     "b309ae94ecb778de36f0bf24e552c61f3d43e17d004050ff91029f9419a893eb\n"
     ]
    ],
    "truncated": false,
@@ -37,11 +37,11 @@
    "cmd": "docker exec site curl -s http://localhost/",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 60,
+   "duration_ms": 51,
    "output": "<h1>我的網站 v1</h1>\n",
    "chunks": [
     [
-     57,
+     49,
      "<h1>我的網站 v1</h1>\n"
     ]
    ],
@@ -52,11 +52,11 @@
    "cmd": "docker exec site curl -s http://localhost/",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 66,
+   "duration_ms": 48,
    "output": "<h1>我的網站 v2（在主機上改的）</h1>\n",
    "chunks": [
     [
-     64,
+     46,
      "<h1>我的網站 v2（在主機上改的）</h1>\n"
     ]
    ],
@@ -67,7 +67,7 @@
    "cmd": "docker exec site sh -c 'date > /usr/share/nginx/html/built-at.txt'",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 68,
+   "duration_ms": 54,
    "output": "",
    "chunks": [],
    "truncated": false,
@@ -77,11 +77,11 @@
    "cmd": "docker rm -f site",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 271,
+   "duration_ms": 173,
    "output": "site\n",
    "chunks": [
     [
-     266,
+     172,
      "site\n"
     ]
    ],
@@ -92,16 +92,23 @@
    "cmd": "docker run --rm -v ./site:/usr/share/nginx/html nginx:1.31 ls -ln /usr/share/nginx/html",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 349,
-   "output": "total 8\n-rw-r--r-- 1    0    0 29 Dec 10 16:22 built-at.txt\n-rw-rw-r-- 1 1000 1000 49 Dec 10 16:22 index.html\n",
+   "duration_ms": 266,
+   "output": "total 8\n-rw-r--r-- 1    0    0 29 Dec 10 17:04 built-at.txt\n-rw-rw-r-- 1 1000 1000 49 Dec 10 17:04 index.html\n",
    "chunks": [
     [
-     190,
-     "total 8\n-rw-r--r-- 1    0    0 29 Dec 10 16:22 built-at.txt\n-rw-rw-r-- 1 1000 1000 49 Dec 10 16:22 index.html\n"
+     153,
+     "total 8\n-rw-r--r-- 1    0    0 29 Dec 10 17:04 built-at.txt\n-rw-rw-r-- 1 1000 1000 49 Dec 10 17:04 index.html\n"
     ]
    ],
    "truncated": false,
    "note": "開一個新容器掛同一個資料夾：兩個檔案都還在（它們本來就在主機上）。注意擁有者：`index.html` 是主機使用者（UID 1000）的，`built-at.txt` 是容器裡的 root 寫的，在主機上也是 root 的——之後想在主機上改它會碰到權限問題。"
   }
- ]
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w261211005441adce",
+  "signed_at": "2026-12-11T01:04:23+08:00",
+  "sig": "hmac-sha256:b92af1afbefa1bb16457fbf9a3d7ac66ecaf31b167225b4dec74f6e1e071c203"
+ }
 }

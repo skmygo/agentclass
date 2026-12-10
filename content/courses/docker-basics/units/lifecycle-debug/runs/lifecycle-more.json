@@ -2,7 +2,7 @@
  "schema": "agentclass.run/1",
  "id": "lifecycle-more",
  "title": "生命週期：其他組合",
- "recorded_at": "2026-12-11T00:18:08+08:00",
+ "recorded_at": "2026-12-11T00:59:54+08:00",
  "env": {
   "kind": "docker-host",
   "image": null,
@@ -22,131 +22,131 @@
    "cmd": "docker create --name box nginx:1.31",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 49,
-   "output": "c366f2f2b7b4d8fe4f47680ccc5c51adc858cca84f127e9ee88aca115c19f3ee\n",
+   "duration_ms": 39,
+   "output": "bd068bc017cbb64ea5eaa20cdc348a951bd04d1fdbb9b22b6b1997b266a1b7ba\n",
    "chunks": [
     [
-     47,
-     "c366f2f2b7b4d8fe4f47680ccc5c51adc858cca84f127e9ee88aca115c19f3ee\n"
+     38,
+     "bd068bc017cbb64ea5eaa20cdc348a951bd04d1fdbb9b22b6b1997b266a1b7ba\n"
     ]
    ],
    "truncated": false,
-   "note": "建立但不啟動。"
+   "note": "建立但不啟動（`Created`）。"
   },
   {
    "cmd": "docker pause box",
    "cwd": "~",
    "exit_code": 1,
    "duration_ms": 7,
-   "output": "Error response from daemon: container c366f2f2b7b4d8fe4f47680ccc5c51adc858cca84f127e9ee88aca115c19f3ee is not running\n",
+   "output": "Error response from daemon: container bd068bc017cbb64ea5eaa20cdc348a951bd04d1fdbb9b22b6b1997b266a1b7ba is not running\n",
    "chunks": [
     [
      7,
-     "Error response from daemon: container c366f2f2b7b4d8fe4f47680ccc5c51adc858cca84f127e9ee88aca115c19f3ee is not running\n"
+     "Error response from daemon: container bd068bc017cbb64ea5eaa20cdc348a951bd04d1fdbb9b22b6b1997b266a1b7ba is not running\n"
     ]
    ],
    "truncated": false,
-   "note": "Created 狀態不能暫停。"
+   "note": "`Created` 狀態不能暫停：還沒有程序可以凍結。"
   },
   {
    "cmd": "docker kill box",
    "cwd": "~",
    "exit_code": 1,
-   "duration_ms": 15,
-   "output": "Error response from daemon: cannot kill container: box: container c366f2f2b7b4d8fe4f47680ccc5c51adc858cca84f127e9ee88aca115c19f3ee is not running\n",
+   "duration_ms": 10,
+   "output": "Error response from daemon: cannot kill container: box: container bd068bc017cbb64ea5eaa20cdc348a951bd04d1fdbb9b22b6b1997b266a1b7ba is not running\n",
    "chunks": [
     [
-     14,
-     "Error response from daemon: cannot kill container: box: container c366f2f2b7b4d8fe4f47680ccc5c51adc858cca84f127e9ee88aca115c19f3ee is not running\n"
+     9,
+     "Error response from daemon: cannot kill container: box: container bd068bc017cbb64ea5eaa20cdc348a951bd04d1fdbb9b22b6b1997b266a1b7ba is not running\n"
     ]
    ],
    "truncated": false,
-   "note": "Created 狀態不能 kill。"
+   "note": "`Created` 狀態不能 `kill`：還沒有程序可以送訊號。"
   },
   {
    "cmd": "docker stop box",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 22,
+   "duration_ms": 10,
    "output": "box\n",
    "chunks": [
     [
-     20,
+     9,
      "box\n"
     ]
    ],
    "truncated": false,
-   "note": "Created 狀態 stop：不會出錯。"
+   "note": "`Created` 狀態 `stop`：不會出錯，什麼也沒發生。"
   },
   {
    "cmd": "docker unpause box",
    "cwd": "~",
    "exit_code": 1,
-   "duration_ms": 7,
-   "output": "Error response from daemon: Container c366f2f2b7b4d8fe4f47680ccc5c51adc858cca84f127e9ee88aca115c19f3ee is not paused\n",
+   "duration_ms": 9,
+   "output": "Error response from daemon: Container bd068bc017cbb64ea5eaa20cdc348a951bd04d1fdbb9b22b6b1997b266a1b7ba is not paused\n",
    "chunks": [
     [
-     7,
-     "Error response from daemon: Container c366f2f2b7b4d8fe4f47680ccc5c51adc858cca84f127e9ee88aca115c19f3ee is not paused\n"
+     9,
+     "Error response from daemon: Container bd068bc017cbb64ea5eaa20cdc348a951bd04d1fdbb9b22b6b1997b266a1b7ba is not paused\n"
     ]
    ],
    "truncated": false,
-   "note": "Created 狀態 unpause。"
+   "note": "`Created` 狀態 `unpause`：沒有暫停過，錯誤。"
   },
   {
    "cmd": "docker ps -a",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 11,
-   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED                  STATUS    PORTS     NAMES\nc366f2f2b7b4   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Created             box\n",
+   "duration_ms": 8,
+   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED                  STATUS    PORTS     NAMES\nbd068bc017cb   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Created             box\n",
    "chunks": [
     [
-     11,
-     "CONTAINER ID   IMAGE        COMMAND                   CREATED                  STATUS    PORTS     NAMES\nc366f2f2b7b4   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Created             box\n"
+     7,
+     "CONTAINER ID   IMAGE        COMMAND                   CREATED                  STATUS    PORTS     NAMES\nbd068bc017cb   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Created             box\n"
     ]
    ],
    "truncated": false,
-   "note": "狀態還是 Created。"
+   "note": "狀態還是 `Created`。"
   },
   {
    "cmd": "docker restart box",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 215,
+   "duration_ms": 133,
    "output": "box\n",
    "chunks": [
     [
-     210,
+     132,
      "box\n"
     ]
    ],
    "truncated": false,
-   "note": "Created 狀態 restart：直接啟動。"
+   "note": "`Created` 狀態 `restart`：直接啟動。"
   },
   {
    "cmd": "docker ps -a",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 9,
-   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED        STATUS                  PORTS     NAMES\nc366f2f2b7b4   nginx:1.31   \"/docker-entrypoint.…\"   1 second ago   Up Less than a second   80/tcp    box\n",
+   "duration_ms": 8,
+   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED        STATUS                  PORTS     NAMES\nbd068bc017cb   nginx:1.31   \"/docker-entrypoint.…\"   1 second ago   Up Less than a second   80/tcp    box\n",
    "chunks": [
     [
      8,
-     "CONTAINER ID   IMAGE        COMMAND                   CREATED        STATUS                  PORTS     NAMES\nc366f2f2b7b4   nginx:1.31   \"/docker-entrypoint.…\"   1 second ago   Up Less than a second   80/tcp    box\n"
+     "CONTAINER ID   IMAGE        COMMAND                   CREATED        STATUS                  PORTS     NAMES\nbd068bc017cb   nginx:1.31   \"/docker-entrypoint.…\"   1 second ago   Up Less than a second   80/tcp    box\n"
     ]
    ],
    "truncated": false,
-   "note": "變成 Up。"
+   "note": "變成 `Up`。"
   },
   {
    "cmd": "docker pause box",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 30,
+   "duration_ms": 28,
    "output": "box\n",
    "chunks": [
     [
-     29,
+     28,
      "box\n"
     ]
    ],
@@ -157,218 +157,68 @@
    "cmd": "docker start box",
    "cwd": "~",
    "exit_code": 1,
-   "duration_ms": 12,
+   "duration_ms": 9,
    "output": "Error response from daemon: cannot start a paused container, try unpause instead\nfailed to start containers: box\n",
    "chunks": [
     [
-     12,
+     8,
      "Error response from daemon: cannot start a paused container, try unpause instead\n"
     ],
     [
-     12,
+     8,
      "failed to start containers: box\n"
     ]
    ],
    "truncated": false,
-   "note": "暫停中的容器不能 start。"
+   "note": "暫停中的容器不能 `start`，錯誤訊息建議改用 `unpause`。"
   },
   {
    "cmd": "docker rm box",
    "cwd": "~",
    "exit_code": 1,
-   "duration_ms": 18,
+   "duration_ms": 11,
    "output": "Error response from daemon: cannot remove container \"box\": container is paused and must be unpaused first\n",
    "chunks": [
     [
-     17,
+     10,
      "Error response from daemon: cannot remove container \"box\": container is paused and must be unpaused first\n"
     ]
    ],
    "truncated": false,
-   "note": "暫停中的容器不能直接 rm。"
+   "note": "暫停中的容器也不能直接 `rm`。"
   },
   {
    "cmd": "docker restart box",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 470,
+   "duration_ms": 263,
    "output": "box\n",
    "chunks": [
     [
-     467,
+     262,
      "box\n"
     ]
    ],
    "truncated": false,
-   "note": "暫停中的容器 restart。"
+   "note": "暫停中的容器 `restart`：可以，會先解凍、停止再啟動。"
   },
   {
    "cmd": "docker ps -a",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 11,
-   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED         STATUS                  PORTS     NAMES\nc366f2f2b7b4   nginx:1.31   \"/docker-entrypoint.…\"   2 seconds ago   Up Less than a second   80/tcp    box\n",
+   "duration_ms": 7,
+   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED        STATUS                  PORTS     NAMES\nbd068bc017cb   nginx:1.31   \"/docker-entrypoint.…\"   1 second ago   Up Less than a second   80/tcp    box\n",
    "chunks": [
     [
-     10,
-     "CONTAINER ID   IMAGE        COMMAND                   CREATED         STATUS                  PORTS     NAMES\nc366f2f2b7b4   nginx:1.31   \"/docker-entrypoint.…\"   2 seconds ago   Up Less than a second   80/tcp    box\n"
+     7,
+     "CONTAINER ID   IMAGE        COMMAND                   CREATED        STATUS                  PORTS     NAMES\nbd068bc017cb   nginx:1.31   \"/docker-entrypoint.…\"   1 second ago   Up Less than a second   80/tcp    box\n"
     ]
    ],
    "truncated": false,
-   "note": "看狀態。"
+   "note": "回到 `Up`，不再是 `(Paused)`。"
   },
   {
    "cmd": "docker pause box",
-   "cwd": "~",
-   "exit_code": 0,
-   "duration_ms": 47,
-   "output": "box\n",
-   "chunks": [
-    [
-     45,
-     "box\n"
-    ]
-   ],
-   "truncated": false,
-   "note": "再暫停。"
-  },
-  {
-   "cmd": "docker kill box",
-   "cwd": "~",
-   "exit_code": 0,
-   "duration_ms": 287,
-   "output": "box\n",
-   "chunks": [
-    [
-     283,
-     "box\n"
-    ]
-   ],
-   "truncated": false,
-   "note": "暫停中 kill。"
-  },
-  {
-   "cmd": "docker ps -a",
-   "cwd": "~",
-   "exit_code": 0,
-   "duration_ms": 8,
-   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED         STATUS                                PORTS     NAMES\nc366f2f2b7b4   nginx:1.31   \"/docker-entrypoint.…\"   8 seconds ago   Exited (137) Less than a second ago             box\n",
-   "chunks": [
-    [
-     8,
-     "CONTAINER ID   IMAGE        COMMAND                   CREATED         STATUS                                PORTS     NAMES\nc366f2f2b7b4   nginx:1.31   \"/docker-entrypoint.…\"   8 seconds ago   Exited (137) Less than a second ago             box\n"
-    ]
-   ],
-   "truncated": false,
-   "note": "看狀態。"
-  },
-  {
-   "cmd": "docker unpause box",
-   "cwd": "~",
-   "exit_code": 1,
-   "duration_ms": 14,
-   "output": "Error response from daemon: Container c366f2f2b7b4d8fe4f47680ccc5c51adc858cca84f127e9ee88aca115c19f3ee is not paused\n",
-   "chunks": [
-    [
-     13,
-     "Error response from daemon: Container c366f2f2b7b4d8fe4f47680ccc5c51adc858cca84f127e9ee88aca115c19f3ee is not paused\n"
-    ]
-   ],
-   "truncated": false,
-   "note": "已停止的容器 unpause。"
-  },
-  {
-   "cmd": "docker restart box",
-   "cwd": "~",
-   "exit_code": 0,
-   "duration_ms": 188,
-   "output": "box\n",
-   "chunks": [
-    [
-     185,
-     "box\n"
-    ]
-   ],
-   "truncated": false,
-   "note": "已停止的容器 restart：直接啟動。"
-  },
-  {
-   "cmd": "docker pause box",
-   "cwd": "~",
-   "exit_code": 0,
-   "duration_ms": 66,
-   "output": "box\n",
-   "chunks": [
-    [
-     62,
-     "box\n"
-    ]
-   ],
-   "truncated": false,
-   "note": "暫停。"
-  },
-  {
-   "cmd": "docker stop box",
-   "cwd": "~",
-   "exit_code": 0,
-   "duration_ms": 271,
-   "output": "box\n",
-   "chunks": [
-    [
-     266,
-     "box\n"
-    ]
-   ],
-   "truncated": false,
-   "note": "暫停中 stop。"
-  },
-  {
-   "cmd": "docker ps -a",
-   "cwd": "~",
-   "exit_code": 0,
-   "duration_ms": 11,
-   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED         STATUS                              PORTS     NAMES\nc366f2f2b7b4   nginx:1.31   \"/docker-entrypoint.…\"   9 seconds ago   Exited (0) Less than a second ago             box\n",
-   "chunks": [
-    [
-     10,
-     "CONTAINER ID   IMAGE        COMMAND                   CREATED         STATUS                              PORTS     NAMES\nc366f2f2b7b4   nginx:1.31   \"/docker-entrypoint.…\"   9 seconds ago   Exited (0) Less than a second ago             box\n"
-    ]
-   ],
-   "truncated": false,
-   "note": "看狀態。"
-  },
-  {
-   "cmd": "docker rm box",
-   "cwd": "~",
-   "exit_code": 0,
-   "duration_ms": 36,
-   "output": "box\n",
-   "chunks": [
-    [
-     35,
-     "box\n"
-    ]
-   ],
-   "truncated": false,
-   "note": "已停止的容器可以直接 rm。"
-  },
-  {
-   "cmd": "docker create --name box nginx:1.31",
-   "cwd": "~",
-   "exit_code": 0,
-   "duration_ms": 48,
-   "output": "4e22f71843ce5bdcaa32d64d8a4efbff8022785589412bf121a5524876a0ef58\n",
-   "chunks": [
-    [
-     46,
-     "4e22f71843ce5bdcaa32d64d8a4efbff8022785589412bf121a5524876a0ef58\n"
-    ]
-   ],
-   "truncated": false,
-   "note": "建立一個新的。"
-  },
-  {
-   "cmd": "docker rm box",
    "cwd": "~",
    "exit_code": 0,
    "duration_ms": 27,
@@ -380,32 +230,182 @@
     ]
    ],
    "truncated": false,
-   "note": "Created 狀態也可以直接 rm。"
+   "note": "再暫停一次。"
   },
   {
-   "cmd": "docker run -d --name box nginx:1.31",
+   "cmd": "docker kill box",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 201,
-   "output": "78e4bb9516c15a6bfb38871da6c8865659b0198db7b07a1900efd93a86a069bb\n",
+   "duration_ms": 157,
+   "output": "box\n",
    "chunks": [
     [
-     38,
-     "78e4bb9516c15a6bfb38871da6c8865659b0198db7b07a1900efd93a86a069bb\n"
+     155,
+     "box\n"
     ]
    ],
    "truncated": false,
-   "note": "開一個執行中的。"
+   "note": "暫停中 `kill`：可以，容器直接被終止。"
+  },
+  {
+   "cmd": "docker ps -a",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 9,
+   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED        STATUS                                PORTS     NAMES\nbd068bc017cb   nginx:1.31   \"/docker-entrypoint.…\"   1 second ago   Exited (137) Less than a second ago             box\n",
+   "chunks": [
+    [
+     9,
+     "CONTAINER ID   IMAGE        COMMAND                   CREATED        STATUS                                PORTS     NAMES\nbd068bc017cb   nginx:1.31   \"/docker-entrypoint.…\"   1 second ago   Exited (137) Less than a second ago             box\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`Exited (137)`：被 SIGKILL 終止。"
+  },
+  {
+   "cmd": "docker unpause box",
+   "cwd": "~",
+   "exit_code": 1,
+   "duration_ms": 7,
+   "output": "Error response from daemon: Container bd068bc017cbb64ea5eaa20cdc348a951bd04d1fdbb9b22b6b1997b266a1b7ba is not paused\n",
+   "chunks": [
+    [
+     7,
+     "Error response from daemon: Container bd068bc017cbb64ea5eaa20cdc348a951bd04d1fdbb9b22b6b1997b266a1b7ba is not paused\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "已停止的容器 `unpause`：錯誤。"
+  },
+  {
+   "cmd": "docker restart box",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 129,
+   "output": "box\n",
+   "chunks": [
+    [
+     128,
+     "box\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "已停止的容器 `restart`：直接啟動。"
   },
   {
    "cmd": "docker pause box",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 42,
+   "duration_ms": 19,
    "output": "box\n",
    "chunks": [
     [
-     38,
+     19,
+     "box\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "暫停。"
+  },
+  {
+   "cmd": "docker stop box",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 184,
+   "output": "box\n",
+   "chunks": [
+    [
+     183,
+     "box\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "暫停中 `stop`：可以，會先解凍再讓程式正常結束。"
+  },
+  {
+   "cmd": "docker ps -a",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 8,
+   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED         STATUS                              PORTS     NAMES\nbd068bc017cb   nginx:1.31   \"/docker-entrypoint.…\"   2 seconds ago   Exited (0) Less than a second ago             box\n",
+   "chunks": [
+    [
+     8,
+     "CONTAINER ID   IMAGE        COMMAND                   CREATED         STATUS                              PORTS     NAMES\nbd068bc017cb   nginx:1.31   \"/docker-entrypoint.…\"   2 seconds ago   Exited (0) Less than a second ago             box\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`Exited (0)`：這次是正常結束。"
+  },
+  {
+   "cmd": "docker rm box",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 13,
+   "output": "box\n",
+   "chunks": [
+    [
+     13,
+     "box\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "已停止的容器可以直接 `rm`。"
+  },
+  {
+   "cmd": "docker create --name box nginx:1.31",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 37,
+   "output": "6899ab1ae0f2bda7f9e4de8092b5ca45bd08682173f06276a3b89d1028ed3e33\n",
+   "chunks": [
+    [
+     35,
+     "6899ab1ae0f2bda7f9e4de8092b5ca45bd08682173f06276a3b89d1028ed3e33\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "再建立一個新的 `box`（`Created`）。"
+  },
+  {
+   "cmd": "docker rm box",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 14,
+   "output": "box\n",
+   "chunks": [
+    [
+     14,
+     "box\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`Created` 狀態也可以直接 `rm`。"
+  },
+  {
+   "cmd": "docker run -d --name box nginx:1.31",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 160,
+   "output": "5a23baaf0baad034f0e4fce8191883540aac2f2e046c86efabe1892e3c1ae896\n",
+   "chunks": [
+    [
+     35,
+     "5a23baaf0baad034f0e4fce8191883540aac2f2e046c86efabe1892e3c1ae896\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "開一個執行中的 `box`。"
+  },
+  {
+   "cmd": "docker pause box",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 17,
+   "output": "box\n",
+   "chunks": [
+    [
+     16,
      "box\n"
     ]
    ],
@@ -416,31 +416,98 @@
    "cmd": "docker rm -f box",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 259,
+   "duration_ms": 184,
    "output": "box\n",
    "chunks": [
     [
-     254,
+     182,
      "box\n"
     ]
    ],
    "truncated": false,
-   "note": "暫停中 rm -f：直接刪。"
+   "note": "暫停中 `rm -f`：直接刪掉。"
+  },
+  {
+   "cmd": "docker ps -a",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 10,
+   "output": "CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES\n",
+   "chunks": [
+    [
+     10,
+     "CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "全部清空。"
+  },
+  {
+   "cmd": "docker run -d --name box nginx:1.31",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 246,
+   "output": "e7420093a46f6aa40e5bdd527de613360134af9da747d7804ad36cac69d08963\n",
+   "chunks": [
+    [
+     59,
+     "e7420093a46f6aa40e5bdd527de613360134af9da747d7804ad36cac69d08963\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "再開一個執行中的 `box`，接著試「執行中 restart」。"
+  },
+  {
+   "cmd": "docker restart box",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 454,
+   "output": "box\n",
+   "chunks": [
+    [
+     450,
+     "box\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "執行中 `restart`：先停止、再啟動，只印出名稱。"
   },
   {
    "cmd": "docker ps -a",
    "cwd": "~",
    "exit_code": 0,
    "duration_ms": 8,
-   "output": "CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES\n",
+   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED         STATUS                  PORTS     NAMES\ne7420093a46f   nginx:1.31   \"/docker-entrypoint.…\"   3 seconds ago   Up Less than a second   80/tcp    box\n",
    "chunks": [
     [
      7,
-     "CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES\n"
+     "CONTAINER ID   IMAGE        COMMAND                   CREATED         STATUS                  PORTS     NAMES\ne7420093a46f   nginx:1.31   \"/docker-entrypoint.…\"   3 seconds ago   Up Less than a second   80/tcp    box\n"
     ]
    ],
    "truncated": false,
-   "note": "看狀態。"
+   "note": "還是 `Up`，而且 `CREATED` 比 `STATUS` 早：同一個容器被重新啟動，不是新建的。"
+  },
+  {
+   "cmd": "docker rm -f box",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 246,
+   "output": "box\n",
+   "chunks": [
+    [
+     243,
+     "box\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "清理。"
   }
- ]
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w261211005441adce",
+  "signed_at": "2026-12-11T01:49:34+08:00",
+  "sig": "hmac-sha256:dccda24f06dd1b15342717ef07276ce2529530209b181358d082200d9f0eb77f"
+ }
 }

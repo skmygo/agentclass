@@ -1,97 +1,104 @@
 {
-  "schema": "agentclass.run/1",
-  "id": "typo",
-  "title": "少寫了 ./：bind mount 變成具名 volume",
-  "recorded_at": "2026-12-11T00:22:52+08:00",
-  "env": {
-    "kind": "docker-host",
-    "image": null,
-    "image_digest": null,
-    "os": "Ubuntu 24.04.3 LTS",
-    "kernel": "7.0.0-34-generic",
-    "arch": "x86_64",
-    "cpus": 28,
-    "memory": "126g",
-    "gpu": null,
-    "tools": {
-      "docker": "29.1.3"
-    }
+ "schema": "agentclass.run/1",
+ "id": "typo",
+ "title": "少寫了 ./：bind mount 變成具名 volume",
+ "recorded_at": "2026-12-11T01:04:26+08:00",
+ "env": {
+  "kind": "docker-host",
+  "image": null,
+  "image_digest": null,
+  "os": "Ubuntu 24.04.3 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 28,
+  "memory": "126g",
+  "gpu": null,
+  "tools": {
+   "docker": "29.1.3"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "docker run -d --name oops -v site:/usr/share/nginx/html nginx:1.31",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 163,
+   "output": "78ac8332b36dc9e41cdee1389b87dfddf2bc14cb2cff5e052c7d72103e165aa5\n",
+   "chunks": [
+    [
+     47,
+     "78ac8332b36dc9e41cdee1389b87dfddf2bc14cb2cff5e052c7d72103e165aa5\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "本來想把主機的 `site/` 掛進去，卻寫成 `-v site:…`（前面沒有 `./` 或 `/`）。Docker 不會報錯。"
   },
-  "steps": [
-    {
-      "cmd": "docker run -d --name oops -v site:/usr/share/nginx/html nginx:1.31",
-      "cwd": "~",
-      "exit_code": 0,
-      "duration_ms": 240,
-      "output": "a24e43ed2ba22149feb4ae1b0dabe9f3317f6de5340596a600edcbc460c47f77\n",
-      "chunks": [
-        [
-          51,
-          "a24e43ed2ba22149feb4ae1b0dabe9f3317f6de5340596a600edcbc460c47f77\n"
-        ]
-      ],
-      "truncated": false,
-      "note": "本來想把主機的 `site/` 掛進去，卻寫成 `-v site:…`（前面沒有 `./` 或 `/`）。Docker 不會報錯。"
-    },
-    {
-      "cmd": "docker exec oops sh -c 'curl -s http://localhost/ | head -4'",
-      "cwd": "~",
-      "exit_code": 0,
-      "duration_ms": 105,
-      "output": "<!DOCTYPE html>\n<html>\n<head>\n<title>Welcome to nginx!</title>\n",
-      "chunks": [
-        [
-          102,
-          "<!DOCTYPE html>\n<html>\n<head>\n<title>Welcome to nginx!</title>\n"
-        ]
-      ],
-      "truncated": false,
-      "note": "首頁是 nginx 預設的歡迎頁，不是你的 v2。"
-    },
-    {
-      "cmd": "docker volume ls",
-      "cwd": "~",
-      "exit_code": 0,
-      "duration_ms": 11,
-      "output": "DRIVER    VOLUME NAME\nlocal     html\nlocal     notes\nlocal     site\n",
-      "chunks": [
-        [
-          10,
-          "DRIVER    VOLUME NAME\nlocal     html\nlocal     notes\nlocal     site\n"
-        ]
-      ],
-      "truncated": false,
-      "note": "原因：`site` 被當成 volume 的名字，Docker 默默建了一個叫 `site` 的新 volume。"
-    },
-    {
-      "cmd": "docker rm -f oops",
-      "cwd": "~",
-      "exit_code": 0,
-      "duration_ms": 242,
-      "output": "oops\n",
-      "chunks": [
-        [
-          241,
-          "oops\n"
-        ]
-      ],
-      "truncated": false,
-      "note": "清理：先刪掉用著這個 volume 的容器。"
-    },
-    {
-      "cmd": "docker volume rm site",
-      "cwd": "~",
-      "exit_code": 0,
-      "duration_ms": 17,
-      "output": "site\n",
-      "chunks": [
-        [
-          16,
-          "site\n"
-        ]
-      ],
-      "truncated": false,
-      "note": "刪 volume 要另外下指令（刪容器不會順便刪具名 volume）。"
-    }
-  ]
+  {
+   "cmd": "docker exec oops sh -c 'curl -s http://localhost/ | head -4'",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 62,
+   "output": "<!DOCTYPE html>\n<html>\n<head>\n<title>Welcome to nginx!</title>\n",
+   "chunks": [
+    [
+     59,
+     "<!DOCTYPE html>\n<html>\n<head>\n<title>Welcome to nginx!</title>\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "首頁是 nginx 預設的歡迎頁，不是你的 v2。"
+  },
+  {
+   "cmd": "docker volume ls",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 9,
+   "output": "DRIVER    VOLUME NAME\nlocal     html\nlocal     notes\nlocal     site\n",
+   "chunks": [
+    [
+     8,
+     "DRIVER    VOLUME NAME\nlocal     html\nlocal     notes\nlocal     site\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "原因：`site` 被當成 volume 的名字，Docker 默默建了一個叫 `site` 的新 volume（而且因為是空的新 volume，還被填入了映像的歡迎頁）。`html`、`notes` 是本單元前面的例子建立的。"
+  },
+  {
+   "cmd": "docker rm -f oops",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 199,
+   "output": "oops\n",
+   "chunks": [
+    [
+     198,
+     "oops\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "清理：先刪掉用著這個 volume 的容器。"
+  },
+  {
+   "cmd": "docker volume rm site",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 14,
+   "output": "site\n",
+   "chunks": [
+    [
+     13,
+     "site\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "刪 volume 要另外下指令（刪容器不會順便刪具名 volume）。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w261211005441adce",
+  "signed_at": "2026-12-11T01:04:28+08:00",
+  "sig": "hmac-sha256:851254e5e91699b6d2d15ed30fcedcc51d1d4f451d76be749fa831ae8a1d1a4c"
+ }
 }

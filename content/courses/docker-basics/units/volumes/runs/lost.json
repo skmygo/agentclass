@@ -2,7 +2,7 @@
  "schema": "agentclass.run/1",
  "id": "lost",
  "title": "容器刪掉，資料就跟著不見",
- "recorded_at": "2026-12-11T00:22:22+08:00",
+ "recorded_at": "2026-12-11T01:04:17+08:00",
  "env": {
   "kind": "docker-host",
   "image": null,
@@ -22,12 +22,12 @@
    "cmd": "docker run --rm alpine:3.22 sh -c 'mkdir -p /data; date +%T >> /data/log.txt; cat /data/log.txt'",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 419,
-   "output": "16:22:21\n",
+   "duration_ms": 350,
+   "output": "17:04:17\n",
    "chunks": [
     [
-     234,
-     "16:22:21\n"
+     231,
+     "17:04:17\n"
     ]
    ],
    "truncated": false,
@@ -37,16 +37,23 @@
    "cmd": "docker run --rm alpine:3.22 sh -c 'mkdir -p /data; date +%T >> /data/log.txt; cat /data/log.txt'",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 444,
-   "output": "16:22:23\n",
+   "duration_ms": 281,
+   "output": "17:04:19\n",
    "chunks": [
     [
-     258,
-     "16:22:23\n"
+     151,
+     "17:04:19\n"
     ]
    ],
    "truncated": false,
    "note": "同樣的指令再跑一次：檔案裡還是只有一行。上一個容器（連同它的可寫層）已經被 `--rm` 刪掉，這是一個全新的容器。"
   }
- ]
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w261211005441adce",
+  "signed_at": "2026-12-11T01:04:19+08:00",
+  "sig": "hmac-sha256:bd96e0a5519a4ad951601e4918b299ed64a7f69c3b0cd99c4a1952dd1b9cf33f"
+ }
 }

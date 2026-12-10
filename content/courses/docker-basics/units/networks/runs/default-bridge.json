@@ -2,7 +2,7 @@
  "schema": "agentclass.run/1",
  "id": "default-bridge",
  "title": "預設網路：容器之間叫不出名字",
- "recorded_at": "2026-12-11T00:23:19+08:00",
+ "recorded_at": "2026-12-11T01:05:59+08:00",
  "env": {
   "kind": "docker-host",
   "image": null,
@@ -22,12 +22,12 @@
    "cmd": "docker run -d --name db redis:8-alpine",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 254,
-   "output": "540cb154952acf8c65baa31c5417dd1df50090f2a0707813b9219ea1540b97e5\n",
+   "duration_ms": 174,
+   "output": "1d771a8b72b1f368254ee9066b6f6dfe1cc236d1b466e04afa31274991c9fc5f\n",
    "chunks": [
     [
-     59,
-     "540cb154952acf8c65baa31c5417dd1df50090f2a0707813b9219ea1540b97e5\n"
+     48,
+     "1d771a8b72b1f368254ee9066b6f6dfe1cc236d1b466e04afa31274991c9fc5f\n"
     ]
    ],
    "truncated": false,
@@ -37,11 +37,11 @@
    "cmd": "docker run --rm redis:8-alpine redis-cli -h db ping",
    "cwd": "~",
    "exit_code": 1,
-   "duration_ms": 1417,
+   "duration_ms": 1526,
    "output": "Could not connect to Redis at db:6379: Name does not resolve\n",
    "chunks": [
     [
-     1252,
+     1370,
      "Could not connect to Redis at db:6379: Name does not resolve\n"
     ]
    ],
@@ -52,7 +52,7 @@
    "cmd": "docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' db",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 11,
+   "duration_ms": 10,
    "output": "172.17.0.4\n",
    "chunks": [
     [
@@ -67,16 +67,23 @@
    "cmd": "docker run --rm redis:8-alpine redis-cli -h 172.17.0.4 ping",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 403,
+   "duration_ms": 313,
    "output": "PONG\n",
    "chunks": [
     [
-     232,
+     187,
      "PONG\n"
     ]
    ],
    "truncated": false,
    "note": "用 IP 連就通了（`PONG`）。但這個 IP 是啟動時分配的，容器重建後可能換掉，寫死在設定裡很脆弱。"
   }
- ]
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w261211005441adce",
+  "signed_at": "2026-12-11T01:06:02+08:00",
+  "sig": "hmac-sha256:78b2c2b06a89a6c84b05a2f1375c17fb2186355627f9e4dbe583e6804cfc10bb"
+ }
 }

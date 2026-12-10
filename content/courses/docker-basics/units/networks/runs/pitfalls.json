@@ -2,7 +2,7 @@
  "schema": "agentclass.run/1",
  "id": "pitfalls",
  "title": "兩個常見的坑：localhost 與只聽 127.0.0.1",
- "recorded_at": "2026-12-11T00:24:30+08:00",
+ "recorded_at": "2026-12-11T01:06:55+08:00",
  "env": {
   "kind": "docker-host",
   "image": null,
@@ -22,11 +22,11 @@
    "cmd": "docker exec app redis-cli -h localhost ping",
    "cwd": "~",
    "exit_code": 1,
-   "duration_ms": 46,
+   "duration_ms": 52,
    "output": "Could not connect to Redis at localhost:6379: Connection refused\n",
    "chunks": [
     [
-     43,
+     50,
      "Could not connect to Redis at localhost:6379: Connection refused\n"
     ]
    ],
@@ -37,12 +37,12 @@
    "cmd": "docker run -d --name db2 --network app-net redis:8-alpine redis-server --bind 127.0.0.1",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 210,
-   "output": "a6e968dc82940796ca90f71800703f2df957c11aecb73f5afd3931c0a1445312\n",
+   "duration_ms": 223,
+   "output": "b4490fc968d3e72d1125b1604f88e33cb81bc59141ac72053813c702f2fe4fa6\n",
    "chunks": [
     [
-     67,
-     "a6e968dc82940796ca90f71800703f2df957c11aecb73f5afd3931c0a1445312\n"
+     75,
+     "b4490fc968d3e72d1125b1604f88e33cb81bc59141ac72053813c702f2fe4fa6\n"
     ]
    ],
    "truncated": false,
@@ -52,11 +52,11 @@
    "cmd": "docker exec app redis-cli -h db2 ping",
    "cwd": "~",
    "exit_code": 1,
-   "duration_ms": 74,
+   "duration_ms": 57,
    "output": "Could not connect to Redis at db2:6379: Connection refused\n",
    "chunks": [
     [
-     72,
+     55,
      "Could not connect to Redis at db2:6379: Connection refused\n"
     ]
    ],
@@ -67,16 +67,23 @@
    "cmd": "docker exec db2 redis-cli ping",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 68,
+   "duration_ms": 45,
    "output": "PONG\n",
    "chunks": [
     [
-     65,
+     42,
      "PONG\n"
     ]
    ],
    "truncated": false,
    "note": "在 db2 自己裡面連就可以。要讓別的容器連，服務要聽 `0.0.0.0`（所有介面）。"
   }
- ]
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w261211005441adce",
+  "signed_at": "2026-12-11T01:06:57+08:00",
+  "sig": "hmac-sha256:5534098faf7e62c0f080da5a5017270a802300781f02dce6592f09a41aa2d919"
+ }
 }

@@ -2,7 +2,7 @@
  "schema": "agentclass.run/1",
  "id": "custom",
  "title": "自訂網路：用容器名稱互連",
- "recorded_at": "2026-12-11T00:23:45+08:00",
+ "recorded_at": "2026-12-11T01:06:17+08:00",
  "env": {
   "kind": "docker-host",
   "image": null,
@@ -22,12 +22,12 @@
    "cmd": "docker network create app-net",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 69,
-   "output": "37d340db858b608b60590a93c339e2378d3203005affb53c999913a462cf2b88\n",
+   "duration_ms": 44,
+   "output": "98cf9ead9bab842630b201de23cc5cf04f949855577f298dae49e0a8d4904164\n",
    "chunks": [
     [
-     67,
-     "37d340db858b608b60590a93c339e2378d3203005affb53c999913a462cf2b88\n"
+     42,
+     "98cf9ead9bab842630b201de23cc5cf04f949855577f298dae49e0a8d4904164\n"
     ]
    ],
    "truncated": false,
@@ -37,11 +37,11 @@
    "cmd": "docker network ls --format '{{.Name}}  {{.Driver}}'",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 10,
+   "duration_ms": 9,
    "output": "app-net  bridge\n",
    "chunks": [
     [
-     10,
+     8,
      "app-net  bridge\n"
     ]
    ],
@@ -52,12 +52,12 @@
    "cmd": "docker run -d --name db --network app-net redis:8-alpine",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 172,
-   "output": "8e1202a886a84fd6b27ce1ce23d692ddba2e053fa93c4a676a9cc3902d6064fb\n",
+   "duration_ms": 211,
+   "output": "75a0827dd8f9abc88b0f48cfbedabaa8430d8a5cc249de84d24a07acb1b0307d\n",
    "chunks": [
     [
-     40,
-     "8e1202a886a84fd6b27ce1ce23d692ddba2e053fa93c4a676a9cc3902d6064fb\n"
+     58,
+     "75a0827dd8f9abc88b0f48cfbedabaa8430d8a5cc249de84d24a07acb1b0307d\n"
     ]
    ],
    "truncated": false,
@@ -67,26 +67,26 @@
    "cmd": "docker run -d --name app --network app-net redis:8-alpine sleep infinity",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 170,
-   "output": "e05a9a5c204241ddf34cb204674ee63266fd5d34bd86e43ce473bcb3ce0576a8\n",
+   "duration_ms": 196,
+   "output": "f13bbd73fdffbd8136f287d056ddfabad774c7a4d555facbcf544655f21449da\n",
    "chunks": [
     [
-     41,
-     "e05a9a5c204241ddf34cb204674ee63266fd5d34bd86e43ce473bcb3ce0576a8\n"
+     51,
+     "f13bbd73fdffbd8136f287d056ddfabad774c7a4d555facbcf544655f21449da\n"
     ]
    ],
    "truncated": false,
-   "note": "再開一個 `app` 容器也接在 `app-net` 上，當作要連資料庫的應用程式（用 redis 映像只是為了有 `redis-cli` 可以用）。"
+   "note": "再開一個 `app` 容器也接在 `app-net` 上，當作要連資料庫的應用程式（用 redis 映像只是為了有 `redis-cli` 可以用；`sleep infinity` 讓它一直開著）。"
   },
   {
    "cmd": "docker exec app redis-cli -h db ping",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 53,
+   "duration_ms": 55,
    "output": "PONG\n",
    "chunks": [
     [
-     51,
+     53,
      "PONG\n"
     ]
    ],
@@ -97,11 +97,11 @@
    "cmd": "docker exec app redis-cli -h db incr visits",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 51,
+   "duration_ms": 50,
    "output": "1\n",
    "chunks": [
     [
-     49,
+     48,
      "1\n"
     ]
    ],
@@ -112,11 +112,11 @@
    "cmd": "docker exec app redis-cli -h db incr visits",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 53,
+   "duration_ms": 42,
    "output": "2\n",
    "chunks": [
     [
-     51,
+     40,
      "2\n"
     ]
    ],
@@ -127,16 +127,16 @@
    "cmd": "docker exec app ping -c 2 db",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 1066,
-   "output": "PING db (172.23.0.2): 56 data bytes\n64 bytes from 172.23.0.2: seq=0 ttl=64 time=0.074 ms\n64 bytes from 172.23.0.2: seq=1 ttl=64 time=0.151 ms\n\n--- db ping statistics ---\n2 packets transmitted, 2 packets received, 0% packet loss\nround-trip min/avg/max = 0.074/0.112/0.151 ms\n",
+   "duration_ms": 1062,
+   "output": "PING db (172.23.0.2): 56 data bytes\n64 bytes from 172.23.0.2: seq=0 ttl=64 time=0.065 ms\n64 bytes from 172.23.0.2: seq=1 ttl=64 time=0.074 ms\n\n--- db ping statistics ---\n2 packets transmitted, 2 packets received, 0% packet loss\nround-trip min/avg/max = 0.065/0.069/0.074 ms\n",
    "chunks": [
     [
      60,
-     "PING db (172.23.0.2): 56 data bytes\n64 bytes from 172.23.0.2: seq=0 ttl=64 time=0.074 ms\n"
+     "PING db (172.23.0.2): 56 data bytes\n64 bytes from 172.23.0.2: seq=0 ttl=64 time=0.065 ms\n"
     ],
     [
      1060,
-     "64 bytes from 172.23.0.2: seq=1 ttl=64 time=0.151 ms\n\n--- db ping statistics ---\n2 packets transmitted, 2 packets received, 0% packet loss\nround-trip min/avg/max = 0.074/0.112/0.151 ms\n"
+     "64 bytes from 172.23.0.2: seq=1 ttl=64 time=0.074 ms\n\n--- db ping statistics ---\n2 packets transmitted, 2 packets received, 0% packet loss\nround-trip min/avg/max = 0.065/0.069/0.074 ms\n"
     ]
    ],
    "truncated": false,
@@ -146,7 +146,7 @@
    "cmd": "docker network inspect '--format={{range .Containers}}{{.Name}}  {{.IPv4Address}}{{println}}{{end}}' app-net",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 12,
+   "duration_ms": 11,
    "output": "db  172.23.0.2/16\napp  172.23.0.3/16\n\n",
    "chunks": [
     [
@@ -156,6 +156,38 @@
    ],
    "truncated": false,
    "note": "`docker network inspect` 列出這個網路上的容器與 IP。"
+  },
+  {
+   "cmd": "docker exec app grep nameserver /etc/resolv.conf",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 52,
+   "output": "nameserver 127.0.0.11\n",
+   "chunks": [
+    [
+     50,
+     "nameserver 127.0.0.11\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "名字是誰在解析？看 app 的 DNS 設定：`nameserver 127.0.0.11` 是 Docker 內建的 DNS 伺服器，在自訂網路上負責回答容器名稱。"
+  },
+  {
+   "cmd": "docker port db",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 10,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "`docker port db` 什麼都沒印：db 沒有用 `-p` 發布任何埠，app 照樣連得到。容器之間走 Docker 網路，`-p` 是給主機和外面用的。"
   }
- ]
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w261211005441adce",
+  "signed_at": "2026-12-11T01:06:20+08:00",
+  "sig": "hmac-sha256:8c08ab29900f490a3b3215bc416260375bfab7f4439ba65b4684a1cd98b9bdb8"
+ }
 }

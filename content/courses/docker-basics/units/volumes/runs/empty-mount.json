@@ -1,127 +1,134 @@
 {
-  "schema": "agentclass.run/1",
-  "id": "empty-mount",
-  "title": "空資料夾掛上去：volume 與 bind mount 的行為不一樣",
-  "recorded_at": "2026-12-11T00:22:50+08:00",
-  "env": {
-    "kind": "docker-host",
-    "image": null,
-    "image_digest": null,
-    "os": "Ubuntu 24.04.3 LTS",
-    "kernel": "7.0.0-34-generic",
-    "arch": "x86_64",
-    "cpus": 28,
-    "memory": "126g",
-    "gpu": null,
-    "tools": {
-      "docker": "29.1.3"
-    }
+ "schema": "agentclass.run/1",
+ "id": "empty-mount",
+ "title": "空資料夾掛上去：volume 與 bind mount 的行為不一樣",
+ "recorded_at": "2026-12-11T01:04:23+08:00",
+ "env": {
+  "kind": "docker-host",
+  "image": null,
+  "image_digest": null,
+  "os": "Ubuntu 24.04.3 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 28,
+  "memory": "126g",
+  "gpu": null,
+  "tools": {
+   "docker": "29.1.3"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "docker run -d --name blank -v ./empty:/usr/share/nginx/html nginx:1.31",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 151,
+   "output": "b2ecdda4940af758513597a5cc6bd32f1f1bb727d38f7cefe43a0bfa85449da9\n",
+   "chunks": [
+    [
+     42,
+     "b2ecdda4940af758513597a5cc6bd32f1f1bb727d38f7cefe43a0bfa85449da9\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "把一個**空的**主機資料夾 `empty/` 用 bind mount 掛到 nginx 的網頁目錄。"
   },
-  "steps": [
-    {
-      "cmd": "docker run -d --name blank -v ./empty:/usr/share/nginx/html nginx:1.31",
-      "cwd": "~",
-      "exit_code": 0,
-      "duration_ms": 273,
-      "output": "6f8c372bee12e4b43675add018cca6e4ee236bbe3746f824dd923303f2668cbc\n",
-      "chunks": [
-        [
-          50,
-          "6f8c372bee12e4b43675add018cca6e4ee236bbe3746f824dd923303f2668cbc\n"
-        ]
-      ],
-      "truncated": false,
-      "note": "把一個**空的**主機資料夾 `empty/` 用 bind mount 掛到 nginx 的網頁目錄。"
-    },
-    {
-      "cmd": "docker exec blank ls -la /usr/share/nginx/html",
-      "cwd": "~",
-      "exit_code": 0,
-      "duration_ms": 86,
-      "output": "total 8\ndrwxrwxr-x 2 1000 1000 4096 Dec 10 16:22 .\ndrwxr-xr-x 3 root root 4096 Dec  9 21:14 ..\n",
-      "chunks": [
-        [
-          83,
-          "total 8\ndrwxrwxr-x 2 1000 1000 4096 Dec 10 16:22 .\ndrwxr-xr-x 3 root root 4096 Dec  9 21:14 ..\n"
-        ]
-      ],
-      "truncated": false,
-      "note": "容器裡的網頁目錄是空的：映像原本放在那裡的 `index.html` 被主機的空資料夾**蓋住**了。"
-    },
-    {
-      "cmd": "docker exec blank curl -s -o /dev/null -w '%{http_code}\\n' http://localhost/",
-      "cwd": "~",
-      "exit_code": 0,
-      "duration_ms": 72,
-      "output": "403\n",
-      "chunks": [
-        [
-          69,
-          "403\n"
-        ]
-      ],
-      "truncated": false,
-      "note": "所以首頁回 403 Forbidden。"
-    },
-    {
-      "cmd": "docker logs --tail 1 blank",
-      "cwd": "~",
-      "exit_code": 0,
-      "duration_ms": 10,
-      "output": "::1 - - [10/Dec/2026:16:22:51 +0000] \"GET / HTTP/1.1\" 403 154 \"-\" \"curl/8.14.1\" \"-\"\n",
-      "chunks": [
-        [
-          9,
-          "::1 - - [10/Dec/2026:16:22:51 +0000] \"GET / HTTP/1.1\" 403 154 \"-\" \"curl/8.14.1\" \"-\"\n"
-        ]
-      ],
-      "truncated": false,
-      "note": "日誌最後一行就是剛才那個請求：`GET /` 得到 `403`。"
-    },
-    {
-      "cmd": "docker run -d --name filled -v html:/usr/share/nginx/html nginx:1.31",
-      "cwd": "~",
-      "exit_code": 0,
-      "duration_ms": 237,
-      "output": "28bb6d14fbf966193bc406ed813f266b1980d4cb62e08e1e92207729d1a45d52\n",
-      "chunks": [
-        [
-          58,
-          "28bb6d14fbf966193bc406ed813f266b1980d4cb62e08e1e92207729d1a45d52\n"
-        ]
-      ],
-      "truncated": false,
-      "note": "換成一個**全新、空的具名 volume** `html` 掛到同一個位置。"
-    },
-    {
-      "cmd": "docker exec filled ls -la /usr/share/nginx/html",
-      "cwd": "~",
-      "exit_code": 0,
-      "duration_ms": 80,
-      "output": "total 16\ndrwxr-xr-x 2 root root 4096 Dec 10 16:22 .\ndrwxr-xr-x 3 root root 4096 Dec  9 21:14 ..\n-rw-r--r-- 1 root root  497 Dec  2 17:52 50x.html\n-rw-r--r-- 1 root root  896 Dec  2 17:52 index.html\n",
-      "chunks": [
-        [
-          78,
-          "total 16\ndrwxr-xr-x 2 root root 4096 Dec 10 16:22 .\ndrwxr-xr-x 3 root root 4096 Dec  9 21:14 ..\n-rw-r--r-- 1 root root  497 Dec  2 17:52 50x.html\n-rw-r--r-- 1 root root  896 Dec  2 17:52 index.html\n"
-        ]
-      ],
-      "truncated": false,
-      "note": "裡面有檔案！具名 volume 第一次掛上去而且是空的時候，Docker 會先把映像在那個路徑的內容複製進去。bind mount 不會這樣做。"
-    },
-    {
-      "cmd": "docker exec filled curl -s -o /dev/null -w '%{http_code}\\n' http://localhost/",
-      "cwd": "~",
-      "exit_code": 0,
-      "duration_ms": 107,
-      "output": "200\n",
-      "chunks": [
-        [
-          103,
-          "200\n"
-        ]
-      ],
-      "truncated": false,
-      "note": "首頁正常（200）。"
-    }
-  ]
+  {
+   "cmd": "docker exec blank ls -la /usr/share/nginx/html",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 42,
+   "output": "total 8\ndrwxrwxr-x 2 1000 1000 4096 Dec 10 17:03 .\ndrwxr-xr-x 3 root root 4096 Dec  9 21:14 ..\n",
+   "chunks": [
+    [
+     40,
+     "total 8\ndrwxrwxr-x 2 1000 1000 4096 Dec 10 17:03 .\ndrwxr-xr-x 3 root root 4096 Dec  9 21:14 ..\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "容器裡的網頁目錄是空的：映像原本放在那裡的 `index.html` 被主機的空資料夾**蓋住**了。"
+  },
+  {
+   "cmd": "docker exec blank curl -s -o /dev/null -w '%{http_code}\\n' http://localhost/",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 47,
+   "output": "403\n",
+   "chunks": [
+    [
+     44,
+     "403\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "所以首頁回 403 Forbidden。"
+  },
+  {
+   "cmd": "docker logs --tail 1 blank",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 9,
+   "output": "::1 - - [10/Dec/2026:17:04:25 +0000] \"GET / HTTP/1.1\" 403 154 \"-\" \"curl/8.14.1\" \"-\"\n",
+   "chunks": [
+    [
+     9,
+     "::1 - - [10/Dec/2026:17:04:25 +0000] \"GET / HTTP/1.1\" 403 154 \"-\" \"curl/8.14.1\" \"-\"\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "日誌最後一行就是剛才那個請求：`GET /` 得到 `403`。"
+  },
+  {
+   "cmd": "docker run -d --name filled -v html:/usr/share/nginx/html nginx:1.31",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 182,
+   "output": "2181e703f116ffd63f0e3b241959e36530d73b54fbb60716174c577e0b03205b\n",
+   "chunks": [
+    [
+     49,
+     "2181e703f116ffd63f0e3b241959e36530d73b54fbb60716174c577e0b03205b\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "換成一個**全新、空的具名 volume** `html` 掛到同一個位置。"
+  },
+  {
+   "cmd": "docker exec filled ls -la /usr/share/nginx/html",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 51,
+   "output": "total 16\ndrwxr-xr-x 2 root root 4096 Dec 10 17:04 .\ndrwxr-xr-x 3 root root 4096 Dec  9 21:14 ..\n-rw-r--r-- 1 root root  497 Dec  2 17:52 50x.html\n-rw-r--r-- 1 root root  896 Dec  2 17:52 index.html\n",
+   "chunks": [
+    [
+     49,
+     "total 16\ndrwxr-xr-x 2 root root 4096 Dec 10 17:04 .\ndrwxr-xr-x 3 root root 4096 Dec  9 21:14 ..\n-rw-r--r-- 1 root root  497 Dec  2 17:52 50x.html\n-rw-r--r-- 1 root root  896 Dec  2 17:52 index.html\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "裡面有檔案！具名 volume 第一次掛上去而且是空的時候，Docker 會先把映像在那個路徑的內容複製進去。bind mount 不會這樣做。"
+  },
+  {
+   "cmd": "docker exec filled curl -s -o /dev/null -w '%{http_code}\\n' http://localhost/",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 49,
+   "output": "200\n",
+   "chunks": [
+    [
+     46,
+     "200\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "首頁正常（200）。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w261211005441adce",
+  "signed_at": "2026-12-11T01:04:26+08:00",
+  "sig": "hmac-sha256:1ca4208193ae3ebb818cb75c6ca1e2d165cc14baa699ec3ee2ab6ac2e4c9d417"
+ }
 }

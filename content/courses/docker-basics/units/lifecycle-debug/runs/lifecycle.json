@@ -2,7 +2,7 @@
  "schema": "agentclass.run/1",
  "id": "lifecycle",
  "title": "容器生命週期：每個指令讓狀態怎麼變",
- "recorded_at": "2026-12-11T00:17:47+08:00",
+ "recorded_at": "2026-12-11T00:59:43+08:00",
  "env": {
   "kind": "docker-host",
   "image": null,
@@ -22,27 +22,27 @@
    "cmd": "docker create --name web nginx:1.31",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 42,
-   "output": "d792dc7cbac3539403e17e27539530f7866826f9d0f78d6ad3c35d755324279c\n",
+   "duration_ms": 39,
+   "output": "a81bd0be9ce0daf786e32d8dd57bee9de6ee27072435114f4d757679265bb2d3\n",
    "chunks": [
     [
-     42,
-     "d792dc7cbac3539403e17e27539530f7866826f9d0f78d6ad3c35d755324279c\n"
+     37,
+     "a81bd0be9ce0daf786e32d8dd57bee9de6ee27072435114f4d757679265bb2d3\n"
     ]
    ],
    "truncated": false,
-   "note": "`docker create` 只建立容器、不啟動。"
+   "note": "`docker create` 只建立容器、不啟動。印出的是容器 ID。"
   },
   {
    "cmd": "docker ps -a",
    "cwd": "~",
    "exit_code": 0,
    "duration_ms": 8,
-   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED                  STATUS    PORTS     NAMES\nd792dc7cbac3   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Created             web\n",
+   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED                  STATUS    PORTS     NAMES\na81bd0be9ce0   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Created             web\n",
    "chunks": [
     [
-     8,
-     "CONTAINER ID   IMAGE        COMMAND                   CREATED                  STATUS    PORTS     NAMES\nd792dc7cbac3   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Created             web\n"
+     7,
+     "CONTAINER ID   IMAGE        COMMAND                   CREATED                  STATUS    PORTS     NAMES\na81bd0be9ce0   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Created             web\n"
     ]
    ],
    "truncated": false,
@@ -52,11 +52,11 @@
    "cmd": "docker start web",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 187,
+   "duration_ms": 127,
    "output": "web\n",
    "chunks": [
     [
-     185,
+     126,
      "web\n"
     ]
    ],
@@ -67,12 +67,12 @@
    "cmd": "docker ps -a",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 8,
-   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED                  STATUS                  PORTS     NAMES\nd792dc7cbac3   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Up Less than a second   80/tcp    web\n",
+   "duration_ms": 9,
+   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED                  STATUS                  PORTS     NAMES\na81bd0be9ce0   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Up Less than a second   80/tcp    web\n",
    "chunks": [
     [
-     7,
-     "CONTAINER ID   IMAGE        COMMAND                   CREATED                  STATUS                  PORTS     NAMES\nd792dc7cbac3   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Up Less than a second   80/tcp    web\n"
+     8,
+     "CONTAINER ID   IMAGE        COMMAND                   CREATED                  STATUS                  PORTS     NAMES\na81bd0be9ce0   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Up Less than a second   80/tcp    web\n"
     ]
    ],
    "truncated": false,
@@ -82,7 +82,7 @@
    "cmd": "docker start web",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 9,
+   "duration_ms": 10,
    "output": "web\n",
    "chunks": [
     [
@@ -97,11 +97,11 @@
    "cmd": "docker pause web",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 23,
+   "duration_ms": 29,
    "output": "web\n",
    "chunks": [
     [
-     22,
+     29,
      "web\n"
     ]
    ],
@@ -112,12 +112,12 @@
    "cmd": "docker ps -a",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 12,
-   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED                  STATUS                           PORTS     NAMES\nd792dc7cbac3   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Up Less than a second (Paused)   80/tcp    web\n",
+   "duration_ms": 8,
+   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED                  STATUS                           PORTS     NAMES\na81bd0be9ce0   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Up Less than a second (Paused)   80/tcp    web\n",
    "chunks": [
     [
-     11,
-     "CONTAINER ID   IMAGE        COMMAND                   CREATED                  STATUS                           PORTS     NAMES\nd792dc7cbac3   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Up Less than a second (Paused)   80/tcp    web\n"
+     7,
+     "CONTAINER ID   IMAGE        COMMAND                   CREATED                  STATUS                           PORTS     NAMES\na81bd0be9ce0   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Up Less than a second (Paused)   80/tcp    web\n"
     ]
    ],
    "truncated": false,
@@ -127,12 +127,12 @@
    "cmd": "docker pause web",
    "cwd": "~",
    "exit_code": 1,
-   "duration_ms": 12,
-   "output": "Error response from daemon: container d792dc7cbac3539403e17e27539530f7866826f9d0f78d6ad3c35d755324279c is already paused\n",
+   "duration_ms": 8,
+   "output": "Error response from daemon: container a81bd0be9ce0daf786e32d8dd57bee9de6ee27072435114f4d757679265bb2d3 is already paused\n",
    "chunks": [
     [
-     11,
-     "Error response from daemon: container d792dc7cbac3539403e17e27539530f7866826f9d0f78d6ad3c35d755324279c is already paused\n"
+     8,
+     "Error response from daemon: container a81bd0be9ce0daf786e32d8dd57bee9de6ee27072435114f4d757679265bb2d3 is already paused\n"
     ]
    ],
    "truncated": false,
@@ -142,11 +142,11 @@
    "cmd": "docker unpause web",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 21,
+   "duration_ms": 14,
    "output": "web\n",
    "chunks": [
     [
-     20,
+     14,
      "web\n"
     ]
    ],
@@ -157,12 +157,12 @@
    "cmd": "docker unpause web",
    "cwd": "~",
    "exit_code": 1,
-   "duration_ms": 17,
-   "output": "Error response from daemon: Container d792dc7cbac3539403e17e27539530f7866826f9d0f78d6ad3c35d755324279c is not paused\n",
+   "duration_ms": 7,
+   "output": "Error response from daemon: Container a81bd0be9ce0daf786e32d8dd57bee9de6ee27072435114f4d757679265bb2d3 is not paused\n",
    "chunks": [
     [
-     16,
-     "Error response from daemon: Container d792dc7cbac3539403e17e27539530f7866826f9d0f78d6ad3c35d755324279c is not paused\n"
+     7,
+     "Error response from daemon: Container a81bd0be9ce0daf786e32d8dd57bee9de6ee27072435114f4d757679265bb2d3 is not paused\n"
     ]
    ],
    "truncated": false,
@@ -172,11 +172,11 @@
    "cmd": "docker rm web",
    "cwd": "~",
    "exit_code": 1,
-   "duration_ms": 11,
+   "duration_ms": 9,
    "output": "Error response from daemon: cannot remove container \"web\": container is running: stop the container before removing or force remove\n",
    "chunks": [
     [
-     10,
+     9,
      "Error response from daemon: cannot remove container \"web\": container is running: stop the container before removing or force remove\n"
     ]
    ],
@@ -187,27 +187,27 @@
    "cmd": "docker stop web",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 261,
+   "duration_ms": 170,
    "output": "web\n",
    "chunks": [
     [
-     258,
+     168,
      "web\n"
     ]
    ],
    "truncated": false,
-   "note": "`docker stop` 送出停止訊號，讓程式自己收尾結束。"
+   "note": "`docker stop` 送出映像設定的停止訊號（nginx 映像設定成 `SIGQUIT`，沒設定的映像用 `SIGTERM`），讓程式自己收尾結束；10 秒內沒結束才改送 `SIGKILL`。"
   },
   {
    "cmd": "docker ps -a",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 10,
-   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED        STATUS                              PORTS     NAMES\nd792dc7cbac3   nginx:1.31   \"/docker-entrypoint.…\"   1 second ago   Exited (0) Less than a second ago             web\n",
+   "duration_ms": 11,
+   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED        STATUS                              PORTS     NAMES\na81bd0be9ce0   nginx:1.31   \"/docker-entrypoint.…\"   1 second ago   Exited (0) Less than a second ago             web\n",
    "chunks": [
     [
-     9,
-     "CONTAINER ID   IMAGE        COMMAND                   CREATED        STATUS                              PORTS     NAMES\nd792dc7cbac3   nginx:1.31   \"/docker-entrypoint.…\"   1 second ago   Exited (0) Less than a second ago             web\n"
+     11,
+     "CONTAINER ID   IMAGE        COMMAND                   CREATED        STATUS                              PORTS     NAMES\na81bd0be9ce0   nginx:1.31   \"/docker-entrypoint.…\"   1 second ago   Exited (0) Less than a second ago             web\n"
     ]
    ],
    "truncated": false,
@@ -232,12 +232,12 @@
    "cmd": "docker pause web",
    "cwd": "~",
    "exit_code": 1,
-   "duration_ms": 13,
-   "output": "Error response from daemon: container d792dc7cbac3539403e17e27539530f7866826f9d0f78d6ad3c35d755324279c is not running\n",
+   "duration_ms": 9,
+   "output": "Error response from daemon: container a81bd0be9ce0daf786e32d8dd57bee9de6ee27072435114f4d757679265bb2d3 is not running\n",
    "chunks": [
     [
-     12,
-     "Error response from daemon: container d792dc7cbac3539403e17e27539530f7866826f9d0f78d6ad3c35d755324279c is not running\n"
+     8,
+     "Error response from daemon: container a81bd0be9ce0daf786e32d8dd57bee9de6ee27072435114f4d757679265bb2d3 is not running\n"
     ]
    ],
    "truncated": false,
@@ -247,12 +247,12 @@
    "cmd": "docker kill web",
    "cwd": "~",
    "exit_code": 1,
-   "duration_ms": 9,
-   "output": "Error response from daemon: cannot kill container: web: container d792dc7cbac3539403e17e27539530f7866826f9d0f78d6ad3c35d755324279c is not running\n",
+   "duration_ms": 8,
+   "output": "Error response from daemon: cannot kill container: web: container a81bd0be9ce0daf786e32d8dd57bee9de6ee27072435114f4d757679265bb2d3 is not running\n",
    "chunks": [
     [
      8,
-     "Error response from daemon: cannot kill container: web: container d792dc7cbac3539403e17e27539530f7866826f9d0f78d6ad3c35d755324279c is not running\n"
+     "Error response from daemon: cannot kill container: web: container a81bd0be9ce0daf786e32d8dd57bee9de6ee27072435114f4d757679265bb2d3 is not running\n"
     ]
    ],
    "truncated": false,
@@ -262,11 +262,11 @@
    "cmd": "docker start web",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 208,
+   "duration_ms": 121,
    "output": "web\n",
    "chunks": [
     [
-     203,
+     119,
      "web\n"
     ]
    ],
@@ -277,11 +277,11 @@
    "cmd": "docker kill web",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 240,
+   "duration_ms": 141,
    "output": "web\n",
    "chunks": [
     [
-     236,
+     139,
      "web\n"
     ]
    ],
@@ -293,11 +293,11 @@
    "cwd": "~",
    "exit_code": 0,
    "duration_ms": 10,
-   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED         STATUS                                PORTS     NAMES\nd792dc7cbac3   nginx:1.31   \"/docker-entrypoint.…\"   2 seconds ago   Exited (137) Less than a second ago             web\n",
+   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED        STATUS                                PORTS     NAMES\na81bd0be9ce0   nginx:1.31   \"/docker-entrypoint.…\"   1 second ago   Exited (137) Less than a second ago             web\n",
    "chunks": [
     [
      10,
-     "CONTAINER ID   IMAGE        COMMAND                   CREATED         STATUS                                PORTS     NAMES\nd792dc7cbac3   nginx:1.31   \"/docker-entrypoint.…\"   2 seconds ago   Exited (137) Less than a second ago             web\n"
+     "CONTAINER ID   IMAGE        COMMAND                   CREATED        STATUS                                PORTS     NAMES\na81bd0be9ce0   nginx:1.31   \"/docker-entrypoint.…\"   1 second ago   Exited (137) Less than a second ago             web\n"
     ]
    ],
    "truncated": false,
@@ -307,11 +307,11 @@
    "cmd": "docker restart web",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 207,
+   "duration_ms": 114,
    "output": "web\n",
    "chunks": [
     [
-     203,
+     112,
      "web\n"
     ]
    ],
@@ -322,12 +322,12 @@
    "cmd": "docker ps -a",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 16,
-   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED         STATUS                  PORTS     NAMES\nd792dc7cbac3   nginx:1.31   \"/docker-entrypoint.…\"   2 seconds ago   Up Less than a second   80/tcp    web\n",
+   "duration_ms": 8,
+   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED         STATUS                  PORTS     NAMES\na81bd0be9ce0   nginx:1.31   \"/docker-entrypoint.…\"   2 seconds ago   Up Less than a second   80/tcp    web\n",
    "chunks": [
     [
-     16,
-     "CONTAINER ID   IMAGE        COMMAND                   CREATED         STATUS                  PORTS     NAMES\nd792dc7cbac3   nginx:1.31   \"/docker-entrypoint.…\"   2 seconds ago   Up Less than a second   80/tcp    web\n"
+     7,
+     "CONTAINER ID   IMAGE        COMMAND                   CREATED         STATUS                  PORTS     NAMES\na81bd0be9ce0   nginx:1.31   \"/docker-entrypoint.…\"   2 seconds ago   Up Less than a second   80/tcp    web\n"
     ]
    ],
    "truncated": false,
@@ -337,11 +337,11 @@
    "cmd": "docker rm -f web",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 236,
+   "duration_ms": 182,
    "output": "web\n",
    "chunks": [
     [
-     233,
+     181,
      "web\n"
     ]
    ],
@@ -352,16 +352,23 @@
    "cmd": "docker ps -a",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 9,
+   "duration_ms": 10,
    "output": "CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES\n",
    "chunks": [
     [
-     9,
+     10,
      "CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES\n"
     ]
    ],
    "truncated": false,
    "note": "容器不見了，名稱 `web` 可以再用。"
   }
- ]
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w261211005441adce",
+  "signed_at": "2026-12-11T00:59:45+08:00",
+  "sig": "hmac-sha256:e685e0baa5ead2dc45c42f16cbd1a93b74884ea8122a915333d99f983adf487a"
+ }
 }

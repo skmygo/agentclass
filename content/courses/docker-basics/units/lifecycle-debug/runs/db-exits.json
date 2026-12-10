@@ -2,7 +2,7 @@
  "schema": "agentclass.run/1",
  "id": "db-exits",
  "title": "容器一啟動就結束：資料庫少了密碼",
- "recorded_at": "2026-12-11T00:18:47+08:00",
+ "recorded_at": "2026-12-11T01:00:08+08:00",
  "env": {
   "kind": "docker-host",
   "image": null,
@@ -22,12 +22,12 @@
    "cmd": "docker run -d --name db postgres:18-alpine",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 244,
-   "output": "aab0e741ebd0445d66a4a8c5e80ad0096e12dfb30224615df7cd1d5d6dbc0cbd\n",
+   "duration_ms": 174,
+   "output": "063a9a55238062c865bc8e87e50ce660a89f6d18a1709f4a7785f907abbcae33\n",
    "chunks": [
     [
-     52,
-     "aab0e741ebd0445d66a4a8c5e80ad0096e12dfb30224615df7cd1d5d6dbc0cbd\n"
+     53,
+     "063a9a55238062c865bc8e87e50ce660a89f6d18a1709f4a7785f907abbcae33\n"
     ]
    ],
    "truncated": false,
@@ -37,11 +37,11 @@
    "cmd": "docker ps",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 8,
+   "duration_ms": 10,
    "output": "CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES\n",
    "chunks": [
     [
-     7,
+     9,
      "CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES\n"
     ]
    ],
@@ -52,27 +52,31 @@
    "cmd": "docker ps -a",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 10,
-   "output": "CONTAINER ID   IMAGE                COMMAND                   CREATED         STATUS                     PORTS     NAMES\naab0e741ebd0   postgres:18-alpine   \"docker-entrypoint.s…\"   4 seconds ago   Exited (1) 3 seconds ago             db\n",
+   "duration_ms": 8,
+   "output": "CONTAINER ID   IMAGE                COMMAND                   CREATED         STATUS                     PORTS     NAMES\n063a9a552380   postgres:18-alpine   \"docker-entrypoint.s…\"   4 seconds ago   Exited (1) 4 seconds ago             db\n",
    "chunks": [
     [
-     9,
-     "CONTAINER ID   IMAGE                COMMAND                   CREATED         STATUS                     PORTS     NAMES\naab0e741ebd0   postgres:18-alpine   \"docker-entrypoint.s…\"   4 seconds ago   Exited (1) 3 seconds ago             db\n"
+     7,
+     "CONTAINER ID   IMAGE                COMMAND                   CREATED         STATUS                     PORTS     NAMES\n063a9a552380   postgres:18-alpine   \"docker-entrypoint.s…\"   4 seconds ago   Exited (1) 4 seconds ago             db\n"
     ]
    ],
    "truncated": false,
-   "note": "加 `-a` 才看得到：`Exited (1)`，一啟動就結束了，結束碼 1 表示出錯。"
+   "note": "加 `-a` 才看得到：`Exited (1)`，一啟動就結束了，結束碼 1 表示程式自己回報出錯。"
   },
   {
    "cmd": "docker logs db",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 22,
+   "duration_ms": 10,
    "output": "Error: Database is uninitialized and superuser password is not specified.\n       You must specify POSTGRES_PASSWORD to a non-empty value for the\n       superuser. For example, \"-e POSTGRES_PASSWORD=password\" on \"docker run\".\n\n       You may also use \"POSTGRES_HOST_AUTH_METHOD=trust\" to allow all\n       connections without a password. This is *not* recommended.\n\n       See PostgreSQL documentation about \"trust\":\n       https://www.postgresql.org/docs/current/auth-trust.html\n",
    "chunks": [
     [
-     20,
-     "Error: Database is uninitialized and superuser password is not specified.\n       You must specify POSTGRES_PASSWORD to a non-empty value for the\n       superuser. For example, \"-e POSTGRES_PASSWORD=password\" on \"docker run\".\n\n       You may also use \"POSTGRES_HOST_AUTH_METHOD=trust\" to allow all\n       connections without a password. This is *not* recommended.\n\n       See PostgreSQL documentation about \"trust\":\n       https://www.postgresql.org/docs/current/auth-trust.html\n"
+     10,
+     "Error: Database is uninitialized and superuser password is not specified.\n       You must specify POSTGRES_PASSWORD to a non-empty value for the\n       superuser. For example, \"-e POSTGRES_PASSWORD=password\" on \"docker run\".\n\n       You may also use \"POSTGRES_HOST_AUTH_METHOD=trust\" to allow all\n       connections without a password. This is *not* recommended.\n\n"
+    ],
+    [
+     10,
+     "       See PostgreSQL documentation about \"trust\":\n       https://www.postgresql.org/docs/current/auth-trust.html\n"
     ]
    ],
    "truncated": false,
@@ -82,7 +86,7 @@
    "cmd": "docker inspect --format '狀態={{.State.Status}} 結束碼={{.State.ExitCode}}' db",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 10,
+   "duration_ms": 11,
    "output": "狀態=exited 結束碼=1\n",
    "chunks": [
     [
@@ -97,27 +101,27 @@
    "cmd": "docker rm db",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 37,
+   "duration_ms": 17,
    "output": "db\n",
    "chunks": [
     [
-     36,
+     17,
      "db\n"
     ]
    ],
    "truncated": false,
-   "note": "刪掉失敗的容器，補上 `-e POSTGRES_PASSWORD` 重開。"
+   "note": "刪掉失敗的容器，準備補上 `-e POSTGRES_PASSWORD` 重開。"
   },
   {
    "cmd": "docker run -d --name db -e POSTGRES_PASSWORD=change-me postgres:18-alpine",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 277,
-   "output": "3cc1bbdda2d92e657104498aaca385d016a65f07789c67d1e2093c5781c9a010\n",
+   "duration_ms": 172,
+   "output": "fe5537710dc6aa22372b045e3aa1376a29d5d69a0b8ad8490c6ebbd484df66f4\n",
    "chunks": [
     [
-     56,
-     "3cc1bbdda2d92e657104498aaca385d016a65f07789c67d1e2093c5781c9a010\n"
+     59,
+     "fe5537710dc6aa22372b045e3aa1376a29d5d69a0b8ad8490c6ebbd484df66f4\n"
     ]
    ],
    "truncated": false,
@@ -127,12 +131,12 @@
    "cmd": "docker ps",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 9,
-   "output": "CONTAINER ID   IMAGE                COMMAND                   CREATED         STATUS         PORTS      NAMES\n3cc1bbdda2d9   postgres:18-alpine   \"docker-entrypoint.s…\"   4 seconds ago   Up 4 seconds   5432/tcp   db\n",
+   "duration_ms": 10,
+   "output": "CONTAINER ID   IMAGE                COMMAND                   CREATED         STATUS         PORTS      NAMES\nfe5537710dc6   postgres:18-alpine   \"docker-entrypoint.s…\"   4 seconds ago   Up 4 seconds   5432/tcp   db\n",
    "chunks": [
     [
-     8,
-     "CONTAINER ID   IMAGE                COMMAND                   CREATED         STATUS         PORTS      NAMES\n3cc1bbdda2d9   postgres:18-alpine   \"docker-entrypoint.s…\"   4 seconds ago   Up 4 seconds   5432/tcp   db\n"
+     9,
+     "CONTAINER ID   IMAGE                COMMAND                   CREATED         STATUS         PORTS      NAMES\nfe5537710dc6   postgres:18-alpine   \"docker-entrypoint.s…\"   4 seconds ago   Up 4 seconds   5432/tcp   db\n"
     ]
    ],
    "truncated": false,
@@ -142,16 +146,23 @@
    "cmd": "docker logs --tail 3 db",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 13,
-   "output": "2026-12-10 16:18:53.230 UTC [1] LOG:  listening on Unix socket \"/run/postgresql/.s.PGSQL.5432\"\n2026-12-10 16:18:53.239 UTC [67] LOG:  database system was shut down at 2026-12-10 16:18:53 UTC\n2026-12-10 16:18:53.252 UTC [1] LOG:  database system is ready to accept connections\n",
+   "duration_ms": 11,
+   "output": "2026-12-10 17:00:14.213 UTC [1] LOG:  listening on Unix socket \"/run/postgresql/.s.PGSQL.5432\"\n2026-12-10 17:00:14.219 UTC [66] LOG:  database system was shut down at 2026-12-10 17:00:14 UTC\n2026-12-10 17:00:14.224 UTC [1] LOG:  database system is ready to accept connections\n",
    "chunks": [
     [
-     12,
-     "2026-12-10 16:18:53.230 UTC [1] LOG:  listening on Unix socket \"/run/postgresql/.s.PGSQL.5432\"\n2026-12-10 16:18:53.239 UTC [67] LOG:  database system was shut down at 2026-12-10 16:18:53 UTC\n2026-12-10 16:18:53.252 UTC [1] LOG:  database system is ready to accept connections\n"
+     10,
+     "2026-12-10 17:00:14.213 UTC [1] LOG:  listening on Unix socket \"/run/postgresql/.s.PGSQL.5432\"\n2026-12-10 17:00:14.219 UTC [66] LOG:  database system was shut down at 2026-12-10 17:00:14 UTC\n2026-12-10 17:00:14.224 UTC [1] LOG:  database system is ready to accept connections\n"
     ]
    ],
    "truncated": false,
    "note": "最後幾行日誌：`database system is ready to accept connections`。"
   }
- ]
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w261211005441adce",
+  "signed_at": "2026-12-11T01:00:17+08:00",
+  "sig": "hmac-sha256:fca1f9e917f30be2e5f29144dd399c643cf972fa13380a876b1b7e90cf327cbc"
+ }
 }

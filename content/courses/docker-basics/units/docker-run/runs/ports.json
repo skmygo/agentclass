@@ -2,7 +2,7 @@
  "schema": "agentclass.run/1",
  "id": "ports",
  "title": "-p：把容器的埠接到主機",
- "recorded_at": "2026-12-11T00:16:39+08:00",
+ "recorded_at": "2026-12-11T00:59:23+08:00",
  "env": {
   "kind": "docker-host",
   "image": null,
@@ -22,12 +22,12 @@
    "cmd": "docker run -d --name site -p 127.0.0.1::80 nginx:1.31",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 326,
-   "output": "a86ec586a05a8836f99d559de820462b9e36f8b662c1f6bbc3a9904cd54ff6d7\n",
+   "duration_ms": 174,
+   "output": "6629a7a93b0fd240e8f11de4e57bf61a99c8cd744714bef6e2e8a35a641aec9b\n",
    "chunks": [
     [
-     98,
-     "a86ec586a05a8836f99d559de820462b9e36f8b662c1f6bbc3a9904cd54ff6d7\n"
+     39,
+     "6629a7a93b0fd240e8f11de4e57bf61a99c8cd744714bef6e2e8a35a641aec9b\n"
     ]
    ],
    "truncated": false,
@@ -37,12 +37,12 @@
    "cmd": "docker ps",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 13,
-   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED                  STATUS                  PORTS                     NAMES\na86ec586a05a   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Up Less than a second   127.0.0.1:32769->80/tcp   site\n5a64942e4c80   nginx:1.31   \"/docker-entrypoint.…\"   24 seconds ago           Up 24 seconds           80/tcp                    web\n",
+   "duration_ms": 7,
+   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED          STATUS                  PORTS                     NAMES\n6629a7a93b0f   nginx:1.31   \"/docker-entrypoint.…\"   1 second ago     Up Less than a second   127.0.0.1:32772->80/tcp   site\n699077f0bda2   nginx:1.31   \"/docker-entrypoint.…\"   42 seconds ago   Up 41 seconds           80/tcp                    web\n",
    "chunks": [
     [
-     13,
-     "CONTAINER ID   IMAGE        COMMAND                   CREATED                  STATUS                  PORTS                     NAMES\na86ec586a05a   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Up Less than a second   127.0.0.1:32769->80/tcp   site\n5a64942e4c80   nginx:1.31   \"/docker-entrypoint.…\"   24 seconds ago           Up 24 seconds           80/tcp                    web\n"
+     7,
+     "CONTAINER ID   IMAGE        COMMAND                   CREATED          STATUS                  PORTS                     NAMES\n6629a7a93b0f   nginx:1.31   \"/docker-entrypoint.…\"   1 second ago     Up Less than a second   127.0.0.1:32772->80/tcp   site\n699077f0bda2   nginx:1.31   \"/docker-entrypoint.…\"   42 seconds ago   Up 41 seconds           80/tcp                    web\n"
     ]
    ],
    "truncated": false,
@@ -52,12 +52,12 @@
    "cmd": "docker port site",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 7,
-   "output": "80/tcp -> 127.0.0.1:32769\n",
+   "duration_ms": 8,
+   "output": "80/tcp -> 127.0.0.1:32772\n",
    "chunks": [
     [
-     7,
-     "80/tcp -> 127.0.0.1:32769\n"
+     8,
+     "80/tcp -> 127.0.0.1:32772\n"
     ]
    ],
    "truncated": false,
@@ -67,12 +67,12 @@
    "cmd": "docker run -d --name site2 -p 127.0.0.1::80 nginx:1.31",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 175,
-   "output": "6e1eca73fc203c9850a5abf296b990a1f5b8f7303999a25105feede23fbbf16e\n",
+   "duration_ms": 173,
+   "output": "f98e3f00fd4536472f134f3251f05592f48e5658d02b9ccb1014d89019014bb8\n",
    "chunks": [
     [
-     35,
-     "6e1eca73fc203c9850a5abf296b990a1f5b8f7303999a25105feede23fbbf16e\n"
+     40,
+     "f98e3f00fd4536472f134f3251f05592f48e5658d02b9ccb1014d89019014bb8\n"
     ]
    ],
    "truncated": false,
@@ -82,16 +82,23 @@
    "cmd": "docker port site2",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 17,
-   "output": "80/tcp -> 127.0.0.1:32770\n",
+   "duration_ms": 11,
+   "output": "80/tcp -> 127.0.0.1:32773\n",
    "chunks": [
     [
-     16,
-     "80/tcp -> 127.0.0.1:32770\n"
+     10,
+     "80/tcp -> 127.0.0.1:32773\n"
     ]
    ],
    "truncated": false,
    "note": "兩個容器都用容器埠 80，但對應到主機上**不同**的埠。主機上一個埠只能給一個容器。"
   }
- ]
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w261211005441adce",
+  "signed_at": "2026-12-11T00:59:23+08:00",
+  "sig": "hmac-sha256:68c10be10449f7d3af0b5d48dec3b68c14ea3bb0bba79bc518a3bed161da6791"
+ }
 }

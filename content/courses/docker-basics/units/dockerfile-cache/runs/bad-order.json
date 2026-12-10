@@ -1,373 +1,316 @@
 {
-  "schema": "agentclass.run/1",
-  "id": "bad-order",
-  "title": "直覺寫法：先 COPY 全部再裝套件",
-  "recorded_at": "2026-12-11T00:20:28+08:00",
-  "env": {
-    "kind": "docker-host",
-    "image": null,
-    "image_digest": null,
-    "os": "Ubuntu 24.04.3 LTS",
-    "kernel": "7.0.0-34-generic",
-    "arch": "x86_64",
-    "cpus": 28,
-    "memory": "126g",
-    "gpu": null,
-    "tools": {
-      "docker": "29.1.3"
-    }
+ "schema": "agentclass.run/1",
+ "id": "bad-order",
+ "title": "直覺寫法：先 COPY 全部再裝套件",
+ "recorded_at": "2026-12-11T01:02:57+08:00",
+ "env": {
+  "kind": "docker-host",
+  "image": null,
+  "image_digest": null,
+  "os": "Ubuntu 24.04.3 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 28,
+  "memory": "126g",
+  "gpu": null,
+  "tools": {
+   "docker": "29.1.3"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "docker build -t hello-web .",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 4395,
+   "output": "#0 building with \"default\" instance using docker driver\n\n#1 [internal] load build definition from Dockerfile\n#1 transferring dockerfile: 171B done\n#1 DONE 0.0s\n\n#2 [internal] load metadata for docker.io/library/python:3.13-slim\n#2 DONE 1.2s\n\n#3 [internal] load .dockerignore\n#3 transferring context: 2B done\n#3 DONE 0.0s\n\n#4 [1/4] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7\n#4 DONE 0.0s\n\n#5 [internal] load build context\n#5 transferring context: 638B done\n#5 DONE 0.0s\n\n#6 [2/4] WORKDIR /app\n#6 CACHED\n\n#7 [3/4] COPY . .\n#7 DONE 0.0s\n\n#8 [4/4] RUN pip install --no-cache-dir -r requirements.txt\n#8 1.155 Collecting flask<4,>=3.1 (from -r requirements.txt (line 2))\n#8 1.330   Downloading flask-3.1.3-py3-none-any.whl.metadata (3.2 kB)\n#8 1.380 Collecting blinker>=1.9.0 (from flask<4,>=3.1->-r requirements.txt (line 2))\n#8 1.416   Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)\n#8 1.473 Collecting click>=8.1.3 (from flask<4,>=3.1->-r requirements.txt (line 2))\n#8 1.508   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)\n#8 1.553 Collecting itsdangerous>=2.2.0 (from flask<4,>=3.1->-r requirements.txt (line 2))\n#8 1.588   Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)\n#8 1.639 Collecting jinja2>=3.1.2 (from flask<4,>=3.1->-r requirements.txt (line 2))\n#8 1.674   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)\n#8 1.786 Collecting markupsafe>=2.1.1 (from flask<4,>=3.1->-r requirements.txt (line 2))\n#8 1.821   Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)\n#8 1.875 Collecting werkzeug>=3.1.0 (from flask<4,>=3.1->-r requirements.txt (line 2))\n#8 1.910   Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)\n#8 1.953 Downloading flask-3.1.3-py3-none-any.whl (103 kB)\n#8 2.035 Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)\n#8 2.071 Downloading click-8.5.1-py3-none-any.whl (126 kB)\n#8 2.120 Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)\n#8 2.159 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)\n#8 2.200 Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (23 kB)\n#8 2.235 Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)\n#8 2.312 Installing collected packages: markupsafe, itsdangerous, click, blinker, werkzeug, jinja2, flask\n#8 2.537 \n#8 2.538 Successfully installed blinker-1.9.0 click-8.5.1 flask-3.1.3 itsdangerous-2.2.0 jinja2-3.1.6 markupsafe-3.0.4 werkzeug-3.1.9\n#8 2.538 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.\n#8 2.539 \n#8 2.539 [notice] A new release of pip is available: 26.2.2 -> 26.3.1\n#8 2.539 [notice] To update, run: pip install --upgrade pip\n#8 DONE 2.6s\n\n#9 exporting to image\n#9 exporting layers\n#9 exporting layers 0.2s done\n#9 writing image sha256:5b1d23254e7e59cb0fe37cdc699808bfe114258fc49921bd281a193e1fcb1eb5 done\n#9 naming to docker.io/library/hello-web done\n#9 DONE 0.2s\n",
+   "chunks": [
+    [
+     69,
+     "#0 building with \"default\" instance using docker driver\n\n#1 [internal] load build definition from Dockerfile\n"
+    ],
+    [
+     242,
+     "#1 transferring dockerfile: 171B done\n#1 DONE 0.0s\n\n#2 [internal] load metadata for docker.io/library/python:3.13-slim\n"
+    ],
+    [
+     1329,
+     "#2 DONE 1.2s\n"
+    ],
+    [
+     1578,
+     "\n#3 [internal] load .dockerignore\n#3 transferring context: 2B done\n#3 DONE 0.0s\n\n#4 [1/4] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7\n#4 DONE 0.0s\n\n#5 [internal] load build context\n#5 transferring context: 638B done\n#5 DONE 0.0s\n\n#6 [2/4] WORKDIR /app\n#6 CACHED\n\n#7 [3/4] COPY . .\n"
+    ],
+    [
+     1578,
+     "#7 DONE 0.0s\n\n#8 [4/4] RUN pip install --no-cache-dir -r requirements.txt\n"
+    ],
+    [
+     2582,
+     "#8 1.155 Collecting flask<4,>=3.1 (from -r requirements.txt (line 2))\n"
+    ],
+    [
+     2758,
+     "#8 1.330   Downloading flask-3.1.3-py3-none-any.whl.metadata (3.2 kB)\n"
+    ],
+    [
+     2900,
+     "#8 1.380 Collecting blinker>=1.9.0 (from flask<4,>=3.1->-r requirements.txt (line 2))\n#8 1.416   Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)\n#8 1.473 Collecting click>=8.1.3 (from flask<4,>=3.1->-r requirements.txt (line 2))\n"
+    ],
+    [
+     3015,
+     "#8 1.508   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)\n#8 1.553 Collecting itsdangerous>=2.2.0 (from flask<4,>=3.1->-r requirements.txt (line 2))\n#8 1.588   Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)\n"
+    ],
+    [
+     3214,
+     "#8 1.639 Collecting jinja2>=3.1.2 (from flask<4,>=3.1->-r requirements.txt (line 2))\n#8 1.674   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)\n#8 1.786 Collecting markupsafe>=2.1.1 (from flask<4,>=3.1->-r requirements.txt (line 2))\n"
+    ],
+    [
+     3337,
+     "#8 1.821   Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)\n#8 1.875 Collecting werkzeug>=3.1.0 (from flask<4,>=3.1->-r requirements.txt (line 2))\n#8 1.910   Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)\n"
+    ],
+    [
+     3463,
+     "#8 1.953 Downloading flask-3.1.3-py3-none-any.whl (103 kB)\n#8 2.035 Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)\n"
+    ],
+    [
+     3587,
+     "#8 2.071 Downloading click-8.5.1-py3-none-any.whl (126 kB)\n#8 2.120 Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)\n#8 2.159 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)\n"
+    ],
+    [
+     3739,
+     "#8 2.200 Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (23 kB)\n#8 2.235 Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)\n#8 2.312 Installing collected packages: markupsafe, itsdangerous, click, blinker, werkzeug, jinja2, flask\n"
+    ],
+    [
+     3965,
+     "#8 2.537 \n"
+    ],
+    [
+     4185,
+     "#8 2.538 Successfully installed blinker-1.9.0 click-8.5.1 flask-3.1.3 itsdangerous-2.2.0 jinja2-3.1.6 markupsafe-3.0.4 werkzeug-3.1.9\n#8 2.538 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.\n#8 2.539 \n#8 2.539 [notice] A new release of pip is available: 26.2.2 -> 26.3.1\n#8 2.539 [notice] To update, run: pip install --upgrade pip\n#8 DONE 2.6s\n\n"
+    ],
+    [
+     4185,
+     "#9 exporting to image\n#9 exporting layers\n"
+    ],
+    [
+     4246,
+     "#9 exporting layers 0.2s done\n"
+    ],
+    [
+     4381,
+     "#9 writing image sha256:5b1d23254e7e59cb0fe37cdc699808bfe114258fc49921bd281a193e1fcb1eb5 done\n#9 naming to docker.io/library/hello-web done\n#9 DONE 0.2s\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "第一次建置：載入基底映像 `python:3.13-slim`、複製檔案、`pip install` 安裝 Flask。`WORKDIR /app` 那一步顯示 `CACHED`，因為這台機器之前建置過同樣以 `python:3.13-slim` 開頭、同樣 `WORKDIR` 的映像——快取比對的是「基底＋前面每一步＋這一步」的內容，不看映像叫什麼名字。"
   },
-  "steps": [
-    {
-      "cmd": "docker build -t hello-app .",
-      "cwd": "~",
-      "exit_code": 0,
-      "duration_ms": 14460,
-      "output": "#0 building with \"default\" instance using docker driver\n\n#1 [internal] load build definition from Dockerfile\n#1 transferring dockerfile: 171B done\n#1 DONE 0.1s\n\n#2 [internal] load metadata for docker.io/library/python:3.13-slim\n#2 DONE 2.7s\n\n#3 [internal] load .dockerignore\n#3 transferring context: 2B done\n#3 DONE 0.1s\n\n#4 [1/4] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7\n#4 resolve docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 0.0s done\n#4 ...\n\n#5 [internal] load build context\n#5 transferring context: 569B done\n#5 DONE 0.1s\n\n#4 [1/4] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7\n#4 sha256:e123d49d13f666b842ae2b925bf30703910481c67c89edc0a6b42e09d2b2168d 1.75kB / 1.75kB done\n#4 sha256:1027b00b5e347f838a953a6788820eaa24d51a61a13570020011bb85b86ae598 5.66kB / 5.66kB done\n#4 sha256:0a69011ed158588d2bf9488e89d3d989cc15d52fd68278803ba5dc62d6497a9a 0B / 1.29MB 0.2s\n#4 sha256:3b257888febeb496f2539820ae69d5eb2e09f90322d9aba63200a05876f73593 0B / 11.92MB 0.2s\n#4 sha256:c088b11f575c53e71a48f8de0cfa600db1494dca79ea344a688fef8f5db5adde 0B / 248B 0.2s\n#4 sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 10.37kB / 10.37kB done\n#4 sha256:0a69011ed158588d2bf9488e89d3d989cc15d52fd68278803ba5dc62d6497a9a 1.29MB / 1.29MB 0.3s done\n#4 extracting sha256:0a69011ed158588d2bf9488e89d3d989cc15d52fd68278803ba5dc62d6497a9a\n#4 extracting sha256:0a69011ed158588d2bf9488e89d3d989cc15d52fd68278803ba5dc62d6497a9a 0.1s done\n#4 sha256:3b257888febeb496f2539820ae69d5eb2e09f90322d9aba63200a05876f73593 9.44MB / 11.92MB 0.6s\n#4 sha256:3b257888febeb496f2539820ae69d5eb2e09f90322d9aba63200a05876f73593 11.92MB / 11.92MB 0.6s done\n#4 sha256:c088b11f575c53e71a48f8de0cfa600db1494dca79ea344a688fef8f5db5adde 248B / 248B 0.6s done\n#4 extracting sha256:3b257888febeb496f2539820ae69d5eb2e09f90322d9aba63200a05876f73593 0.1s\n#4 extracting sha256:3b257888febeb496f2539820ae69d5eb2e09f90322d9aba63200a05876f73593 0.3s done\n#4 extracting sha256:c088b11f575c53e71a48f8de0cfa600db1494dca79ea344a688fef8f5db5adde\n#4 extracting sha256:c088b11f575c53e71a48f8de0cfa600db1494dca79ea344a688fef8f5db5adde done\n#4 DONE 1.2s\n\n#6 [2/4] WORKDIR /app\n#6 DONE 0.1s\n\n#7 [3/4] COPY . .\n#7 DONE 0.1s\n\n#8 [4/4] RUN pip install --no-cache-dir -r requirements.txt\n#8 1.181 Collecting flask<4,>=3 (from -r requirements.txt (line 1))\n#8 7.217   WARNING: Retrying (Retry(total=4, connect=None, read=None, redirect=None, status=None)) after connection broken by 'SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1035)'))': /packages/7f/9c/34f6962f9b9e9c71f6e5ed806e0d0ff03c9d1b0b2340088a0cf4bce09b18/flask-3.1.3-py3-none-any.whl.metadata\n#8 8.497   Downloading flask-3.1.3-py3-none-any.whl.metadata (3.2 kB)\n#8 8.538 Collecting blinker>=1.9.0 (from flask<4,>=3->-r requirements.txt (line 1))\n#8 8.575   Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)\n#8 8.651 Collecting click>=8.1.3 (from flask<4,>=3->-r requirements.txt (line 1))\n#8 8.686   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)\n#8 8.740 Collecting itsdangerous>=2.2.0 (from flask<4,>=3->-r requirements.txt (line 1))\n#8 8.777   Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)\n#8 8.833 Collecting jinja2>=3.1.2 (from flask<4,>=3->-r requirements.txt (line 1))\n#8 8.869   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)\n#8 8.995 Collecting markupsafe>=2.1.1 (from flask<4,>=3->-r requirements.txt (line 1))\n#8 9.031   Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)\n#8 9.088 Collecting werkzeug>=3.1.0 (from flask<4,>=3->-r requirements.txt (line 1))\n#8 9.124   Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)\n#8 9.175 Downloading flask-3.1.3-py3-none-any.whl (103 kB)\n#8 9.288 Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)\n#8 9.325 Downloading click-8.5.1-py3-none-any.whl (126 kB)\n#8 9.374 Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)\n#8 9.410 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)\n#8 9.452 Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (23 kB)\n#8 9.488 Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)\n#8 9.559 Installing collected packages: markupsafe, itsdangerous, click, blinker, werkzeug, jinja2, flask\n#8 9.776 \n#8 9.776 Successfully installed blinker-1.9.0 click-8.5.1 flask-3.1.3 itsdangerous-2.2.0 jinja2-3.1.6 markupsafe-3.0.4 werkzeug-3.1.9\n#8 9.776 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.\n#8 9.777 \n#8 9.777 [notice] A new release of pip is available: 26.2.2 -> 26.3.1\n#8 9.777 [notice] To update, run: pip install --upgrade pip\n#8 DONE 9.8s\n\n#9 exporting to image\n#9 exporting layers\n#9 exporting layers 0.2s done\n#9 writing image sha256:d3c3255f74ca51855cba6ad63f97c1d64207d475ea5522ed1f13fcec87293566 done\n#9 naming to docker.io/library/hello-app done\n#9 DONE 0.2s\n",
-      "chunks": [
-        [
-          340,
-          "#0 building with \"default\" instance using docker driver\n\n#1 [internal] load build definition from Dockerfile\n#1 transferring dockerfile: 171B done\n#1 DONE 0.1s\n"
-        ],
-        [
-          340,
-          "\n#2 [internal] load metadata for docker.io/library/python:3.13-slim\n"
-        ],
-        [
-          2877,
-          "#2 DONE 2.7s\n"
-        ],
-        [
-          3018,
-          "\n#3 [internal] load .dockerignore\n#3 transferring context: 2B done\n#3 DONE 0.1s\n\n#4 [1/4] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7\n#4 resolve docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 0.0s done\n"
-        ],
-        [
-          3179,
-          "#4 ...\n\n#5 [internal] load build context\n#5 transferring context: 569B done\n#5 DONE 0.1s\n\n#4 [1/4] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7\n"
-        ],
-        [
-          3179,
-          "#4 sha256:e123d49d13f666b842ae2b925bf30703910481c67c89edc0a6b42e09d2b2168d 1.75kB / 1.75kB done\n#4 sha256:1027b00b5e347f838a953a6788820eaa24d51a61a13570020011bb85b86ae598 5.66kB / 5.66kB done\n#4 sha256:0a69011ed158588d2bf9488e89d3d989cc15d52fd68278803ba5dc62d6497a9a 0B / 1.29MB 0.2s\n#4 sha256:3b257888febeb496f2539820ae69d5eb2e09f90322d9aba63200a05876f73593 0B / 11.92MB 0.2s\n#4 sha256:c088b11f575c53e71a48f8de0cfa600db1494dca79ea344a688fef8f5db5adde 0B / 248B 0.2s\n#4 sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 10.37kB / 10.37kB done\n"
-        ],
-        [
-          3279,
-          "#4 sha256:0a69011ed158588d2bf9488e89d3d989cc15d52fd68278803ba5dc62d6497a9a 1.29MB / 1.29MB 0.3s done\n#4 extracting sha256:0a69011ed158588d2bf9488e89d3d989cc15d52fd68278803ba5dc62d6497a9a\n"
-        ],
-        [
-          3385,
-          "#4 extracting sha256:0a69011ed158588d2bf9488e89d3d989cc15d52fd68278803ba5dc62d6497a9a 0.1s done\n"
-        ],
-        [
-          3578,
-          "#4 sha256:3b257888febeb496f2539820ae69d5eb2e09f90322d9aba63200a05876f73593 9.44MB / 11.92MB 0.6s\n"
-        ],
-        [
-          3728,
-          "#4 sha256:3b257888febeb496f2539820ae69d5eb2e09f90322d9aba63200a05876f73593 11.92MB / 11.92MB 0.6s done\n#4 sha256:c088b11f575c53e71a48f8de0cfa600db1494dca79ea344a688fef8f5db5adde 248B / 248B 0.6s done\n#4 extracting sha256:3b257888febeb496f2539820ae69d5eb2e09f90322d9aba63200a05876f73593 0.1s\n"
-        ],
-        [
-          3976,
-          "#4 extracting sha256:3b257888febeb496f2539820ae69d5eb2e09f90322d9aba63200a05876f73593 0.3s done\n#4 extracting sha256:c088b11f575c53e71a48f8de0cfa600db1494dca79ea344a688fef8f5db5adde\n"
-        ],
-        [
-          4128,
-          "#4 extracting sha256:c088b11f575c53e71a48f8de0cfa600db1494dca79ea344a688fef8f5db5adde done\n"
-        ],
-        [
-          4149,
-          "#4 DONE 1.2s\n"
-        ],
-        [
-          4301,
-          "\n#6 [2/4] WORKDIR /app\n#6 DONE 0.1s\n\n#7 [3/4] COPY . .\n#7 DONE 0.1s\n"
-        ],
-        [
-          4457,
-          "\n#8 [4/4] RUN pip install --no-cache-dir -r requirements.txt\n"
-        ],
-        [
-          5487,
-          "#8 1.181 Collecting flask<4,>=3 (from -r requirements.txt (line 1))\n"
-        ],
-        [
-          11524,
-          "#8 7.217   WARNING: Retrying (Retry(total=4, connect=None, read=None, redirect=None, status=None)) after connection broken by 'SSLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1035)'))': /packages/7f/9c/34f6962f9b9e9c71f6e5ed806e0d0ff03c9d1b0b2340088a0cf4bce09b18/flask-3.1.3-py3-none-any.whl.metadata\n"
-        ],
-        [
-          12803,
-          "#8 8.497   Downloading flask-3.1.3-py3-none-any.whl.metadata (3.2 kB)\n"
-        ],
-        [
-          12957,
-          "#8 8.538 Collecting blinker>=1.9.0 (from flask<4,>=3->-r requirements.txt (line 1))\n#8 8.575   Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)\n#8 8.651 Collecting click>=8.1.3 (from flask<4,>=3->-r requirements.txt (line 1))\n"
-        ],
-        [
-          13083,
-          "#8 8.686   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)\n#8 8.740 Collecting itsdangerous>=2.2.0 (from flask<4,>=3->-r requirements.txt (line 1))\n#8 8.777   Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)\n"
-        ],
-        [
-          13301,
-          "#8 8.833 Collecting jinja2>=3.1.2 (from flask<4,>=3->-r requirements.txt (line 1))\n#8 8.869   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)\n#8 8.995 Collecting markupsafe>=2.1.1 (from flask<4,>=3->-r requirements.txt (line 1))\n"
-        ],
-        [
-          13430,
-          "#8 9.031   Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)\n#8 9.088 Collecting werkzeug>=3.1.0 (from flask<4,>=3->-r requirements.txt (line 1))\n#8 9.124   Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)\n"
-        ],
-        [
-          13595,
-          "#8 9.175 Downloading flask-3.1.3-py3-none-any.whl (103 kB)\n#8 9.288 Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)\n"
-        ],
-        [
-          13716,
-          "#8 9.325 Downloading click-8.5.1-py3-none-any.whl (126 kB)\n#8 9.374 Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)\n#8 9.410 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)\n"
-        ],
-        [
-          13865,
-          "#8 9.452 Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (23 kB)\n#8 9.488 Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)\n#8 9.559 Installing collected packages: markupsafe, itsdangerous, click, blinker, werkzeug, jinja2, flask\n"
-        ],
-        [
-          14081,
-          "#8 9.776 \n"
-        ],
-        [
-          14302,
-          "#8 9.776 Successfully installed blinker-1.9.0 click-8.5.1 flask-3.1.3 itsdangerous-2.2.0 jinja2-3.1.6 markupsafe-3.0.4 werkzeug-3.1.9\n#8 9.776 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.\n#8 9.777 \n#8 9.777 [notice] A new release of pip is available: 26.2.2 -> 26.3.1\n#8 9.777 [notice] To update, run: pip install --upgrade pip\n#8 DONE 9.8s\n\n#9 exporting to image\n#9 exporting layers\n"
-        ],
-        [
-          14317,
-          "#9 exporting layers 0.2s done\n"
-        ],
-        [
-          14448,
-          "#9 writing image sha256:d3c3255f74ca51855cba6ad63f97c1d64207d475ea5522ed1f13fcec87293566 done\n#9 naming to docker.io/library/hello-app done\n#9 DONE 0.2s\n"
-        ]
-      ],
-      "truncated": false,
-      "note": "第一次建置：下載基底映像 `python:3.13-slim`、複製檔案、`pip install` 安裝 Flask，每一步都真的執行。錄製時下載套件遇到一次網路重試（`Retrying … SSLError`），重試後就成功了，所以 pip 這步花了比較久。"
-    },
-    {
-      "cmd": "docker build -t hello-app .",
-      "cwd": "~",
-      "exit_code": 0,
-      "duration_ms": 656,
-      "output": "#0 building with \"default\" instance using docker driver\n\n#1 [internal] load build definition from Dockerfile\n#1 transferring dockerfile: 171B done\n#1 DONE 0.0s\n\n#2 [internal] load metadata for docker.io/library/python:3.13-slim\n#2 DONE 0.3s\n\n#3 [internal] load .dockerignore\n#3 transferring context: 2B done\n#3 DONE 0.0s\n\n#4 [1/4] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7\n#4 DONE 0.0s\n\n#5 [internal] load build context\n#5 transferring context: 121B done\n#5 DONE 0.0s\n\n#6 [2/4] WORKDIR /app\n#6 CACHED\n\n#7 [3/4] COPY . .\n#7 CACHED\n\n#8 [4/4] RUN pip install --no-cache-dir -r requirements.txt\n#8 CACHED\n\n#9 exporting to image\n#9 exporting layers done\n#9 writing image sha256:d3c3255f74ca51855cba6ad63f97c1d64207d475ea5522ed1f13fcec87293566 done\n#9 naming to docker.io/library/hello-app done\n#9 DONE 0.0s\n",
-      "chunks": [
-        [
-          320,
-          "#0 building with \"default\" instance using docker driver\n\n#1 [internal] load build definition from Dockerfile\n#1 transferring dockerfile: 171B done\n#1 DONE 0.0s\n\n#2 [internal] load metadata for docker.io/library/python:3.13-slim\n"
-        ],
-        [
-          478,
-          "#2 DONE 0.3s\n"
-        ],
-        [
-          640,
-          "\n#3 [internal] load .dockerignore\n#3 transferring context: 2B done\n#3 DONE 0.0s\n\n#4 [1/4] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7\n#4 DONE 0.0s\n\n#5 [internal] load build context\n#5 transferring context: 121B done\n#5 DONE 0.0s\n\n#6 [2/4] WORKDIR /app\n#6 CACHED\n"
-        ],
-        [
-          640,
-          "\n#7 [3/4] COPY . .\n#7 CACHED\n\n#8 [4/4] RUN pip install --no-cache-dir -r requirements.txt\n#8 CACHED\n\n#9 exporting to image\n#9 exporting layers done\n#9 writing image sha256:d3c3255f74ca51855cba6ad63f97c1d64207d475ea5522ed1f13fcec87293566 done\n#9 naming to docker.io/library/hello-app done\n#9 DONE 0.0s\n"
-        ]
-      ],
-      "truncated": false,
-      "note": "什麼都沒改，再建置一次：每一步都是 `CACHED`，幾乎瞬間完成。"
-    },
-    {
-      "cmd": "docker build -t hello-app .",
-      "cwd": "~",
-      "exit_code": 0,
-      "duration_ms": 3609,
-      "output": "#0 building with \"default\" instance using docker driver\n\n#1 [internal] load build definition from Dockerfile\n#1 transferring dockerfile: 171B done\n#1 DONE 0.0s\n\n#2 [internal] load metadata for docker.io/library/python:3.13-slim\n#2 DONE 0.3s\n\n#3 [internal] load .dockerignore\n#3 transferring context: 2B done\n#3 DONE 0.0s\n\n#4 [1/4] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7\n#4 DONE 0.0s\n\n#5 [internal] load build context\n#5 transferring context: 327B done\n#5 DONE 0.0s\n\n#6 [2/4] WORKDIR /app\n#6 CACHED\n\n#7 [3/4] COPY . .\n#7 DONE 0.1s\n\n#8 [4/4] RUN pip install --no-cache-dir -r requirements.txt\n#8 1.196 Collecting flask<4,>=3 (from -r requirements.txt (line 1))\n#8 1.368   Downloading flask-3.1.3-py3-none-any.whl.metadata (3.2 kB)\n#8 1.408 Collecting blinker>=1.9.0 (from flask<4,>=3->-r requirements.txt (line 1))\n#8 1.442   Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)\n#8 1.489 Collecting click>=8.1.3 (from flask<4,>=3->-r requirements.txt (line 1))\n#8 1.523   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)\n#8 1.562 Collecting itsdangerous>=2.2.0 (from flask<4,>=3->-r requirements.txt (line 1))\n#8 1.595   Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)\n#8 1.638 Collecting jinja2>=3.1.2 (from flask<4,>=3->-r requirements.txt (line 1))\n#8 1.674   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)\n#8 1.792 Collecting markupsafe>=2.1.1 (from flask<4,>=3->-r requirements.txt (line 1))\n#8 1.827   Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)\n#8 1.884 Collecting werkzeug>=3.1.0 (from flask<4,>=3->-r requirements.txt (line 1))\n#8 1.920   Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)\n#8 1.965 Downloading flask-3.1.3-py3-none-any.whl (103 kB)\n#8 2.049 Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)\n#8 2.084 Downloading click-8.5.1-py3-none-any.whl (126 kB)\n#8 2.132 Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)\n#8 2.168 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)\n#8 2.211 Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (23 kB)\n#8 2.247 Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)\n#8 2.325 Installing collected packages: markupsafe, itsdangerous, click, blinker, werkzeug, jinja2, flask\n#8 2.544 \n#8 2.545 Successfully installed blinker-1.9.0 click-8.5.1 flask-3.1.3 itsdangerous-2.2.0 jinja2-3.1.6 markupsafe-3.0.4 werkzeug-3.1.9\n#8 2.545 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.\n#8 2.545 \n#8 2.545 [notice] A new release of pip is available: 26.2.2 -> 26.3.1\n#8 2.545 [notice] To update, run: pip install --upgrade pip\n#8 DONE 2.6s\n\n#9 exporting to image\n#9 exporting layers\n#9 exporting layers 0.2s done\n#9 writing image sha256:5d1aaa031b4769291e17e619d5349eb55e55de2f9e3cbbad2f4c9a34f483b2cf done\n#9 naming to docker.io/library/hello-app done\n#9 DONE 0.3s\n",
-      "chunks": [
-        [
-          345,
-          "#0 building with \"default\" instance using docker driver\n\n#1 [internal] load build definition from Dockerfile\n"
-        ],
-        [
-          345,
-          "#1 transferring dockerfile: 171B done\n#1 DONE 0.0s\n\n#2 [internal] load metadata for docker.io/library/python:3.13-slim\n"
-        ],
-        [
-          484,
-          "#2 DONE 0.3s\n"
-        ],
-        [
-          611,
-          "\n#3 [internal] load .dockerignore\n#3 transferring context: 2B done\n#3 DONE 0.0s\n\n#4 [1/4] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7\n#4 DONE 0.0s\n\n#5 [internal] load build context\n#5 transferring context: 327B done\n#5 DONE 0.0s\n\n#6 [2/4] WORKDIR /app\n#6 CACHED\n\n#7 [3/4] COPY . .\n#7 DONE 0.1s\n"
-        ],
-        [
-          767,
-          "\n#8 [4/4] RUN pip install --no-cache-dir -r requirements.txt\n"
-        ],
-        [
-          1812,
-          "#8 1.196 Collecting flask<4,>=3 (from -r requirements.txt (line 1))\n"
-        ],
-        [
-          1985,
-          "#8 1.368   Downloading flask-3.1.3-py3-none-any.whl.metadata (3.2 kB)\n"
-        ],
-        [
-          2106,
-          "#8 1.408 Collecting blinker>=1.9.0 (from flask<4,>=3->-r requirements.txt (line 1))\n#8 1.442   Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)\n#8 1.489 Collecting click>=8.1.3 (from flask<4,>=3->-r requirements.txt (line 1))\n"
-        ],
-        [
-          2212,
-          "#8 1.523   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)\n#8 1.562 Collecting itsdangerous>=2.2.0 (from flask<4,>=3->-r requirements.txt (line 1))\n#8 1.595   Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)\n"
-        ],
-        [
-          2408,
-          "#8 1.638 Collecting jinja2>=3.1.2 (from flask<4,>=3->-r requirements.txt (line 1))\n#8 1.674   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)\n#8 1.792 Collecting markupsafe>=2.1.1 (from flask<4,>=3->-r requirements.txt (line 1))\n"
-        ],
-        [
-          2536,
-          "#8 1.827   Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)\n#8 1.884 Collecting werkzeug>=3.1.0 (from flask<4,>=3->-r requirements.txt (line 1))\n#8 1.920   Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)\n"
-        ],
-        [
-          2666,
-          "#8 1.965 Downloading flask-3.1.3-py3-none-any.whl (103 kB)\n#8 2.049 Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)\n"
-        ],
-        [
-          2785,
-          "#8 2.084 Downloading click-8.5.1-py3-none-any.whl (126 kB)\n#8 2.132 Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)\n#8 2.168 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)\n"
-        ],
-        [
-          2941,
-          "#8 2.211 Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (23 kB)\n#8 2.247 Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)\n#8 2.325 Installing collected packages: markupsafe, itsdangerous, click, blinker, werkzeug, jinja2, flask\n"
-        ],
-        [
-          3160,
-          "#8 2.544 \n"
-        ],
-        [
-          3375,
-          "#8 2.545 Successfully installed blinker-1.9.0 click-8.5.1 flask-3.1.3 itsdangerous-2.2.0 jinja2-3.1.6 markupsafe-3.0.4 werkzeug-3.1.9\n#8 2.545 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.\n#8 2.545 \n#8 2.545 [notice] A new release of pip is available: 26.2.2 -> 26.3.1\n#8 2.545 [notice] To update, run: pip install --upgrade pip\n#8 DONE 2.6s\n"
-        ],
-        [
-          3375,
-          "\n#9 exporting to image\n#9 exporting layers\n"
-        ],
-        [
-          3464,
-          "#9 exporting layers 0.2s done\n"
-        ],
-        [
-          3594,
-          "#9 writing image sha256:5d1aaa031b4769291e17e619d5349eb55e55de2f9e3cbbad2f4c9a34f483b2cf done\n#9 naming to docker.io/library/hello-app done\n#9 DONE 0.3s\n"
-        ]
-      ],
-      "truncated": false,
-      "note": "只把 `app.py` 的「第 1 版」改成「第 2 版」再建置：`COPY . .` 的內容變了，**它和它後面的每一步都要重做**——包括跟 app.py 毫無關係的 `pip install`。"
-    },
-    {
-      "cmd": "docker build -t hello-app .",
-      "cwd": "~",
-      "exit_code": 0,
-      "duration_ms": 3621,
-      "output": "#0 building with \"default\" instance using docker driver\n\n#1 [internal] load build definition from Dockerfile\n#1 transferring dockerfile: 171B done\n#1 DONE 0.0s\n\n#2 [internal] load metadata for docker.io/library/python:3.13-slim\n#2 DONE 0.3s\n\n#3 [internal] load .dockerignore\n#3 transferring context: 2B done\n#3 DONE 0.0s\n\n#4 [1/4] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7\n#4 DONE 0.0s\n\n#5 [internal] load build context\n#5 transferring context: 227B done\n#5 DONE 0.0s\n\n#6 [2/4] WORKDIR /app\n#6 CACHED\n\n#7 [3/4] COPY . .\n#7 DONE 0.1s\n\n#8 [4/4] RUN pip install --no-cache-dir -r requirements.txt\n#8 1.187 Collecting flask<4,>=3 (from -r requirements.txt (line 1))\n#8 1.422   Downloading flask-3.1.3-py3-none-any.whl.metadata (3.2 kB)\n#8 1.467 Collecting blinker>=1.9.0 (from flask<4,>=3->-r requirements.txt (line 1))\n#8 1.503   Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)\n#8 1.557 Collecting click>=8.1.3 (from flask<4,>=3->-r requirements.txt (line 1))\n#8 1.593   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)\n#8 1.636 Collecting itsdangerous>=2.2.0 (from flask<4,>=3->-r requirements.txt (line 1))\n#8 1.672   Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)\n#8 1.724 Collecting jinja2>=3.1.2 (from flask<4,>=3->-r requirements.txt (line 1))\n#8 1.760   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)\n#8 1.874 Collecting markupsafe>=2.1.1 (from flask<4,>=3->-r requirements.txt (line 1))\n#8 1.910   Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)\n#8 1.964 Collecting werkzeug>=3.1.0 (from flask<4,>=3->-r requirements.txt (line 1))\n#8 2.000   Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)\n#8 2.045 Downloading flask-3.1.3-py3-none-any.whl (103 kB)\n#8 2.128 Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)\n#8 2.164 Downloading click-8.5.1-py3-none-any.whl (126 kB)\n#8 2.215 Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)\n#8 2.251 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)\n#8 2.293 Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (23 kB)\n#8 2.330 Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)\n#8 2.400 Installing collected packages: markupsafe, itsdangerous, click, blinker, werkzeug, jinja2, flask\n#8 2.620 \n#8 2.620 Successfully installed blinker-1.9.0 click-8.5.1 flask-3.1.3 itsdangerous-2.2.0 jinja2-3.1.6 markupsafe-3.0.4 werkzeug-3.1.9\n#8 2.620 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.\n#8 2.621 \n#8 2.621 [notice] A new release of pip is available: 26.2.2 -> 26.3.1\n#8 2.621 [notice] To update, run: pip install --upgrade pip\n#8 DONE 2.7s\n\n#9 exporting to image\n#9 exporting layers\n#9 exporting layers 0.2s done\n#9 writing image sha256:444b18d30c39841fdb27132a297f913fb11d5522e876e65013de8f85d1ca04fa done\n#9 naming to docker.io/library/hello-app done\n#9 DONE 0.2s\n",
-      "chunks": [
-        [
-          320,
-          "#0 building with \"default\" instance using docker driver\n\n#1 [internal] load build definition from Dockerfile\n#1 transferring dockerfile: 171B done\n#1 DONE 0.0s\n\n#2 [internal] load metadata for docker.io/library/python:3.13-slim\n"
-        ],
-        [
-          470,
-          "#2 DONE 0.3s\n"
-        ],
-        [
-          583,
-          "\n#3 [internal] load .dockerignore\n#3 transferring context: 2B done\n#3 DONE 0.0s\n\n#4 [1/4] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7\n#4 DONE 0.0s\n\n#5 [internal] load build context\n"
-        ],
-        [
-          583,
-          "#5 transferring context: 227B done\n#5 DONE 0.0s\n\n#6 [2/4] WORKDIR /app\n#6 CACHED\n\n#7 [3/4] COPY . .\n#7 DONE 0.1s\n"
-        ],
-        [
-          738,
-          "\n#8 [4/4] RUN pip install --no-cache-dir -r requirements.txt\n"
-        ],
-        [
-          1774,
-          "#8 1.187 Collecting flask<4,>=3 (from -r requirements.txt (line 1))\n"
-        ],
-        [
-          2010,
-          "#8 1.422   Downloading flask-3.1.3-py3-none-any.whl.metadata (3.2 kB)\n"
-        ],
-        [
-          2145,
-          "#8 1.467 Collecting blinker>=1.9.0 (from flask<4,>=3->-r requirements.txt (line 1))\n#8 1.503   Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)\n#8 1.557 Collecting click>=8.1.3 (from flask<4,>=3->-r requirements.txt (line 1))\n"
-        ],
-        [
-          2260,
-          "#8 1.593   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)\n#8 1.636 Collecting itsdangerous>=2.2.0 (from flask<4,>=3->-r requirements.txt (line 1))\n#8 1.672   Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)\n"
-        ],
-        [
-          2461,
-          "#8 1.724 Collecting jinja2>=3.1.2 (from flask<4,>=3->-r requirements.txt (line 1))\n#8 1.760   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)\n#8 1.874 Collecting markupsafe>=2.1.1 (from flask<4,>=3->-r requirements.txt (line 1))\n"
-        ],
-        [
-          2587,
-          "#8 1.910   Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)\n#8 1.964 Collecting werkzeug>=3.1.0 (from flask<4,>=3->-r requirements.txt (line 1))\n#8 2.000   Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)\n"
-        ],
-        [
-          2716,
-          "#8 2.045 Downloading flask-3.1.3-py3-none-any.whl (103 kB)\n#8 2.128 Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)\n"
-        ],
-        [
-          2839,
-          "#8 2.164 Downloading click-8.5.1-py3-none-any.whl (126 kB)\n#8 2.215 Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)\n#8 2.251 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)\n"
-        ],
-        [
-          2988,
-          "#8 2.293 Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (23 kB)\n#8 2.330 Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)\n#8 2.400 Installing collected packages: markupsafe, itsdangerous, click, blinker, werkzeug, jinja2, flask\n"
-        ],
-        [
-          3207,
-          "#8 2.620 \n"
-        ],
-        [
-          3421,
-          "#8 2.620 Successfully installed blinker-1.9.0 click-8.5.1 flask-3.1.3 itsdangerous-2.2.0 jinja2-3.1.6 markupsafe-3.0.4 werkzeug-3.1.9\n#8 2.620 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.\n#8 2.621 \n#8 2.621 [notice] A new release of pip is available: 26.2.2 -> 26.3.1\n#8 2.621 [notice] To update, run: pip install --upgrade pip\n#8 DONE 2.7s\n"
-        ],
-        [
-          3421,
-          "\n#9 exporting to image\n#9 exporting layers\n"
-        ],
-        [
-          3477,
-          "#9 exporting layers 0.2s done\n"
-        ],
-        [
-          3609,
-          "#9 writing image sha256:444b18d30c39841fdb27132a297f913fb11d5522e876e65013de8f85d1ca04fa done\n#9 naming to docker.io/library/hello-app done\n#9 DONE 0.2s\n"
-        ]
-      ],
-      "truncated": false,
-      "note": "這次只在 `README.md` 加一行說明——連程式都沒動。`COPY . .` 複製的是整個目錄，任何檔案改了它就失效，`pip install` 又重跑一次。"
-    },
-    {
-      "cmd": "docker history hello-app",
-      "cwd": "~",
-      "exit_code": 0,
-      "duration_ms": 12,
-      "output": "IMAGE          CREATED                  CREATED BY                                       SIZE      COMMENT\n444b18d30c39   Less than a second ago   CMD [\"python\" \"app.py\"]                          0B        buildkit.dockerfile.v0\n<missing>      Less than a second ago   EXPOSE [8000/tcp]                                0B        buildkit.dockerfile.v0\n<missing>      Less than a second ago   RUN /bin/sh -c pip install --no-cache-dir -r…   13.1MB    buildkit.dockerfile.v0\n<missing>      3 seconds ago            COPY . . # buildkit                              435B      buildkit.dockerfile.v0\n<missing>      28 seconds ago           WORKDIR /app                                     0B        buildkit.dockerfile.v0\n<missing>      2 weeks ago              CMD [\"python3\"]                                  0B        buildkit.dockerfile.v0\n<missing>      2 weeks ago              RUN /bin/sh -c set -eux;  for src in idle3 p…   36B       buildkit.dockerfile.v0\n<missing>      2 weeks ago              RUN /bin/sh -c set -eux;   savedAptMark=\"$(a…   35.7MB    buildkit.dockerfile.v0\n<missing>      2 weeks ago              ENV PYTHON_SHA256=abb0102e6d4ae027509bcb8232…   0B        buildkit.dockerfile.v0\n<missing>      2 weeks ago              ENV PYTHON_VERSION=3.13.18                       0B        buildkit.dockerfile.v0\n<missing>      2 weeks ago              ENV GPG_KEY=<redacted>…   0B        buildkit.dockerfile.v0\n<missing>      2 weeks ago              RUN /bin/sh -c set -eux;  apt-get update;  a…   3.81MB    buildkit.dockerfile.v0\n<missing>      2 weeks ago              ENV LANG=C.UTF-8                                 0B        buildkit.dockerfile.v0\n<missing>      2 weeks ago              ENV PATH=/usr/local/bin:/usr/local/sbin:/usr…   0B        buildkit.dockerfile.v0\n<missing>      2 weeks ago              # debian.sh --arch 'amd64' out/ 'trixie' '@1…   78.8MB    debuerreotype 0.17\n",
-      "chunks": [
-        [
-          11,
-          "IMAGE          CREATED                  CREATED BY                                       SIZE      COMMENT\n444b18d30c39   Less than a second ago   CMD [\"python\" \"app.py\"]                          0B        buildkit.dockerfile.v0\n"
-        ],
-        [
-          11,
-          "<missing>      Less than a second ago   EXPOSE [8000/tcp]                                0B        buildkit.dockerfile.v0\n<missing>      Less than a second ago   RUN /bin/sh -c pip install --no-cache-dir -r…   13.1MB    buildkit.dockerfile.v0\n<missing>      3 seconds ago            COPY . . # buildkit                              435B      buildkit.dockerfile.v0\n<missing>      28 seconds ago           WORKDIR /app                                     0B        buildkit.dockerfile.v0\n<missing>      2 weeks ago              CMD [\"python3\"]                                  0B        buildkit.dockerfile.v0\n<missing>      2 weeks ago              RUN /bin/sh -c set -eux;  for src in idle3 p…   36B       buildkit.dockerfile.v0\n<missing>      2 weeks ago              RUN /bin/sh -c set -eux;   savedAptMark=\"$(a…   35.7MB    buildkit.dockerfile.v0\n<missing>      2 weeks ago              ENV PYTHON_SHA256=abb0102e6d4ae027509bcb8232…   0B        buildkit.dockerfile.v0\n<missing>      2 weeks ago              ENV PYTHON_VERSION=3.13.18                       0B        buildkit.dockerfile.v0\n"
-        ],
-        [
-          11,
-          "<missing>      2 weeks ago              ENV GPG_KEY=<redacted>…   0B        buildkit.dockerfile.v0\n<missing>      2 weeks ago              RUN /bin/sh -c set -eux;  apt-get update;  a…   3.81MB    buildkit.dockerfile.v0\n<missing>      2 weeks ago              ENV LANG=C.UTF-8                                 0B        buildkit.dockerfile.v0\n<missing>      2 weeks ago              ENV PATH=/usr/local/bin:/usr/local/sbin:/usr…   0B        buildkit.dockerfile.v0\n<missing>      2 weeks ago              # debian.sh --arch 'amd64' out/ 'trixie' '@1…   78.8MB    debuerreotype 0.17\n"
-        ]
-      ],
-      "truncated": false,
-      "note": "`docker history` 看映像的層：`pip install` 那層 13.1MB，`COPY . .` 那層只有 435B。最下面幾層是基底映像 `python:3.13-slim` 帶來的。"
-    }
-  ]
+  {
+   "cmd": "docker build -t hello-web .",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 653,
+   "output": "#0 building with \"default\" instance using docker driver\n\n#1 [internal] load build definition from Dockerfile\n#1 transferring dockerfile: 171B done\n#1 DONE 0.0s\n\n#2 [internal] load metadata for docker.io/library/python:3.13-slim\n#2 DONE 0.3s\n\n#3 [internal] load .dockerignore\n#3 transferring context: 2B done\n#3 DONE 0.0s\n\n#4 [1/4] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7\n#4 DONE 0.0s\n\n#5 [internal] load build context\n#5 transferring context: 144B done\n#5 DONE 0.0s\n\n#6 [3/4] COPY . .\n#6 CACHED\n\n#7 [2/4] WORKDIR /app\n#7 CACHED\n\n#8 [4/4] RUN pip install --no-cache-dir -r requirements.txt\n#8 CACHED\n\n#9 exporting to image\n#9 exporting layers done\n#9 writing image sha256:5b1d23254e7e59cb0fe37cdc699808bfe114258fc49921bd281a193e1fcb1eb5 done\n#9 naming to docker.io/library/hello-web done\n#9 DONE 0.0s\n",
+   "chunks": [
+    [
+     337,
+     "#0 building with \"default\" instance using docker driver\n\n#1 [internal] load build definition from Dockerfile\n#1 transferring dockerfile: 171B done\n#1 DONE 0.0s\n\n"
+    ],
+    [
+     337,
+     "#2 [internal] load metadata for docker.io/library/python:3.13-slim\n"
+    ],
+    [
+     475,
+     "#2 DONE 0.3s\n"
+    ],
+    [
+     642,
+     "\n#3 [internal] load .dockerignore\n#3 transferring context: 2B done\n#3 DONE 0.0s\n\n#4 [1/4] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7\n#4 DONE 0.0s\n\n#5 [internal] load build context\n#5 transferring context: 144B done\n#5 DONE 0.0s\n\n#6 [3/4] COPY . .\n#6 CACHED\n\n#7 [2/4] WORKDIR /app\n#7 CACHED\n\n#8 [4/4] RUN pip install --no-cache-dir -r requirements.txt\n#8 CACHED\n\n#9 exporting to image\n#9 exporting layers done\n#9 writing image sha256:5b1d23254e7e59cb0fe37cdc699808bfe114258fc49921bd281a193e1fcb1eb5 done\n#9 naming to docker.io/library/hello-web done\n#9 DONE 0.0s\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "什麼都沒改，再建置一次：每一步都是 `CACHED`，幾乎瞬間完成。（`CACHED` 的步驟不一定照 `[k/n]` 的順序印出來，這裡 `[3/4]` 就排在 `[2/4]` 前面。）"
+  },
+  {
+   "cmd": "docker build -t hello-web .",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 3296,
+   "output": "#0 building with \"default\" instance using docker driver\n\n#1 [internal] load build definition from Dockerfile\n#1 transferring dockerfile: 171B done\n#1 DONE 0.0s\n\n#2 [internal] load metadata for docker.io/library/python:3.13-slim\n#2 DONE 0.3s\n\n#3 [internal] load .dockerignore\n#3 transferring context: 2B done\n#3 DONE 0.0s\n\n#4 [1/4] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7\n#4 DONE 0.0s\n\n#5 [internal] load build context\n#5 transferring context: 350B done\n#5 DONE 0.0s\n\n#6 [2/4] WORKDIR /app\n#6 CACHED\n\n#7 [3/4] COPY . .\n#7 DONE 0.1s\n\n#8 [4/4] RUN pip install --no-cache-dir -r requirements.txt\n#8 1.208 Collecting flask<4,>=3.1 (from -r requirements.txt (line 2))\n#8 1.358   Downloading flask-3.1.3-py3-none-any.whl.metadata (3.2 kB)\n#8 1.397 Collecting blinker>=1.9.0 (from flask<4,>=3.1->-r requirements.txt (line 2))\n#8 1.430   Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)\n#8 1.477 Collecting click>=8.1.3 (from flask<4,>=3.1->-r requirements.txt (line 2))\n#8 1.510   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)\n#8 1.547 Collecting itsdangerous>=2.2.0 (from flask<4,>=3.1->-r requirements.txt (line 2))\n#8 1.581   Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)\n#8 1.622 Collecting jinja2>=3.1.2 (from flask<4,>=3.1->-r requirements.txt (line 2))\n#8 1.655   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)\n#8 1.767 Collecting markupsafe>=2.1.1 (from flask<4,>=3.1->-r requirements.txt (line 2))\n#8 1.801   Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)\n#8 1.842 Collecting werkzeug>=3.1.0 (from flask<4,>=3.1->-r requirements.txt (line 2))\n#8 1.875   Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)\n#8 1.911 Downloading flask-3.1.3-py3-none-any.whl (103 kB)\n#8 1.992 Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)\n#8 2.026 Downloading click-8.5.1-py3-none-any.whl (126 kB)\n#8 2.072 Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)\n#8 2.105 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)\n#8 2.145 Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (23 kB)\n#8 2.179 Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)\n#8 2.237 Installing collected packages: markupsafe, itsdangerous, click, blinker, werkzeug, jinja2, flask\n#8 2.471 \n#8 2.471 Successfully installed blinker-1.9.0 click-8.5.1 flask-3.1.3 itsdangerous-2.2.0 jinja2-3.1.6 markupsafe-3.0.4 werkzeug-3.1.9\n#8 2.471 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.\n#8 2.472 \n#8 2.472 [notice] A new release of pip is available: 26.2.2 -> 26.3.1\n#8 2.472 [notice] To update, run: pip install --upgrade pip\n#8 DONE 2.5s\n\n#9 exporting to image\n#9 exporting layers 0.1s done\n#9 writing image sha256:b16e349d9c3d9828ba6495da0b706a7da311a8b8d3403cd3b57fd3fbf6c77a94 done\n#9 naming to docker.io/library/hello-web done\n#9 DONE 0.1s\n",
+   "chunks": [
+    [
+     100,
+     "#0 building with \"default\" instance using docker driver\n\n#1 [internal] load build definition from Dockerfile\n"
+    ],
+    [
+     274,
+     "#1 transferring dockerfile: 171B done\n#1 DONE 0.0s\n\n#2 [internal] load metadata for docker.io/library/python:3.13-slim\n"
+    ],
+    [
+     422,
+     "#2 DONE 0.3s\n"
+    ],
+    [
+     542,
+     "\n#3 [internal] load .dockerignore\n#3 transferring context: 2B done\n#3 DONE 0.0s\n\n#4 [1/4] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7\n#4 DONE 0.0s\n\n#5 [internal] load build context\n#5 transferring context: 350B done\n#5 DONE 0.0s\n\n#6 [2/4] WORKDIR /app\n#6 CACHED\n\n#7 [3/4] COPY . .\n#7 DONE 0.1s\n"
+    ],
+    [
+     699,
+     "\n#8 [4/4] RUN pip install --no-cache-dir -r requirements.txt\n"
+    ],
+    [
+     1755,
+     "#8 1.208 Collecting flask<4,>=3.1 (from -r requirements.txt (line 2))\n"
+    ],
+    [
+     1905,
+     "#8 1.358   Downloading flask-3.1.3-py3-none-any.whl.metadata (3.2 kB)\n"
+    ],
+    [
+     2024,
+     "#8 1.397 Collecting blinker>=1.9.0 (from flask<4,>=3.1->-r requirements.txt (line 2))\n#8 1.430   Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)\n#8 1.477 Collecting click>=8.1.3 (from flask<4,>=3.1->-r requirements.txt (line 2))\n"
+    ],
+    [
+     2128,
+     "#8 1.510   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)\n#8 1.547 Collecting itsdangerous>=2.2.0 (from flask<4,>=3.1->-r requirements.txt (line 2))\n#8 1.581   Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)\n"
+    ],
+    [
+     2314,
+     "#8 1.622 Collecting jinja2>=3.1.2 (from flask<4,>=3.1->-r requirements.txt (line 2))\n#8 1.655   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)\n#8 1.767 Collecting markupsafe>=2.1.1 (from flask<4,>=3.1->-r requirements.txt (line 2))\n"
+    ],
+    [
+     2422,
+     "#8 1.801   Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)\n#8 1.842 Collecting werkzeug>=3.1.0 (from flask<4,>=3.1->-r requirements.txt (line 2))\n#8 1.875   Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)\n"
+    ],
+    [
+     2540,
+     "#8 1.911 Downloading flask-3.1.3-py3-none-any.whl (103 kB)\n#8 1.992 Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)\n"
+    ],
+    [
+     2652,
+     "#8 2.026 Downloading click-8.5.1-py3-none-any.whl (126 kB)\n#8 2.072 Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)\n#8 2.105 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)\n"
+    ],
+    [
+     2784,
+     "#8 2.145 Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (23 kB)\n#8 2.179 Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)\n#8 2.237 Installing collected packages: markupsafe, itsdangerous, click, blinker, werkzeug, jinja2, flask\n"
+    ],
+    [
+     3018,
+     "#8 2.471 \n"
+    ],
+    [
+     3174,
+     "#8 2.471 Successfully installed blinker-1.9.0 click-8.5.1 flask-3.1.3 itsdangerous-2.2.0 jinja2-3.1.6 markupsafe-3.0.4 werkzeug-3.1.9\n#8 2.471 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.\n#8 2.472 \n#8 2.472 [notice] A new release of pip is available: 26.2.2 -> 26.3.1\n#8 2.472 [notice] To update, run: pip install --upgrade pip\n#8 DONE 2.5s\n\n#9 exporting to image\n#9 exporting layers 0.1s done\n"
+    ],
+    [
+     3292,
+     "#9 writing image sha256:b16e349d9c3d9828ba6495da0b706a7da311a8b8d3403cd3b57fd3fbf6c77a94 done\n#9 naming to docker.io/library/hello-web done\n#9 DONE 0.1s\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "只把 `app.py` 的「第 1 版」改成「第 2 版」再建置：`COPY . .` 的內容變了，**它和它後面的每一步都要重做**——包括跟 app.py 毫無關係的 `pip install`。"
+  },
+  {
+   "cmd": "docker build -t hello-web .",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 3158,
+   "output": "#0 building with \"default\" instance using docker driver\n\n#1 [internal] load build definition from Dockerfile\n#1 transferring dockerfile: 171B done\n#1 DONE 0.0s\n\n#2 [internal] load metadata for docker.io/library/python:3.13-slim\n#2 DONE 0.3s\n\n#3 [internal] load .dockerignore\n#3 transferring context: 2B done\n#3 DONE 0.0s\n\n#4 [1/4] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7\n#4 DONE 0.0s\n\n#5 [internal] load build context\n#5 transferring context: 289B done\n#5 DONE 0.0s\n\n#6 [2/4] WORKDIR /app\n#6 CACHED\n\n#7 [3/4] COPY . .\n#7 DONE 0.0s\n\n#8 [4/4] RUN pip install --no-cache-dir -r requirements.txt\n#8 1.100 Collecting flask<4,>=3.1 (from -r requirements.txt (line 2))\n#8 1.251   Downloading flask-3.1.3-py3-none-any.whl.metadata (3.2 kB)\n#8 1.291 Collecting blinker>=1.9.0 (from flask<4,>=3.1->-r requirements.txt (line 2))\n#8 1.325   Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)\n#8 1.374 Collecting click>=8.1.3 (from flask<4,>=3.1->-r requirements.txt (line 2))\n#8 1.408   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)\n#8 1.449 Collecting itsdangerous>=2.2.0 (from flask<4,>=3.1->-r requirements.txt (line 2))\n#8 1.483   Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)\n#8 1.525 Collecting jinja2>=3.1.2 (from flask<4,>=3.1->-r requirements.txt (line 2))\n#8 1.559   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)\n#8 1.663 Collecting markupsafe>=2.1.1 (from flask<4,>=3.1->-r requirements.txt (line 2))\n#8 1.697   Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)\n#8 1.743 Collecting werkzeug>=3.1.0 (from flask<4,>=3.1->-r requirements.txt (line 2))\n#8 1.777   Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)\n#8 1.814 Downloading flask-3.1.3-py3-none-any.whl (103 kB)\n#8 1.895 Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)\n#8 1.928 Downloading click-8.5.1-py3-none-any.whl (126 kB)\n#8 1.975 Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)\n#8 2.009 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)\n#8 2.051 Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (23 kB)\n#8 2.085 Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)\n#8 2.149 Installing collected packages: markupsafe, itsdangerous, click, blinker, werkzeug, jinja2, flask\n#8 2.375 \n#8 2.376 Successfully installed blinker-1.9.0 click-8.5.1 flask-3.1.3 itsdangerous-2.2.0 jinja2-3.1.6 markupsafe-3.0.4 werkzeug-3.1.9\n#8 2.376 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.\n#8 2.376 \n#8 2.376 [notice] A new release of pip is available: 26.2.2 -> 26.3.1\n#8 2.376 [notice] To update, run: pip install --upgrade pip\n#8 DONE 2.4s\n\n#9 exporting to image\n#9 exporting layers 0.1s done\n#9 writing image sha256:6051f86caef8f99297a6f838e4ac568bf9febc04ecc85e825a83f70d207b274e done\n#9 naming to docker.io/library/hello-web done\n#9 DONE 0.1s\n",
+   "chunks": [
+    [
+     70,
+     "#0 building with \"default\" instance using docker driver\n\n#1 [internal] load build definition from Dockerfile\n"
+    ],
+    [
+     242,
+     "#1 transferring dockerfile: 171B done\n#1 DONE 0.0s\n\n#2 [internal] load metadata for docker.io/library/python:3.13-slim\n"
+    ],
+    [
+     371,
+     "#2 DONE 0.3s\n"
+    ],
+    [
+     617,
+     "\n#3 [internal] load .dockerignore\n#3 transferring context: 2B done\n#3 DONE 0.0s\n\n#4 [1/4] FROM docker.io/library/python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7\n#4 DONE 0.0s\n\n#5 [internal] load build context\n#5 transferring context: 289B done\n#5 DONE 0.0s\n\n#6 [2/4] WORKDIR /app\n#6 CACHED\n\n#7 [3/4] COPY . .\n#7 DONE 0.0s\n\n#8 [4/4] RUN pip install --no-cache-dir -r requirements.txt\n"
+    ],
+    [
+     1566,
+     "#8 1.100 Collecting flask<4,>=3.1 (from -r requirements.txt (line 2))\n"
+    ],
+    [
+     1718,
+     "#8 1.251   Downloading flask-3.1.3-py3-none-any.whl.metadata (3.2 kB)\n"
+    ],
+    [
+     1840,
+     "#8 1.291 Collecting blinker>=1.9.0 (from flask<4,>=3.1->-r requirements.txt (line 2))\n#8 1.325   Downloading blinker-1.9.0-py3-none-any.whl.metadata (1.6 kB)\n#8 1.374 Collecting click>=8.1.3 (from flask<4,>=3.1->-r requirements.txt (line 2))\n"
+    ],
+    [
+     1950,
+     "#8 1.408   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)\n#8 1.449 Collecting itsdangerous>=2.2.0 (from flask<4,>=3.1->-r requirements.txt (line 2))\n#8 1.483   Downloading itsdangerous-2.2.0-py3-none-any.whl.metadata (1.9 kB)\n"
+    ],
+    [
+     2129,
+     "#8 1.525 Collecting jinja2>=3.1.2 (from flask<4,>=3.1->-r requirements.txt (line 2))\n#8 1.559   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)\n#8 1.663 Collecting markupsafe>=2.1.1 (from flask<4,>=3.1->-r requirements.txt (line 2))\n"
+    ],
+    [
+     2244,
+     "#8 1.697   Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)\n#8 1.743 Collecting werkzeug>=3.1.0 (from flask<4,>=3.1->-r requirements.txt (line 2))\n#8 1.777   Downloading werkzeug-3.1.9-py3-none-any.whl.metadata (4.1 kB)\n"
+    ],
+    [
+     2361,
+     "#8 1.814 Downloading flask-3.1.3-py3-none-any.whl (103 kB)\n#8 1.895 Downloading blinker-1.9.0-py3-none-any.whl (8.5 kB)\n"
+    ],
+    [
+     2475,
+     "#8 1.928 Downloading click-8.5.1-py3-none-any.whl (126 kB)\n#8 1.975 Downloading itsdangerous-2.2.0-py3-none-any.whl (16 kB)\n#8 2.009 Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)\n"
+    ],
+    [
+     2616,
+     "#8 2.051 Downloading markupsafe-3.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (23 kB)\n#8 2.085 Downloading werkzeug-3.1.9-py3-none-any.whl (228 kB)\n#8 2.149 Installing collected packages: markupsafe, itsdangerous, click, blinker, werkzeug, jinja2, flask\n"
+    ],
+    [
+     2842,
+     "#8 2.375 \n"
+    ],
+    [
+     3035,
+     "#8 2.376 Successfully installed blinker-1.9.0 click-8.5.1 flask-3.1.3 itsdangerous-2.2.0 jinja2-3.1.6 markupsafe-3.0.4 werkzeug-3.1.9\n#8 2.376 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.\n#8 2.376 \n#8 2.376 [notice] A new release of pip is available: 26.2.2 -> 26.3.1\n#8 2.376 [notice] To update, run: pip install --upgrade pip\n#8 DONE 2.4s\n\n#9 exporting to image\n#9 exporting layers 0.1s done\n"
+    ],
+    [
+     3154,
+     "#9 writing image sha256:6051f86caef8f99297a6f838e4ac568bf9febc04ecc85e825a83f70d207b274e done\n#9 naming to docker.io/library/hello-web done\n#9 DONE 0.1s\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "這次只在 `README.md` 加一行說明——連程式都沒動。`COPY . .` 複製的是整個目錄，任何檔案改了它就失效，`pip install` 又重跑一次。"
+  },
+  {
+   "cmd": "docker history hello-web",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 10,
+   "output": "IMAGE          CREATED          CREATED BY                                       SIZE      COMMENT\n6051f86caef8   1 second ago     CMD [\"python\" \"app.py\"]                          0B        buildkit.dockerfile.v0\n<missing>      1 second ago     EXPOSE [8000/tcp]                                0B        buildkit.dockerfile.v0\n<missing>      1 second ago     RUN /bin/sh -c pip install --no-cache-dir -r…   13.1MB    buildkit.dockerfile.v0\n<missing>      3 seconds ago    COPY . . # buildkit                              520B      buildkit.dockerfile.v0\n<missing>      42 minutes ago   WORKDIR /app                                     0B        buildkit.dockerfile.v0\n<missing>      2 weeks ago      CMD [\"python3\"]                                  0B        buildkit.dockerfile.v0\n<missing>      2 weeks ago      RUN /bin/sh -c set -eux;  for src in idle3 p…   36B       buildkit.dockerfile.v0\n<missing>      2 weeks ago      RUN /bin/sh -c set -eux;   savedAptMark=\"$(a…   35.7MB    buildkit.dockerfile.v0\n<missing>      2 weeks ago      ENV PYTHON_SHA256=abb0102e6d4ae027509bcb8232…   0B        buildkit.dockerfile.v0\n<missing>      2 weeks ago      ENV PYTHON_VERSION=3.13.18                       0B        buildkit.dockerfile.v0\n<missing>      2 weeks ago      ENV GPG_KEY=<redacted>…   0B        buildkit.dockerfile.v0\n<missing>      2 weeks ago      RUN /bin/sh -c set -eux;  apt-get update;  a…   3.81MB    buildkit.dockerfile.v0\n<missing>      2 weeks ago      ENV LANG=C.UTF-8                                 0B        buildkit.dockerfile.v0\n<missing>      2 weeks ago      ENV PATH=/usr/local/bin:/usr/local/sbin:/usr…   0B        buildkit.dockerfile.v0\n<missing>      2 weeks ago      # debian.sh --arch 'amd64' out/ 'trixie' '@1…   78.8MB    debuerreotype 0.17\n",
+   "chunks": [
+    [
+     9,
+     "IMAGE          CREATED          CREATED BY                                       SIZE      COMMENT\n6051f86caef8   1 second ago     CMD [\"python\" \"app.py\"]                          0B        buildkit.dockerfile.v0\n<missing>      1 second ago     EXPOSE [8000/tcp]                                0B        buildkit.dockerfile.v0\n<missing>      1 second ago     RUN /bin/sh -c pip install --no-cache-dir -r…   13.1MB    buildkit.dockerfile.v0\n<missing>      3 seconds ago    COPY . . # buildkit                              520B      buildkit.dockerfile.v0\n<missing>      42 minutes ago   WORKDIR /app                                     0B        buildkit.dockerfile.v0\n<missing>      2 weeks ago      CMD [\"python3\"]                                  0B        buildkit.dockerfile.v0\n"
+    ],
+    [
+     9,
+     "<missing>      2 weeks ago      RUN /bin/sh -c set -eux;  for src in idle3 p…   36B       buildkit.dockerfile.v0\n<missing>      2 weeks ago      RUN /bin/sh -c set -eux;   savedAptMark=\"$(a…   35.7MB    buildkit.dockerfile.v0\n<missing>      2 weeks ago      ENV PYTHON_SHA256=abb0102e6d4ae027509bcb8232…   0B        buildkit.dockerfile.v0\n<missing>      2 weeks ago      ENV PYTHON_VERSION=3.13.18                       0B        buildkit.dockerfile.v0\n<missing>      2 weeks ago      ENV GPG_KEY=<redacted>…   0B        buildkit.dockerfile.v0\n<missing>      2 weeks ago      RUN /bin/sh -c set -eux;  apt-get update;  a…   3.81MB    buildkit.dockerfile.v0\n<missing>      2 weeks ago      ENV LANG=C.UTF-8                                 0B        buildkit.dockerfile.v0\n<missing>      2 weeks ago      ENV PATH=/usr/local/bin:/usr/local/sbin:/usr…   0B        buildkit.dockerfile.v0\n<missing>      2 weeks ago      # debian.sh --arch 'amd64' out/ 'trixie' '@1…   78.8MB    debuerreotype 0.17\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`docker history` 看映像的層：`pip install` 那層最大，`COPY . .` 那層只有幾百 B。最下面幾層是基底映像 `python:3.13-slim` 帶來的。"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w261211005441adce",
+  "signed_at": "2026-12-11T01:03:05+08:00",
+  "sig": "hmac-sha256:206e856d2da9cb17b1538d3a5a4c2e6a6d7899fd521ce2543288ce6039acb391"
+ }
 }

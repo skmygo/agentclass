@@ -2,7 +2,7 @@
  "schema": "agentclass.run/1",
  "id": "name",
  "title": "--name 與名稱衝突",
- "recorded_at": "2026-12-11T00:16:15+08:00",
+ "recorded_at": "2026-12-11T00:58:43+08:00",
  "env": {
   "kind": "docker-host",
   "image": null,
@@ -22,27 +22,27 @@
    "cmd": "docker run -d --name web nginx:1.31",
    "cwd": "~",
    "exit_code": 125,
-   "duration_ms": 11,
-   "output": "docker: Error response from daemon: Conflict. The container name \"/web\" is already in use by container \"5a64942e4c8004ebaf52c865e8d35d901ebcfa43dc0d7049ae0348e95bfb56b7\". You have to remove (or rename) that container to be able to reuse that name.\n\nRun 'docker run --help' for more information\n",
+   "duration_ms": 8,
+   "output": "docker: Error response from daemon: Conflict. The container name \"/web\" is already in use by container \"699077f0bda28b327e3b648f4b96965dfd5ee4dea5a5ee8b8cdfdf8bbb661e71\". You have to remove (or rename) that container to be able to reuse that name.\n\nRun 'docker run --help' for more information\n",
    "chunks": [
     [
-     10,
-     "docker: Error response from daemon: Conflict. The container name \"/web\" is already in use by container \"5a64942e4c8004ebaf52c865e8d35d901ebcfa43dc0d7049ae0348e95bfb56b7\". You have to remove (or rename) that container to be able to reuse that name.\n\nRun 'docker run --help' for more information\n"
+     7,
+     "docker: Error response from daemon: Conflict. The container name \"/web\" is already in use by container \"699077f0bda28b327e3b648f4b96965dfd5ee4dea5a5ee8b8cdfdf8bbb661e71\". You have to remove (or rename) that container to be able to reuse that name.\n\nRun 'docker run --help' for more information\n"
     ]
    ],
    "truncated": false,
-   "note": "再開一個也叫 `web` 的容器：名稱已經被占用，Docker 拒絕建立。"
+   "note": "再開一個也叫 `web` 的容器：名稱已經被占用，Docker 拒絕建立，結束碼 125（Docker 自己的錯誤）。"
   },
   {
    "cmd": "docker run -d nginx:1.31",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 166,
-   "output": "c90ddc2c45f47b774b93e4e11e54659359bc5bddca38cc0060a1a27ca02e47e3\n",
+   "duration_ms": 162,
+   "output": "1224d954b16f8b4df7f78853cf91b115c046cb95f454ba718e613547b1dacf4f\n",
    "chunks": [
     [
-     50,
-     "c90ddc2c45f47b774b93e4e11e54659359bc5bddca38cc0060a1a27ca02e47e3\n"
+     43,
+     "1224d954b16f8b4df7f78853cf91b115c046cb95f454ba718e613547b1dacf4f\n"
     ]
    ],
    "truncated": false,
@@ -52,31 +52,42 @@
    "cmd": "docker ps",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 8,
-   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED                  STATUS                  PORTS     NAMES\nc90ddc2c45f4   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Up Less than a second   80/tcp    wonderful_cannon\n5a64942e4c80   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Up Less than a second   80/tcp    web\n",
+   "duration_ms": 11,
+   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED         STATUS                  PORTS     NAMES\n1224d954b16f   nginx:1.31   \"/docker-entrypoint.…\"   1 second ago    Up Less than a second   80/tcp    priceless_booth\n699077f0bda2   nginx:1.31   \"/docker-entrypoint.…\"   3 seconds ago   Up 2 seconds            80/tcp    web\n",
    "chunks": [
     [
-     7,
-     "CONTAINER ID   IMAGE        COMMAND                   CREATED                  STATUS                  PORTS     NAMES\nc90ddc2c45f4   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Up Less than a second   80/tcp    wonderful_cannon\n5a64942e4c80   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Up Less than a second   80/tcp    web\n"
+     10,
+     "CONTAINER ID   IMAGE        COMMAND                   CREATED         STATUS                  PORTS     NAMES\n1224d954b16f   nginx:1.31   \"/docker-entrypoint.…\"   1 second ago    Up Less than a second   80/tcp    priceless_booth\n"
+    ],
+    [
+     10,
+     "699077f0bda2   nginx:1.31   \"/docker-entrypoint.…\"   3 seconds ago   Up 2 seconds            80/tcp    web\n"
     ]
    ],
    "truncated": false,
    "note": "看 `NAMES` 欄：一個是我們取的 `web`，一個是隨機名稱。之後的指令都要用名稱（或 ID）指定容器，自己取名比較好記。"
   },
   {
-   "cmd": "docker rm -f wonderful_cannon",
+   "cmd": "docker rm -f priceless_booth",
    "cwd": "~",
    "exit_code": 0,
-   "duration_ms": 339,
-   "output": "wonderful_cannon\n",
+   "duration_ms": 186,
+   "output": "priceless_booth\n",
    "chunks": [
     [
-     334,
-     "wonderful_cannon\n"
+     185,
+     "priceless_booth\n"
     ]
    ],
    "truncated": false,
-   "note": "用名稱刪掉那個隨機名稱的容器。"
+   "note": "用名稱刪掉那個隨機名稱的容器（`-f`：執行中也強制刪除）。"
   }
- ]
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w261211005441adce",
+  "signed_at": "2026-12-11T00:59:01+08:00",
+  "sig": "hmac-sha256:9ff1f934207e0a7a40bf48d64ae9ae5d61bfbd8da6d9c86c08c63c16693226ff"
+ }
 }
