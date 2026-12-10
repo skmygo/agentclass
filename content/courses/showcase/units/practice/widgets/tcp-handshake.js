@@ -42,7 +42,7 @@ export function buildSteps(isnC, isnS, lose) {
     st.push({ from: 's', flags: 'SYN+ACK', seq: isnS, ack: isnC + 1, len: 0, lost: true, c: 'SYN_SENT', s: 'SYN_RCVD',
       note: '伺服器回了 **SYN+ACK**，但這個封包在路上遺失了。伺服器進入 SYN_RCVD，用戶端什麼也沒收到。' });
     st.push({ from: 'c', flags: 'SYN', seq: isnC, ack: null, len: 0, retrans: true, c: 'SYN_SENT', s: 'SYN_RCVD',
-      note: `用戶端等不到回應，逾時（Linux 初始 RTO 為 1 秒）後**重送同一個 SYN**，序號仍是 ${isnC}。之後每次重送的等待時間加倍。` });
+      note: `用戶端等不到回應，逾時（Linux 初始 RTO 為 1 秒）後**重送同一個 SYN**，序號仍是 ${isnC}。之後的間隔依核心而定：傳統行為是每次加倍（1、2、4、8 秒…，指數退避）；較新的 Linux 核心有 \`tcp_syn_linear_timeouts\`（預設 4），前 4 次重送固定約每 1 秒一次，之後才開始加倍——實測見〈Linux 網路除錯〉課的 ports-tcp 單元。` });
   }
   st.push({ from: 's', flags: 'SYN+ACK', seq: isnS, ack: isnC + 1, len: 0, c: 'SYN_SENT', s: 'SYN_RCVD',
     note: `伺服器回 **SYN+ACK**：自己的 ISN=${isnS}，並用 ack=${isnC + 1} 表示「${isnC} 號之前都收到了，下一個要 ${isnC + 1}」。` });
