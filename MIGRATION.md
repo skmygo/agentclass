@@ -17,8 +17,9 @@
 - **部署憑證**：這台 `npx wrangler login` 的 OAuth 登入（存在 `~/.config/.wrangler/config/default.toml`，
   會自動 refresh）。`npx wrangler whoami` 列得出帳號、scope 含 `pages (write)` 就能部署，不必設環境變數。
 - **登入失效時**：在這台重跑 `npx wrangler login`（沒有桌面，要先開 `ssh -L 8976:localhost:8976` 轉發，見下面第 2 步）；
-  或改用 API token 環境變數 `CLOUDFLARE_API_TOKEN`＋`CLOUDFLARE_ACCOUNT_ID`。token 正本在私人 repo 的 homelab-infra
-  skill（`references/infra.md`），只放 600 權限的暫存 env 檔、用完刪掉，絕不寫進這個 repo。
+  或改用 API token 環境變數 `CLOUDFLARE_API_TOKEN`＋`CLOUDFLARE_ACCOUNT_ID`。chtti-gpu 上這兩個值放在 repo 外的
+  `~/.config/agentclass/cloudflare.env`（600），用 `(set -a; . ~/.config/agentclass/cloudflare.env; set +a; npx wrangler …)` 載入；
+  正本在私人 repo 的 homelab-infra skill（`references/infra.md`）。絕不寫進這個 repo。
 - **上傳的只有 `dist/`**：`scripts/build.sh` 只從 `content/` 組 `dist/`，`video/` 的 mp4、`ref_data/`、`.venv/`、
   `node_modules/` 都不會進去（部署前 `find dist -name '*.mp4' | wc -l` 應為 0）。
 
@@ -84,7 +85,8 @@ uv run "$UP" --check-auth    # exit 0＝可用；exit 3＝要重新登入；exit
 
 - repo 內的 skill（`make-lesson`、`publish-videos`）與 OpenSpec 指令都在 `.claude/`，跟著 git 走。
 - 部署的 API token 備援與 homelab 服務資訊在 user scope 的 homelab plugin（homelab-infra skill），要另外裝
-  （chtti-gpu 沒裝這個 plugin，直接讀本機 clone 的 `~/work/sk-plugins` 即可）：
+  （chtti-gpu 不裝這個 plugin、也不保留 sk-plugins clone：備援 token 已放在 `~/.config/agentclass/cloudflare.env`，
+  其他內容要看就用 `gh api repos/skmygo/sk-plugins/contents/<路徑>` 讀 GitHub）：
 
   ```bash
   claude plugin marketplace add skmygo/sk-plugins
