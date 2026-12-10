@@ -8,8 +8,3 @@
 - 加了「狀態碼怎麼讀」：`widgets/codecompare.js`（雙欄比較 8 種狀態碼，右側貼 `runs/codes.json` 實跑輸出）＋ 5 題測驗（single/match/multi/fill）。
 - 實跑：alpine:3.20、curl 8.14.1，容器內 Python 小伺服器回指定狀態碼（200/201/204/301/302/403/404/500/503）；含 `--fail` 結束碼 22 對照。
 - 可加深：-w 的計時變數、重試與逾時（--retry、--max-time）。
-
-## 第三次願望：flags 開場段落（框選修改）
-- 擁有者要求開場段落更口語，並加一個提示框；只動 `flags/unit.md` 開場段落，其他段落未改。
-- 新增 `type="tip"` 提示框「記不住旗標？看它的長名稱」：三個問題對應 `-I`＝`--head`、`-L`＝`--location`、`-s -o`＝`--silent --output`。長名稱已在 alpine:3.20、curl 8.14.1 以 `curl --help all` 確認（未存成實跑紀錄，頁面沒有引用輸出）。
-- 本單元目前有三個 callout（開場 tip、`-s` pitfall、結尾 key），已達手冊建議上限附近，之後不要再加。
