@@ -1,0 +1,72 @@
+# AI 互動教室
+
+通用資訊技術課程平台：程式語言、Linux、網路、資料庫、Docker／Kubernetes、Git、CI/CD、測試自動化、雲端、資安、AI 工程。
+每個單元是一頁 Markdown 加上互動元件；指令與輸出來自拋棄式容器裡的真機實跑紀錄。
+建置結果是純靜態網站，部署在 Cloudflare Pages（<https://class.itsmygo.uk>）。
+
+教材由「許願工作室」後台的 AI 產生與修改（另一個 repo），這個 repo 是內容與網站產生器。
+舊版網站（marimo 課程）保存在 tag `legacy-2026-12-10`。
+
+## 快速開始
+
+```bash
+npm ci
+npm run check                                   # 內容檢查（不建置）
+npm run build -- --out dist                     # 正式建置（不含 draft 課）
+npm run build -- --preview --out /tmp/preview   # 預覽建置（含 draft 課、帶 data-src）
+npm run serve -- dist --port 3241               # 本機預覽（只綁 127.0.0.1）
+npm test                                        # 單元測試
+npm run smoke                                   # Playwright 冒煙測試（截圖到 shots/）
+```
+
+需求：Node.js 20 以上。冒煙測試用系統的 Google Chrome（`channel: 'chrome'`）。
+
+## 目錄
+
+```text
+content/                 內容（見 docs/AUTHORING.md）
+  site.yaml              網站名稱、說明、分類
+  redirects.yaml         舊網址轉址 → _redirects
+  static/                favicon、OG 圖等原樣複製的檔案
+  courses/<id>/          course.yaml、NOTES.md、units/<id>/{unit.md, assets/, runs/, widgets/}
+site/                    產生器與元件庫
+  cli/                   build、check、serve 指令
+  lib/                   內容讀取、Markdown 管線、檢查規則、頁面模板、搜尋索引、打包
+  components/            互動元件庫（ac-*），一個元件一個資料夾
+  client/                站台前端行為（主題、導覽抽屜、進度、目錄、搜尋）
+  styles/                設計 token 與全站樣式
+  test/                  單元測試與冒煙測試
+  dev/                   開發工具（元件展示頁、實跑紀錄錄製、手冊組合）
+docs/AUTHORING.md        教材製作手冊（給 AI 作者；由 npm run docs 組合）
+legacy-src/              舊課原始檔（暫存，搬遷完成後刪除；不參與建置）
+```
+
+## 指令介面（與許願工作室的契約）
+
+```bash
+npm run build -- --out <dir> [--base /prefix/] [--preview] [--json]
+npm run check -- [--json] [--course <id>] [--unit <course>/<unit>]
+```
+
+- `--base`：整站掛在子路徑下（例如 `/preview/next/`）。
+- `--preview`：draft 課也輸出並標示；由 unit.md 產生的區塊元素帶 `data-src="<檔案>:<起>-<迄>"`；`<html data-ac-preview>`。
+- `--json`：build 的 stdout 最後一行是 `{ok, courses, warnings, errors}`；check 輸出 `{ok, problems}`。
+- 結束碼：0 成功、1 內容有錯、2 用法或環境錯。
+- 禁用字：repo 是公開的，check 內建 token 形狀與 Tailscale／CGNAT IP 規則；主機名、內網網段等環境專屬的禁用字
+  由呼叫端用環境變數 `AC_FORBIDDEN_WORDS`（逗號分隔）或 repo 根的 `.forbidden-words`（不進版控，每行一個）提供，
+  `/…/` 寫法是正規式（例如 `/\b10\.0\.\d+\.\d+\b/`）。執行者的家目錄路徑一律禁止。
+
+## 加一門課
+
+照 [`docs/AUTHORING.md`](docs/AUTHORING.md)：在 `content/courses/<id>/` 建 `course.yaml` 與 `units/<unit>/unit.md`，
+指令輸出用實跑紀錄（`runs/*.json`），跑 `npm run check -- --course <id>` 到沒有錯誤。新課先用 `status: draft`。
+
+## 加一個元件
+
+照 [`site/components/README.md`](site/components/README.md)：新增 `site/components/<name>/`
+（`element.js`、`style.css`、`meta.mjs`、`demo.md`、`AUTHORING.md`），產生器與打包會自動發現。
+用 `npm run demo -- <name>` 產生展示頁，`npm run docs` 更新手冊。
+
+## 部署
+
+由許願工作室的部署功能執行（`check` → 正式建置 → `wrangler pages deploy`），這個 repo 不含部署憑證與腳本。
