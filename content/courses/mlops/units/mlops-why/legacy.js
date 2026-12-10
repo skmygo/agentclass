@@ -55,8 +55,10 @@
     });
     h += '<line x1="' + X0 + '" y1="' + py(THR).toFixed(1) + '" x2="' + X1 + '" y2="' +
          py(THR).toFixed(1) + '" stroke="var(--ink-soft)" stroke-width="1.2" stroke-dasharray="5 5"></line>';
-    h += '<text x="' + (X0 + 5) + '" y="' + (py(THR) + 14).toFixed(1) +
-         '" font-size="11.5" fill="var(--ink-soft)">可接受底線 0.85</text>';
+    // 標籤放在右端、虛線上方（折線在右半段通常已掉到底線以下），加描邊讓它在任何背景都讀得到
+    h += '<text x="' + (X1 - 4) + '" y="' + (py(THR) - 6).toFixed(1) +
+         '" font-size="11.5" fill="var(--ink-soft)" text-anchor="end" paint-order="stroke" stroke="var(--panel)"' +
+         ' stroke-width="4" stroke-linejoin="round">可接受底線 0.85</text>';
     [1, 6, 12, 18, 23].forEach(function (t) {
       h += '<text x="' + px(t).toFixed(1) + '" y="' + (Y1 + 17) +
            '" font-size="11.5" fill="var(--ink-soft)" text-anchor="middle">' + t + "</text>";

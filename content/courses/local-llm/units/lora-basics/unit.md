@@ -13,6 +13,7 @@ legacy_assets: [legacy.css, legacy.js]
 
 <ac-legacy>
 <div class="hero-demo">
+  <div class="svg-scroll" tabindex="0" role="group" aria-label="LoRA 示意圖（窄螢幕可左右捲動）">
   <svg id="lora-svg" viewBox="0 0 560 232" role="img" aria-label="LoRA 參數量與力道示意">
     <rect x="30" y="30" width="150" height="150" rx="6"
           style="fill:color-mix(in srgb, var(--c1) 12%, var(--panel));stroke:var(--c1)" stroke-width="3"></rect>
@@ -30,6 +31,8 @@ legacy_assets: [legacy.css, legacy.js]
     <text id="lora-a-lab" x="366" y="200" text-anchor="middle" font-size="12" font-weight="700" style="fill:color-mix(in srgb, var(--c2) 60%, var(--ink))">A（r×4096）</text>
     <text id="lora-cap" x="330" y="222" text-anchor="middle" font-size="12.5" font-weight="700" style="fill:color-mix(in srgb, var(--c2) 60%, var(--ink))">便利貼：只訓練這兩張</text>
   </svg>
+  </div>
+  <p class="svg-scroll__hint" aria-hidden="true">← 左右滑動看完整圖 →</p>
   <div class="ctrl">
     <label for="lora-r">rank r</label>
     <input id="lora-r" type="range" min="0" max="6" step="1" value="4" aria-label="調整 LoRA rank">
