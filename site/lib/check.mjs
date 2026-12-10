@@ -72,7 +72,9 @@ export async function analyze(root, { preview = false, includeDrafts = true, onl
         problems.push({ level: 'error', rule: 'asset-size', file: relf, message: `檔案 ${(st.size / 1048576).toFixed(1)} MB 超過 Cloudflare Pages 單檔 25 MB 上限` });
       }
       if (!TEXT_EXT.has(path.extname(f).toLowerCase()) || st.size > 5 * 1024 * 1024) continue;
-      scanForbidden(await readFile(f, 'utf8'), relf, problems, root);
+      const text = await readFile(f, 'utf8');
+      if (/\/runs\/[^/]+\.json$/.test(relf) && scanForbiddenRun(text, relf, problems, root)) continue;
+      scanForbidden(text, relf, problems, root);
     }
   }
   return { site, courses, allCourses, problems: sortProblems(problems), registry, mdr };
@@ -164,12 +166,12 @@ export function forbiddenWords(root) {
   return words;
 }
 
-export function scanForbidden(text, file, problems, root) {
+export function scanForbidden(text, file, problems, root, { maxLine = 20000 } = {}) {
   const lines = text.split('\n');
   const extra = forbiddenWords(root);
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
-    if (line.length > 20000) continue;
+    if (line.length > maxLine) continue;
     for (const [re, what] of IP_PATTERNS) {
       if (re.test(line)) problems.push({ level: 'error', rule: 'forbidden-ip', file, line: i + 1, message: `出現${what}：公開 repo 不能有內網位址` });
     }
@@ -180,6 +182,36 @@ export function scanForbidden(text, file, problems, root) {
       if (re.test(line)) problems.push({ level: 'error', rule: 'forbidden-host', file, line: i + 1, message: `出現禁用字（主機名、家目錄或自訂禁用字）：${re.source.slice(0, 40)}` });
     }
   }
+}
+
+/**
+ * 實跑紀錄（runs/*.json）：把 JSON 解開後逐一掃每個字串值（指令、輸出、chunks、env…），
+ * 不受 JSON 跳脫（\n、\u001b）與超長單行（整段輸出擠在一行）影響。行號是該值在檔案裡的位置，訊息帶 JSON 路徑。
+ * 回傳 false 表示不是合法 JSON（呼叫端改用逐行掃描）。
+ */
+export function scanForbiddenRun(text, file, problems, root) {
+  let obj;
+  try { obj = JSON.parse(text); } catch { return false; }
+  const lineOfOffset = (off) => (off < 0 ? undefined : text.slice(0, off).split('\n').length);
+  const seen = new Set();
+  const visit = (v, at) => {
+    if (typeof v === 'string') {
+      const found = [];
+      scanForbidden(v, file, found, root, { maxLine: Infinity });
+      if (!found.length) return;
+      const enc = JSON.stringify(v).slice(1, -1);
+      const line = lineOfOffset(text.indexOf(enc.slice(0, 200)));
+      for (const p of found) {
+        const key = `${at}|${p.line}|${p.rule}|${p.message}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        problems.push({ ...p, line, message: `實跑紀錄 ${at}${p.line > 1 ? ` 第 ${p.line} 行` : ''}：${p.message}` });
+      }
+    } else if (Array.isArray(v)) v.forEach((x, i) => visit(x, `${at}[${i}]`));
+    else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) visit(x, at ? `${at}.${k}` : k);
+  };
+  visit(obj, '');
+  return true;
 }
 
 // ---------------------------------------------------------------------------

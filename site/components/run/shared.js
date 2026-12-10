@@ -84,6 +84,57 @@ export function shortDigest(d) {
   return `${m[1] || ''}${m[2].slice(0, 12)}…${m[2].slice(-4)}`;
 }
 
+/**
+ * 公開輸出（網頁顯示、建置輸出的 runs JSON、內嵌 JSON）保留的 env 欄位（白名單）。
+ * 實跑主機的 CPU 核數（cpus）、記憶體（memory）、GPU、主機名這類欄位不公開：
+ * 來源檔（content/…/runs/*.json，帶簽章）照原樣保存，只在建置輸出與顯示時過濾。
+ * 核心版本留著：有些行為和核心版本有關，教學上有用。
+ */
+export const PUBLIC_ENV_KEYS = ['kind', 'image', 'image_digest', 'os', 'kernel', 'arch', 'tools'];
+
+/** env 只留白名單欄位 */
+export function publicEnv(env) {
+  if (!env || typeof env !== 'object' || Array.isArray(env)) return env;
+  const out = {};
+  for (const k of PUBLIC_ENV_KEYS) if (k in env) out[k] = env[k];
+  return out;
+}
+
+/** 是不是實跑紀錄的形狀（有 steps 陣列與 env 物件） */
+const isRunRecord = (x) => !!x && typeof x === 'object' && !Array.isArray(x) && Array.isArray(x.steps)
+  && !!x.env && typeof x.env === 'object' && !Array.isArray(x.env);
+
+/**
+ * 把資料裡所有實跑紀錄（含巢狀，例如 playground JSON 的 record）的 env 換成公開版本。
+ * 回傳 {data, changed}；沒有要拿掉的欄位時 changed 為 false、data 是原物件。
+ */
+export function publicRunData(data) {
+  let changed = false;
+  const walk = (x) => {
+    if (Array.isArray(x)) {
+      const arr = x.map(walk);
+      return arr.some((v, i) => v !== x[i]) ? arr : x;
+    }
+    if (!x || typeof x !== 'object') return x;
+    let out = x;
+    for (const [k, v] of Object.entries(x)) {
+      const nv = walk(v);
+      if (nv !== v) { if (out === x) out = { ...x }; out[k] = nv; }
+    }
+    if (isRunRecord(out)) {
+      const env = publicEnv(out.env);
+      if (Object.keys(env).length !== Object.keys(out.env).length) {
+        if (out === x) out = { ...x };
+        out.env = env;
+        changed = true;
+      }
+    }
+    return out;
+  };
+  const res = walk(data);
+  return { data: res, changed };
+}
+
 /** env.kind 的顯示名稱：docker-sandbox＝拋棄式容器裡執行；docker-host＝在主機上下 docker 指令（沒有 image） */
 export const ENV_KIND_LABEL = { 'docker-sandbox': '拋棄式容器', 'docker-host': 'Docker 主機' };
 export const envKindLabel = (kind) => (kind ? ENV_KIND_LABEL[kind] || String(kind) : '');
@@ -96,7 +147,7 @@ export function envSummary(run) {
 
 /** 完整環境資訊：[[標籤, 值, 是否等寬字]] */
 export function envRows(run) {
-  const env = run?.env || {};
+  const env = publicEnv(run?.env) || {};
   const rows = [];
   const add = (k, v, mono = false) => { if (v != null && v !== '') rows.push([k, String(v), mono]); };
   add('映像', env.image, true);
@@ -104,9 +155,6 @@ export function envRows(run) {
   add('作業系統', env.os);
   add('核心', env.kernel, true);
   add('架構', env.arch, true);
-  add('CPU', env.cpus != null ? `${env.cpus} 核` : null);
-  add('記憶體上限', env.memory, true);
-  if (env.gpu) add('GPU', typeof env.gpu === 'string' ? env.gpu : JSON.stringify(env.gpu));
   const tools = env.tools && typeof env.tools === 'object' ? Object.entries(env.tools) : [];
   if (tools.length) add('工具版本', tools.map(([k, v]) => `${k} ${v ?? ''}`.trim()).join('、'), true);
   add('記錄時間', formatDateTime(run?.recorded_at));

@@ -71,7 +71,7 @@
 | `run-schema` | error | runs/*.json 不符合 `agentclass.run/1` |
 | `code-lang` | warning | 程式碼區塊的語言不支援（以純文字顯示） |
 | `forbidden-ip` | error | Tailscale／CGNAT IP（`100.64.0.0/10`）。各環境的內網網段由部署端設定的禁用字擋下（見 `forbidden-host`） |
-| `forbidden-host` | error | 主機名、家目錄路徑、內網網段等禁用字（由部署端設定，`/…/` 寫法是正規式） |
+| `forbidden-host` | error | 主機名、家目錄路徑、內網網段等禁用字（由部署端設定，`/…/` 寫法是正規式）。`runs/*.json` 解開 JSON 後逐一檢查每個字串值（訊息帶 `steps[2].output` 這類路徑） |
 | `forbidden-token` | error | API key、token、私鑰形狀的字串（範例請用 `sk-xxxx` 這種明顯的假值） |
 | `asset-size` / `pages-limit` | error | 單檔超過 25 MB、輸出超過 20000 檔 |
 

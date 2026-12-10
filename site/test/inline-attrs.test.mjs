@@ -55,18 +55,18 @@ test('元件屬性的標題／說明在建置期支援行內 Markdown（callout�
 
 test('填空題：空格在程式碼裡時不會多出空的 ``', () => {
   assert.deepEqual(clozeSegments('設定：`git config merge.conflictStyle ___`'), [
-    { text: '設定：`git config merge.conflictStyle `', code: true },
+    { text: '設定：`git config merge.conflictStyle` ', code: true },
     { text: '', code: false },
   ]);
   assert.deepEqual(clozeSegments('`___`'), [{ text: '', code: true }, { text: '', code: false }]);
   assert.deepEqual(clozeSegments('`ip ___ get 1.2.3.4`。'), [
-    { text: '`ip `', code: true },
-    { text: '` get 1.2.3.4`。', code: false },
+    { text: '`ip` ', code: true },
+    { text: ' `get 1.2.3.4`。', code: false },
   ]);
   assert.deepEqual(clozeSegments('`a ___ b ___ c` 和 ___'), [
-    { text: '`a `', code: true },
-    { text: '` b `', code: true },
-    { text: '` c` 和 ', code: false },
+    { text: '`a` ', code: true },
+    { text: ' `b` ', code: true },
+    { text: ' `c` 和 ', code: false },
     { text: '', code: false },
   ]);
   assert.deepEqual(clozeSegments('沒有程式碼 ___ 的題目'), [{ text: '沒有程式碼 ', code: false }, { text: ' 的題目', code: false }]);
@@ -74,6 +74,35 @@ test('填空題：空格在程式碼裡時不會多出空的 ``', () => {
   for (const q of ['重建：`git branch experiment ___`', '`___`', '`dig ___192.168.77.254 web.lab`', 'x `___` y `z` ___', '`a ___ b ___ c` d']) {
     for (const seg of clozeSegments(q)) assert.doesNotMatch(inlineMd(seg.text), /`/, `${q} → ${seg.text}`);
   }
+});
+
+test('填空題：空格在程式碼的開頭、中間、結尾、連續兩格，都不會輸出空的或頭尾帶空白的 <code>', () => {
+  const codes = (q) => clozeSegments(q).flatMap((seg) => [...inlineMd(seg.text).matchAll(/<code>([\s\S]*?)<\/code>/g)].map((m) => m[1]));
+  const cases = {
+    // 中間（獨立驗收回報的題目）
+    '讓主機的 8080 轉到容器的 80：`docker run -d -p ___ nginx:1.31`': ['docker run -d -p', 'nginx:1.31'],
+    // 開頭
+    '`___ run -d nginx` 的第一個字': ['run -d nginx'],
+    '`___` 是指令': [],
+    // 結尾
+    '`docker run ___`': ['docker run'],
+    // 連續兩格：中間那段只有空白，不輸出
+    '`docker run ___ ___ nginx`': ['docker run', 'nginx'],
+    '`docker ___ ___`': ['docker'],
+    // 題目本來就有的程式碼不受影響（兩段程式碼之間的空白保留）
+    '`a` `b` 和 `c ___`': ['a', 'b', 'c'],
+  };
+  for (const [q, want] of Object.entries(cases)) {
+    const got = codes(q);
+    assert.deepEqual(got, want, q);
+    for (const c of got) assert.match(c, /^\S(.*\S)?$/, `${q} → <code>${c}</code> 不能是空的或頭尾帶空白`);
+  }
+  // 片段數仍是空格數＋1，空白留在程式碼外當間隔
+  assert.deepEqual(clozeSegments('`docker run ___ ___ nginx`'), [
+    { text: '`docker run` ', code: true },
+    { text: ' ', code: true },
+    { text: ' `nginx`', code: false },
+  ]);
 });
 
 test('測驗各題型的題幹、選項、解說：行內 Markdown 渲染，靜態版沒有外露的反引號', () => {

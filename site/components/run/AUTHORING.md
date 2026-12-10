@@ -12,7 +12,7 @@
 | `focus` | | 重點：符合的輸出文字加上醒目底色，第一個重點在顯示時自動橫向捲進可視範圍。一段文字 `focus="Index Cond"`、正規式 `focus="/rows=\d+/"`、多個用 JSON 陣列 `focus='["Seq Scan", "/Rows Removed.*/"]'` |
 
 **資料格式**（`agentclass.run/1`，由錄製工具產生，不要手寫輸出）：
-`schema`（固定 `"agentclass.run/1"`）、`id`、`title`、`recorded_at`（ISO 8601 含時區）、`env`（`image`、`image_digest`、`os`、`kernel`、`arch`、`cpus`、`memory`、`tools`）、
+`schema`（固定 `"agentclass.run/1"`）、`id`、`title`、`recorded_at`（ISO 8601 含時區）、`env`（`image`、`image_digest`、`os`、`kernel`、`arch`、`cpus`、`memory`、`tools`；`cpus`／`memory`／`gpu` 等主機規格只留在來源檔，建置輸出與頁面不顯示）、
 `steps[]`：`cmd`（字串）、`cwd`、`exit_code`（整數）、`duration_ms`（數字）、`output`（字串，保留 ANSI 色碼）、`chunks`（選填 `[[毫秒, 文字], …]`）、`truncated`（布林）、`timed_out`（選填布林，逾時被中止時為 `true`，顯示「逾時」）、`note`（選填，行內 Markdown，顯示在指令上方）。`env.kind` 是 `docker-sandbox`（預設）或 `docker-host`（在主機上下 docker 指令，`image` 為 `null`）。
 
 錄製：在許願工作室用 `sbx exec … --record`（見第 5 節）；在這個 repo 開發時也可以用 `record-run.mjs`（在拋棄式容器實際執行；`--note` 依序對應每一步）：

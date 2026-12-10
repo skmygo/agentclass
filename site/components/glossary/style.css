@@ -37,6 +37,7 @@ ac-term[data-missing] { text-decoration-color: var(--ac-fg-subtle); cursor: defa
 
 /* <ac-glossary>：詞彙表 */
 ac-glossary {
+  display: block; min-width: 0; max-width: 100%;
   margin: 1.8rem 0;
   padding: .9rem 1.1rem 1rem;
   border: 1px solid var(--ac-border);

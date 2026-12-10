@@ -54,3 +54,30 @@ test('指令欄位：只在實跑紀錄的指令裡出現也搜得到，摘錄�
   assert.equal(r.length, 1);
   assert.equal(r[0].snippet, '$ ip route get 1.1.1.1');
 });
+
+test('標亮：只標完整的查詢詞，不標英數詞的部分字串（rebase 的 as 不會標到 fast-forward）', async () => {
+  const { markTerms, highlight: hl, normalize: norm, tokenize: tok } = await import('../client/search-core.js');
+  const title = 'fast-forward 與三方合併';
+  const terms = tok('git rebase');
+  const marks = markTerms(terms, norm(`${title} 兩條線分岔時 git merge 會做三方合併`));
+  assert.deepEqual(marks, ['git']);
+  assert.equal(hl(title, marks), title);
+  assert.doesNotMatch(hl(title, markTerms(terms, norm(title))), /<mark>/);
+  // 完整出現的詞照常標，大小寫不分
+  assert.equal(hl('Git Rebase 互動模式', markTerms(terms, norm('Git Rebase 互動模式'))), '<mark>Git</mark> <mark>Rebase</mark> 互動模式');
+});
+
+test('標亮：部分符合時，中文標完整出現的片段（至少 2 字），英數詞要至少 3 字且完整出現', async () => {
+  const { markTerms } = await import('../client/search-core.js');
+  // 「容器網路」沒有完整出現：標「容器」「網路」，不標「器網」這種跨詞片段（貪婪取最長）
+  assert.deepEqual(markTerms(['容器網路'], '容器的網路'), ['容器', '網路']);
+  // 單一個中文字不標
+  assert.deepEqual(markTerms(['容器網路'], '容 器 網 路'), []);
+  // 中英混合的詞：英數部分要完整且至少 3 字
+  assert.deepEqual(markTerms(['docker網路'], 'docker 的網路模式'), ['網路', 'docker']);
+  assert.deepEqual(markTerms(['ip網路'], 'ip 與網路'), ['網路']);
+  assert.deepEqual(markTerms(['dockerfile'], 'docker 與 file'), []);
+  // 查詢詞完整出現：整個詞標，不拆
+  assert.deepEqual(markTerms(['網'], '網路'), ['網']);
+  assert.deepEqual(markTerms(['', 'abc'], 'xabcx'), ['abc']);
+});

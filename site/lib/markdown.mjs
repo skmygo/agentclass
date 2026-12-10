@@ -13,6 +13,19 @@ import { escapeHtml } from '../components/lib/dom.js';
 import { ansiToHtml, stripAnsi } from '../components/lib/ansi.js';
 import { inlineMd } from '../components/lib/inline-md.js';
 import { parseAttrs, scanTagEnd } from './html-attrs.mjs';
+import { publicRunData } from '../components/run/shared.js';
+
+const INLINE_JSON_RE = /(<script\s+type=["']application\/json["'][^>]*>)([\s\S]*?)(<\/script>)/i;
+
+/** 內嵌 JSON 裡的實跑紀錄：env 只留公開欄位（同建置輸出的 runs/*.json）；沒有要拿掉的欄位就原樣輸出 */
+function publicInlineJson(inner) {
+  return String(inner ?? '').replace(INLINE_JSON_RE, (m, open, body, close) => {
+    let obj;
+    try { obj = JSON.parse(body); } catch { return m; }
+    const { data, changed } = publicRunData(obj);
+    return changed ? `${open}${JSON.stringify(data).replace(/</g, '\\u003c')}${close}` : m;
+  });
+}
 
 export const SHIKI_LANGS = [
   'bash', 'shellscript', 'shellsession', 'powershell', 'bat', 'python', 'javascript', 'typescript', 'jsx', 'tsx',
@@ -291,7 +304,8 @@ export async function createMarkdown({ registry = new Map(), preview = false } =
     const meta = registry.get(name);
     const s = srcAttr(env, tok.map);
     const fallbackHtml = meta?.fallback ? runFallback(meta, name, openTag, inner, env, tok.map) : '';
-    return `${injectAttr(openTag, s)}${inner}${fallbackHtml}</${name}>\n`;
+    const out = meta?.content === 'json' ? publicInlineJson(inner) : inner;
+    return `${injectAttr(openTag, s)}${out}${fallbackHtml}</${name}>\n`;
   };
 
   function helpersFor(env) {

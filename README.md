@@ -19,6 +19,7 @@ npm run serve -- dist --port 3241               # 本機預覽（只綁 127.0.0.
 npm test                                        # 單元測試
 npm run smoke                                   # Playwright 冒煙測試（截圖到 shots/）
 npm run smoke -- --only '/$' --only /c/showcase/  # 只跑部分頁面（--only 可重複；結尾 $ 表示完全相同）
+npm run smoke -- --only /c/x/y/ --all-shots      # 每頁的 1280／390 × 淺／深色都截圖
 ```
 
 需求：Node.js 20 以上。冒煙測試用系統的 Google Chrome（`channel: 'chrome'`）。

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // 冒煙測試：預覽建置 → 起本機靜態伺服器（127.0.0.1:3241–3249）→ 逐頁檢查 → 截圖到 shots/。
-//   npm run smoke [-- --no-build] [--only <路徑片段>] [--prod]
+//   npm run smoke [-- --no-build] [--only <路徑片段>] [--prod] [--all-shots]
+//   --all-shots：每頁的 1280／390 × 淺／深色都截圖（預設只截淺色、390 深色與首頁／showcase 的 1280 深色）
 // 檢查：沒有 console error、所有 ac-* 都升級完成（data-ac-ready）、390／1280 寬沒有橫向捲動、主要互動點得動、
 //       畫面上沒有露出行內 Markdown 的反引號（`程式碼` 沒被渲染，或多出一對空的 ``）。
 import path from 'node:path';
@@ -265,7 +266,7 @@ for (const url of list) {
       const realErrors = errors.filter((e) => !(expect404 && /404/.test(e)));
       if (realErrors.length) fail(url, `${tag} console error：${realErrors.slice(0, 3).join(' | ')}`);
       const name = `${url.replace(/[/?=&]+/g, '_').replace(/^_|_$/g, '') || 'home'}-${width}-${theme}.png`;
-      if (theme === 'light' || width === 390 || /showcase|how-to-use\/$|^\/$/.test(url)) {
+      if (flag('--all-shots') || theme === 'light' || width === 390 || /showcase|how-to-use\/$|^\/$/.test(url)) {
         await page.evaluate(() => scrollTo(0, 0));
         await page.screenshot({ path: path.join(SHOTS, name), fullPage: true });
         shotCount++;

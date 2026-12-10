@@ -275,7 +275,7 @@ console.log("hello");
 | `focus` | | 重點：符合的輸出文字加上醒目底色，第一個重點在顯示時自動橫向捲進可視範圍。一段文字 `focus="Index Cond"`、正規式 `focus="/rows=\d+/"`、多個用 JSON 陣列 `focus='["Seq Scan", "/Rows Removed.*/"]'` |
 
 **資料格式**（`agentclass.run/1`，由錄製工具產生，不要手寫輸出）：
-`schema`（固定 `"agentclass.run/1"`）、`id`、`title`、`recorded_at`（ISO 8601 含時區）、`env`（`image`、`image_digest`、`os`、`kernel`、`arch`、`cpus`、`memory`、`tools`）、
+`schema`（固定 `"agentclass.run/1"`）、`id`、`title`、`recorded_at`（ISO 8601 含時區）、`env`（`image`、`image_digest`、`os`、`kernel`、`arch`、`cpus`、`memory`、`tools`；`cpus`／`memory`／`gpu` 等主機規格只留在來源檔，建置輸出與頁面不顯示）、
 `steps[]`：`cmd`（字串）、`cwd`、`exit_code`（整數）、`duration_ms`（數字）、`output`（字串，保留 ANSI 色碼）、`chunks`（選填 `[[毫秒, 文字], …]`）、`truncated`（布林）、`timed_out`（選填布林，逾時被中止時為 `true`，顯示「逾時」）、`note`（選填，行內 Markdown，顯示在指令上方）。`env.kind` 是 `docker-sandbox`（預設）或 `docker-host`（在主機上下 docker 指令，`image` 為 `null`）。
 
 錄製：在許願工作室用 `sbx exec … --record`（見第 5 節）；在這個 repo 開發時也可以用 `record-run.mjs`（在拋棄式容器實際執行；`--note` 依序對應每一步）：
@@ -1077,7 +1077,12 @@ sbx down demo
 - `timed_out`（選填）：指令超過時限被中止時是 `true`（`sbx` 會自動加上，`note` 也會註明），頁面上那一步標示「逾時」。
 - `env.kind`：`docker-sandbox`（在拋棄式容器裡執行，預設）或 `docker-host`（用 `sbx docker` 在主機上下 docker 指令；
   這時沒有映像，`env.image` 是 `null`，頁面上的環境顯示「Docker 主機」，`tools.docker` 是 daemon 版本）。
-- 紀錄裡不能有內網 IP、主機名、家目錄路徑、token（`sbx` 會遮蔽，`check` 會再擋一次）。
+- `env.cpus`／`env.memory`／`env.gpu`（錄製時的 CPU、記憶體、GPU）只留在來源檔：建置輸出（發布的 `runs/*.json`、內嵌 JSON、
+  沒有 JS 時的靜態內容）與頁面的「環境」欄只保留 `kind`、`image`、`image_digest`、`os`、`kernel`、`arch`、`tools` 與 `recorded_at`，
+  其他 env 欄位（包括日後新增的）一律不公開。widget 用 `ctx.runs()` 讀到的也是過濾後的版本。正文要講資源限制時直接寫在正文裡，
+  不要引用 env 的數字。來源檔帶簽章，不要手改 env。
+- 紀錄裡不能有內網 IP、主機名、家目錄路徑、token（`sbx` 會遮蔽，`check` 會再擋一次：實跑紀錄是把 JSON 解開後逐一檢查
+  每個字串，整段輸出擠在一行或用 `\uXXXX` 跳脫都擋得到）。
 
 ### 5.3 怎麼用
 
@@ -1397,7 +1402,7 @@ export { mount } from '../../_shared/gitsim.js';
 | `run-schema` | error | runs/*.json 不符合 `agentclass.run/1` |
 | `code-lang` | warning | 程式碼區塊的語言不支援（以純文字顯示） |
 | `forbidden-ip` | error | Tailscale／CGNAT IP（`100.64.0.0/10`）。各環境的內網網段由部署端設定的禁用字擋下（見 `forbidden-host`） |
-| `forbidden-host` | error | 主機名、家目錄路徑、內網網段等禁用字（由部署端設定，`/…/` 寫法是正規式） |
+| `forbidden-host` | error | 主機名、家目錄路徑、內網網段等禁用字（由部署端設定，`/…/` 寫法是正規式）。`runs/*.json` 解開 JSON 後逐一檢查每個字串值（訊息帶 `steps[2].output` 這類路徑） |
 | `forbidden-token` | error | API key、token、私鑰形狀的字串（範例請用 `sk-xxxx` 這種明顯的假值） |
 | `asset-size` / `pages-limit` | error | 單檔超過 25 MB、輸出超過 20000 檔 |
 

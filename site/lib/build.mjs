@@ -8,6 +8,7 @@ import { bundle } from './bundle.mjs';
 import { homePage, categoryPage, coursePage, unitPage, searchPage, notFoundPage } from './pages.mjs';
 import { buildSearchIndex } from './search-index.mjs';
 import { inlineMd } from '../components/lib/inline-md.js';
+import { publicRunData } from '../components/run/shared.js';
 
 export function normalizeBase(base) {
   let b = String(base || '/').trim();
@@ -85,6 +86,25 @@ async function copyUnitAssets(unit, outDir) {
   for (const e of await readdir(unit.dir, { withFileTypes: true })) {
     if (e.name.startsWith('.') || e.name === 'unit.md' || e.name === 'NOTES.md') continue;
     await cp(path.join(unit.dir, e.name), path.join(outDir, e.name), { recursive: true });
+  }
+  await publishRunsIn(outDir);
+}
+
+/**
+ * 輸出目錄裡的 JSON：實跑紀錄的 env 只留公開欄位（拿掉主機的 CPU 核數、記憶體等，見 PUBLIC_ENV_KEYS）。
+ * 來源檔不動（帶簽章）；只改寫有欄位被拿掉的檔案。
+ */
+export async function publishRunsIn(dir) {
+  let entries = [];
+  try { entries = await readdir(dir, { withFileTypes: true }); } catch { return; }
+  for (const e of entries) {
+    const f = path.join(dir, e.name);
+    if (e.isDirectory()) { await publishRunsIn(f); continue; }
+    if (!e.isFile() || !/\.json$/i.test(e.name)) continue;
+    let obj;
+    try { obj = JSON.parse(await readFile(f, 'utf8')); } catch { continue; }
+    const { data, changed } = publicRunData(obj);
+    if (changed) await writeFile(f, `${JSON.stringify(data, null, 2)}\n`);
   }
 }
 
@@ -164,7 +184,10 @@ export async function build({ root, out, base = '/', preview = false, clean = tr
     await write(`c/${course.id}/index.html`, coursePage(ctx, { course }));
     // 課程層級的共用 widget 模組：content/courses/<c>/_shared/ → c/<c>/_shared/（單元的 widget 用 ../../_shared/x.js import）
     const shared = path.join(course.dir, '_shared');
-    if (existsSync(shared)) await cp(shared, path.join(outDir, `c/${course.id}/_shared`), { recursive: true, filter: (f) => !path.basename(f).startsWith('.') });
+    if (existsSync(shared)) {
+      await cp(shared, path.join(outDir, `c/${course.id}/_shared`), { recursive: true, filter: (f) => !path.basename(f).startsWith('.') });
+      await publishRunsIn(path.join(outDir, `c/${course.id}/_shared`));
+    }
     sitemapUrls.push(`c/${course.id}/`);
     const units = [];
     course.orderedUnits.forEach((unit, i) => { unit.prev = course.orderedUnits[i - 1]; unit.next = course.orderedUnits[i + 1]; });

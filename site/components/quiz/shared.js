@@ -17,17 +17,54 @@ export function blankCount(q) {
  * 填空題題目切成片段：[{text, code}]，片段之間是空格（片段數＝空格數＋1）；code＝片段後面那一格是否在 `程式碼` 裡。
  * 空格落在程式碼裡時，在空格兩側補上反引號，讓兩邊各自成為完整的程式碼片段（輸入框改用等寬樣式）。
  * 空格緊貼著反引號時（`git ___`、`___`）不補，直接拿掉那個反引號，否則會多出一對空的反引號（``）顯示在畫面上。
+ * 空格兩側的空白移到程式碼片段外面（`docker run ` ＋ 空格 ＋ ` nginx` → `docker run`␠＋ 空格 ＋␠`nginx`）：
+ * 只剩空白的程式碼片段不輸出，片段頭尾也不帶空白，窄螢幕換行時才不會出現沒有字的灰框。
  */
 export function clozeSegments(text) {
   const parts = String(text ?? '').split(/_{3,}/);
   let inCode = false;
   return parts.map((p, k) => {
     let t = p;
-    if (inCode) t = t.startsWith('`') ? t.slice(1) : `\`${t}`;
+    let head = false; // 開頭補了反引號（片段開頭接著前一個空格、仍在程式碼裡）
+    let tail = false; // 結尾補了反引號（片段結尾接著下一個空格、在程式碼裡）
+    if (inCode) {
+      if (t.startsWith('`')) t = t.slice(1);
+      else { t = `\`${t}`; head = true; }
+    }
     inCode = ((t.match(/`/g) || []).length % 2) === 1;
-    if (inCode) t = t.endsWith('`') ? t.slice(0, -1) : `${t}\``;
-    return { text: t, code: k < parts.length - 1 && inCode };
+    if (inCode) {
+      if (t.endsWith('`')) t = t.slice(0, -1);
+      else { t = `${t}\``; tail = true; }
+    }
+    return { text: tidyClozeCode(t, head, tail), code: k < parts.length - 1 && inCode };
   });
+}
+
+/** 把補上的程式碼片段頭尾的空白移到反引號外；只剩空白的片段整個拿掉（只動補上的那一段，不碰題目本來的程式碼） */
+function tidyClozeCode(t, head, tail) {
+  const wrap = (s) => (s ? `\`${s}\`` : '');
+  if (head) {
+    const j = t.indexOf('`', 1);
+    const whole = tail && j === t.length - 1; // 前後都接空格的同一段（`a ___ b ___ c` 的 b）
+    const span = t.slice(1, j);
+    let inner = span.replace(/^\s+/, '');
+    const lead = span.slice(0, span.length - inner.length);
+    let trail = '';
+    if (whole) {
+      const x = inner.replace(/\s+$/, '');
+      trail = inner.slice(x.length);
+      inner = x;
+    }
+    t = lead + wrap(inner) + trail + t.slice(j + 1);
+    if (whole) return t;
+  }
+  if (tail) {
+    const i = t.lastIndexOf('`', t.length - 2);
+    const span = t.slice(i + 1, -1);
+    const inner = span.replace(/\s+$/, '');
+    t = t.slice(0, i) + wrap(inner) + span.slice(inner.length);
+  }
+  return t;
 }
 
 /** 每一格的可接受答案：[[…], […]]。接受 answers（每格一個陣列）或 answer（單格：字串或字串陣列） */

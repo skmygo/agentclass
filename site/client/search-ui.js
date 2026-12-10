@@ -1,5 +1,5 @@
 // 搜尋頁：讀 _ac/search.json、即時搜尋、鍵盤上下選擇；全站：按 / 聚焦搜尋框
-import { prepare, search, tokenize, highlight, bigrams, normalize } from './search-core.js';
+import { prepare, search, tokenize, highlight, markTerms, normalize } from './search-core.js';
 import { escapeHtml } from '../components/lib/dom.js';
 
 const base = () => document.querySelector('meta[name="ac-base"]')?.content || '/';
@@ -49,9 +49,9 @@ export function initSearchPage() {
     status.textContent = hits.length ? `找到 ${hits.length} 筆與「${q}」相關的結果` : `找不到「${q}」。試試較短的詞，或換個說法。`;
     list.innerHTML = hits.map((h) => {
       const d = h.doc;
-      // 部分符合（bigram）時改標記相鄰兩字
+      // 標亮完整出現的查詢詞；部分符合時只標完整出現的中文片段與英數詞（見 markTerms）
       const hay = normalize(`${d.t} ${h.snippet || ''} ${h.heading?.text || ''}`);
-      const marks = terms.flatMap((t) => (hay.includes(t) ? [t] : [...bigrams(t)]));
+      const marks = markTerms(terms, hay);
       const href = `${base()}${d.u}${h.heading ? `#${encodeURIComponent(h.heading.id)}` : ''}`;
       return `<li><a class="search-hit" href="${escapeHtml(href)}">
         <span class="search-hit__top"><span class="ac-badge${d.k === 'c' ? ' ac-badge--accent' : ''}">${d.k === 'c' ? '課程' : '單元'}</span>${escapeHtml(d.p || '')}</span>

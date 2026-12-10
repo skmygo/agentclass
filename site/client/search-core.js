@@ -126,6 +126,36 @@ export function makeSnippet(text, terms, radius = 42) {
   return (start > 0 ? '…' : '') + text.slice(start, end).trim() + (end < text.length ? '…' : '');
 }
 
+const CJK_RUN = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3040-\u30ff]+/g;
+const WORD_RUN = /[\p{L}\p{N}]+/gu;
+
+/**
+ * 要標亮的字串：查詢詞完整出現就標整個詞；沒有完整出現（bigram 部分符合）時只標
+ * 「完整出現的中文片段（至少 2 字，從長到短貪婪取）」與「完整出現的英數詞（至少 3 字）」，
+ * 不標英數詞的部分字串（避免 rebase 的 as 標到 fast-forward 裡）。hay 是已 normalize 的要顯示的文字。
+ */
+export function markTerms(terms, hay) {
+  const out = new Set();
+  for (const t of terms) {
+    if (!t) continue;
+    if (hay.includes(t)) { out.add(t); continue; }
+    for (const run of t.match(CJK_RUN) || []) {
+      const chars = Array.from(run);
+      for (let i = 0; i < chars.length - 1;) {
+        let hit = 0;
+        for (let j = chars.length; j >= i + 2; j--) {
+          if (hay.includes(chars.slice(i, j).join(''))) { hit = j; break; }
+        }
+        if (hit) { out.add(chars.slice(i, hit).join('')); i = hit; } else i++;
+      }
+    }
+    for (const w of t.replace(CJK_RUN, ' ').match(WORD_RUN) || []) {
+      if (Array.from(w).length >= 3 && hay.includes(w)) out.add(w);
+    }
+  }
+  return [...out];
+}
+
 /** 在已跳脫的 HTML 上標記查詢詞（<mark>） */
 export function highlight(html, terms) {
   let out = html;

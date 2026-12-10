@@ -24,9 +24,11 @@
 .ac-panel__title { font-weight: 600; color: var(--ac-fg); margin-right: auto; }
 .ac-panel__body { padding: 1rem 1.1rem; }
 
-/* 所有 ac-* 預設是區塊、不撐破容器 */
-:where(ac-run, ac-terminal, ac-code, ac-playground, ac-quiz, ac-steps, ac-tabs, ac-callout, ac-reveal,
-  ac-compare, ac-filetree, ac-diagram, ac-flow, ac-timeline, ac-chart, ac-checklist, ac-widget) {
+/* 所有區塊型 ac-* 預設是區塊、不撐破容器（自訂元素預設是 inline，漏掉會讓外框只包住頭尾一小截）。
+ * 新增區塊型元件時加進這份清單；行內元件（meta 的 inline: true）在自己的 style.css 宣告 display。
+ * site/test/components-css.test.mjs 會檢查每個標籤都有明確的 display。 */
+:where(ac-run, ac-terminal, ac-code, ac-playground, ac-quiz, ac-steps, ac-step, ac-tabs, ac-tab, ac-callout, ac-reveal,
+  ac-compare, ac-pane, ac-filetree, ac-diagram, ac-flow, ac-timeline, ac-chart, ac-checklist, ac-widget, ac-glossary, ac-legacy) {
   display: block; min-width: 0; max-width: 100%;
 }
 

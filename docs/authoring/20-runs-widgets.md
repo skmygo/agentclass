@@ -54,7 +54,12 @@ sbx down demo
 - `timed_out`（選填）：指令超過時限被中止時是 `true`（`sbx` 會自動加上，`note` 也會註明），頁面上那一步標示「逾時」。
 - `env.kind`：`docker-sandbox`（在拋棄式容器裡執行，預設）或 `docker-host`（用 `sbx docker` 在主機上下 docker 指令；
   這時沒有映像，`env.image` 是 `null`，頁面上的環境顯示「Docker 主機」，`tools.docker` 是 daemon 版本）。
-- 紀錄裡不能有內網 IP、主機名、家目錄路徑、token（`sbx` 會遮蔽，`check` 會再擋一次）。
+- `env.cpus`／`env.memory`／`env.gpu`（錄製時的 CPU、記憶體、GPU）只留在來源檔：建置輸出（發布的 `runs/*.json`、內嵌 JSON、
+  沒有 JS 時的靜態內容）與頁面的「環境」欄只保留 `kind`、`image`、`image_digest`、`os`、`kernel`、`arch`、`tools` 與 `recorded_at`，
+  其他 env 欄位（包括日後新增的）一律不公開。widget 用 `ctx.runs()` 讀到的也是過濾後的版本。正文要講資源限制時直接寫在正文裡，
+  不要引用 env 的數字。來源檔帶簽章，不要手改 env。
+- 紀錄裡不能有內網 IP、主機名、家目錄路徑、token（`sbx` 會遮蔽，`check` 會再擋一次：實跑紀錄是把 JSON 解開後逐一檢查
+  每個字串，整段輸出擠在一行或用 `\uXXXX` 跳脫都擋得到）。
 
 ### 5.3 怎麼用
 
