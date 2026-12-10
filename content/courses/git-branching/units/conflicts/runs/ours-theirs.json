@@ -1,0 +1,94 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "ours-theirs",
+ "title": "整個檔案選一邊",
+ "recorded_at": "2026-12-10T23:45:08+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "alpine:3.22",
+  "image_digest": "sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f",
+  "os": "Alpine Linux v3.22",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 1,
+  "memory": "1g",
+  "gpu": null,
+  "tools": {
+   "git": "2.49.1"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "git status --short",
+   "cwd": "/tmp/same-line",
+   "exit_code": 0,
+   "duration_ms": 53,
+   "output": "\u001b[31mUU\u001b[m menu.txt\n",
+   "chunks": [
+    [
+     50,
+     "\u001b[31mUU\u001b[m menu.txt\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "回到「同一行改成不同內容」那個案例：menu.txt 還在衝突中（UU＝兩邊都改了）"
+  },
+  {
+   "cmd": "git checkout --theirs menu.txt && cat menu.txt",
+   "cwd": "/tmp/same-line",
+   "exit_code": 0,
+   "duration_ms": 53,
+   "output": "Updated 1 path from the index\n美式咖啡 60\n拿鐵 90\n卡布奇諾 85\n摩卡 90\n熱可可 70\n",
+   "chunks": [
+    [
+     49,
+     "Updated 1 path from the index\n"
+    ],
+    [
+     50,
+     "美式咖啡 60\n拿鐵 90\n卡布奇諾 85\n摩卡 90\n熱可可 70\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "整個檔案用對方（被合併進來的 theirs 分支）的版本"
+  },
+  {
+   "cmd": "git checkout --ours menu.txt && cat menu.txt",
+   "cwd": "/tmp/same-line",
+   "exit_code": 0,
+   "duration_ms": 56,
+   "output": "Updated 1 path from the index\n美式咖啡 60\n拿鐵 85\n卡布奇諾 85\n摩卡 90\n熱可可 70\n",
+   "chunks": [
+    [
+     53,
+     "Updated 1 path from the index\n"
+    ],
+    [
+     54,
+     "美式咖啡 60\n拿鐵 85\n卡布奇諾 85\n摩卡 90\n熱可可 70\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "改用我方（HEAD）的版本"
+  },
+  {
+   "cmd": "git checkout -m menu.txt && cat menu.txt",
+   "cwd": "/tmp/same-line",
+   "exit_code": 0,
+   "duration_ms": 47,
+   "output": "Recreated 1 merge conflict\n美式咖啡 60\n<<<<<<< ours\n拿鐵 85\n||||||| base\n拿鐵 80\n=======\n拿鐵 90\n>>>>>>> theirs\n卡布奇諾 85\n摩卡 90\n熱可可 70\n",
+   "chunks": [
+    [
+     45,
+     "Recreated 1 merge conflict\n"
+    ],
+    [
+     45,
+     "美式咖啡 60\n<<<<<<< ours\n拿鐵 85\n||||||| base\n拿鐵 80\n=======\n拿鐵 90\n>>>>>>> theirs\n卡布奇諾 85\n摩卡 90\n熱可可 70\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "選錯了想重來：-m 把衝突標記還原回來（這次是 zdiff3 樣式）"
+  }
+ ]
+}

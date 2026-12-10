@@ -1,0 +1,108 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "dirty-switch",
+ "title": "改到一半就切分支",
+ "recorded_at": "2026-12-10T23:43:30+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "alpine:3.22",
+  "image_digest": "sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f",
+  "os": "Alpine Linux v3.22",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 1,
+  "memory": "1g",
+  "gpu": null,
+  "tools": {
+   "git": "2.49.1"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "sed -i 's/美式咖啡 60/美式咖啡 65/' menu.txt && git status --short",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 57,
+   "output": " \u001b[31mM\u001b[m menu.txt\n",
+   "chunks": [
+    [
+     55,
+     " \u001b[31mM\u001b[m menu.txt\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 main 上改了美式咖啡的價格，還沒 commit"
+  },
+  {
+   "cmd": "git switch oat-latte",
+   "cwd": "/work/cafe",
+   "exit_code": 1,
+   "duration_ms": 57,
+   "output": "error: Your local changes to the following files would be overwritten by checkout:\n\tmenu.txt\nPlease commit your changes or stash them before you switch branches.\nAborting\n",
+   "chunks": [
+    [
+     55,
+     "error: Your local changes to the following files would be overwritten by checkout:\n\tmenu.txt\nPlease commit your changes or stash them before you switch branches.\nAborting\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "這時切到 oat-latte：Git 拒絕，因為切過去會蓋掉你沒存的修改"
+  },
+  {
+   "cmd": "git stash",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 68,
+   "output": "Saved working directory and index state WIP on main: 1558983 拿鐵調整為 85 元\n",
+   "chunks": [
+    [
+     64,
+     "Saved working directory and index state WIP on main: 1558983 拿鐵調整為 85 元\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "先把修改收進 stash（暫存區之外的一個抽屜）"
+  },
+  {
+   "cmd": "git switch oat-latte && git switch main && git stash pop",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 49,
+   "output": "Switched to branch 'oat-latte'\nSwitched to branch 'main'\nOn branch main\nChanges not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\t\u001b[31mmodified:   menu.txt\u001b[m\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")\nDropped refs/stash@{0} (b72fb3b982f737720c9cc824ba3f3f9644b93ce9)\n",
+   "chunks": [
+    [
+     42,
+     "Switched to branch 'oat-latte'\n"
+    ],
+    [
+     44,
+     "Switched to branch 'main'\n"
+    ],
+    [
+     47,
+     "On branch main\n"
+    ],
+    [
+     47,
+     "Changes not staged for commit:\n  (use \"git add <file>...\" to update what will be committed)\n  (use \"git restore <file>...\" to discard changes in working directory)\n\t\u001b[31mmodified:   menu.txt\u001b[m\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")\n"
+    ],
+    [
+     47,
+     "Dropped refs/stash@{0} (b72fb3b982f737720c9cc824ba3f3f9644b93ce9)\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "工作目錄乾淨了，可以切換；切回來後再把修改拿出來"
+  },
+  {
+   "cmd": "git restore menu.txt && git status --short",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 36,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "這個修改只是示範，丟掉它"
+  }
+ ]
+}

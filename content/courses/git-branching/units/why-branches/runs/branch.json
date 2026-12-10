@@ -1,0 +1,224 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "branch",
+ "title": "開分支、切換、各自 commit",
+ "recorded_at": "2026-12-10T23:42:57+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "alpine:3.22",
+  "image_digest": "sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f",
+  "os": "Alpine Linux v3.22",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 1,
+  "memory": "1g",
+  "gpu": null,
+  "tools": {
+   "git": "2.49.1"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "git branch",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 44,
+   "output": "* \u001b[32mmain\u001b[m\n",
+   "chunks": [
+    [
+     42,
+     "* \u001b[32mmain\u001b[m\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "列出分支：目前只有 main，星號表示「現在在這裡」"
+  },
+  {
+   "cmd": "git branch oat-latte",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 41,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "開一個新分支 oat-latte（沒有任何輸出，而且瞬間完成）"
+  },
+  {
+   "cmd": "git log --oneline --all",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 44,
+   "output": "\u001b[33mc2c8280\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m, \u001b[m\u001b[1;32moat-latte\u001b[m\u001b[33m)\u001b[m 加入 README\n\u001b[33m7005e4d\u001b[m 建立菜單\n",
+   "chunks": [
+    [
+     41,
+     "\u001b[33mc2c8280\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m, \u001b[m\u001b[1;32moat-latte\u001b[m\u001b[33m)\u001b[m 加入 README\n\u001b[33m7005e4d\u001b[m 建立菜單\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "兩個分支都指向同一個 commit"
+  },
+  {
+   "cmd": "cat .git/HEAD",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 46,
+   "output": "ref: refs/heads/main\n",
+   "chunks": [
+    [
+     44,
+     "ref: refs/heads/main\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "HEAD 是一個檔案，內容是「現在在哪個分支」"
+  },
+  {
+   "cmd": "cat .git/refs/heads/oat-latte && wc -c .git/refs/heads/oat-latte",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 58,
+   "output": "c2c8280166496e6cbdd4fa42b6f78a7c830d95ae\n41 .git/refs/heads/oat-latte\n",
+   "chunks": [
+    [
+     56,
+     "c2c8280166496e6cbdd4fa42b6f78a7c830d95ae\n"
+    ],
+    [
+     56,
+     "41 .git/refs/heads/oat-latte\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "分支也只是一個檔案，內容是 commit 的完整雜湊值（40 個字元＋換行＝41 位元組）"
+  },
+  {
+   "cmd": "git switch oat-latte",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 43,
+   "output": "Switched to branch 'oat-latte'\n",
+   "chunks": [
+    [
+     41,
+     "Switched to branch 'oat-latte'\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "切換到新分支"
+  },
+  {
+   "cmd": "cat .git/HEAD",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 56,
+   "output": "ref: refs/heads/oat-latte\n",
+   "chunks": [
+    [
+     55,
+     "ref: refs/heads/oat-latte\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "HEAD 的內容跟著改了"
+  },
+  {
+   "cmd": "echo '燕麥拿鐵 95' >> menu.txt && git commit -am \"新增燕麥拿鐵\"",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 45,
+   "output": "[oat-latte e905e8f] 新增燕麥拿鐵\n 1 file changed, 1 insertion(+)\n",
+   "chunks": [
+    [
+     43,
+     "[oat-latte e905e8f] 新增燕麥拿鐵\n"
+    ],
+    [
+     43,
+     " 1 file changed, 1 insertion(+)\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 oat-latte 上加新品並 commit"
+  },
+  {
+   "cmd": "git log --oneline --graph --all",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 59,
+   "output": "* \u001b[33me905e8f\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32moat-latte\u001b[m\u001b[33m)\u001b[m 新增燕麥拿鐵\n* \u001b[33mc2c8280\u001b[m\u001b[33m (\u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 加入 README\n* \u001b[33m7005e4d\u001b[m 建立菜單\n",
+   "chunks": [
+    [
+     56,
+     "* \u001b[33me905e8f\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32moat-latte\u001b[m\u001b[33m)\u001b[m 新增燕麥拿鐵\n* \u001b[33mc2c8280\u001b[m\u001b[33m (\u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 加入 README\n* \u001b[33m7005e4d\u001b[m 建立菜單\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "oat-latte 往前走了一步，main 還留在原地"
+  },
+  {
+   "cmd": "git switch main && cat menu.txt",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 50,
+   "output": "Switched to branch 'main'\n美式咖啡 60\n拿鐵 80\n卡布奇諾 85\n",
+   "chunks": [
+    [
+     48,
+     "Switched to branch 'main'\n"
+    ],
+    [
+     48,
+     "美式咖啡 60\n拿鐵 80\n卡布奇諾 85\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "切回 main：工作目錄的檔案跟著換回 main 的版本"
+  },
+  {
+   "cmd": "sed -i 's/拿鐵 80/拿鐵 85/' menu.txt && git commit -am \"拿鐵調整為 85 元\"",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 53,
+   "output": "[main 1558983] 拿鐵調整為 85 元\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+   "chunks": [
+    [
+     51,
+     "[main 1558983] 拿鐵調整為 85 元\n 1 file changed, 1 insertion(+), 1 deletion(-)\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "老闆說拿鐵要漲價：直接在 main 上修"
+  },
+  {
+   "cmd": "git log --oneline --graph --all",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 57,
+   "output": "* \u001b[33m1558983\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 拿鐵調整為 85 元\n\u001b[31m|\u001b[m * \u001b[33me905e8f\u001b[m\u001b[33m (\u001b[m\u001b[1;32moat-latte\u001b[m\u001b[33m)\u001b[m 新增燕麥拿鐵\n\u001b[31m|\u001b[m\u001b[31m/\u001b[m  \n* \u001b[33mc2c8280\u001b[m 加入 README\n* \u001b[33m7005e4d\u001b[m 建立菜單\n",
+   "chunks": [
+    [
+     54,
+     "* \u001b[33m1558983\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 拿鐵調整為 85 元\n\u001b[31m|\u001b[m * \u001b[33me905e8f\u001b[m\u001b[33m (\u001b[m\u001b[1;32moat-latte\u001b[m\u001b[33m)\u001b[m 新增燕麥拿鐵\n\u001b[31m|\u001b[m\u001b[31m/\u001b[m  \n* \u001b[33mc2c8280\u001b[m 加入 README\n* \u001b[33m7005e4d\u001b[m 建立菜單\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "兩條線分岔了：各自往前，互不影響"
+  },
+  {
+   "cmd": "git branch -v",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 46,
+   "output": "* \u001b[32mmain     \u001b[m 1558983 拿鐵調整為 85 元\n  oat-latte\u001b[m e905e8f 新增燕麥拿鐵\n",
+   "chunks": [
+    [
+     44,
+     "* \u001b[32mmain     \u001b[m 1558983 拿鐵調整為 85 元\n  oat-latte\u001b[m e905e8f 新增燕麥拿鐵\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "-v 列出每個分支指向的 commit"
+  }
+ ]
+}

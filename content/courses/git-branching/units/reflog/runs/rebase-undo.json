@@ -1,0 +1,117 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "rebase-undo",
+ "title": "rebase 後悔了，還原",
+ "recorded_at": "2026-12-10T23:47:54+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "alpine:3.22",
+  "image_digest": "sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f",
+  "os": "Alpine Linux v3.22",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 1,
+  "memory": "1g",
+  "gpu": null,
+  "tools": {
+   "git": "2.49.1"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "echo '產季：2026' >> beans.txt && git commit -qam \"記錄產季\" && git log --oneline --graph --all -5",
+   "cwd": "/work/rescue",
+   "exit_code": 0,
+   "duration_ms": 53,
+   "output": "* \u001b[33m14e5c18\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 記錄產季\n\u001b[31m|\u001b[m * \u001b[33m6b0b624\u001b[m\u001b[33m (\u001b[m\u001b[1;32mexperiment\u001b[m\u001b[33m)\u001b[m 試粉水比 1:15\n\u001b[31m|\u001b[m * \u001b[33mce3b6ee\u001b[m 試水溫 92 度\n\u001b[31m|\u001b[m\u001b[31m/\u001b[m  \n* \u001b[33m2eef68e\u001b[m 記錄風味\n* \u001b[33m169c41f\u001b[m 記錄烘焙度\n",
+   "chunks": [
+    [
+     51,
+     "* \u001b[33m14e5c18\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 記錄產季\n\u001b[31m|\u001b[m * \u001b[33m6b0b624\u001b[m\u001b[33m (\u001b[m\u001b[1;32mexperiment\u001b[m\u001b[33m)\u001b[m 試粉水比 1:15\n\u001b[31m|\u001b[m * \u001b[33mce3b6ee\u001b[m 試水溫 92 度\n\u001b[31m|\u001b[m\u001b[31m/\u001b[m  \n* \u001b[33m2eef68e\u001b[m 記錄風味\n* \u001b[33m169c41f\u001b[m 記錄烘焙度\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "main 往前走了一步，experiment 還停在舊的起點"
+  },
+  {
+   "cmd": "git switch experiment && git rebase main && git log --oneline --graph -4",
+   "cwd": "/work/rescue",
+   "exit_code": 0,
+   "duration_ms": 107,
+   "output": "Switched to branch 'experiment'\nRebasing (1/2)\rRebasing (2/2)\r\r\u001b[KSuccessfully rebased and updated refs/heads/experiment.\n* \u001b[33m9c4284a\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mexperiment\u001b[m\u001b[33m)\u001b[m 試粉水比 1:15\n* \u001b[33m3372200\u001b[m 試水溫 92 度\n* \u001b[33m14e5c18\u001b[m\u001b[33m (\u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 記錄產季\n* \u001b[33m2eef68e\u001b[m 記錄風味\n",
+   "chunks": [
+    [
+     77,
+     "Switched to branch 'experiment'\n"
+    ],
+    [
+     87,
+     "Rebasing (1/2)\rRebasing (2/2)\r\r\u001b[KSuccessfully rebased and updated refs/heads/experiment.\n"
+    ],
+    [
+     101,
+     "* \u001b[33m9c4284a\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mexperiment\u001b[m\u001b[33m)\u001b[m 試粉水比 1:15\n"
+    ],
+    [
+     101,
+     "* \u001b[33m3372200\u001b[m 試水溫 92 度\n"
+    ],
+    [
+     101,
+     "* \u001b[33m14e5c18\u001b[m\u001b[33m (\u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 記錄產季\n* \u001b[33m2eef68e\u001b[m 記錄風味\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "把 experiment rebase 到 main 上"
+  },
+  {
+   "cmd": "git reflog show experiment",
+   "cwd": "/work/rescue",
+   "exit_code": 0,
+   "duration_ms": 55,
+   "output": "\u001b[33m9c4284a\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mexperiment\u001b[m\u001b[33m)\u001b[m experiment@{0}: rebase (finish): refs/heads/experiment onto 14e5c18830f3d17e7f32f1ea616cce0f3c39f118\n\u001b[33m6b0b624\u001b[m experiment@{1}: branch: Created from HEAD@{1}\n",
+   "chunks": [
+    [
+     54,
+     "\u001b[33m9c4284a\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mexperiment\u001b[m\u001b[33m)\u001b[m experiment@{0}: rebase (finish): refs/heads/experiment onto 14e5c18830f3d17e7f32f1ea616cce0f3c39f118\n\u001b[33m6b0b624\u001b[m experiment@{1}: branch: Created from HEAD@{1}\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "分支自己也有 reflog：experiment@{1} 是 rebase 之前的位置"
+  },
+  {
+   "cmd": "git reset --hard experiment@{1}",
+   "cwd": "/work/rescue",
+   "exit_code": 0,
+   "duration_ms": 46,
+   "output": "HEAD is now at 6b0b624 試粉水比 1:15\n",
+   "chunks": [
+    [
+     44,
+     "HEAD is now at 6b0b624 試粉水比 1:15\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "把 experiment 放回 rebase 之前（ORIG_HEAD 也行，但只記得最近一次）"
+  },
+  {
+   "cmd": "git log --oneline --graph --all -5",
+   "cwd": "/work/rescue",
+   "exit_code": 0,
+   "duration_ms": 48,
+   "output": "* \u001b[33m14e5c18\u001b[m\u001b[33m (\u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 記錄產季\n\u001b[31m|\u001b[m * \u001b[33m6b0b624\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mexperiment\u001b[m\u001b[33m)\u001b[m 試粉水比 1:15\n\u001b[31m|\u001b[m * \u001b[33mce3b6ee\u001b[m 試水溫 92 度\n\u001b[31m|\u001b[m\u001b[31m/\u001b[m  \n* \u001b[33m2eef68e\u001b[m 記錄風味\n* \u001b[33m169c41f\u001b[m 記錄烘焙度\n",
+   "chunks": [
+    [
+     46,
+     "* \u001b[33m14e5c18\u001b[m\u001b[33m (\u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 記錄產季\n\u001b[31m|\u001b[m * \u001b[33m6b0b624\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mexperiment\u001b[m\u001b[33m)\u001b[m 試粉水比 1:15\n\u001b[31m|\u001b[m * \u001b[33mce3b6ee\u001b[m 試水溫 92 度\n\u001b[31m|\u001b[m\u001b[31m/\u001b[m  \n"
+    ],
+    [
+     46,
+     "* \u001b[33m2eef68e\u001b[m 記錄風味\n* \u001b[33m169c41f\u001b[m 記錄烘焙度\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "分岔的歷史回來了，rebase 像沒發生過"
+  }
+ ]
+}

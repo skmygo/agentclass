@@ -1,0 +1,143 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "revert",
+ "title": "revert：用一個新 commit 抵銷舊的",
+ "recorded_at": "2026-12-10T23:47:29+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "alpine:3.22",
+  "image_digest": "sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f",
+  "os": "Alpine Linux v3.22",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 1,
+  "memory": "1g",
+  "gpu": null,
+  "tools": {
+   "git": "2.49.1"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "echo '黑糖拿鐵 95' >> menu.txt && git commit -qam \"黑糖拿鐵上架\" && git push -q && git log --oneline -2",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 108,
+   "output": "\u001b[33m4f22465\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m, \u001b[m\u001b[1;31morigin/main\u001b[m\u001b[33m)\u001b[m 黑糖拿鐵上架\n\u001b[33m553f5f9\u001b[m README 加上外送說明\n",
+   "chunks": [
+    [
+     101,
+     "\u001b[33m4f22465\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m, \u001b[m\u001b[1;31morigin/main\u001b[m\u001b[33m)\u001b[m 黑糖拿鐵上架\n"
+    ],
+    [
+     102,
+     "\u001b[33m553f5f9\u001b[m README 加上外送說明\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "黑糖拿鐵正式上架，而且已經推到遠端，大家都拉了"
+  },
+  {
+   "cmd": "git reset -q --hard HEAD~1 && git push",
+   "cwd": "/work/cafe",
+   "exit_code": 1,
+   "duration_ms": 60,
+   "output": "To /work/remote.git\n \u001b[31m! [rejected]       \u001b[m main -> main (non-fast-forward)\n\u001b[31merror: failed to push some refs to '/work/remote.git'\n\u001b[m\u001b[33mhint: Updates were rejected because the tip of your current branch is behind\u001b[m\n\u001b[33mhint: its remote counterpart. If you want to integrate the remote changes,\u001b[m\n\u001b[33mhint: use 'git pull' before pushing again.\u001b[m\n\u001b[33mhint: See the 'Note about fast-forwards' in 'git push --help' for details.\u001b[m\n",
+   "chunks": [
+    [
+     58,
+     "To /work/remote.git\n \u001b[31m! [rejected]       \u001b[m main -> main (non-fast-forward)\n\u001b[31merror: failed to push some refs to '/work/remote.git'\n\u001b[m\u001b[33mhint: Updates were rejected because the tip of your current branch is behind\u001b[m\n\u001b[33mhint: its remote counterpart. If you want to integrate the remote changes,\u001b[m\n\u001b[33mhint: use 'git pull' before pushing again.\u001b[m\n\u001b[33mhint: See the 'Note about fast-forwards' in 'git push --help' for details.\u001b[m\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "隔天決定下架。如果用 reset 退回再推：遠端拒絕（和改寫已分享的歷史一樣）"
+  },
+  {
+   "cmd": "git reset --hard ORIG_HEAD",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 72,
+   "output": "HEAD is now at 4f22465 黑糖拿鐵上架\n",
+   "chunks": [
+    [
+     70,
+     "HEAD is now at 4f22465 黑糖拿鐵上架\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "這條路不通，先回到原本的位置"
+  },
+  {
+   "cmd": "git revert --no-edit HEAD",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 58,
+   "output": "[main 90fc93c] Revert \"黑糖拿鐵上架\"\n Date: Thu Dec 10 15:47:29 2026 +0000\n 1 file changed, 1 deletion(-)\n",
+   "chunks": [
+    [
+     55,
+     "[main 90fc93c] Revert \"黑糖拿鐵上架\"\n Date: Thu Dec 10 15:47:29 2026 +0000\n 1 file changed, 1 deletion(-)\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "改用 revert：產生一個「反向修改」的新 commit（--no-edit 沿用預設訊息）"
+  },
+  {
+   "cmd": "git log --oneline -3",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 62,
+   "output": "\u001b[33m90fc93c\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m Revert \"黑糖拿鐵上架\"\n\u001b[33m4f22465\u001b[m\u001b[33m (\u001b[m\u001b[1;31morigin/main\u001b[m\u001b[33m)\u001b[m 黑糖拿鐵上架\n\u001b[33m553f5f9\u001b[m README 加上外送說明\n",
+   "chunks": [
+    [
+     60,
+     "\u001b[33m90fc93c\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m Revert \"黑糖拿鐵上架\"\n\u001b[33m4f22465\u001b[m\u001b[33m (\u001b[m\u001b[1;31morigin/main\u001b[m\u001b[33m)\u001b[m 黑糖拿鐵上架\n\u001b[33m553f5f9\u001b[m README 加上外送說明\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "歷史只增不減：原來的 commit 還在，後面多了一個 Revert"
+  },
+  {
+   "cmd": "git show HEAD",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 49,
+   "output": "\u001b[33mcommit 90fc93c031f984cbb98017ac3e4c4a0ec79742c3\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m\nAuthor: Mei <mei@example.com>\nDate:   Thu Dec 10 15:47:29 2026 +0000\n\n    Revert \"黑糖拿鐵上架\"\n    \n    This reverts commit 4f22465f7ddb8b4be8a44f4b0782748525bfe315.\n\n\u001b[1mdiff --git a/menu.txt b/menu.txt\u001b[m\n\u001b[1mindex e8a9b3f..eb95be1 100644\u001b[m\n\u001b[1m--- a/menu.txt\u001b[m\n\u001b[1m+++ b/menu.txt\u001b[m\n\u001b[36m@@ -4,4 +4,3 @@\u001b[m\n 燕麥拿鐵 95\u001b[m\n 熱可可 70\u001b[m\n 桂花拿鐵 100\u001b[m\n\u001b[31m-黑糖拿鐵 95\u001b[m\n",
+   "chunks": [
+    [
+     46,
+     "\u001b[33mcommit 90fc93c031f984cbb98017ac3e4c4a0ec79742c3\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m\nAuthor: Mei <mei@example.com>\nDate:   Thu Dec 10 15:47:29 2026 +0000\n\n    Revert \"黑糖拿鐵上架\"\n    \n    This reverts commit 4f22465f7ddb8b4be8a44f4b0782748525bfe315.\n\n"
+    ],
+    [
+     47,
+     "\u001b[1mdiff --git a/menu.txt b/menu.txt\u001b[m\n\u001b[1mindex e8a9b3f..eb95be1 100644\u001b[m\n\u001b[1m--- a/menu.txt\u001b[m\n\u001b[1m+++ b/menu.txt\u001b[m\n\u001b[36m@@ -4,4 +4,3 @@\u001b[m\n 燕麥拿鐵 95\u001b[m\n 熱可可 70\u001b[m\n 桂花拿鐵 100\u001b[m\n\u001b[31m-黑糖拿鐵 95\u001b[m\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "revert commit 的內容，正好是原本修改的反向"
+  },
+  {
+   "cmd": "git push",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 60,
+   "output": "Enumerating objects: 5, done.\nCounting objects:  20% (1/5)\rCounting objects:  40% (2/5)\rCounting objects:  60% (3/5)\rCounting objects:  80% (4/5)\rCounting objects: 100% (5/5)\rCounting objects: 100% (5/5), done.\nDelta compression using up to 28 threads\nCompressing objects:  33% (1/3)\rCompressing objects:  66% (2/3)\rCompressing objects: 100% (3/3)\rCompressing objects: 100% (3/3), done.\nWriting objects:  33% (1/3)\rWriting objects:  66% (2/3)\rWriting objects: 100% (3/3)\rWriting objects: 100% (3/3), 322 bytes | 322.00 KiB/s, done.\nTotal 3 (delta 2), reused 0 (delta 0), pack-reused 0 (from 0)\nTo /work/remote.git\n   4f22465..90fc93c  main -> main\n",
+   "chunks": [
+    [
+     51,
+     "Enumerating objects: 5, done.\nCounting objects:  20% (1/5)\rCounting objects:  40% (2/5)\rCounting objects:  60% (3/5)\rCounting objects:  80% (4/5)\rCounting objects: 100% (5/5)\rCounting objects: 100% (5/5), done.\nDelta compression using up to 28 threads\n"
+    ],
+    [
+     51,
+     "Compressing objects:  33% (1/3)\rCompressing objects:  66% (2/3)\rCompressing objects: 100% (3/3)\rCompressing objects: 100% (3/3), done.\nWriting objects:  33% (1/3)\rWriting objects:  66% (2/3)\rWriting objects: 100% (3/3)\rWriting objects: 100% (3/3), 322 bytes | 322.00 KiB/s, done.\nTotal 3 (delta 2), reused 0 (delta 0), pack-reused 0 (from 0)\n"
+    ],
+    [
+     55,
+     "To /work/remote.git\n   4f22465..90fc93c  main -> main\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "正常推送，不需要強制"
+  }
+ ]
+}

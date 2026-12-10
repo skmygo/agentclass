@@ -1,0 +1,284 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "shared-rebase",
+ "title": "rebase 已經分享出去的分支會怎樣",
+ "recorded_at": "2026-12-10T23:46:49+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "alpine:3.22",
+  "image_digest": "sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f",
+  "os": "Alpine Linux v3.22",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 1,
+  "memory": "1g",
+  "gpu": null,
+  "tools": {
+   "git": "2.49.1"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "git init -q --bare /work/remote.git && git remote add origin /work/remote.git && git push -q -u origin main",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 73,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "準備一個「遠端」：用本機的 bare repo 代替 GitHub，把 main 推上去"
+  },
+  {
+   "cmd": "git switch -c menu-v2 && echo '季節限定：桂花拿鐵' > NEWS.md && git add NEWS.md && git commit -qm \"新增季節限定公告\" && git push -q -u origin menu-v2",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 71,
+   "output": "Switched to a new branch 'menu-v2'\n",
+   "chunks": [
+    [
+     54,
+     "Switched to a new branch 'menu-v2'\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "Mei 開 menu-v2 分支、commit、推上遠端"
+  },
+  {
+   "cmd": "git clone -q /work/remote.git bob && cd bob && git config user.name Bob && git config user.email bob@example.com && git switch menu-v2 && sed -i 's/^桂花拿鐵 100$/桂花拿鐵 100（限量 50 杯）/' menu.txt && git commit -qam \"桂花拿鐵註明限量\" && git log --oneline --graph -3",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 70,
+   "output": "branch 'menu-v2' set up to track 'origin/menu-v2'.\nSwitched to a new branch 'menu-v2'\n* \u001b[33m4aca15a\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmenu-v2\u001b[m\u001b[33m)\u001b[m 桂花拿鐵註明限量\n* \u001b[33m2e5fb82\u001b[m\u001b[33m (\u001b[m\u001b[1;31morigin/menu-v2\u001b[m\u001b[33m)\u001b[m 新增季節限定公告\n* \u001b[33m48fe2b8\u001b[m\u001b[33m (\u001b[m\u001b[1;31morigin/main\u001b[m\u001b[33m, \u001b[m\u001b[1;31morigin/HEAD\u001b[m\u001b[33m, \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 卡布奇諾註明可換燕麥奶\n",
+   "chunks": [
+    [
+     63,
+     "branch 'menu-v2' set up to track 'origin/menu-v2'.\n"
+    ],
+    [
+     63,
+     "Switched to a new branch 'menu-v2'\n"
+    ],
+    [
+     68,
+     "* \u001b[33m4aca15a\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmenu-v2\u001b[m\u001b[33m)\u001b[m 桂花拿鐵註明限量\n* \u001b[33m2e5fb82\u001b[m\u001b[33m (\u001b[m\u001b[1;31morigin/menu-v2\u001b[m\u001b[33m)\u001b[m 新增季節限定公告\n"
+    ],
+    [
+     68,
+     "* \u001b[33m48fe2b8\u001b[m\u001b[33m (\u001b[m\u001b[1;31morigin/main\u001b[m\u001b[33m, \u001b[m\u001b[1;31morigin/HEAD\u001b[m\u001b[33m, \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 卡布奇諾註明可換燕麥奶\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "同事 Bob 複製 repo，在 menu-v2 上接著做（還沒推）"
+  },
+  {
+   "cmd": "git switch main && echo '外送請洽櫃台' >> README.md && git commit -qam \"README 加上外送說明\" && git push -q && git log --oneline -1",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 66,
+   "output": "Switched to branch 'main'\nYour branch is up to date with 'origin/main'.\n\u001b[33m553f5f9\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m, \u001b[m\u001b[1;31morigin/main\u001b[m\u001b[33m)\u001b[m README 加上外送說明\n",
+   "chunks": [
+    [
+     51,
+     "Switched to branch 'main'\n"
+    ],
+    [
+     52,
+     "Your branch is up to date with 'origin/main'.\n"
+    ],
+    [
+     64,
+     "\u001b[33m553f5f9\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m, \u001b[m\u001b[1;31morigin/main\u001b[m\u001b[33m)\u001b[m README 加上外送說明\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "同時 Mei 在 main 上加了 commit 並推上去"
+  },
+  {
+   "cmd": "git switch menu-v2 && git rebase main",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 57,
+   "output": "Switched to branch 'menu-v2'\nYour branch is up to date with 'origin/menu-v2'.\nRebasing (1/1)\r\r\u001b[KSuccessfully rebased and updated refs/heads/menu-v2.\n",
+   "chunks": [
+    [
+     51,
+     "Switched to branch 'menu-v2'\n"
+    ],
+    [
+     51,
+     "Your branch is up to date with 'origin/menu-v2'.\n"
+    ],
+    [
+     53,
+     "Rebasing (1/1)\r\r\u001b[KSuccessfully rebased and updated refs/heads/menu-v2.\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "Mei 想讓 menu-v2 跟上 main，於是 rebase"
+  },
+  {
+   "cmd": "git push",
+   "cwd": "/work/cafe",
+   "exit_code": 1,
+   "duration_ms": 50,
+   "output": "To /work/remote.git\n \u001b[31m! [rejected]       \u001b[m menu-v2 -> menu-v2 (non-fast-forward)\n\u001b[31merror: failed to push some refs to '/work/remote.git'\n\u001b[m\u001b[33mhint: Updates were rejected because the tip of your current branch is behind\u001b[m\n\u001b[33mhint: its remote counterpart. If you want to integrate the remote changes,\u001b[m\n\u001b[33mhint: use 'git pull' before pushing again.\u001b[m\n\u001b[33mhint: See the 'Note about fast-forwards' in 'git push --help' for details.\u001b[m\n",
+   "chunks": [
+    [
+     48,
+     "To /work/remote.git\n \u001b[31m! [rejected]       \u001b[m menu-v2 -> menu-v2 (non-fast-forward)\n\u001b[31merror: failed to push some refs to '/work/remote.git'\n\u001b[m\u001b[33mhint: Updates were rejected because the tip of your current branch is behind\u001b[m\n\u001b[33mhint: its remote counterpart. If you want to integrate the remote changes,\u001b[m\n\u001b[33mhint: use 'git pull' before pushing again.\u001b[m\n\u001b[33mhint: See the 'Note about fast-forwards' in 'git push --help' for details.\u001b[m\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "推不上去：遠端的 menu-v2 已經不是本機 menu-v2 的祖先（rebase 換了雜湊值）"
+  },
+  {
+   "cmd": "git push --force-with-lease",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 105,
+   "output": "Enumerating objects: 4, done.\nCounting objects:  25% (1/4)\rCounting objects:  50% (2/4)\rCounting objects:  75% (3/4)\rCounting objects: 100% (4/4)\rCounting objects: 100% (4/4), done.\nDelta compression using up to 28 threads\nCompressing objects:  50% (1/2)\rCompressing objects: 100% (2/2)\rCompressing objects: 100% (2/2), done.\nWriting objects:  33% (1/3)\rWriting objects:  66% (2/3)\rWriting objects: 100% (3/3)\rWriting objects: 100% (3/3), 394 bytes | 394.00 KiB/s, done.\nTotal 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)\nTo /work/remote.git\n + 2e5fb82...00d03fc menu-v2 -> menu-v2 (forced update)\n",
+   "chunks": [
+    [
+     95,
+     "Enumerating objects: 4, done.\n"
+    ],
+    [
+     95,
+     "Counting objects:  25% (1/4)\rCounting objects:  50% (2/4)\rCounting objects:  75% (3/4)\rCounting objects: 100% (4/4)\rCounting objects: 100% (4/4), done.\nDelta compression using up to 28 threads\n"
+    ],
+    [
+     95,
+     "Compressing objects:  50% (1/2)\rCompressing objects: 100% (2/2)\rCompressing objects: 100% (2/2), done.\n"
+    ],
+    [
+     95,
+     "Writing objects:  33% (1/3)\rWriting objects:  66% (2/3)\rWriting objects: 100% (3/3)\rWriting objects: 100% (3/3), 394 bytes | 394.00 KiB/s, done.\nTotal 3 (delta 0), reused 0 (delta 0), pack-reused 0 (from 0)\n"
+    ],
+    [
+     101,
+     "To /work/remote.git\n + 2e5fb82...00d03fc menu-v2 -> menu-v2 (forced update)\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "Mei 用 --force-with-lease 強制推（比 --force 安全：遠端若被別人更新過就拒絕）"
+  },
+  {
+   "cmd": "git pull",
+   "cwd": "/work/bob",
+   "exit_code": 128,
+   "duration_ms": 99,
+   "output": "remote: Enumerating objects: 8, done.\u001b[K\nremote: Counting objects:  12% (1/8)\u001b[K\rremote: Counting objects:  25% (2/8)\u001b[K\rremote: Counting objects:  37% (3/8)\u001b[K\rremote: Counting objects:  50% (4/8)\u001b[K\rremote: Counting objects:  62% (5/8)\u001b[K\rremote: Counting objects:  75% (6/8)\u001b[K\rremote: Counting objects:  87% (7/8)\u001b[K\rremote: Counting objects: 100% (8/8)\u001b[K\rremote: Counting objects: 100% (8/8), done.\u001b[K\nremote: Compressing objects:  20% (1/5)\u001b[K\rremote: Compressing objects:  40% (2/5)\u001b[K\rremote: Compressing objects:  60% (3/5)\u001b[K\rremote: Compressing objects:  80% (4/5)\u001b[K\rremote: Compressing objects: 100% (5/5)\u001b[K\rremote: Compressing objects: 100% (5/5), done.\u001b[K\nremote: Total 6 (delta 2), reused 0 (delta 0), pack-reused 0 (from 0)\u001b[K\nUnpacking objects:  16% (1/6)\rUnpacking objects:  33% (2/6)\rUnpacking objects:  50% (3/6)\rUnpacking objects:  66% (4/6)\rUnpacking objects:  83% (5/6)\rUnpacking objects: 100% (6/6)\rUnpacking objects: 100% (6/6), 623 bytes | 311.00 KiB/s, done.\nFrom /work/remote\n + 2e5fb82...00d03fc menu-v2    -> origin/menu-v2  (forced update)\n   48fe2b8..553f5f9  main       -> origin/main\n\u001b[33mhint: You have divergent branches and need to specify how to reconcile them.\u001b[m\n\u001b[33mhint: You can do so by running one of the following commands sometime before\u001b[m\n\u001b[33mhint: your next pull:\u001b[m\n\u001b[33mhint:\u001b[m\n\u001b[33mhint:   git config pull.rebase false  # merge\u001b[m\n\u001b[33mhint:   git config pull.rebase true   # rebase\u001b[m\n\u001b[33mhint:   git config pull.ff only       # fast-forward only\u001b[m\n\u001b[33mhint:\u001b[m\n\u001b[33mhint: You can replace \"git config\" with \"git config --global\" to set a default\u001b[m\n\u001b[33mhint: preference for all repositories. You can also pass --rebase, --no-rebase,\u001b[m\n\u001b[33mhint: or --ff-only on the command line to override the configured default per\u001b[m\n\u001b[33mhint: invocation.\u001b[m\nfatal: Need to specify how to reconcile divergent branches.\n",
+   "chunks": [
+    [
+     74,
+     "remote: Enumerating objects: 8, done.\u001b[K\nremote: Counting objects:  12% (1/8)\u001b[K\rremote: Counting objects:  25% (2/8)\u001b[K\rremote: Counting objects:  37% (3/8)\u001b[K\rremote: Counting objects:  50% (4/8)\u001b[K\rremote: Counting objects:  62% (5/8)\u001b[K\rremote: Counting objects:  75% (6/8)\u001b[K\rremote: Counting objects:  87% (7/8)\u001b[K\rremote: Counting objects: 100% (8/8)\u001b[K\rremote: Counting objects: 100% (8/8), done.\u001b[K\n"
+    ],
+    [
+     74,
+     "remote: Compressing objects:  20% (1/5)\u001b[K\rremote: Compressing objects:  40% (2/5)\u001b[K\rremote: Compressing objects:  60% (3/5)\u001b[K\rremote: Compressing objects:  80% (4/5)\u001b[K\rremote: Compressing objects: 100% (5/5)\u001b[K\rremote: Compressing objects: 100% (5/5), done.\u001b[K\n"
+    ],
+    [
+     75,
+     "remote: Total 6 (delta 2), reused 0 (delta 0), pack-reused 0 (from 0)\u001b[K\n"
+    ],
+    [
+     77,
+     "Unpacking objects:  16% (1/6)\rUnpacking objects:  33% (2/6)\rUnpacking objects:  50% (3/6)\rUnpacking objects:  66% (4/6)\rUnpacking objects:  83% (5/6)\rUnpacking objects: 100% (6/6)\rUnpacking objects: 100% (6/6), 623 bytes | 311.00 KiB/s, done.\n"
+    ],
+    [
+     84,
+     "From /work/remote\n + 2e5fb82...00d03fc menu-v2    -> origin/menu-v2  (forced update)\n   48fe2b8..553f5f9  main       -> origin/main\n"
+    ],
+    [
+     91,
+     "\u001b[33mhint: You have divergent branches and need to specify how to reconcile them.\u001b[m\n\u001b[33mhint: You can do so by running one of the following commands sometime before\u001b[m\n\u001b[33mhint: your next pull:\u001b[m\n\u001b[33mhint:\u001b[m\n\u001b[33mhint:   git config pull.rebase false  # merge\u001b[m\n\u001b[33mhint:   git config pull.rebase true   # rebase\u001b[m\n\u001b[33mhint:   git config pull.ff only       # fast-forward only\u001b[m\n\u001b[33mhint:\u001b[m\n\u001b[33mhint: You can replace \"git config\" with \"git config --global\" to set a default\u001b[m\n\u001b[33mhint: preference for all repositories. You can also pass --rebase, --no-rebase,\u001b[m\n\u001b[33mhint: or --ff-only on the command line to override the configured default per\u001b[m\n\u001b[33mhint: invocation.\u001b[m\nfatal: Need to specify how to reconcile divergent branches.\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "Bob 要把最新的 menu-v2 拉下來：Git 發現兩邊分岔，要他決定怎麼整合"
+  },
+  {
+   "cmd": "git pull --no-rebase --no-edit",
+   "cwd": "/work/bob",
+   "exit_code": 0,
+   "duration_ms": 109,
+   "output": "Merge made by the 'ort' strategy.\n README.md | 1 \u001b[32m+\u001b[m\n 1 file changed, 1 insertion(+)\n",
+   "chunks": [
+    [
+     97,
+     "Merge made by the 'ort' strategy.\n"
+    ],
+    [
+     102,
+     " README.md | 1 \u001b[32m+\u001b[m\n 1 file changed, 1 insertion(+)\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "Bob 選擇用合併的方式拉（--no-edit 沿用預設合併訊息）"
+  },
+  {
+   "cmd": "git log --oneline --graph -6",
+   "cwd": "/work/bob",
+   "exit_code": 0,
+   "duration_ms": 61,
+   "output": "*   \u001b[33mb7d917d\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmenu-v2\u001b[m\u001b[33m)\u001b[m Merge branch 'menu-v2' of /work/remote into menu-v2\n\u001b[31m|\u001b[m\u001b[32m\\\u001b[m  \n\u001b[31m|\u001b[m * \u001b[33m00d03fc\u001b[m\u001b[33m (\u001b[m\u001b[1;31morigin/menu-v2\u001b[m\u001b[33m)\u001b[m 新增季節限定公告\n\u001b[31m|\u001b[m * \u001b[33m553f5f9\u001b[m\u001b[33m (\u001b[m\u001b[1;31morigin/main\u001b[m\u001b[33m, \u001b[m\u001b[1;31morigin/HEAD\u001b[m\u001b[33m)\u001b[m README 加上外送說明\n* \u001b[32m|\u001b[m \u001b[33m4aca15a\u001b[m 桂花拿鐵註明限量\n* \u001b[32m|\u001b[m \u001b[33m2e5fb82\u001b[m 新增季節限定公告\n\u001b[32m|\u001b[m\u001b[32m/\u001b[m  \n* \u001b[33m48fe2b8\u001b[m\u001b[33m (\u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 卡布奇諾註明可換燕麥奶\n",
+   "chunks": [
+    [
+     58,
+     "*   \u001b[33mb7d917d\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmenu-v2\u001b[m\u001b[33m)\u001b[m Merge branch 'menu-v2' of /work/remote into menu-v2\n\u001b[31m|\u001b[m\u001b[32m\\\u001b[m  \n\u001b[31m|\u001b[m * \u001b[33m00d03fc\u001b[m\u001b[33m (\u001b[m\u001b[1;31morigin/menu-v2\u001b[m\u001b[33m)\u001b[m 新增季節限定公告\n"
+    ],
+    [
+     58,
+     "\u001b[31m|\u001b[m * \u001b[33m553f5f9\u001b[m\u001b[33m (\u001b[m\u001b[1;31morigin/main\u001b[m\u001b[33m, \u001b[m\u001b[1;31morigin/HEAD\u001b[m\u001b[33m)\u001b[m README 加上外送說明\n* \u001b[32m|\u001b[m \u001b[33m4aca15a\u001b[m 桂花拿鐵註明限量\n* \u001b[32m|\u001b[m \u001b[33m2e5fb82\u001b[m 新增季節限定公告\n\u001b[32m|\u001b[m\u001b[32m/\u001b[m  \n* \u001b[33m48fe2b8\u001b[m\u001b[33m (\u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 卡布奇諾註明可換燕麥奶\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "問題出現：「新增季節限定公告」出現兩次——rebase 前的舊版和 rebase 後的新版"
+  },
+  {
+   "cmd": "git reset --hard ORIG_HEAD",
+   "cwd": "/work/bob",
+   "exit_code": 0,
+   "duration_ms": 68,
+   "output": "HEAD is now at 4aca15a 桂花拿鐵註明限量\n",
+   "chunks": [
+    [
+     65,
+     "HEAD is now at 4aca15a 桂花拿鐵註明限量\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "撤回這次合併（ORIG_HEAD 記著合併前的位置，第 6 單元會細講）"
+  },
+  {
+   "cmd": "git pull --rebase",
+   "cwd": "/work/bob",
+   "exit_code": 0,
+   "duration_ms": 103,
+   "output": "Rebasing (1/1)\r\r\u001b[KSuccessfully rebased and updated refs/heads/menu-v2.\n",
+   "chunks": [
+    [
+     88,
+     "Rebasing (1/1)\r\r\u001b[KSuccessfully rebased and updated refs/heads/menu-v2.\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "改用 --rebase 拉：Git 認得舊的那份已經被改寫，只把 Bob 自己的 commit 接上去"
+  },
+  {
+   "cmd": "git log --oneline --graph -4",
+   "cwd": "/work/bob",
+   "exit_code": 0,
+   "duration_ms": 46,
+   "output": "* \u001b[33m0fa7291\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmenu-v2\u001b[m\u001b[33m)\u001b[m 桂花拿鐵註明限量\n* \u001b[33m00d03fc\u001b[m\u001b[33m (\u001b[m\u001b[1;31morigin/menu-v2\u001b[m\u001b[33m)\u001b[m 新增季節限定公告\n* \u001b[33m553f5f9\u001b[m\u001b[33m (\u001b[m\u001b[1;31morigin/main\u001b[m\u001b[33m, \u001b[m\u001b[1;31morigin/HEAD\u001b[m\u001b[33m)\u001b[m README 加上外送說明\n* \u001b[33m48fe2b8\u001b[m\u001b[33m (\u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 卡布奇諾註明可換燕麥奶\n",
+   "chunks": [
+    [
+     44,
+     "* \u001b[33m0fa7291\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmenu-v2\u001b[m\u001b[33m)\u001b[m 桂花拿鐵註明限量\n* \u001b[33m00d03fc\u001b[m\u001b[33m (\u001b[m\u001b[1;31morigin/menu-v2\u001b[m\u001b[33m)\u001b[m 新增季節限定公告\n* \u001b[33m553f5f9\u001b[m\u001b[33m (\u001b[m\u001b[1;31morigin/main\u001b[m\u001b[33m, \u001b[m\u001b[1;31morigin/HEAD\u001b[m\u001b[33m)\u001b[m README 加上外送說明\n* \u001b[33m48fe2b8\u001b[m\u001b[33m (\u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 卡布奇諾註明可換燕麥奶\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "乾淨的一直線：Bob 的 commit 接在 Mei rebase 後的版本上"
+  }
+ ]
+}

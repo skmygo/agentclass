@@ -1,0 +1,177 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "rebase-conflict",
+ "title": "rebase 途中遇到衝突",
+ "recorded_at": "2026-12-10T23:45:54+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "alpine:3.22",
+  "image_digest": "sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f",
+  "os": "Alpine Linux v3.22",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 1,
+  "memory": "1g",
+  "gpu": null,
+  "tools": {
+   "git": "2.49.1"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "git switch -c drinks && sed -i 's/^卡布奇諾 85/卡布奇諾 90/' menu.txt && git commit -qam \"卡布奇諾漲到 90 元\" && echo '冰美式 70' >> menu.txt && git commit -qam \"新增冰美式\" && git log --oneline -2",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 117,
+   "output": "Switched to a new branch 'drinks'\n\u001b[33ma24858c\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mdrinks\u001b[m\u001b[33m)\u001b[m 新增冰美式\n\u001b[33m2e3cb41\u001b[m 卡布奇諾漲到 90 元\n",
+   "chunks": [
+    [
+     56,
+     "Switched to a new branch 'drinks'\n"
+    ],
+    [
+     115,
+     "\u001b[33ma24858c\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mdrinks\u001b[m\u001b[33m)\u001b[m 新增冰美式\n\u001b[33m2e3cb41\u001b[m 卡布奇諾漲到 90 元\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "drinks 分支：卡布奇諾漲價、加一款冰美式（兩個 commit）"
+  },
+  {
+   "cmd": "git switch main && sed -i 's/^卡布奇諾 85/卡布奇諾（可換燕麥奶） 85/' menu.txt && git commit -am \"卡布奇諾註明可換燕麥奶\"",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 130,
+   "output": "Switched to branch 'main'\n[main 48fe2b8] 卡布奇諾註明可換燕麥奶\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+   "chunks": [
+    [
+     39,
+     "Switched to branch 'main'\n"
+    ],
+    [
+     128,
+     "[main 48fe2b8] 卡布奇諾註明可換燕麥奶\n 1 file changed, 1 insertion(+), 1 deletion(-)\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "main 上同一行被改成註明燕麥奶"
+  },
+  {
+   "cmd": "git switch drinks && git rebase main",
+   "cwd": "/work/cafe",
+   "exit_code": 1,
+   "duration_ms": 49,
+   "output": "Switched to branch 'drinks'\nRebasing (1/2)\rAuto-merging menu.txt\nCONFLICT (content): Merge conflict in menu.txt\nerror: could not apply 2e3cb41... 卡布奇諾漲到 90 元\n\u001b[33mhint: Resolve all conflicts manually, mark them as resolved with\u001b[m\n\u001b[33mhint: \"git add/rm <conflicted_files>\", then run \"git rebase --continue\".\u001b[m\n\u001b[33mhint: You can instead skip this commit: run \"git rebase --skip\".\u001b[m\n\u001b[33mhint: To abort and get back to the state before \"git rebase\", run \"git rebase --abort\".\u001b[m\n\u001b[33mhint: Disable this message with \"git config set advice.mergeConflict false\"\u001b[m\nCould not apply 2e3cb41... 卡布奇諾漲到 90 元\n",
+   "chunks": [
+    [
+     39,
+     "Switched to branch 'drinks'\n"
+    ],
+    [
+     46,
+     "Rebasing (1/2)\rAuto-merging menu.txt\nCONFLICT (content): Merge conflict in menu.txt\n"
+    ],
+    [
+     47,
+     "error: could not apply 2e3cb41... 卡布奇諾漲到 90 元\n\u001b[33mhint: Resolve all conflicts manually, mark them as resolved with\u001b[m\n\u001b[33mhint: \"git add/rm <conflicted_files>\", then run \"git rebase --continue\".\u001b[m\n\u001b[33mhint: You can instead skip this commit: run \"git rebase --skip\".\u001b[m\n\u001b[33mhint: To abort and get back to the state before \"git rebase\", run \"git rebase --abort\".\u001b[m\n"
+    ],
+    [
+     47,
+     "\u001b[33mhint: Disable this message with \"git config set advice.mergeConflict false\"\u001b[m\n"
+    ],
+    [
+     47,
+     "Could not apply 2e3cb41... 卡布奇諾漲到 90 元\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "把 drinks rebase 到 main：第 1 個 commit 就衝突，rebase 暫停"
+  },
+  {
+   "cmd": "git status",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 48,
+   "output": "\u001b[31minteractive rebase in progress; onto \u001b[m48fe2b8\nLast command done (1 command done):\n   pick 2e3cb41 卡布奇諾漲到 90 元\nNext command to do (1 remaining command):\n   pick a24858c 新增冰美式\n  (use \"git rebase --edit-todo\" to view and edit)\nYou are currently rebasing branch 'drinks' on '48fe2b8'.\n  (fix conflicts and then run \"git rebase --continue\")\n  (use \"git rebase --skip\" to skip this patch)\n  (use \"git rebase --abort\" to check out the original branch)\n\nUnmerged paths:\n  (use \"git restore --staged <file>...\" to unstage)\n  (use \"git add <file>...\" to mark resolution)\n\t\u001b[31mboth modified:   menu.txt\u001b[m\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")\n",
+   "chunks": [
+    [
+     46,
+     "\u001b[31minteractive rebase in progress; onto \u001b[m48fe2b8\n"
+    ],
+    [
+     46,
+     "Last command done (1 command done):\n   pick 2e3cb41 卡布奇諾漲到 90 元\nNext command to do (1 remaining command):\n   pick a24858c 新增冰美式\n  (use \"git rebase --edit-todo\" to view and edit)\nYou are currently rebasing branch 'drinks' on '48fe2b8'.\n  (fix conflicts and then run \"git rebase --continue\")\n  (use \"git rebase --skip\" to skip this patch)\n  (use \"git rebase --abort\" to check out the original branch)\n\nUnmerged paths:\n  (use \"git restore --staged <file>...\" to unstage)\n  (use \"git add <file>...\" to mark resolution)\n"
+    ],
+    [
+     46,
+     "\t\u001b[31mboth modified:   menu.txt\u001b[m\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "status 顯示：rebase 進行中、做到第幾個、卡在哪個 commit"
+  },
+  {
+   "cmd": "cat menu.txt",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 58,
+   "output": "美式咖啡 65\n拿鐵（熱／冰） 90\n<<<<<<< HEAD\n卡布奇諾（可換燕麥奶） 85\n||||||| parent of 2e3cb41 (卡布奇諾漲到 90 元)\n卡布奇諾 85\n=======\n卡布奇諾 90\n>>>>>>> 2e3cb41 (卡布奇諾漲到 90 元)\n燕麥拿鐵 95\n熱可可 70\n桂花拿鐵 100\n",
+   "chunks": [
+    [
+     56,
+     "美式咖啡 65\n拿鐵（熱／冰） 90\n<<<<<<< HEAD\n卡布奇諾（可換燕麥奶） 85\n||||||| parent of 2e3cb41 (卡布奇諾漲到 90 元)\n卡布奇諾 85\n=======\n卡布奇諾 90\n>>>>>>> 2e3cb41 (卡布奇諾漲到 90 元)\n燕麥拿鐵 95\n熱可可 70\n桂花拿鐵 100\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "衝突標記（zdiff3）：注意 HEAD 這時是 main 那一側，不是 drinks"
+  },
+  {
+   "cmd": "printf '美式咖啡 65\\n拿鐵（熱／冰） 90\\n卡布奇諾（可換燕麥奶） 90\\n燕麥拿鐵 95\\n熱可可 70\\n桂花拿鐵 100\\n' > menu.txt && git add menu.txt",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 78,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "解好後 add（不是 commit）"
+  },
+  {
+   "cmd": "GIT_EDITOR=true git rebase --continue",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 242,
+   "output": "hint: Waiting for your editor to close the file... \r\u001b[K[detached HEAD 49a3d43] 卡布奇諾漲到 90 元\n 1 file changed, 1 insertion(+), 1 deletion(-)\nRebasing (2/2)\r\r\u001b[KSuccessfully rebased and updated refs/heads/drinks.\n",
+   "chunks": [
+    [
+     216,
+     "hint: Waiting for your editor to close the file... \r\u001b[K[detached HEAD 49a3d43] 卡布奇諾漲到 90 元\n"
+    ],
+    [
+     226,
+     " 1 file changed, 1 insertion(+), 1 deletion(-)\n"
+    ],
+    [
+     228,
+     "Rebasing (2/2)\r\r\u001b[KSuccessfully rebased and updated refs/heads/drinks.\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "繼續 rebase。--continue 會開編輯器讓你確認 commit 訊息，GIT_EDITOR=true 表示直接沿用原訊息"
+  },
+  {
+   "cmd": "git log --oneline --graph -4",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 78,
+   "output": "* \u001b[33m767a425\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mdrinks\u001b[m\u001b[33m)\u001b[m 新增冰美式\n* \u001b[33m49a3d43\u001b[m 卡布奇諾漲到 90 元\n* \u001b[33m48fe2b8\u001b[m\u001b[33m (\u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 卡布奇諾註明可換燕麥奶\n* \u001b[33mfe85f3b\u001b[m\u001b[33m (\u001b[m\u001b[1;32mloyalty\u001b[m\u001b[33m)\u001b[m 集點卡兌換規則\n",
+   "chunks": [
+    [
+     76,
+     "* \u001b[33m767a425\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mdrinks\u001b[m\u001b[33m)\u001b[m 新增冰美式\n* \u001b[33m49a3d43\u001b[m 卡布奇諾漲到 90 元\n* \u001b[33m48fe2b8\u001b[m\u001b[33m (\u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 卡布奇諾註明可換燕麥奶\n* \u001b[33mfe85f3b\u001b[m\u001b[33m (\u001b[m\u001b[1;32mloyalty\u001b[m\u001b[33m)\u001b[m 集點卡兌換規則\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "剩下的 commit 自動套用完成，drinks 接在 main 後面"
+  }
+ ]
+}

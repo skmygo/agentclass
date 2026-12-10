@@ -1,0 +1,113 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "uncommitted",
+ "title": "reflog 救不了的：沒 commit 的修改",
+ "recorded_at": "2026-12-10T23:48:00+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "alpine:3.22",
+  "image_digest": "sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f",
+  "os": "Alpine Linux v3.22",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 1,
+  "memory": "1g",
+  "gpu": null,
+  "tools": {
+   "git": "2.49.1"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "git switch -q main && echo '秘密配方：加一點海鹽' > recipe.txt && git add recipe.txt && echo '店休公告草稿' > draft.txt && git status --short",
+   "cwd": "/work/rescue",
+   "exit_code": 0,
+   "duration_ms": 47,
+   "output": "\u001b[32mA\u001b[m  recipe.txt\n\u001b[31m??\u001b[m draft.txt\n",
+   "chunks": [
+    [
+     45,
+     "\u001b[32mA\u001b[m  recipe.txt\n\u001b[31m??\u001b[m draft.txt\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "寫了兩個新檔案：一個 add 過，一個沒有，都還沒 commit"
+  },
+  {
+   "cmd": "git reset --hard && git status --short && ls",
+   "cwd": "/work/rescue",
+   "exit_code": 0,
+   "duration_ms": 46,
+   "output": "HEAD is now at 14e5c18 記錄產季\n\u001b[31m??\u001b[m draft.txt\n\u001b[0;0mbeans.txt\u001b[m  \u001b[0;0mdraft.txt\u001b[m\n",
+   "chunks": [
+    [
+     42,
+     "HEAD is now at 14e5c18 記錄產季\n"
+    ],
+    [
+     43,
+     "\u001b[31m??\u001b[m draft.txt\n"
+    ],
+    [
+     44,
+     "\u001b[0;0mbeans.txt\u001b[m  \u001b[0;0mdraft.txt\u001b[m\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "reset --hard：工作目錄被清掉（沒被追蹤的 draft.txt 不受影響）"
+  },
+  {
+   "cmd": "git reflog -2",
+   "cwd": "/work/rescue",
+   "exit_code": 0,
+   "duration_ms": 44,
+   "output": "\u001b[33m14e5c18\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m HEAD@{0}: reset: moving to HEAD\n\u001b[33m14e5c18\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m HEAD@{1}: checkout: moving from experiment to main\n",
+   "chunks": [
+    [
+     42,
+     "\u001b[33m14e5c18\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m HEAD@{0}: reset: moving to HEAD\n\u001b[33m14e5c18\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m HEAD@{1}: checkout: moving from experiment to main\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "reflog 只記 HEAD 的移動，裡面沒有 recipe.txt 的任何紀錄"
+  },
+  {
+   "cmd": "git fsck --lost-found",
+   "cwd": "/work/rescue",
+   "exit_code": 0,
+   "duration_ms": 45,
+   "output": "Checking object directories: 100% (256/256)\rChecking object directories: 100% (256/256), done.\ndangling commit 9c4284a7055ef63e5c4f94e2eb9963c0116c0f1f\ndangling blob 7c4426e94fd0bd46607c87098dd78c506e235ced\n",
+   "chunks": [
+    [
+     41,
+     "Checking object directories: 100% (256/256)\rChecking object directories: 100% (256/256), done.\n"
+    ],
+    [
+     41,
+     "dangling commit 9c4284a7055ef63e5c4f94e2eb9963c0116c0f1f\n"
+    ],
+    [
+     41,
+     "dangling blob 7c4426e94fd0bd46607c87098dd78c506e235ced\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "add 過的內容已經存成物件（blob），fsck 找得到「沒人指向」的它"
+  },
+  {
+   "cmd": "cat .git/lost-found/other/*",
+   "cwd": "/work/rescue",
+   "exit_code": 0,
+   "duration_ms": 53,
+   "output": "秘密配方：加一點海鹽\n",
+   "chunks": [
+    [
+     51,
+     "秘密配方：加一點海鹽\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "內容還在，可以救回來"
+  }
+ ]
+}

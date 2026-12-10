@@ -1,0 +1,94 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "branch-rescue",
+ "title": "誤刪分支，救回來",
+ "recorded_at": "2026-12-10T23:47:49+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "alpine:3.22",
+  "image_digest": "sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f",
+  "os": "Alpine Linux v3.22",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 1,
+  "memory": "1g",
+  "gpu": null,
+  "tools": {
+   "git": "2.49.1"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "git switch -c experiment && echo '水溫 92 度' > brew.txt && git add brew.txt && git commit -qm \"試水溫 92 度\" && echo '粉水比 1:15' >> brew.txt && git commit -qam \"試粉水比 1:15\" && git switch main",
+   "cwd": "/work/rescue",
+   "exit_code": 0,
+   "duration_ms": 64,
+   "output": "Switched to a new branch 'experiment'\nSwitched to branch 'main'\n",
+   "chunks": [
+    [
+     50,
+     "Switched to a new branch 'experiment'\n"
+    ],
+    [
+     62,
+     "Switched to branch 'main'\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 experiment 分支試兩種沖煮參數，還沒合併"
+  },
+  {
+   "cmd": "git branch -D experiment",
+   "cwd": "/work/rescue",
+   "exit_code": 0,
+   "duration_ms": 51,
+   "output": "Deleted branch experiment (was 6b0b624).\n",
+   "chunks": [
+    [
+     49,
+     "Deleted branch experiment (was 6b0b624).\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "以為沒用了，用 -D 強制刪掉（-d 會拒絕，因為沒合併）"
+  },
+  {
+   "cmd": "git reflog -4",
+   "cwd": "/work/rescue",
+   "exit_code": 0,
+   "duration_ms": 47,
+   "output": "\u001b[33m2eef68e\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m HEAD@{0}: checkout: moving from experiment to main\n\u001b[33m6b0b624\u001b[m HEAD@{1}: commit: 試粉水比 1:15\n\u001b[33mce3b6ee\u001b[m HEAD@{2}: commit: 試水溫 92 度\n\u001b[33m2eef68e\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m HEAD@{3}: checkout: moving from main to experiment\n",
+   "chunks": [
+    [
+     45,
+     "\u001b[33m2eef68e\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m HEAD@{0}: checkout: moving from experiment to main\n\u001b[33m6b0b624\u001b[m HEAD@{1}: commit: 試粉水比 1:15\n\u001b[33mce3b6ee\u001b[m HEAD@{2}: commit: 試水溫 92 度\n"
+    ],
+    [
+     45,
+     "\u001b[33m2eef68e\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m HEAD@{3}: checkout: moving from main to experiment\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "分支不見了。reflog 裡還有：找「從 experiment 切走」之前那一筆"
+  },
+  {
+   "cmd": "git branch experiment HEAD@{1} && git log --oneline experiment -3",
+   "cwd": "/work/rescue",
+   "exit_code": 0,
+   "duration_ms": 56,
+   "output": "\u001b[33m6b0b624\u001b[m\u001b[33m (\u001b[m\u001b[1;32mexperiment\u001b[m\u001b[33m)\u001b[m 試粉水比 1:15\n\u001b[33mce3b6ee\u001b[m 試水溫 92 度\n\u001b[33m2eef68e\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 記錄風味\n",
+   "chunks": [
+    [
+     54,
+     "\u001b[33m6b0b624\u001b[m\u001b[33m (\u001b[m\u001b[1;32mexperiment\u001b[m\u001b[33m)\u001b[m 試粉水比 1:15\n\u001b[33mce3b6ee\u001b[m 試水溫 92 度\n"
+    ],
+    [
+     54,
+     "\u001b[33m2eef68e\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 記錄風味\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "用那個雜湊值（或 HEAD@{1}）重建分支"
+  }
+ ]
+}

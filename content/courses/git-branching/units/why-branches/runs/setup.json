@@ -1,0 +1,85 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "setup",
+ "title": "準備練習用的 repo",
+ "recorded_at": "2026-12-10T23:42:50+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "alpine:3.22",
+  "image_digest": "sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f",
+  "os": "Alpine Linux v3.22",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 1,
+  "memory": "1g",
+  "gpu": null,
+  "tools": {
+   "git": "2.49.1"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "git config --global user.name \"Mei\" && git config --global user.email \"mei@example.com\" && git config --global init.defaultBranch main",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 62,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "設定作者與預設分支名稱（每台電腦只需要做一次）"
+  },
+  {
+   "cmd": "git init cafe && cd cafe && printf '美式咖啡 60\\n拿鐵 80\\n卡布奇諾 85\\n' > menu.txt && git add menu.txt && git commit -m \"建立菜單\"",
+   "cwd": "/work",
+   "exit_code": 0,
+   "duration_ms": 65,
+   "output": "Initialized empty Git repository in /work/cafe/.git/\n[main (root-commit) 7005e4d] 建立菜單\n 1 file changed, 3 insertions(+)\n create mode 100644 menu.txt\n",
+   "chunks": [
+    [
+     57,
+     "Initialized empty Git repository in /work/cafe/.git/\n"
+    ],
+    [
+     62,
+     "[main (root-commit) 7005e4d] 建立菜單\n"
+    ],
+    [
+     62,
+     " 1 file changed, 3 insertions(+)\n create mode 100644 menu.txt\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "建立 repo，寫一份菜單並做第一個 commit"
+  },
+  {
+   "cmd": "echo '# 小巷咖啡' > README.md && git add README.md && git commit -m \"加入 README\"",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 45,
+   "output": "[main c2c8280] 加入 README\n 1 file changed, 1 insertion(+)\n create mode 100644 README.md\n",
+   "chunks": [
+    [
+     42,
+     "[main c2c8280] 加入 README\n 1 file changed, 1 insertion(+)\n create mode 100644 README.md\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "再加一份說明檔，做第二個 commit"
+  },
+  {
+   "cmd": "git log --oneline",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 53,
+   "output": "\u001b[33mc2c8280\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 加入 README\n\u001b[33m7005e4d\u001b[m 建立菜單\n",
+   "chunks": [
+    [
+     51,
+     "\u001b[33mc2c8280\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 加入 README\n\u001b[33m7005e4d\u001b[m 建立菜單\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "確認歷史：兩個 commit，HEAD 指向 main"
+  }
+ ]
+}

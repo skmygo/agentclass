@@ -1,0 +1,75 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "leftover",
+ "title": "忘了刪衝突標記",
+ "recorded_at": "2026-12-10T23:59:21+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "alpine:3.22",
+  "image_digest": "sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f",
+  "os": "Alpine Linux v3.22",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 1,
+  "memory": "1g",
+  "gpu": null,
+  "tools": {
+   "git": "2.49.1"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "git status --short && head -n 4 menu.txt",
+   "cwd": "/tmp/adjacent",
+   "exit_code": 0,
+   "duration_ms": 47,
+   "output": "\u001b[31mUU\u001b[m menu.txt\n美式咖啡 60\n<<<<<<< HEAD\n拿鐵 85\n卡布奇諾 85\n",
+   "chunks": [
+    [
+     44,
+     "\u001b[31mUU\u001b[m menu.txt\n"
+    ],
+    [
+     44,
+     "美式咖啡 60\n<<<<<<< HEAD\n拿鐵 85\n卡布奇諾 85\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "回到「改相鄰兩行」那個案例：menu.txt 還在衝突中，標記都還在"
+  },
+  {
+   "cmd": "git diff --check",
+   "cwd": "/tmp/adjacent",
+   "exit_code": 2,
+   "duration_ms": 50,
+   "output": "menu.txt:2: leftover conflict marker\nmenu.txt:5: leftover conflict marker\nmenu.txt:8: leftover conflict marker\n",
+   "chunks": [
+    [
+     47,
+     "menu.txt:2: leftover conflict marker\nmenu.txt:5: leftover conflict marker\nmenu.txt:8: leftover conflict marker\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "git diff --check 會揪出殘留的衝突標記（結束碼不是 0）"
+  },
+  {
+   "cmd": "git add menu.txt && git commit --no-edit && grep -c '^<<<<<<<' menu.txt",
+   "cwd": "/tmp/adjacent",
+   "exit_code": 0,
+   "duration_ms": 56,
+   "output": "[main 68ee601] Merge branch 'theirs'\n1\n",
+   "chunks": [
+    [
+     53,
+     "[main 68ee601] Merge branch 'theirs'\n"
+    ],
+    [
+     54,
+     "1\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "但 git add、git commit 不會擋你：標記就這樣被 commit 進去了"
+  }
+ ]
+}

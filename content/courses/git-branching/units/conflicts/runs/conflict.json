@@ -1,0 +1,188 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "conflict",
+ "title": "解一次真的衝突",
+ "recorded_at": "2026-12-10T23:44:44+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "alpine:3.22",
+  "image_digest": "sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f",
+  "os": "Alpine Linux v3.22",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 1,
+  "memory": "1g",
+  "gpu": null,
+  "tools": {
+   "git": "2.49.1"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "git switch -c latte-price && sed -i 's/^拿鐵 85/拿鐵 90/' menu.txt && git commit -am \"拿鐵漲到 90 元\"",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 46,
+   "output": "Switched to a new branch 'latte-price'\n[latte-price f650d41] 拿鐵漲到 90 元\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+   "chunks": [
+    [
+     39,
+     "Switched to a new branch 'latte-price'\n"
+    ],
+    [
+     43,
+     "[latte-price f650d41] 拿鐵漲到 90 元\n"
+    ],
+    [
+     43,
+     " 1 file changed, 1 insertion(+), 1 deletion(-)\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "店長在 latte-price 分支把拿鐵改成 90 元"
+  },
+  {
+   "cmd": "git switch main && sed -i 's/^拿鐵 85/拿鐵（熱／冰） 85/' menu.txt && git commit -am \"拿鐵標示冷熱\"",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 55,
+   "output": "Switched to branch 'main'\n[main 8bdade9] 拿鐵標示冷熱\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+   "chunks": [
+    [
+     48,
+     "Switched to branch 'main'\n"
+    ],
+    [
+     52,
+     "[main 8bdade9] 拿鐵標示冷熱\n 1 file changed, 1 insertion(+), 1 deletion(-)\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "同時，main 上有人把同一行改成標示冷熱"
+  },
+  {
+   "cmd": "git merge latte-price",
+   "cwd": "/work/cafe",
+   "exit_code": 1,
+   "duration_ms": 50,
+   "output": "Auto-merging menu.txt\nCONFLICT (content): Merge conflict in menu.txt\nAutomatic merge failed; fix conflicts and then commit the result.\n",
+   "chunks": [
+    [
+     48,
+     "Auto-merging menu.txt\nCONFLICT (content): Merge conflict in menu.txt\n"
+    ],
+    [
+     48,
+     "Automatic merge failed; fix conflicts and then commit the result.\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "合併：Git 自動合併失敗，停在「合併中」的狀態"
+  },
+  {
+   "cmd": "git status",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 53,
+   "output": "On branch main\nYou have unmerged paths.\n  (fix conflicts and run \"git commit\")\n  (use \"git merge --abort\" to abort the merge)\n\nUnmerged paths:\n  (use \"git add <file>...\" to mark resolution)\n\t\u001b[31mboth modified:   menu.txt\u001b[m\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")\n",
+   "chunks": [
+    [
+     50,
+     "On branch main\nYou have unmerged paths.\n  (fix conflicts and run \"git commit\")\n  (use \"git merge --abort\" to abort the merge)\n\nUnmerged paths:\n  (use \"git add <file>...\" to mark resolution)\n\t\u001b[31mboth modified:   menu.txt\u001b[m\n\nno changes added to commit (use \"git add\" and/or \"git commit -a\")\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "git status 告訴你：哪個檔案有衝突、下一步怎麼做"
+  },
+  {
+   "cmd": "cat menu.txt",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 45,
+   "output": "美式咖啡 60\n<<<<<<< HEAD\n拿鐵（熱／冰） 85\n=======\n拿鐵 90\n>>>>>>> latte-price\n卡布奇諾 85\n燕麥拿鐵 95\n",
+   "chunks": [
+    [
+     43,
+     "美式咖啡 60\n<<<<<<< HEAD\n拿鐵（熱／冰） 85\n=======\n拿鐵 90\n>>>>>>> latte-price\n卡布奇諾 85\n燕麥拿鐵 95\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "打開檔案：衝突的地方被標記包起來"
+  },
+  {
+   "cmd": "git diff",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 45,
+   "output": "\u001b[1mdiff --cc menu.txt\u001b[m\n\u001b[1mindex 74cd9ba,88d04f6..0000000\u001b[m\n\u001b[1m--- a/menu.txt\u001b[m\n\u001b[1m+++ b/menu.txt\u001b[m\n\u001b[36m@@@ -1,4 -1,4 +1,8 @@@\u001b[m\n  美式咖啡 60\u001b[m\n\u001b[32m++<<<<<<< HEAD\u001b[m\n\u001b[32m +拿鐵（熱／冰） 85\u001b[m\n\u001b[32m++=======\u001b[m\n\u001b[32m+ 拿鐵 90\u001b[m\n\u001b[32m++>>>>>>> latte-price\u001b[m\n  卡布奇諾 85\u001b[m\n  燕麥拿鐵 95\u001b[m\n",
+   "chunks": [
+    [
+     43,
+     "\u001b[1mdiff --cc menu.txt\u001b[m\n\u001b[1mindex 74cd9ba,88d04f6..0000000\u001b[m\n\u001b[1m--- a/menu.txt\u001b[m\n\u001b[1m+++ b/menu.txt\u001b[m\n\u001b[36m@@@ -1,4 -1,4 +1,8 @@@\u001b[m\n  美式咖啡 60\u001b[m\n\u001b[32m++<<<<<<< HEAD\u001b[m\n\u001b[32m +拿鐵（熱／冰） 85\u001b[m\n\u001b[32m++=======\u001b[m\n\u001b[32m+ 拿鐵 90\u001b[m\n\u001b[32m++>>>>>>> latte-price\u001b[m\n  卡布奇諾 85\u001b[m\n  燕麥拿鐵 95\u001b[m\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "git diff 在合併中會用兩欄 +/- 顯示：第一欄對 HEAD、第二欄對 latte-price"
+  },
+  {
+   "cmd": "printf '美式咖啡 60\\n拿鐵（熱／冰） 90\\n卡布奇諾 85\\n燕麥拿鐵 95\\n' > menu.txt && cat menu.txt",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 46,
+   "output": "美式咖啡 60\n拿鐵（熱／冰） 90\n卡布奇諾 85\n燕麥拿鐵 95\n",
+   "chunks": [
+    [
+     43,
+     "美式咖啡 60\n拿鐵（熱／冰） 90\n卡布奇諾 85\n燕麥拿鐵 95\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "解衝突＝把檔案改成你要的最終內容，並刪掉三種標記。平常用編輯器改；這裡直接寫入解好的內容：兩邊的意思都保留"
+  },
+  {
+   "cmd": "git add menu.txt && git status",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 46,
+   "output": "On branch main\nAll conflicts fixed but you are still merging.\n  (use \"git commit\" to conclude merge)\n\nChanges to be committed:\n\t\u001b[32mmodified:   menu.txt\u001b[m\n\n",
+   "chunks": [
+    [
+     43,
+     "On branch main\nAll conflicts fixed but you are still merging.\n  (use \"git commit\" to conclude merge)\n\nChanges to be committed:\n\t\u001b[32mmodified:   menu.txt\u001b[m\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "git add：告訴 Git「這個檔案的衝突解完了」"
+  },
+  {
+   "cmd": "git commit --no-edit",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 52,
+   "output": "[main 0f82fcf] Merge branch 'latte-price'\n",
+   "chunks": [
+    [
+     50,
+     "[main 0f82fcf] Merge branch 'latte-price'\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "完成合併 commit（--no-edit 沿用預設訊息）"
+  },
+  {
+   "cmd": "git log --oneline --graph -4",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 54,
+   "output": "*   \u001b[33m0f82fcf\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m Merge branch 'latte-price'\n\u001b[31m|\u001b[m\u001b[32m\\\u001b[m  \n\u001b[31m|\u001b[m * \u001b[33mf650d41\u001b[m\u001b[33m (\u001b[m\u001b[1;32mlatte-price\u001b[m\u001b[33m)\u001b[m 拿鐵漲到 90 元\n* \u001b[32m|\u001b[m \u001b[33m8bdade9\u001b[m 拿鐵標示冷熱\n\u001b[32m|\u001b[m\u001b[32m/\u001b[m  \n* \u001b[33m93c12c4\u001b[m README 註明公休日\n",
+   "chunks": [
+    [
+     51,
+     "*   \u001b[33m0f82fcf\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m Merge branch 'latte-price'\n\u001b[31m|\u001b[m\u001b[32m\\\u001b[m  \n\u001b[31m|\u001b[m * \u001b[33mf650d41\u001b[m\u001b[33m (\u001b[m\u001b[1;32mlatte-price\u001b[m\u001b[33m)\u001b[m 拿鐵漲到 90 元\n* \u001b[32m|\u001b[m \u001b[33m8bdade9\u001b[m 拿鐵標示冷熱\n\u001b[32m|\u001b[m\u001b[32m/\u001b[m  \n* \u001b[33m93c12c4\u001b[m README 註明公休日\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "合併完成：一個有兩個 parent 的合併 commit"
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+title: Git 分支與合併
+summary: 從「分支只是一個指標」出發，看懂 fast-forward 與三方合併、親手解衝突、分清 rebase 與 merge，最後學會用 reset、revert、reflog 把東西救回來。
+category: git
+tags: [git, 分支, merge, rebase, 衝突, reflog]
+level: 基礎
+status: published
+updated: 2026-12-11
+description: |
+  給已經會 `git add`、`git commit` 的人。整門課跟著一家小咖啡店的菜單 repo 走：開分支做新品、合併、撞上衝突、
+  和同事協作時 rebase 出事，再把誤刪的東西找回來。所有指令與輸出都是在拋棄式容器（Alpine 3.22、git 2.49.1）裡真的跑出來的；
+  每個關鍵觀念都配一個可以操作的 commit 圖模擬器或實驗台。
+chapters:
+  - id: branching
+    title: 分支與合併
+    summary: 分支是什麼、兩種合併方式、衝突怎麼解。
+    units: [why-branches, fast-forward, conflicts]
+  - id: history
+    title: 整理與救回歷史
+    summary: rebase 和 merge 怎麼選，以及 reset、revert、reflog 各自能救什麼。
+    units: [rebase, reset-revert, reflog]

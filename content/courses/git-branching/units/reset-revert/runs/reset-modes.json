@@ -1,0 +1,140 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "reset-modes",
+ "title": "reset 的三種模式",
+ "recorded_at": "2026-12-10T23:47:19+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "alpine:3.22",
+  "image_digest": "sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f",
+  "os": "Alpine Linux v3.22",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 1,
+  "memory": "1g",
+  "gpu": null,
+  "tools": {
+   "git": "2.49.1"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "git switch -q main && echo '黑糖拿鐵 95' >> menu.txt && git commit -am \"試賣黑糖拿鐵\" && git log --oneline -2",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 64,
+   "output": "[main a8d88b2] 試賣黑糖拿鐵\n 1 file changed, 1 insertion(+)\n\u001b[33ma8d88b2\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 試賣黑糖拿鐵\n\u001b[33m553f5f9\u001b[m\u001b[33m (\u001b[m\u001b[1;31morigin/main\u001b[m\u001b[33m)\u001b[m README 加上外送說明\n",
+   "chunks": [
+    [
+     60,
+     "[main a8d88b2] 試賣黑糖拿鐵\n"
+    ],
+    [
+     61,
+     " 1 file changed, 1 insertion(+)\n"
+    ],
+    [
+     62,
+     "\u001b[33ma8d88b2\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 試賣黑糖拿鐵\n"
+    ],
+    [
+     62,
+     "\u001b[33m553f5f9\u001b[m\u001b[33m (\u001b[m\u001b[1;31morigin/main\u001b[m\u001b[33m)\u001b[m README 加上外送說明\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 main 上 commit 一個還沒推出去的試賣品"
+  },
+  {
+   "cmd": "git reset --soft HEAD~1 && git log --oneline -1 && git status --short",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 52,
+   "output": "\u001b[33m553f5f9\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m, \u001b[m\u001b[1;31morigin/main\u001b[m\u001b[33m)\u001b[m README 加上外送說明\n\u001b[32mM\u001b[m  menu.txt\n",
+   "chunks": [
+    [
+     49,
+     "\u001b[33m553f5f9\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m, \u001b[m\u001b[1;31morigin/main\u001b[m\u001b[33m)\u001b[m README 加上外送說明\n"
+    ],
+    [
+     50,
+     "\u001b[32mM\u001b[m  menu.txt\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "--soft：分支退回上一個 commit，修改還在、而且還在暫存區（綠色 M 在第一欄）"
+  },
+  {
+   "cmd": "git reset --hard ORIG_HEAD",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 50,
+   "output": "HEAD is now at a8d88b2 試賣黑糖拿鐵\n",
+   "chunks": [
+    [
+     48,
+     "HEAD is now at a8d88b2 試賣黑糖拿鐵\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "回到 reset 之前（ORIG_HEAD 記著 reset 前的位置）"
+  },
+  {
+   "cmd": "git reset HEAD~1 && git log --oneline -1 && git status --short",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 54,
+   "output": "Unstaged changes after reset:\nM\tmenu.txt\n\u001b[33m553f5f9\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m, \u001b[m\u001b[1;31morigin/main\u001b[m\u001b[33m)\u001b[m README 加上外送說明\n \u001b[31mM\u001b[m menu.txt\n",
+   "chunks": [
+    [
+     48,
+     "Unstaged changes after reset:\nM\tmenu.txt\n"
+    ],
+    [
+     50,
+     "\u001b[33m553f5f9\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m, \u001b[m\u001b[1;31morigin/main\u001b[m\u001b[33m)\u001b[m README 加上外送說明\n"
+    ],
+    [
+     51,
+     " \u001b[31mM\u001b[m menu.txt\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "--mixed（預設）：分支退回，修改還在工作目錄，但移出暫存區（紅色 M 在第二欄）"
+  },
+  {
+   "cmd": "git reset --hard ORIG_HEAD",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 53,
+   "output": "HEAD is now at a8d88b2 試賣黑糖拿鐵\n",
+   "chunks": [
+    [
+     51,
+     "HEAD is now at a8d88b2 試賣黑糖拿鐵\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "再回到 reset 之前"
+  },
+  {
+   "cmd": "git reset --hard HEAD~1 && git status --short && tail -n 2 menu.txt",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 51,
+   "output": "HEAD is now at 553f5f9 README 加上外送說明\n熱可可 70\n桂花拿鐵 100\n",
+   "chunks": [
+    [
+     47,
+     "HEAD is now at 553f5f9 README 加上外送說明\n"
+    ],
+    [
+     49,
+     "熱可可 70\n桂花拿鐵 100\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "--hard：分支退回，暫存區和工作目錄也一起改回去——修改整個消失"
+  }
+ ]
+}

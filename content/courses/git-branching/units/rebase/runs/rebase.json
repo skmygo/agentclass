@@ -1,0 +1,216 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "rebase",
+ "title": "rebase：把分支搬到新的起點",
+ "recorded_at": "2026-12-10T23:45:36+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "alpine:3.22",
+  "image_digest": "sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f",
+  "os": "Alpine Linux v3.22",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 1,
+  "memory": "1g",
+  "gpu": null,
+  "tools": {
+   "git": "2.49.1"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "git branch -d oat-latte promo seasonal latte-price",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 52,
+   "output": "Deleted branch oat-latte (was e905e8f).\nDeleted branch promo (was 5b1240b).\nDeleted branch seasonal (was c5e6a48).\nDeleted branch latte-price (was f650d41).\n",
+   "chunks": [
+    [
+     49,
+     "Deleted branch oat-latte (was e905e8f).\n"
+    ],
+    [
+     49,
+     "Deleted branch promo (was 5b1240b).\n"
+    ],
+    [
+     49,
+     "Deleted branch seasonal (was c5e6a48).\n"
+    ],
+    [
+     49,
+     "Deleted branch latte-price (was f650d41).\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "先清掉已經合併的分支（-d 只會刪已合併的）"
+  },
+  {
+   "cmd": "git switch -c loyalty && echo '集點卡：每杯一點' > loyalty.txt && git add loyalty.txt && git commit -qm \"新增集點卡說明\" && echo '滿十點送一杯' >> loyalty.txt && git commit -qam \"集點卡兌換規則\" && git log --oneline -2",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 75,
+   "output": "Switched to a new branch 'loyalty'\n\u001b[33me891d52\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mloyalty\u001b[m\u001b[33m)\u001b[m 集點卡兌換規則\n\u001b[33m7d02b13\u001b[m 新增集點卡說明\n",
+   "chunks": [
+    [
+     53,
+     "Switched to a new branch 'loyalty'\n"
+    ],
+    [
+     65,
+     "\u001b[33me891d52\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mloyalty\u001b[m\u001b[33m)\u001b[m 集點卡兌換規則\n\u001b[33m7d02b13\u001b[m 新增集點卡說明\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "開 loyalty 分支做集點卡功能，commit 兩次"
+  },
+  {
+   "cmd": "git switch main && sed -i 's/美式咖啡 60/美式咖啡 65/' menu.txt && git commit -am \"美式咖啡調整為 65 元\"",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 52,
+   "output": "Switched to branch 'main'\n[main 9b5452a] 美式咖啡調整為 65 元\n 1 file changed, 1 insertion(+), 1 deletion(-)\n",
+   "chunks": [
+    [
+     46,
+     "Switched to branch 'main'\n"
+    ],
+    [
+     49,
+     "[main 9b5452a] 美式咖啡調整為 65 元\n"
+    ],
+    [
+     49,
+     " 1 file changed, 1 insertion(+), 1 deletion(-)\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "同時 main 上修了一個價格"
+  },
+  {
+   "cmd": "git log --oneline --graph -4 --all",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 73,
+   "output": "* \u001b[33me891d52\u001b[m\u001b[33m (\u001b[m\u001b[1;32mloyalty\u001b[m\u001b[33m)\u001b[m 集點卡兌換規則\n* \u001b[33m7d02b13\u001b[m 新增集點卡說明\n\u001b[31m|\u001b[m * \u001b[33m9b5452a\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 美式咖啡調整為 65 元\n\u001b[31m|\u001b[m\u001b[31m/\u001b[m  \n*   \u001b[33m96f9775\u001b[m Merge branch 'seasonal'\n\u001b[33m|\u001b[m\u001b[34m\\\u001b[m  \n",
+   "chunks": [
+    [
+     71,
+     "* \u001b[33me891d52\u001b[m\u001b[33m (\u001b[m\u001b[1;32mloyalty\u001b[m\u001b[33m)\u001b[m 集點卡兌換規則\n* \u001b[33m7d02b13\u001b[m 新增集點卡說明\n\u001b[31m|\u001b[m * \u001b[33m9b5452a\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 美式咖啡調整為 65 元\n\u001b[31m|\u001b[m\u001b[31m/\u001b[m  \n*   \u001b[33m96f9775\u001b[m Merge branch 'seasonal'\n\u001b[33m|\u001b[m\u001b[34m\\\u001b[m  \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "兩條線分岔了"
+  },
+  {
+   "cmd": "git switch loyalty && git rebase main",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 65,
+   "output": "Switched to branch 'loyalty'\nRebasing (1/2)\rRebasing (2/2)\r\r\u001b[KSuccessfully rebased and updated refs/heads/loyalty.\n",
+   "chunks": [
+    [
+     53,
+     "Switched to branch 'loyalty'\n"
+    ],
+    [
+     60,
+     "Rebasing (1/2)\rRebasing (2/2)\r\r\u001b[KSuccessfully rebased and updated refs/heads/loyalty.\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "切到 loyalty，把它 rebase 到 main 最新的位置上"
+  },
+  {
+   "cmd": "git log --oneline --graph -4 --all",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 54,
+   "output": "* \u001b[33mfe85f3b\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mloyalty\u001b[m\u001b[33m)\u001b[m 集點卡兌換規則\n* \u001b[33m8697d59\u001b[m 新增集點卡說明\n* \u001b[33m9b5452a\u001b[m\u001b[33m (\u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 美式咖啡調整為 65 元\n*   \u001b[33m96f9775\u001b[m Merge branch 'seasonal'\n\u001b[32m|\u001b[m\u001b[33m\\\u001b[m  \n",
+   "chunks": [
+    [
+     52,
+     "* \u001b[33mfe85f3b\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mloyalty\u001b[m\u001b[33m)\u001b[m 集點卡兌換規則\n* \u001b[33m8697d59\u001b[m 新增集點卡說明\n* \u001b[33m9b5452a\u001b[m\u001b[33m (\u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 美式咖啡調整為 65 元\n*   \u001b[33m96f9775\u001b[m Merge branch 'seasonal'\n\u001b[32m|\u001b[m\u001b[33m\\\u001b[m  \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "分岔不見了：loyalty 的兩個 commit 接在 main 後面"
+  },
+  {
+   "cmd": "git log --oneline main..loyalty",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 49,
+   "output": "\u001b[33mfe85f3b\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mloyalty\u001b[m\u001b[33m)\u001b[m 集點卡兌換規則\n\u001b[33m8697d59\u001b[m 新增集點卡說明\n",
+   "chunks": [
+    [
+     46,
+     "\u001b[33mfe85f3b\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mloyalty\u001b[m\u001b[33m)\u001b[m 集點卡兌換規則\n\u001b[33m8697d59\u001b[m 新增集點卡說明\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "訊息一樣，雜湊值卻變了（原本是 7d02b13、e891d52）：rebase 是「複製一份新的」，不是搬動"
+  },
+  {
+   "cmd": "git cat-file -t e891d52 && git branch --contains e891d52 | wc -l",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 57,
+   "output": "commit\n0\n",
+   "chunks": [
+    [
+     54,
+     "commit\n"
+    ],
+    [
+     55,
+     "0\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "舊的 commit 還在資料庫裡，只是沒有分支指向它"
+  },
+  {
+   "cmd": "git switch main && git merge loyalty",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 63,
+   "output": "Switched to branch 'main'\nUpdating 9b5452a..fe85f3b\nFast-forward\n loyalty.txt | 2 \u001b[32m++\u001b[m\n 1 file changed, 2 insertions(+)\n create mode 100644 loyalty.txt\n",
+   "chunks": [
+    [
+     53,
+     "Switched to branch 'main'\n"
+    ],
+    [
+     55,
+     "Updating 9b5452a..fe85f3b\n"
+    ],
+    [
+     59,
+     "Fast-forward\n"
+    ],
+    [
+     61,
+     " loyalty.txt | 2 \u001b[32m++\u001b[m\n 1 file changed, 2 insertions(+)\n create mode 100644 loyalty.txt\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "回到 main 合併：現在是 fast-forward，歷史是一直線"
+  },
+  {
+   "cmd": "git log --oneline --graph -5",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 59,
+   "output": "* \u001b[33mfe85f3b\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m, \u001b[m\u001b[1;32mloyalty\u001b[m\u001b[33m)\u001b[m 集點卡兌換規則\n* \u001b[33m8697d59\u001b[m 新增集點卡說明\n* \u001b[33m9b5452a\u001b[m 美式咖啡調整為 65 元\n*   \u001b[33m96f9775\u001b[m Merge branch 'seasonal'\n\u001b[32m|\u001b[m\u001b[33m\\\u001b[m  \n\u001b[32m|\u001b[m * \u001b[33mc5e6a48\u001b[m 新增桂花拿鐵\n",
+   "chunks": [
+    [
+     57,
+     "* \u001b[33mfe85f3b\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m, \u001b[m\u001b[1;32mloyalty\u001b[m\u001b[33m)\u001b[m 集點卡兌換規則\n* \u001b[33m8697d59\u001b[m 新增集點卡說明\n* \u001b[33m9b5452a\u001b[m 美式咖啡調整為 65 元\n*   \u001b[33m96f9775\u001b[m Merge branch 'seasonal'\n\u001b[32m|\u001b[m\u001b[33m\\\u001b[m  \n\u001b[32m|\u001b[m * \u001b[33mc5e6a48\u001b[m 新增桂花拿鐵\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "一條直線的歷史"
+  }
+ ]
+}

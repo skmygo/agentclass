@@ -1,0 +1,257 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "cases",
+ "title": "什麼時候會衝突：五種情況",
+ "recorded_at": "2026-12-10T23:44:37+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "alpine:3.22",
+  "image_digest": "sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f",
+  "os": "Alpine Linux v3.22",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 1,
+  "memory": "1g",
+  "gpu": null,
+  "tools": {
+   "git": "2.49.1"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "sh try-merge.sh far",
+   "cwd": "/work/lab",
+   "exit_code": 0,
+   "duration_ms": 82,
+   "output": "--- git diff base ours（我方的修改）\n-美式咖啡 60\n+美式咖啡 65\n 拿鐵 80\n 卡布奇諾 85\n 摩卡 90\n--- git diff base theirs（對方的修改）\n 拿鐵 80\n 卡布奇諾 85\n 摩卡 90\n-熱可可 70\n+熱可可 75\n--- git merge theirs\nAuto-merging menu.txt\nMerge made by the 'ort' strategy.\n menu.txt | 2 \u001b[32m+\u001b[m\u001b[31m-\u001b[m\n 1 file changed, 1 insertion(+), 1 deletion(-)\n--- 合併後的 menu.txt\n美式咖啡 65\n拿鐵 80\n卡布奇諾 85\n摩卡 90\n熱可可 75\n",
+   "chunks": [
+    [
+     71,
+     "--- git diff base ours（我方的修改）\n"
+    ],
+    [
+     72,
+     "-美式咖啡 60\n+美式咖啡 65\n 拿鐵 80\n 卡布奇諾 85\n 摩卡 90\n"
+    ],
+    [
+     72,
+     "--- git diff base theirs（對方的修改）\n"
+    ],
+    [
+     73,
+     " 拿鐵 80\n 卡布奇諾 85\n 摩卡 90\n-熱可可 70\n+熱可可 75\n"
+    ],
+    [
+     73,
+     "--- git merge theirs\n"
+    ],
+    [
+     77,
+     "Auto-merging menu.txt\n"
+    ],
+    [
+     77,
+     "Merge made by the 'ort' strategy.\n"
+    ],
+    [
+     79,
+     " menu.txt | 2 \u001b[32m+\u001b[m\u001b[31m-\u001b[m\n 1 file changed, 1 insertion(+), 1 deletion(-)\n"
+    ],
+    [
+     80,
+     "--- 合併後的 menu.txt\n"
+    ],
+    [
+     80,
+     "美式咖啡 65\n拿鐵 80\n卡布奇諾 85\n摩卡 90\n熱可可 75\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "兩邊改了不相鄰的兩行：自動合併"
+  },
+  {
+   "cmd": "sh try-merge.sh same-line",
+   "cwd": "/work/lab",
+   "exit_code": 0,
+   "duration_ms": 73,
+   "output": "--- git diff base ours（我方的修改）\n 美式咖啡 60\n-拿鐵 80\n+拿鐵 85\n 卡布奇諾 85\n 摩卡 90\n 熱可可 70\n--- git diff base theirs（對方的修改）\n 美式咖啡 60\n-拿鐵 80\n+拿鐵 90\n 卡布奇諾 85\n 摩卡 90\n 熱可可 70\n--- git merge theirs\nAuto-merging menu.txt\nCONFLICT (content): Merge conflict in menu.txt\nAutomatic merge failed; fix conflicts and then commit the result.\n--- 合併後的 menu.txt\n美式咖啡 60\n<<<<<<< HEAD\n拿鐵 85\n=======\n拿鐵 90\n>>>>>>> theirs\n卡布奇諾 85\n摩卡 90\n熱可可 70\n",
+   "chunks": [
+    [
+     64,
+     "--- git diff base ours（我方的修改）\n"
+    ],
+    [
+     65,
+     " 美式咖啡 60\n-拿鐵 80\n+拿鐵 85\n 卡布奇諾 85\n 摩卡 90\n 熱可可 70\n"
+    ],
+    [
+     65,
+     "--- git diff base theirs（對方的修改）\n"
+    ],
+    [
+     67,
+     " 美式咖啡 60\n-拿鐵 80\n+拿鐵 90\n 卡布奇諾 85\n 摩卡 90\n 熱可可 70\n"
+    ],
+    [
+     67,
+     "--- git merge theirs\n"
+    ],
+    [
+     70,
+     "Auto-merging menu.txt\nCONFLICT (content): Merge conflict in menu.txt\n"
+    ],
+    [
+     71,
+     "Automatic merge failed; fix conflicts and then commit the result.\n"
+    ],
+    [
+     71,
+     "--- 合併後的 menu.txt\n"
+    ],
+    [
+     71,
+     "美式咖啡 60\n<<<<<<< HEAD\n拿鐵 85\n=======\n拿鐵 90\n>>>>>>> theirs\n卡布奇諾 85\n摩卡 90\n熱可可 70\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "兩邊把同一行改成不同內容：衝突"
+  },
+  {
+   "cmd": "sh try-merge.sh adjacent",
+   "cwd": "/work/lab",
+   "exit_code": 0,
+   "duration_ms": 75,
+   "output": "--- git diff base ours（我方的修改）\n 美式咖啡 60\n-拿鐵 80\n+拿鐵 85\n 卡布奇諾 85\n 摩卡 90\n 熱可可 70\n--- git diff base theirs（對方的修改）\n 美式咖啡 60\n 拿鐵 80\n-卡布奇諾 85\n+卡布奇諾 90\n 摩卡 90\n 熱可可 70\n--- git merge theirs\nAuto-merging menu.txt\nCONFLICT (content): Merge conflict in menu.txt\nAutomatic merge failed; fix conflicts and then commit the result.\n--- 合併後的 menu.txt\n美式咖啡 60\n<<<<<<< HEAD\n拿鐵 85\n卡布奇諾 85\n=======\n拿鐵 80\n卡布奇諾 90\n>>>>>>> theirs\n摩卡 90\n熱可可 70\n",
+   "chunks": [
+    [
+     66,
+     "--- git diff base ours（我方的修改）\n"
+    ],
+    [
+     68,
+     " 美式咖啡 60\n-拿鐵 80\n+拿鐵 85\n 卡布奇諾 85\n 摩卡 90\n 熱可可 70\n"
+    ],
+    [
+     68,
+     "--- git diff base theirs（對方的修改）\n"
+    ],
+    [
+     69,
+     " 美式咖啡 60\n 拿鐵 80\n-卡布奇諾 85\n+卡布奇諾 90\n 摩卡 90\n 熱可可 70\n"
+    ],
+    [
+     69,
+     "--- git merge theirs\n"
+    ],
+    [
+     72,
+     "Auto-merging menu.txt\nCONFLICT (content): Merge conflict in menu.txt\n"
+    ],
+    [
+     72,
+     "Automatic merge failed; fix conflicts and then commit the result.\n"
+    ],
+    [
+     72,
+     "--- 合併後的 menu.txt\n"
+    ],
+    [
+     73,
+     "美式咖啡 60\n<<<<<<< HEAD\n拿鐵 85\n卡布奇諾 85\n=======\n拿鐵 80\n卡布奇諾 90\n>>>>>>> theirs\n摩卡 90\n熱可可 70\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "兩邊改的是相鄰的兩行：也會衝突"
+  },
+  {
+   "cmd": "sh try-merge.sh identical",
+   "cwd": "/work/lab",
+   "exit_code": 0,
+   "duration_ms": 80,
+   "output": "--- git diff base ours（我方的修改）\n 美式咖啡 60\n-拿鐵 80\n+拿鐵 85\n 卡布奇諾 85\n 摩卡 90\n 熱可可 70\n--- git diff base theirs（對方的修改）\n 美式咖啡 60\n-拿鐵 80\n+拿鐵 85\n 卡布奇諾 85\n 摩卡 90\n 熱可可 70\n--- git merge theirs\nMerge made by the 'ort' strategy.\n--- 合併後的 menu.txt\n美式咖啡 60\n拿鐵 85\n卡布奇諾 85\n摩卡 90\n熱可可 70\n",
+   "chunks": [
+    [
+     72,
+     "--- git diff base ours（我方的修改）\n"
+    ],
+    [
+     73,
+     " 美式咖啡 60\n-拿鐵 80\n+拿鐵 85\n 卡布奇諾 85\n 摩卡 90\n 熱可可 70\n"
+    ],
+    [
+     73,
+     "--- git diff base theirs（對方的修改）\n"
+    ],
+    [
+     74,
+     " 美式咖啡 60\n-拿鐵 80\n+拿鐵 85\n 卡布奇諾 85\n 摩卡 90\n 熱可可 70\n"
+    ],
+    [
+     74,
+     "--- git merge theirs\n"
+    ],
+    [
+     76,
+     "Merge made by the 'ort' strategy.\n"
+    ],
+    [
+     78,
+     "--- 合併後的 menu.txt\n"
+    ],
+    [
+     78,
+     "美式咖啡 60\n拿鐵 85\n卡布奇諾 85\n摩卡 90\n熱可可 70\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "兩邊做了一模一樣的修改：不衝突"
+  },
+  {
+   "cmd": "sh try-merge.sh delete-modify",
+   "cwd": "/work/lab",
+   "exit_code": 0,
+   "duration_ms": 74,
+   "output": "--- git diff base ours（我方的修改）\n 美式咖啡 60\n 拿鐵 80\n 卡布奇諾 85\n-摩卡 90\n 熱可可 70\n--- git diff base theirs（對方的修改）\n 美式咖啡 60\n 拿鐵 80\n 卡布奇諾 85\n-摩卡 90\n+摩卡 95\n 熱可可 70\n--- git merge theirs\nAuto-merging menu.txt\nCONFLICT (content): Merge conflict in menu.txt\nAutomatic merge failed; fix conflicts and then commit the result.\n--- 合併後的 menu.txt\n美式咖啡 60\n拿鐵 80\n卡布奇諾 85\n<<<<<<< HEAD\n=======\n摩卡 95\n>>>>>>> theirs\n熱可可 70\n",
+   "chunks": [
+    [
+     64,
+     "--- git diff base ours（我方的修改）\n"
+    ],
+    [
+     65,
+     " 美式咖啡 60\n 拿鐵 80\n 卡布奇諾 85\n-摩卡 90\n 熱可可 70\n"
+    ],
+    [
+     65,
+     "--- git diff base theirs（對方的修改）\n"
+    ],
+    [
+     67,
+     " 美式咖啡 60\n 拿鐵 80\n 卡布奇諾 85\n-摩卡 90\n+摩卡 95\n 熱可可 70\n"
+    ],
+    [
+     67,
+     "--- git merge theirs\n"
+    ],
+    [
+     71,
+     "Auto-merging menu.txt\nCONFLICT (content): Merge conflict in menu.txt\n"
+    ],
+    [
+     71,
+     "Automatic merge failed; fix conflicts and then commit the result.\n"
+    ],
+    [
+     71,
+     "--- 合併後的 menu.txt\n"
+    ],
+    [
+     71,
+     "美式咖啡 60\n拿鐵 80\n卡布奇諾 85\n<<<<<<< HEAD\n=======\n摩卡 95\n>>>>>>> theirs\n熱可可 70\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "一邊刪掉一行、另一邊修改同一行：衝突"
+  }
+ ]
+}

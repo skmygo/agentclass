@@ -1,0 +1,139 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "abort-zdiff3",
+ "title": "先放棄，換個顯示方式再來",
+ "recorded_at": "2026-12-10T23:44:58+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "alpine:3.22",
+  "image_digest": "sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f",
+  "os": "Alpine Linux v3.22",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 1,
+  "memory": "1g",
+  "gpu": null,
+  "tools": {
+   "git": "2.49.1"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "echo '熱可可 70' >> menu.txt && git commit -am \"新增熱可可\"",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 42,
+   "output": "[main abc0b40] 新增熱可可\n 1 file changed, 1 insertion(+)\n",
+   "chunks": [
+    [
+     40,
+     "[main abc0b40] 新增熱可可\n"
+    ],
+    [
+     40,
+     " 1 file changed, 1 insertion(+)\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "main 在菜單最後加了熱可可；還沒合併的 seasonal 也在最後加了桂花拿鐵"
+  },
+  {
+   "cmd": "git merge seasonal",
+   "cwd": "/work/cafe",
+   "exit_code": 1,
+   "duration_ms": 52,
+   "output": "Auto-merging menu.txt\nCONFLICT (content): Merge conflict in menu.txt\nAutomatic merge failed; fix conflicts and then commit the result.\n",
+   "chunks": [
+    [
+     50,
+     "Auto-merging menu.txt\nCONFLICT (content): Merge conflict in menu.txt\n"
+    ],
+    [
+     50,
+     "Automatic merge failed; fix conflicts and then commit the result.\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "合併 seasonal：兩邊都在檔尾加一行，Git 不知道誰先誰後，也是衝突"
+  },
+  {
+   "cmd": "cat menu.txt",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 53,
+   "output": "美式咖啡 60\n拿鐵（熱／冰） 90\n卡布奇諾 85\n燕麥拿鐵 95\n<<<<<<< HEAD\n熱可可 70\n=======\n桂花拿鐵 100\n>>>>>>> seasonal\n",
+   "chunks": [
+    [
+     52,
+     "美式咖啡 60\n拿鐵（熱／冰） 90\n卡布奇諾 85\n燕麥拿鐵 95\n<<<<<<< HEAD\n熱可可 70\n=======\n桂花拿鐵 100\n>>>>>>> seasonal\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "預設的標記只有「我方」與「對方」兩段"
+  },
+  {
+   "cmd": "git merge --abort && git status --short && git log --oneline -1",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 57,
+   "output": "\u001b[33mabc0b40\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 新增熱可可\n",
+   "chunks": [
+    [
+     55,
+     "\u001b[33mabc0b40\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m 新增熱可可\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "不想現在處理：git merge --abort 回到合併前，像什麼都沒發生"
+  },
+  {
+   "cmd": "git config --global merge.conflictStyle zdiff3 && git merge seasonal",
+   "cwd": "/work/cafe",
+   "exit_code": 1,
+   "duration_ms": 52,
+   "output": "Auto-merging menu.txt\nCONFLICT (content): Merge conflict in menu.txt\nAutomatic merge failed; fix conflicts and then commit the result.\n",
+   "chunks": [
+    [
+     50,
+     "Auto-merging menu.txt\nCONFLICT (content): Merge conflict in menu.txt\n"
+    ],
+    [
+     50,
+     "Automatic merge failed; fix conflicts and then commit the result.\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "把衝突樣式改成 zdiff3（Git 2.35 起），再合併一次"
+  },
+  {
+   "cmd": "cat menu.txt",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 44,
+   "output": "美式咖啡 60\n拿鐵（熱／冰） 90\n卡布奇諾 85\n燕麥拿鐵 95\n<<<<<<< HEAD\n熱可可 70\n||||||| 8e70569\n=======\n桂花拿鐵 100\n>>>>>>> seasonal\n",
+   "chunks": [
+    [
+     42,
+     "美式咖啡 60\n拿鐵（熱／冰） 90\n卡布奇諾 85\n燕麥拿鐵 95\n<<<<<<< HEAD\n熱可可 70\n||||||| 8e70569\n=======\n桂花拿鐵 100\n>>>>>>> seasonal\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "多了 ||||||| 段：共同祖先的版本。這裡是空的，表示兩行都是新加的"
+  },
+  {
+   "cmd": "printf '美式咖啡 60\\n拿鐵（熱／冰） 90\\n卡布奇諾 85\\n燕麥拿鐵 95\\n熱可可 70\\n桂花拿鐵 100\\n' > menu.txt && git add menu.txt && git commit --no-edit",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 62,
+   "output": "[main 96f9775] Merge branch 'seasonal'\n",
+   "chunks": [
+    [
+     60,
+     "[main 96f9775] Merge branch 'seasonal'\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "兩行都留下，再 add、commit"
+  }
+ ]
+}

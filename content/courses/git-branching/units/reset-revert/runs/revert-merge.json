@@ -1,0 +1,133 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "revert-merge",
+ "title": "revert 一個合併 commit",
+ "recorded_at": "2026-12-10T23:47:35+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "alpine:3.22",
+  "image_digest": "sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f",
+  "os": "Alpine Linux v3.22",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 1,
+  "memory": "1g",
+  "gpu": null,
+  "tools": {
+   "git": "2.49.1"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "git switch -c combo && echo '早餐套餐 120' >> menu.txt && git commit -qam \"新增早餐套餐\" && git switch main && git merge --no-ff --no-edit combo && git log --oneline --graph -3",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 86,
+   "output": "Switched to a new branch 'combo'\nSwitched to branch 'main'\nYour branch is up to date with 'origin/main'.\nMerge made by the 'ort' strategy.\n menu.txt | 1 \u001b[32m+\u001b[m\n 1 file changed, 1 insertion(+)\n*   \u001b[33m4bd87cd\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m Merge branch 'combo'\n\u001b[31m|\u001b[m\u001b[32m\\\u001b[m  \n\u001b[31m|\u001b[m * \u001b[33m9ca3fab\u001b[m\u001b[33m (\u001b[m\u001b[1;32mcombo\u001b[m\u001b[33m)\u001b[m 新增早餐套餐\n\u001b[31m|\u001b[m\u001b[31m/\u001b[m  \n* \u001b[33m90fc93c\u001b[m\u001b[33m (\u001b[m\u001b[1;31morigin/main\u001b[m\u001b[33m)\u001b[m Revert \"黑糖拿鐵上架\"\n",
+   "chunks": [
+    [
+     67,
+     "Switched to a new branch 'combo'\n"
+    ],
+    [
+     71,
+     "Switched to branch 'main'\n"
+    ],
+    [
+     71,
+     "Your branch is up to date with 'origin/main'.\n"
+    ],
+    [
+     76,
+     "Merge made by the 'ort' strategy.\n"
+    ],
+    [
+     78,
+     " menu.txt | 1 \u001b[32m+\u001b[m\n 1 file changed, 1 insertion(+)\n"
+    ],
+    [
+     82,
+     "*   \u001b[33m4bd87cd\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m Merge branch 'combo'\n\u001b[31m|\u001b[m\u001b[32m\\\u001b[m  \n\u001b[31m|\u001b[m * \u001b[33m9ca3fab\u001b[m\u001b[33m (\u001b[m\u001b[1;32mcombo\u001b[m\u001b[33m)\u001b[m 新增早餐套餐\n\u001b[31m|\u001b[m\u001b[31m/\u001b[m  \n* \u001b[33m90fc93c\u001b[m\u001b[33m (\u001b[m\u001b[1;31morigin/main\u001b[m\u001b[33m)\u001b[m Revert \"黑糖拿鐵上架\"\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "combo 分支加了早餐套餐，用 --no-ff 合併進 main"
+  },
+  {
+   "cmd": "git revert HEAD",
+   "cwd": "/work/cafe",
+   "exit_code": 128,
+   "duration_ms": 45,
+   "output": "error: commit 4bd87cdef24f1172c87c0eb7792673edb4af0f6e is a merge but no -m option was given.\nfatal: revert failed\n",
+   "chunks": [
+    [
+     43,
+     "error: commit 4bd87cdef24f1172c87c0eb7792673edb4af0f6e is a merge but no -m option was given.\nfatal: revert failed\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "直接 revert 合併 commit：Git 不知道要退回哪一邊"
+  },
+  {
+   "cmd": "git revert -m 1 --no-edit HEAD && tail -n 2 menu.txt",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 52,
+   "output": "[main 965bb91] Revert \"Merge branch 'combo'\"\n Date: Thu Dec 10 15:47:35 2026 +0000\n 1 file changed, 1 deletion(-)\n熱可可 70\n桂花拿鐵 100\n",
+   "chunks": [
+    [
+     49,
+     "[main 965bb91] Revert \"Merge branch 'combo'\"\n Date: Thu Dec 10 15:47:35 2026 +0000\n"
+    ],
+    [
+     49,
+     " 1 file changed, 1 deletion(-)\n"
+    ],
+    [
+     49,
+     "熱可可 70\n桂花拿鐵 100\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "-m 1：以第 1 個 parent（合併當時的 main）為主線，抵銷 combo 帶進來的修改"
+  },
+  {
+   "cmd": "git merge combo",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 46,
+   "output": "Already up to date.\n",
+   "chunks": [
+    [
+     44,
+     "Already up to date.\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "坑：之後想重新合併 combo，Git 說「已經合併過了」——修改不會回來"
+  },
+  {
+   "cmd": "git revert --no-edit HEAD && tail -n 1 menu.txt",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 60,
+   "output": "[main c47a685] Reapply \"Merge branch 'combo'\"\n Date: Thu Dec 10 15:47:38 2026 +0000\n 1 file changed, 1 insertion(+)\n早餐套餐 120\n",
+   "chunks": [
+    [
+     58,
+     "[main c47a685] Reapply \"Merge branch 'combo'\"\n Date: Thu Dec 10 15:47:38 2026 +0000\n"
+    ],
+    [
+     58,
+     " 1 file changed, 1 insertion(+)\n"
+    ],
+    [
+     58,
+     "早餐套餐 120\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "要讓早餐套餐回來：revert 那個 revert"
+  }
+ ]
+}

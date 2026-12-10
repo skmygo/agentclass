@@ -1,0 +1,148 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "ff-options",
+ "title": "--no-ff 與 --ff-only",
+ "recorded_at": "2026-12-10T23:43:51+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "alpine:3.22",
+  "image_digest": "sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f",
+  "os": "Alpine Linux v3.22",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 1,
+  "memory": "1g",
+  "gpu": null,
+  "tools": {
+   "git": "2.49.1"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "git switch -c promo && echo \"週三買一送一\" >> README.md && git commit -am \"加入週三優惠\"",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 57,
+   "output": "Switched to a new branch 'promo'\n[promo 5b1240b] 加入週三優惠\n 1 file changed, 1 insertion(+)\n",
+   "chunks": [
+    [
+     52,
+     "Switched to a new branch 'promo'\n"
+    ],
+    [
+     55,
+     "[promo 5b1240b] 加入週三優惠\n"
+    ],
+    [
+     55,
+     " 1 file changed, 1 insertion(+)\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "開一個 promo 分支 commit 一次：main 沒動，本來可以 fast-forward"
+  },
+  {
+   "cmd": "git switch main && git merge --no-ff --no-edit promo",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 54,
+   "output": "Switched to branch 'main'\nMerge made by the 'ort' strategy.\n README.md | 1 \u001b[32m+\u001b[m\n 1 file changed, 1 insertion(+)\n",
+   "chunks": [
+    [
+     48,
+     "Switched to branch 'main'\n"
+    ],
+    [
+     51,
+     "Merge made by the 'ort' strategy.\n"
+    ],
+    [
+     52,
+     " README.md | 1 \u001b[32m+\u001b[m\n 1 file changed, 1 insertion(+)\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "回到 main，用 --no-ff 強制產生合併 commit"
+  },
+  {
+   "cmd": "git log --oneline --graph -5",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 49,
+   "output": "*   \u001b[33m8e70569\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m Merge branch 'promo'\n\u001b[31m|\u001b[m\u001b[32m\\\u001b[m  \n\u001b[31m|\u001b[m * \u001b[33m5b1240b\u001b[m\u001b[33m (\u001b[m\u001b[1;32mpromo\u001b[m\u001b[33m)\u001b[m 加入週三優惠\n\u001b[31m|\u001b[m\u001b[31m/\u001b[m  \n*   \u001b[33m7521a81\u001b[m Merge branch 'oat-latte'\n\u001b[33m|\u001b[m\u001b[34m\\\u001b[m  \n\u001b[33m|\u001b[m * \u001b[33me905e8f\u001b[m\u001b[33m (\u001b[m\u001b[1;32moat-latte\u001b[m\u001b[33m)\u001b[m 新增燕麥拿鐵\n* \u001b[34m|\u001b[m \u001b[33m0783926\u001b[m README 加上營業時間\n",
+   "chunks": [
+    [
+     47,
+     "*   \u001b[33m8e70569\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m Merge branch 'promo'\n\u001b[31m|\u001b[m\u001b[32m\\\u001b[m  \n\u001b[31m|\u001b[m * \u001b[33m5b1240b\u001b[m\u001b[33m (\u001b[m\u001b[1;32mpromo\u001b[m\u001b[33m)\u001b[m 加入週三優惠\n\u001b[31m|\u001b[m\u001b[31m/\u001b[m  \n"
+    ],
+    [
+     47,
+     "*   \u001b[33m7521a81\u001b[m Merge branch 'oat-latte'\n\u001b[33m|\u001b[m\u001b[34m\\\u001b[m  \n\u001b[33m|\u001b[m * \u001b[33me905e8f\u001b[m\u001b[33m (\u001b[m\u001b[1;32moat-latte\u001b[m\u001b[33m)\u001b[m 新增燕麥拿鐵\n* \u001b[34m|\u001b[m \u001b[33m0783926\u001b[m README 加上營業時間\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "即使可以快轉，還是多了一個合併 commit，看得出「這幾個 commit 是一起進來的」"
+  },
+  {
+   "cmd": "git switch -c seasonal && echo '桂花拿鐵 100' >> menu.txt && git commit -qam \"新增桂花拿鐵\" && git switch main && echo '週日公休' >> README.md && git commit -qam \"README 註明公休日\" && git log --oneline --graph -4 --all",
+   "cwd": "/work/cafe",
+   "exit_code": 0,
+   "duration_ms": 61,
+   "output": "Switched to a new branch 'seasonal'\nSwitched to branch 'main'\n* \u001b[33m93c12c4\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m README 註明公休日\n\u001b[31m|\u001b[m * \u001b[33mc5e6a48\u001b[m\u001b[33m (\u001b[m\u001b[1;32mseasonal\u001b[m\u001b[33m)\u001b[m 新增桂花拿鐵\n\u001b[31m|\u001b[m\u001b[31m/\u001b[m  \n*   \u001b[33m8e70569\u001b[m Merge branch 'promo'\n\u001b[33m|\u001b[m\u001b[34m\\\u001b[m  \n\u001b[33m|\u001b[m * \u001b[33m5b1240b\u001b[m\u001b[33m (\u001b[m\u001b[1;32mpromo\u001b[m\u001b[33m)\u001b[m 加入週三優惠\n\u001b[33m|\u001b[m\u001b[33m/\u001b[m  \n",
+   "chunks": [
+    [
+     49,
+     "Switched to a new branch 'seasonal'\n"
+    ],
+    [
+     54,
+     "Switched to branch 'main'\n"
+    ],
+    [
+     59,
+     "* \u001b[33m93c12c4\u001b[m\u001b[33m (\u001b[m\u001b[1;36mHEAD\u001b[m\u001b[33m -> \u001b[m\u001b[1;32mmain\u001b[m\u001b[33m)\u001b[m README 註明公休日\n\u001b[31m|\u001b[m * \u001b[33mc5e6a48\u001b[m\u001b[33m (\u001b[m\u001b[1;32mseasonal\u001b[m\u001b[33m)\u001b[m 新增桂花拿鐵\n\u001b[31m|\u001b[m\u001b[31m/\u001b[m  \n"
+    ],
+    [
+     59,
+     "*   \u001b[33m8e70569\u001b[m Merge branch 'promo'\n\u001b[33m|\u001b[m\u001b[34m\\\u001b[m  \n"
+    ],
+    [
+     59,
+     "\u001b[33m|\u001b[m * \u001b[33m5b1240b\u001b[m\u001b[33m (\u001b[m\u001b[1;32mpromo\u001b[m\u001b[33m)\u001b[m 加入週三優惠\n\u001b[33m|\u001b[m\u001b[33m/\u001b[m  \n"
+    ]
+   ],
+   "truncated": false,
+   "note": "另一種情況：開 seasonal 分支 commit，同時 main 也往前走"
+  },
+  {
+   "cmd": "git merge --ff-only seasonal",
+   "cwd": "/work/cafe",
+   "exit_code": 128,
+   "duration_ms": 53,
+   "output": "\u001b[33mhint: Diverging branches can't be fast-forwarded, you need to either:\u001b[m\n\u001b[33mhint:\u001b[m\n\u001b[33mhint: \tgit merge --no-ff\u001b[m\n\u001b[33mhint:\u001b[m\n\u001b[33mhint: or:\u001b[m\n\u001b[33mhint:\u001b[m\n\u001b[33mhint: \tgit rebase\u001b[m\n\u001b[33mhint:\u001b[m\n\u001b[33mhint: Disable this message with \"git config set advice.diverging false\"\u001b[m\nfatal: Not possible to fast-forward, aborting.\n",
+   "chunks": [
+    [
+     51,
+     "\u001b[33mhint: Diverging branches can't be fast-forwarded, you need to either:\u001b[m\n\u001b[33mhint:\u001b[m\n\u001b[33mhint: \tgit merge --no-ff\u001b[m\n\u001b[33mhint:\u001b[m\n\u001b[33mhint: or:\u001b[m\n\u001b[33mhint:\u001b[m\n\u001b[33mhint: \tgit rebase\u001b[m\n\u001b[33mhint:\u001b[m\n\u001b[33mhint: Disable this message with \"git config set advice.diverging false\"\u001b[m\nfatal: Not possible to fast-forward, aborting.\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "--ff-only：只接受 fast-forward，兩邊分岔了就拒絕"
+  },
+  {
+   "cmd": "git branch -d seasonal",
+   "cwd": "/work/cafe",
+   "exit_code": 1,
+   "duration_ms": 36,
+   "output": "error: the branch 'seasonal' is not fully merged\n\u001b[33mhint: If you are sure you want to delete it, run 'git branch -D seasonal'\u001b[m\n\u001b[33mhint: Disable this message with \"git config set advice.forceDeleteBranch false\"\u001b[m\n",
+   "chunks": [
+    [
+     34,
+     "error: the branch 'seasonal' is not fully merged\n\u001b[33mhint: If you are sure you want to delete it, run 'git branch -D seasonal'\u001b[m\n\u001b[33mhint: Disable this message with \"git config set advice.forceDeleteBranch false\"\u001b[m\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "沒合併的分支用 -d 刪不掉（保護你的工作）"
+  }
+ ]
+}
