@@ -23,6 +23,7 @@ const FIELDS = [
   ['h', 7], // 小標
   ['g', 6], // 標籤
   ['s', 5], // 摘要
+  ['c', 4], // 指令（實跑紀錄的 cmd、程式碼區塊與行內 code）
   ['p', 2], // 所屬課程／分類
   ['x', 2], // 內文
 ];
@@ -30,6 +31,7 @@ const FIELDS = [
 function fieldText(doc, f) {
   if (f === 'h') return (doc.h || []).map((x) => x[1]).join(' \u0001 ');
   if (f === 'g') return (doc.g || []).join(' ');
+  if (f === 'c') return (doc.c || []).join(' \u0001 ');
   return doc[f] || '';
 }
 
@@ -89,7 +91,11 @@ export function search(prepared, query, { limit = 30 } = {}) {
     }
     if (!ok) continue;
     if (entry.doc.k === 'c') total *= 1.1;
-    results.push({ doc: entry.doc, score: total, heading: findHeading(entry.doc, terms), snippet: makeSnippet(entry.doc.x || entry.doc.s || '', terms) });
+    // 內文沒有、只有指令符合時，摘錄顯示那一行指令（前面加 $）
+    const cmd = (entry.doc.c || []).find((c) => terms.every((t) => normalize(c).includes(t)));
+    const inText = terms.some((t) => entry.n.x.includes(t));
+    const snippet = cmd && !inText ? `$ ${cmd}` : makeSnippet(entry.doc.x || entry.doc.s || '', terms);
+    results.push({ doc: entry.doc, score: total, heading: findHeading(entry.doc, terms), snippet });
   }
   results.sort((a, b) => b.score - a.score || a.doc.t.localeCompare(b.doc.t));
   return results.slice(0, limit);

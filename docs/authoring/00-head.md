@@ -49,7 +49,7 @@ tags: [docker, 容器, 映像]             # 選填，字串陣列（搜尋與�
 level: 入門                           # 選填：入門｜基礎｜進階｜專家
 status: draft                         # 必填：draft（只在預覽出現）｜published（正式站）
 updated: 2026-12-10                   # 建議填，YYYY-MM-DD，首頁「最新課程」依此排序
-featured: false                       # 選填，true 會出現在首頁「精選課程」
+featured: false                       # 選填，true 會出現在首頁「精選課程」（site.yaml 有 featured 清單時以清單為準）
 legacy: false                         # 選填，舊版課程搬遷過來的標記
 description: |                        # 選填，課程頁上方的較長介紹（Markdown）
   這門課適合……

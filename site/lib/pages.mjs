@@ -100,16 +100,38 @@ function siteFooter(ctx) {
 </footer>`;
 }
 
-function courseStats(course) {
+// 「互動」：讀者可以操作的元件（純排版的 callout、code、tabs… 不算）
+const INTERACTIVE = new Set(['ac-widget', 'ac-quiz', 'ac-playground', 'ac-terminal', 'ac-flow', 'ac-diagram', 'ac-chart',
+  'ac-steps', 'ac-checklist', 'ac-compare', 'ac-timeline', 'ac-reveal', 'ac-regex', 'ac-calc']);
+const RUN_TAGS = new Set(['ac-run', 'ac-terminal', 'ac-playground']);
+
+/** 課程統計：單元數、分鐘數、互動元件數、是否含真機實跑（從渲染後的 token 數） */
+export function courseStats(course) {
+  if (course._stats) return course._stats;
   const units = course.orderedUnits.length;
   const minutes = course.orderedUnits.reduce((s, u) => s + (Number(u.fm.duration) || 0), 0);
-  return { units, minutes };
+  let interactive = 0;
+  let runs = 0;
+  for (const u of course.orderedUnits) {
+    for (const t of u.rendered?.tokens || []) {
+      const name = (t.type === 'ac_open' || t.type === 'ac_raw') && t.meta?.name;
+      if (!name) continue;
+      if (INTERACTIVE.has(name)) interactive++;
+      if (RUN_TAGS.has(name) && (name !== 'ac-playground' || /mode\s*=\s*["']?cases/.test(t.meta.openTag || ''))) runs++;
+    }
+  }
+  course._stats = { units, minutes, interactive, runs };
+  return course._stats;
 }
 
 export function courseCard(ctx, course, { showCategory = true } = {}) {
   const cat = ctx.site.categories.find((c) => c.id === course.category);
-  const { units, minutes } = courseStats(course);
+  const { units, minutes, interactive, runs } = courseStats(course);
   const d = course.data;
+  const feats = [
+    runs ? `<span class="course-card__feat course-card__feat--run" title="${runs} 段指令輸出來自真機實跑紀錄">含真機實跑</span>` : '',
+    interactive ? `<span class="course-card__feat">互動 ${interactive} 個</span>` : '',
+  ].join('');
   return `<a class="course-card${course.status === 'draft' ? ' is-draft' : ''}" href="${ctx.url(`c/${course.id}/`)}" data-course="${e(course.id)}">
   <div class="course-card__top">
     ${showCategory && cat ? `<span class="course-card__cat">${categoryIcon(cat.icon)}${e(cat.name)}</span>` : ''}
@@ -119,6 +141,7 @@ export function courseCard(ctx, course, { showCategory = true } = {}) {
   </div>
   <h3 class="course-card__title">${e(d.title)}</h3>
   <p class="course-card__summary">${e(d.summary || '')}</p>
+  ${feats ? `<div class="course-card__feats">${feats}</div>` : ''}
   <div class="course-card__meta">
     <span>${course.planned ? `規劃中 · ${course.chapters.length} 章` : `${units} 個單元`}</span>${minutes ? `<span>${fmtMinutes(minutes)}</span>` : ''}${d.updated ? `<span>更新 ${e(d.updated)}</span>` : ''}
   </div>
@@ -148,9 +171,14 @@ export function homePage(ctx, { courses }) {
   const cats = [...site.categories].sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
   const active = cats.filter((c) => byCat.get(c.id).length);
   const upcoming = cats.filter((c) => !byCat.get(c.id).length);
-  const featured = courses.filter((c) => c.data.featured).slice(0, 6);
-  // 最新課程不重複列出精選課
-  const latest = [...courses].filter((c) => !featured.includes(c)).sort((a, b) => String(b.data.updated || '').localeCompare(String(a.data.updated || ''))).slice(0, 9);
+  // 精選：site.yaml 的 featured（課程 id 清單，依序）優先；沒有才用 course.yaml 的 featured: true
+  const featured = (Array.isArray(site.featured)
+    ? site.featured.map((id) => courses.find((c) => c.id === id)).filter(Boolean)
+    : courses.filter((c) => c.data.featured)).slice(0, 6);
+  // 最新課程不重複列出精選課；非舊版課排前面，再依更新日期
+  const latest = [...courses].filter((c) => !featured.includes(c))
+    .sort((a, b) => (a.data.legacy === true) - (b.data.legacy === true) || String(b.data.updated || '').localeCompare(String(a.data.updated || '')))
+    .slice(0, 9);
   const unitCount = courses.reduce((s, c) => s + c.orderedUnits.length, 0);
   const main = `<main id="main" class="home">
   <section class="hero">
@@ -390,6 +418,11 @@ ${unit.rendered.html}
     </article>
   </main>
   ${toc ? `<aside class="toc toc--side" aria-label="本頁目錄"><p class="toc__title">本頁目錄</p>${toc}</aside>` : '<div class="toc--side toc--empty"></div>'}
+</div>
+<div class="unit-fab" data-unit-fab hidden>
+  ${toc ? `<div class="unit-fab__panel toc" id="fab-toc" hidden><p class="toc__title">本頁目錄</p>${toc}</div>
+  <button type="button" class="unit-fab__btn unit-fab__btn--toc" data-fab-toc aria-expanded="false" aria-controls="fab-toc">${ICON.toc}<span>目錄</span></button>` : ''}
+  <button type="button" class="unit-fab__btn" data-fab-top aria-label="回到頂端"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
 </div>`;
   return layout(ctx, {
     title: `${unit.title}｜${course.data.title}`, description: fm.summary || course.data.summary,

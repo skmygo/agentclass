@@ -3,7 +3,7 @@ import { enhanceCodeblocks } from './codeblock.js';
 import { initTheme } from './theme.js';
 import { initDrawer } from './drawer.js';
 import { initCourseProgress, initUnitProgress } from './progress.js';
-import { initToc } from './toc.js';
+import { initToc, initUnitFab } from './toc.js';
 import { initVideo } from './video.js';
 import { initSearchPage, initSearchShortcut } from './search-ui.js';
 
@@ -18,6 +18,7 @@ function init() {
   safe(initCourseProgress);
   safe(initUnitProgress);
   safe(initToc);
+  safe(initUnitFab);
   safe(initVideo);
   safe(initSearchShortcut);
   safe(initSearchPage);

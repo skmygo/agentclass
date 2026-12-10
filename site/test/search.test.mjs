@@ -43,3 +43,14 @@ test('命中小標時回傳錨點，摘錄包含關鍵字並可標記', () => {
 test('空查詢沒有結果', () => {
   assert.deepEqual(search(idx, '   '), []);
 });
+
+test('指令欄位：只在實跑紀錄的指令裡出現也搜得到，摘錄顯示那一行指令', async () => {
+  const { prepare: prep, search: find } = await import('../client/search-core.js');
+  const idx = { v: 1, docs: [
+    { k: 'u', u: 'c/x/a/', t: '路由表', s: '看懂預設閘道', g: [], p: '網路', h: [], x: '這一段講路由', c: ['ip route get 1.1.1.1', 'ping -c 1 8.8.8.8'] },
+    { k: 'u', u: 'c/x/b/', t: '其他', s: '', g: [], p: '網路', h: [], x: '沒有相關內容', c: [] },
+  ] };
+  const r = find(prep(idx), 'ip route');
+  assert.equal(r.length, 1);
+  assert.equal(r[0].snippet, '$ ip route get 1.1.1.1');
+});

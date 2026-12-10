@@ -151,7 +151,9 @@ export async function build({ root, out, base = '/', preview = false, clean = tr
     await writeFile(f, html);
   };
 
-  const ordered = [...courses].sort((a, b) => String(b.data.updated || '').localeCompare(String(a.data.updated || '')) || a.id.localeCompare(b.id));
+  // 非舊版課排前面，再依更新日期（分類頁與首頁共用這個順序）
+  const ordered = [...courses].sort((a, b) => (a.data.legacy === true) - (b.data.legacy === true)
+    || String(b.data.updated || '').localeCompare(String(a.data.updated || '')) || a.id.localeCompare(b.id));
   await write('index.html', homePage(ctx, { courses: ordered }));
   for (const cat of site.categories) {
     await write(`category/${cat.id}/index.html`, categoryPage(ctx, { category: cat, courses: ordered.filter((c) => c.category === cat.id) }));
