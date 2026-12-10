@@ -1,7 +1,9 @@
 // 預測矩陣：兩種情境（main 沒動過／main 也有新 commit）× 三種指令（merge、--no-ff、--ff-only）。
 // 讀者先選「會發生什麼」再揭曉：commit 圖用 gitsim.js 的 engine 畫（雜湊值照實跑），輸出直接讀 runs/ff-matrix.json。
 // 做過的格子填進下方 2×3 表格，六格都做完就等於把「控制合併方式」那張表自己填了一次。
+// 圖上的 commit 可以點（滑鼠、Tab＋Enter／空白鍵）：兩張圖一起標出它，下方說明它的 parent、合併前後在哪些分支的歷史裡。
 import { engine } from './gitsim.js';
+import { pickable, markSel, facts, PICK_CSS } from '../../_shared/commitpick.js';
 
 const PAD = 16;
 const BASE = ['git commit -m 建立菜單', 'git commit -m "加入 README"', 'git switch -c promo', 'git commit -m 加入週三優惠', 'git switch main'];
@@ -69,6 +71,10 @@ const CSS = `
 .fm-graph h4 { margin: 0; font-size: .8rem; color: var(--ac-fg-muted); font-weight: 700; }
 .fm-graph .gs-graph svg { max-width: none; height: auto; }
 .fm-why { margin: 0; line-height: 1.7; }
+.fm-pick { display: grid; gap: .2rem; margin: 0; padding: .5rem .75rem; border: 1px solid var(--ac-border); border-left: 4px solid var(--ac-accent); border-radius: var(--ac-radius-sm); line-height: 1.7; overflow-wrap: anywhere; }
+.fm-pick p { margin: 0; }
+.fm-pick code { font-family: var(--ac-font-mono); font-size: .9em; }
+.fm-pick .fm-pick-hint { color: var(--ac-fg-muted); }
 .fm-terms { display: grid; gap: .4rem; }
 .fm-terms .ac-wterm { font-size: .78rem; }
 .fm-terms figure { margin: 0; }
@@ -89,12 +95,12 @@ const CSS = `
 .fm-foot { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; font-size: .82rem; color: var(--ac-fg-muted); }
 `;
 
-function graphBox(ctx, title, S) {
+function graphBox(ctx, title, S, onPick) {
   const { h } = ctx.lib;
   const g = engine.drawGraph(S, { showGhosts: true, reduced: ctx.reducedMotion });
   const wrap = h('div', { class: 'gs-graph', tabindex: '0', role: 'group', 'aria-label': `${title}（可橫向捲動）` });
   if (g) {
-    g.svg.querySelectorAll('[tabindex]').forEach((n) => { n.removeAttribute('tabindex'); n.removeAttribute('role'); });
+    pickable(g.svg, { onPick, hint: '按下看它的 parent、在哪些分支的歷史裡' });
     const [, , vw, vh] = g.svg.getAttribute('viewBox').split(' ').map(Number);
     g.svg.setAttribute('viewBox', `-${PAD} 0 ${vw + PAD} ${vh}`);
     const avail = ctx.el.clientWidth || vw + PAD;
@@ -114,7 +120,7 @@ function build(sit, cmd) {
 
 export async function mount(el, ctx) {
   const { h, choiceGroup, note, inlineMd, runStep, termFromStep } = ctx.lib;
-  ctx.css(engine.CSS + CSS);
+  ctx.css(engine.CSS + PICK_CSS + CSS);
   const runs = await ctx.loadRuns(['ff-matrix']);
   const run = runs['ff-matrix'];
 
@@ -126,6 +132,8 @@ export async function mount(el, ctx) {
   const st = saved.get();
   let pred = null;       // 這一格還沒揭曉前讀者選的答案
   let shown = false;     // 這一格是否已揭曉（剛揭曉或之前做過）
+  let sel = null;        // 圖上點選的 commit（完整雜湊；不存檔）
+  let views = [];        // 目前畫出來的圖：[{ title, S }]，第 0 張是合併前
   const key = () => `${st.sit}-${st.cmd}`;
 
   const sitPick = choiceGroup(Object.entries(SITS).map(([id, s]) => ({ id, label: s.label })), {
@@ -145,6 +153,7 @@ export async function mount(el, ctx) {
   const predBox = h('div', { class: 'fm-pred' }, predQ, predPick.el, h('div', { class: 'fm-act' }, revealBtn, againBtn));
   const msg = note({ tone: 'info' });
   const graphs = h('div', { class: 'fm-graphs' });
+  const pickInfo = h('div', { class: 'fm-pick', 'aria-live': 'polite' });
   const terms = h('div', { class: 'fm-terms' });
 
   const table = h('table', { class: 'fm-table' });
@@ -154,7 +163,7 @@ export async function mount(el, ctx) {
   el.append(h('div', { class: 'fm' },
     h('div', { class: 'fm-row' }, h('p', { class: 'fm-lab' }, '1. 情境'), sitPick.el, desc),
     h('div', { class: 'fm-row' }, h('p', { class: 'fm-lab' }, '2. 在 main 上執行'), cmdPick.el),
-    predBox, msg, graphs, terms,
+    predBox, msg, graphs, pickInfo, terms,
     h('div', { class: 'fm-row' }, h('p', { class: 'fm-lab' }, '你的結果表（點格子直接跳過去）'), h('div', { class: 'fm-table-wrap' }, table),
       h('div', { class: 'fm-foot' }, tally, resetAll))));
 
@@ -194,7 +203,7 @@ export async function mount(el, ctx) {
     else {
       msg.say('選一個預測，再按「揭曉」。', 'info');
       graphs.className = 'fm-graphs';
-      graphs.replaceChildren(graphBox(ctx, '合併前', build(st.sit, null)));
+      showGraphs([['合併前', build(st.sit, null)]]);
       terms.replaceChildren();
     }
     renderTable();
@@ -220,12 +229,72 @@ export async function mount(el, ctx) {
     const ok = p === cell.res;
     msg.say(`${ok ? '<strong>猜對了。</strong>' : `<strong>不對</strong>：你選「${RESULTS[p].short}」，實際是「${RESULTS[cell.res].short}」。`}${inlineMd(cell.why)}`, ok ? 'ok' : 'bad');
     graphs.className = 'fm-graphs is-two';
-    graphs.replaceChildren(graphBox(ctx, '合併前', build(st.sit, null)), graphBox(ctx, `執行 ${CMDS[st.cmd].label} 之後`, build(st.sit, st.cmd)));
+    showGraphs([['合併前', build(st.sit, null)], [`執行 ${CMDS[st.cmd].label} 之後`, build(st.sit, st.cmd)]]);
     if (!run) { terms.replaceChildren(note({ tone: 'warn', text: '讀不到實跑紀錄 runs/ff-matrix.json，只顯示 commit 圖。' })); return; }
     terms.replaceChildren(...cell.steps.map((n) => {
       const s = runStep(run, n);
       return s ? termFromStep(s, { prompt: 'main$', ansi: true, label: `實跑紀錄第 ${n} 步` }) : null;
     }).filter(Boolean));
+  }
+
+  // ---- 點圖上的 commit ----
+  const esc = (x) => ctx.lib.escapeHtml(String(x));
+  const code = (x) => `<code>${esc(x)}</code>`;
+  const short = engine.short;
+
+  function showGraphs(list) {
+    views = list.map(([title, S]) => ({ title, S }));
+    graphs.replaceChildren(...views.map((v) => graphBox(ctx, v.title, v.S, pickCommit)));
+    if (sel && !views.some((v) => v.S.commits[sel])) sel = null;
+    markSel(graphs, sel);
+    renderPick();
+  }
+
+  function pickCommit(id) {
+    sel = id;
+    markSel(graphs, sel);
+    renderPick();
+  }
+
+  function parentsText(f, S) {
+    const name = (p) => `${code(short(p))}（${esc(S.commits[p].msg)}）`;
+    if (!f.parents.length) return 'parent：無（第一個 commit）';
+    if (f.parents.length === 1) return `parent：${name(f.parents[0])}`;
+    return f.parents.map((p, i) => `第 ${i + 1} 個 parent ${name(p)}`).join('、');
+  }
+
+  const where = (f) => (!f ? '還不存在' : f.tips.length ? `在 ${f.tips.map(code).join('、')} 的歷史裡` : '沒有分支包含它');
+
+  function renderPick() {
+    if (!sel) {
+      pickInfo.innerHTML = '<p class="fm-pick-hint">點圖上的圓點（或用 Tab 移過去按 Enter），看那個 commit 的 parent，以及合併前後哪些分支的歷史包含它。</p>';
+      return;
+    }
+    const [v0, v1] = views;
+    const f0 = facts(v0.S, sel);
+    const f1 = v1 ? facts(v1.S, sel) : null;
+    const f = f1 || f0;
+    const S = f1 ? v1.S : v0.S;
+    const lines = [`<p><strong>${code(short(sel))} ${esc(f.msg)}</strong>　${parentsText(f, S)}</p>`];
+    lines.push(`<p>合併前：${where(f0)}</p>`);
+    if (v1) lines.push(`<p>執行後：${where(f1)}</p>`);
+    let why = '';
+    const main0 = v0.S.branches.main;
+    const main1 = v1?.S.branches.main;
+    if (sel === main0) {
+      why = engine.isAncestor(v0.S, sel, v0.S.branches.promo)
+        ? '合併前 main 指向它，而 promo 的歷史裡也有它（從 promo 沿 parent 往回走得到）：main 是 promo 的祖先，所以<strong>能快轉</strong>。'
+        : '合併前 main 指向它，但 promo 的歷史裡沒有它：main 不是 promo 的祖先，所以<strong>不能快轉</strong>。';
+      if (v1 && main1 === main0) why += '執行後 main 還是指向它：什麼都沒變。';
+    } else if (f1 && !f0) {
+      why = f.parents.length > 1
+        ? `這是執行後才出現的<strong>合併 commit</strong>：第 1 個 parent ${code(short(f.parents[0]))} 是合併前的 main，第 2 個 parent ${code(short(f.parents[1]))} 是 promo。`
+        : '這是執行後才出現的新 commit。';
+    } else if (v1 && main1 === sel && main0 !== sel) {
+      why = '合併前它只在 promo 上；執行後 main 的標籤直接移到這裡，<strong>沒有產生新 commit</strong>：這就是 fast-forward。';
+    }
+    if (why) lines.push(`<p>${why}</p>`);
+    pickInfo.innerHTML = lines.join('');
   }
 
   openCell();

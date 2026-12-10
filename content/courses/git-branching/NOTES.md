@@ -68,7 +68,23 @@
 - gitsim 搬到 `_shared/gitsim.js`（手冊 §6.5），五個單元改成一行轉出；行為不變（五頁用 Playwright 走完導覽、點 commit、輸入指令，1280 深色／390 淺色都正常，其他依賴 engine 的 widget 也都正常掛載）。
 - gitsim 的 `title` 改用 `ctx.lib.inlineMd` 渲染（`intro`、`done`、導覽 `note` 前一輪已經是）；設定裡的文字欄位現在都支援行內 Markdown。
 - reflog `shift.js`：commit 圓點原本有 role="button" 卻沒有反應。改成真的可以點（滑鼠或 Tab＋Enter／空白鍵）：圖上標出選取、下方說明框顯示它**現在**是 `HEAD@{幾}` 並列出對應的 reflog 行，reflog 清單裡同一行加左側色條；之後每做一個動作（或取消救援），會顯示「剛才是 HEAD@{n}，最上面多了／少了幾筆」。HEAD 從沒停過的 commit 會說明沒有 `HEAD@{n}`、只能用雜湊值。選取不存檔（`shift` 狀態鍵的格式沒變）。
-- 已知：fast-forward 的 ffmatrix、rebase 的 shared、reset-revert 的 revertm 也用 `engine.drawGraph`，圓點同樣有 role="button"、可 Tab 到但點了沒反應（這次願望沒有要求改）。要修可以在 drawGraph 加一個選項讓它不輸出 role／tabindex，或照 shift.js 的做法接上點選。
+- 已知：fast-forward 的 ffmatrix、rebase 的 shared、reset-revert 的 revertm 也用 `engine.drawGraph`，圓點同樣有 role="button"、可 Tab 到但點了沒反應（這次願望沒有要求改）。要修可以在 drawGraph 加一個選項讓它不輸出 role／tabindex，或照 shift.js 的做法接上點選。（→ 已在下一次修正處理）
+
+## 2026-12-11 修正：ffmatrix、shared、revertm 的 commit 圓點（其他內容未動）
+- 原因：三個 widget 早就把節點的 role／tabindex 拿掉了，但 `engine.CSS` 的 `.gs-node { cursor: pointer }` 讓每個圓點都有手指游標，看起來可以點。
+  `_shared/gitsim.js` 改成 `.gs-node[role="button"] { cursor: pointer; }`：只有真的能點的圓點有手指游標（ffjudge 檢查後的圖也因此不再顯示手指）。
+- 三個都判斷為「點了有教學意義」，改成真的可以點。共用工具 `_shared/commitpick.js`：`pickable(svg, {onPick, hint})`（role=button、tabindex=0、
+  aria-pressed、滑鼠點與 Enter／空白鍵同一個處理、直徑 36px 的透明點擊範圍）、`markSel(container, id)`（只切 class，不重畫，焦點不會跑掉）、
+  `facts(S, id)`（parent、指向的分支、包含它的分支、是否沒有分支指向）。選取都不存檔，原本的狀態鍵格式沒變。
+  - ffmatrix：兩張圖一起標出選取；下方說明 parent、合併前／執行後在哪些分支的歷史裡。點合併前的 main 會說明「promo 的歷史裡有沒有它 → 能不能快轉」；
+    點新的合併 commit 會標出第 1 個 parent（合併前的 main）與第 2 個（promo）；點 fast-forward 後 main 指到的 commit 會說明「標籤移過來、沒有新 commit」。
+  - shared：三張圖一起標出同一個 commit；說明框移到點的那張圖下方（手機上三張圖疊起來），列出 parent（合併 commit 標第 1、第 2 個）
+    與 Mei／遠端／Bob 各自的狀態（沒有這個 commit／在哪些分支的歷史裡／有但沒有分支指向／還沒 clone）；同訊息的另一個 commit（rebase 複製的）
+    會並列兩邊的 parent，說明雜湊值為什麼不同。原本 svg 的 `aria-hidden` 拿掉（節點可以聚焦了）。
+  - revertm：點合併 commit `533aa38` 看第 1、第 2 個 parent（對應 `-m 1`、`-m 2`）；點 Revert／Reapply 看它撤掉／加回哪一行（引用 revert-m.json 的
+    `1 file changed, 1 deletion(-)`／`1 insertion(+)`）；revert 之後點 `d0788af` 會說明它仍在 main 的歷史裡，所以再合併是 `Already up to date.`。
+- 驗證：Playwright 在 390／1280 × 淺／深色各跑一次：圓點 role=button、tabindex=0、手指游標；滑鼠點、Enter、Tab 到下一個再按空白鍵都會更新說明框、
+  aria-pressed 正確、焦點留在圓點上、空白鍵不捲頁；沒有橫向捲動、沒有主控台錯誤。另外確認 why-branches 等五個 gitsim、ffjudge、shift 的圓點照舊可點。
 
 ## 可以加深的方向
 - `git commit --fixup` ＋ `git rebase -i --autosquash`、`git commit --amend`（rebase -i 的基本動作已在 rebase 單元）。

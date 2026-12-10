@@ -30,7 +30,8 @@ const CSS = `
 .gs-node text { font-size: 12px; fill: var(--ac-fg); }
 .gs-node text.gs-hash { font-family: var(--ac-font-mono); fill: var(--ac-fg-muted); }
 .gs-node.is-ghost text { fill: var(--ac-fg-subtle); }
-.gs-node { cursor: pointer; outline: none; }
+.gs-node { outline: none; }
+.gs-node[role="button"] { cursor: pointer; }
 .gs-node .gs-ring { fill: none; stroke: transparent; stroke-width: 2.5; }
 .gs-node.is-sel .gs-ring { stroke: var(--ac-fg); }
 .gs-node:focus-visible .gs-ring { stroke: var(--ac-accent); stroke-width: 3; }

@@ -1,7 +1,9 @@
 // revert 合併 commit 的 -m 1 與 -m 2：main 加了草莓拿鐵、combo 加了早餐套餐，合併成 533aa38。
 // 讀者先選 -m 1 或 -m 2、預測會撤掉哪一行，再執行；之後可以「再合併 combo」（Already up to date）
 // 或「revert 那個 revert」（Reapply，修改回來）。圖用 gitsim.js 的 engine，雜湊值與輸出全部來自 runs/revert-m.json。
+// 圖上的 commit 可以點（滑鼠、Tab＋Enter／空白鍵）：說明它的 parent（合併 commit 標出第 1、第 2 個）與它對 menu.txt 做了什麼。
 import { engine } from './gitsim.js';
+import { pickable, markSel, facts, PICK_CSS } from '../../_shared/commitpick.js';
 
 const PAD = 16;
 const INIT = ['git commit -m 建立菜單', 'git switch -c combo', 'git commit -m 新增早餐套餐', 'git switch main', 'git commit -m 新增草莓拿鐵', 'git merge combo'];
@@ -25,6 +27,13 @@ const LINES = [
   { t: '早餐套餐 120', side: 'combo' },
 ];
 const SIDE = { main: 'main 這邊的草莓拿鐵', combo: 'combo 帶來的早餐套餐' };
+const LINE_OF = { main: '草莓拿鐵 110', combo: '早餐套餐 120' };
+// 各 commit 對 menu.txt 做了什麼（照 runs/revert-m.json 第 1 步的腳本）
+const DID = {
+  建立菜單: 'menu.txt 的第一版：「美式咖啡 60」「拿鐵 85」。',
+  新增早餐套餐: '在 combo 上加了「早餐套餐 120」。',
+  新增草莓拿鐵: '在 main 上加了「草莓拿鐵 110」。',
+};
 
 const CSS = `
 .rm { display: grid; gap: .75rem; font-size: .92rem; }
@@ -54,11 +63,15 @@ const CSS = `
 .rm-terms .ac-wterm { font-size: .78rem; }
 .rm-terms figure { margin: 0; }
 .rm-tip { margin: 0; font-size: .82rem; color: var(--ac-fg-muted); line-height: 1.6; }
+.rm-pick { display: grid; gap: .2rem; margin: 0; padding: .5rem .75rem; border: 1px solid var(--ac-border); border-left: 4px solid var(--ac-accent); border-radius: var(--ac-radius-sm); line-height: 1.7; overflow-wrap: anywhere; }
+.rm-pick p { margin: 0; }
+.rm-pick code { font-family: var(--ac-font-mono); font-size: .9em; }
+.rm-pick .rm-pick-hint { color: var(--ac-fg-muted); }
 `;
 
 export async function mount(el, ctx) {
   const { h, choiceGroup, note, inlineMd, runStep, termFromStep } = ctx.lib;
-  ctx.css(engine.CSS + CSS);
+  ctx.css(engine.CSS + PICK_CSS + CSS);
   const runs = await ctx.loadRuns(['revert-m']);
   const run = runs['revert-m'];
 
@@ -70,6 +83,8 @@ export async function mount(el, ctx) {
   const st = saved.get();
   const save = () => saved.set(st);
   let lockedNow = false;
+  let sel = null;        // 圖上點選的 commit（完整雜湊；不存檔）
+  let curS = null;       // 目前畫出來的模型
 
   const parents = h('div', { class: 'rm-parents' });
   const mPick = choiceGroup([{ id: '1', label: 'git revert -m 1 HEAD' }, { id: '2', label: 'git revert -m 2 HEAD' }], {
@@ -88,11 +103,12 @@ export async function mount(el, ctx) {
   const after = h('div', { class: 'rm-act' });
   const msg = note({ tone: 'info' });
   const graph = h('div', { class: 'gs-graph', tabindex: '0', role: 'group' });
+  const pickInfo = h('div', { class: 'rm-pick', 'aria-live': 'polite' });
   const terms = h('div', { class: 'rm-terms' });
 
   el.append(h('div', { class: 'rm' },
     h('p', { class: 'rm-lab' }, '合併 commit 533aa38 的兩個 parent 與合併結果（menu.txt）'), parents,
-    qBox, msg, h('p', { class: 'rm-lab' }, 'commit 圖（HEAD 在 main）'), graph, after, terms,
+    qBox, msg, h('p', { class: 'rm-lab' }, 'commit 圖（HEAD 在 main）'), graph, pickInfo, after, terms,
     h('p', { class: 'rm-tip', html: inlineMd('`-m N` 的意思是「把第 N 個 parent 當主線」：revert 會把檔案改回**那個 parent 的樣子**，也就是撤掉「相對它多出來的」修改。') })));
 
   function act(a) {
@@ -189,7 +205,7 @@ export async function mount(el, ctx) {
     const S = state();
     const g = engine.drawGraph(S, { showGhosts: true, fresh: last && last !== 'merge' ? [S.order[S.order.length - 1]] : [], reduced: ctx.reducedMotion });
     if (g) {
-      g.svg.querySelectorAll('[tabindex]').forEach((n) => { n.removeAttribute('tabindex'); n.removeAttribute('role'); });
+      pickable(g.svg, { onPick: pickCommit, hint: '按下看它的 parent 與它對 menu.txt 做了什麼' });
       const [, , vw, vh] = g.svg.getAttribute('viewBox').split(' ').map(Number);
       g.svg.setAttribute('viewBox', `-${PAD} 0 ${vw + PAD} ${vh}`);
       // 窄螢幕先縮小（最多到 0.8 倍，字還看得清楚），還放不下才橫向捲動
@@ -199,6 +215,10 @@ export async function mount(el, ctx) {
       graph.replaceChildren(g.svg);
       graph.scrollLeft = graph.scrollWidth;
     }
+    curS = S;
+    if (sel && !S.commits[sel]) sel = null;
+    markSel(graph, sel);
+    renderPick();
     const tipId = S.branches.main;
     graph.setAttribute('aria-label', `commit 圖：main 指向 ${engine.short(tipId)}（${S.commits[tipId].msg}），共 ${S.order.length} 個 commit（可橫向捲動）`);
 
@@ -210,6 +230,45 @@ export async function mount(el, ctx) {
       const s = runStep(run, n);
       return s ? termFromStep(s, { prompt: n >= 8 ? 'rv2$' : 'rv$', ansi: true, label: `實跑紀錄第 ${n} 步` }) : null;
     }).filter(Boolean));
+  }
+
+  // ---- 點圖上的 commit ----
+  const esc = (x) => ctx.lib.escapeHtml(String(x));
+  const code = (x) => `<code>${esc(x)}</code>`;
+  const short = engine.short;
+
+  function pickCommit(id) {
+    sel = id;
+    markSel(graph, sel);
+    renderPick();
+  }
+
+  function renderPick() {
+    const S = curS;
+    const f = sel ? facts(S, sel) : null;
+    if (!f) {
+      pickInfo.innerHTML = `<p class="rm-pick-hint">${inlineMd('點圖上的圓點（或用 Tab 移過去按 Enter）看它的 parent。先點合併 commit `533aa38`：它的第 1、第 2 個 parent，就是 `-m 1`、`-m 2` 的那個數字。')}</p>`;
+      return;
+    }
+    const name = (p) => `${code(short(p))}（${esc(S.commits[p].msg)}）`;
+    const parents = !f.parents.length ? 'parent：無（第一個 commit）'
+      : f.parents.length === 1 ? `parent：${name(f.parents[0])}`
+        : f.parents.map((p, i) => `第 ${i + 1} 個 parent ${name(p)}`).join('、');
+    const lines = [`<p><strong>${code(short(sel))} ${esc(f.msg)}</strong></p>`, `<p>${parents}</p>`];
+    let did = DID[f.msg] || '';
+    const removed = st.m ? PATHS[st.m].removes : null;
+    if (f.parents.length > 1) {
+      did = `合併 commit：第 1 個 parent 是合併當時的 main（${code(short(f.parents[0]))}，帶來草莓拿鐵），第 2 個是 combo（${code(short(f.parents[1]))}，帶來早餐套餐）。${code('-m 1')}、${code('-m 2')} 的數字就是這個順序：要把檔案改回哪一個 parent 的樣子。`;
+    } else if (f.msg === REV && removed) {
+      did = `把 menu.txt 改回合併 commit 第 ${st.m} 個 parent 的樣子：撤掉「${esc(LINE_OF[removed])}」（實跑輸出 ${code('1 file changed, 1 deletion(-)')}）。它只有 1 個 parent，是一個普通的 commit：合併 ${code('533aa38')} 仍然留在歷史裡。`;
+    } else if (f.msg === REAPPLY && removed) {
+      did = `revert 了上一個 Revert：「${esc(LINE_OF[removed])}」加回來（實跑輸出 ${code('1 file changed, 1 insertion(+)')}）。`;
+    } else if (f.msg === '新增早餐套餐' && st.acts.includes('revert')) {
+      did += `revert 之後它<strong>仍然在 main 的歷史裡</strong>（從 main 沿 parent 往回走得到），所以再 ${code('git merge combo')} 只會得到 ${code('Already up to date.')}：revert 改的是檔案內容，不會把 commit 從歷史裡拿掉。`;
+    }
+    if (did) lines.push(`<p>${did}</p>`);
+    lines.push(`<p>${f.tips.length ? `在 ${f.tips.map(code).join('、')} 的歷史裡` : '沒有分支包含它'}${f.at.length ? `；${f.at.map(code).join('、')} 指向這裡` : ''}。</p>`);
+    pickInfo.innerHTML = lines.join('');
   }
 
   render();

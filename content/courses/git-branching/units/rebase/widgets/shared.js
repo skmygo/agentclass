@@ -2,7 +2,10 @@
 // 情境一取自 runs/shared-rebase.json（最後一步讓讀者選 git pull 或 git pull --rebase），
 // 情境二取自 runs/force-lease.json（Bob 先推了 commit，Mei 選 --force-with-lease 或 --force）。
 // 圖用 gitsim.js 的 engine 建模型、畫圖；雜湊值照紀錄（7 碼），終端機輸出直接讀紀錄。
+// 圖上的 commit 可以點（滑鼠、Tab＋Enter／空白鍵）：三張圖一起標出同一個 commit，下方列出它的 parent 與它在三邊的狀態，
+// 訊息相同的另一個 commit（rebase 複製出來的）也一併說明。
 import { engine } from './gitsim.js';
+import { pickable, markSel, facts, PICK_CSS } from '../../_shared/commitpick.js';
 
 const PAD = 16;
 const MERGE_MSG = "Merge branch 'menu-v2' of /work/remote into menu-v2";
@@ -225,13 +228,18 @@ const CSS = `
 .sh-empty { margin: 0; padding: 1rem; color: var(--ac-fg-muted); border: 1px dashed var(--ac-border); border-radius: var(--ac-radius-sm); text-align: center; font-size: .85rem; }
 .sh-cap { margin: 0; font-size: .8rem; color: var(--ac-fg-muted); line-height: 1.6; overflow-wrap: anywhere; }
 .sh-cap .sh-ghost { text-decoration: line-through dotted; }
+.sh-pick { display: grid; gap: .2rem; margin: 0; padding: .5rem .75rem; border: 1px solid var(--ac-border); border-left: 4px solid var(--ac-accent); border-radius: var(--ac-radius-sm); line-height: 1.7; overflow-wrap: anywhere; font-size: .9rem; }
+.sh-pick p { margin: 0; }
+.sh-pick ul { margin: 0; padding-left: 1.2rem; }
+.sh-pick code { font-family: var(--ac-font-mono); font-size: .9em; }
+.sh-pick .sh-pick-hint { color: var(--ac-fg-muted); }
 .sh-terms { display: grid; gap: .4rem; }
 .sh-terms .ac-wterm { font-size: .78rem; }
 `;
 
 export async function mount(el, ctx) {
   const { h, choiceGroup, note, term, inlineMd, outputLines, stripAnsi, runStep } = ctx.lib;
-  ctx.css(engine.CSS + CSS);
+  ctx.css(engine.CSS + PICK_CSS + CSS);
   const runs = await ctx.loadRuns([SHARED.run, LEASE.run]);
 
   const saved = ctx.persist('sh-state', {
@@ -254,6 +262,10 @@ export async function mount(el, ctx) {
   const choiceBox = h('div', { class: 'sh-choice' });
   const msg = note({ tone: 'info' });
   const repos = h('div', { class: 'sh-repos' });
+  const pickInfo = h('div', { class: 'sh-pick', 'aria-live': 'polite' });
+  let sel = null;        // 圖上點選的 commit（7 碼雜湊；不存檔）
+  let selRepo = null;    // 在哪一張圖上點的：說明框放在那張圖的下方（手機上三張圖疊起來，放最下面會看不到）
+  let curRepos = {};     // 目前這一步三邊的模型
   const terms = h('div', { class: 'sh-terms' });
   const sc = () => SCENARIOS[st.sc];
 
@@ -278,7 +290,7 @@ export async function mount(el, ctx) {
   }
 
   function repoBox(r, S, d) {
-    const box = h('section', { class: `sh-repo${d.changed ? ' is-changed' : ''}`, 'aria-label': r.label });
+    const box = h('section', { class: `sh-repo${d.changed ? ' is-changed' : ''}`, 'aria-label': r.label, 'data-repo': r.id });
     const info = describe(S);
     box.append(h('h4', {}, r.label, d.changed ? h('span', {}, '這一步有變化') : null));
     if (!S) {
@@ -288,9 +300,8 @@ export async function mount(el, ctx) {
     const g = engine.drawGraph(S, { showGhosts: true, moved: d.moved, fresh: d.fresh, reduced: ctx.reducedMotion });
     const wrap = h('div', { class: 'gs-graph', tabindex: '0', role: 'group', 'aria-label': `${r.label}的 commit 圖（可橫向捲動）` });
     if (g) {
-      // 這裡的圖只供觀看：拿掉節點的 tab 停駐點，改由下方文字摘要提供同樣的資訊
-      g.svg.querySelectorAll('[tabindex]').forEach((n) => { n.removeAttribute('tabindex'); n.removeAttribute('role'); });
-      g.svg.setAttribute('aria-hidden', 'true');
+      // 圓點可以點：三張圖一起標出同一個 commit（下方另有文字摘要）
+      pickable(g.svg, { onPick: pickCommit, hint: '按下在三張圖標出它，並看它的 parent 與三邊的狀態' });
       // 第一個 commit 的訊息標籤置中在圓點下，左邊會超出 viewBox：往左多留一點空間
       const [, , vw, vh] = g.svg.getAttribute('viewBox').split(' ').map(Number);
       g.svg.setAttribute('viewBox', `-${PAD} 0 ${vw + PAD} ${vh}`);
@@ -327,6 +338,11 @@ export async function mount(el, ctx) {
     const cur = buildRepos(s, i, choice);
     const prev = br ? buildRepos(s, i, null) : i > 0 ? buildRepos(s, i - 1, choice) : {};
     repos.replaceChildren(...REPOS.map((r) => repoBox(r, cur[r.id], diff(prev[r.id], cur[r.id]))));
+    curRepos = cur;
+    if (sel && !REPOS.some((r) => cur[r.id]?.commits[sel])) sel = null;
+    markSel(repos, sel);
+    placePick();
+    renderPick();
 
     if (br) msg.say(inlineMd(br.text), br.tone);
     else if (isChoice) msg.say('選一種做法，看三張圖怎麼變。', 'info');
@@ -338,8 +354,62 @@ export async function mount(el, ctx) {
       : [note({ tone: 'warn', text: `讀不到實跑紀錄 runs/${s.run}.json，只顯示 commit 圖。` })]));
   }
 
+  // ---- 點圖上的 commit ----
+  const esc = (x) => ctx.lib.escapeHtml(String(x));
+  const code = (x) => `<code>${esc(x)}</code>`;
+
+  function pickCommit(id, node) {
+    sel = id;
+    selRepo = node?.closest('.sh-repo')?.dataset.repo || selRepo;
+    markSel(repos, sel);
+    placePick();
+    renderPick();
+  }
+
+  // 有選取時放在點的那張圖（那一步沒有這個 commit 就換一張有的）下方；沒有選取時放在三張圖上方當提示
+  function placePick() {
+    const ids = [selRepo, ...REPOS.map((r) => r.id)];
+    const rid = sel ? ids.find((x) => x && curRepos[x]?.commits[sel]) : null;
+    const box = rid ? repos.querySelector(`.sh-repo[data-repo="${rid}"]`) : null;
+    if (box) { if (pickInfo.parentNode !== box) box.append(pickInfo); } else if (pickInfo.nextSibling !== repos) repos.before(pickInfo);
+  }
+
+  function renderPick() {
+    const any = sel && REPOS.map((r) => curRepos[r.id]).find((S) => S?.commits[sel]);
+    if (!any) {
+      pickInfo.innerHTML = '<p class="sh-pick-hint">點下面任一張圖上的圓點（或用 Tab 移過去按 Enter）：三張圖會一起標出同一個 commit，並在那張圖下方列出它的 parent，以及它在 Mei、遠端、Bob 三邊各是什麼狀態。</p>';
+      return;
+    }
+    const c = any.commits[sel];
+    const ps = c.parents;
+    const parents = !ps.length ? 'parent：無（第一個 commit）'
+      : ps.length === 1 ? `parent：${code(ps[0])}` : ps.map((p, i) => `第 ${i + 1} 個 parent ${code(p)}`).join('、');
+    const lines = [`<p><strong>${code(sel)} ${esc(c.msg)}</strong>　${parents}</p>`];
+    const items = REPOS.map((r) => {
+      const S = curRepos[r.id];
+      const f = S ? facts(S, sel) : null;
+      const state = !S ? '還沒 clone'
+        : !f ? '沒有這個 commit'
+          : f.ghost ? '有，但<strong>沒有分支指向</strong>（淡色）'
+            : `在 ${f.tips.map(code).join('、')} 的歷史裡`;
+      return `<li>${esc(r.label)}：${state}</li>`;
+    });
+    lines.push(`<ul>${items.join('')}</ul>`);
+    // 訊息相同、雜湊不同的 commit：rebase 複製出來的
+    const twins = new Map();
+    for (const r of REPOS) {
+      const S = curRepos[r.id];
+      if (!S) continue;
+      for (const x of Object.values(S.commits)) if (x.msg === c.msg && x.id !== sel && !twins.has(x.id)) twins.set(x.id, x);
+    }
+    for (const t of twins.values()) {
+      lines.push(`<p>訊息一樣的 ${code(t.id)} 是<strong>另一個 commit</strong>：它的 parent 是 ${t.parents.map((p) => code(p)).join('、') || '無'}，這裡的是 ${c.parents.map((p) => code(p)).join('、') || '無'}。parent 不同，雜湊值就不同——rebase 不是搬動 commit，而是複製出新的。</p>`);
+    }
+    pickInfo.innerHTML = lines.join('');
+  }
+
   const resume = st.step;
-  el.append(h('div', { class: 'sh' }, pickSc.el, head, choiceBox, msg, repos, terms));
+  el.append(h('div', { class: 'sh' }, pickSc.el, head, choiceBox, msg, pickInfo, repos, terms));
   const player = ctx.stepper({ count: sc().steps.length, start: 0, render: (i) => render(i), interval: 3200 });
   pickSc.el.after(player.el);
   player.go(Math.min(resume, sc().steps.length - 1), 'init');
