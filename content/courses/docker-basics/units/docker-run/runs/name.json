@@ -1,0 +1,82 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "name",
+ "title": "--name 與名稱衝突",
+ "recorded_at": "2026-12-11T00:16:15+08:00",
+ "env": {
+  "kind": "docker-host",
+  "image": null,
+  "image_digest": null,
+  "os": "Ubuntu 24.04.3 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 28,
+  "memory": "126g",
+  "gpu": null,
+  "tools": {
+   "docker": "29.1.3"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "docker run -d --name web nginx:1.31",
+   "cwd": "~",
+   "exit_code": 125,
+   "duration_ms": 11,
+   "output": "docker: Error response from daemon: Conflict. The container name \"/web\" is already in use by container \"5a64942e4c8004ebaf52c865e8d35d901ebcfa43dc0d7049ae0348e95bfb56b7\". You have to remove (or rename) that container to be able to reuse that name.\n\nRun 'docker run --help' for more information\n",
+   "chunks": [
+    [
+     10,
+     "docker: Error response from daemon: Conflict. The container name \"/web\" is already in use by container \"5a64942e4c8004ebaf52c865e8d35d901ebcfa43dc0d7049ae0348e95bfb56b7\". You have to remove (or rename) that container to be able to reuse that name.\n\nRun 'docker run --help' for more information\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "再開一個也叫 `web` 的容器：名稱已經被占用，Docker 拒絕建立。"
+  },
+  {
+   "cmd": "docker run -d nginx:1.31",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 166,
+   "output": "c90ddc2c45f47b774b93e4e11e54659359bc5bddca38cc0060a1a27ca02e47e3\n",
+   "chunks": [
+    [
+     50,
+     "c90ddc2c45f47b774b93e4e11e54659359bc5bddca38cc0060a1a27ca02e47e3\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "不給 `--name`，Docker 會隨機取一個「形容詞_科學家」的名字。"
+  },
+  {
+   "cmd": "docker ps",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 8,
+   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED                  STATUS                  PORTS     NAMES\nc90ddc2c45f4   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Up Less than a second   80/tcp    wonderful_cannon\n5a64942e4c80   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Up Less than a second   80/tcp    web\n",
+   "chunks": [
+    [
+     7,
+     "CONTAINER ID   IMAGE        COMMAND                   CREATED                  STATUS                  PORTS     NAMES\nc90ddc2c45f4   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Up Less than a second   80/tcp    wonderful_cannon\n5a64942e4c80   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Up Less than a second   80/tcp    web\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "看 `NAMES` 欄：一個是我們取的 `web`，一個是隨機名稱。之後的指令都要用名稱（或 ID）指定容器，自己取名比較好記。"
+  },
+  {
+   "cmd": "docker rm -f wonderful_cannon",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 339,
+   "output": "wonderful_cannon\n",
+   "chunks": [
+    [
+     334,
+     "wonderful_cannon\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "用名稱刪掉那個隨機名稱的容器。"
+  }
+ ]
+}

@@ -1,0 +1,167 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "two",
+ "title": "一個映像，兩個容器",
+ "recorded_at": "2026-12-11T00:15:05+08:00",
+ "env": {
+  "kind": "docker-host",
+  "image": null,
+  "image_digest": null,
+  "os": "Ubuntu 24.04.3 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 28,
+  "memory": "126g",
+  "gpu": null,
+  "tools": {
+   "docker": "29.1.3"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "docker run -d --name web1 nginx:1.31",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 195,
+   "output": "a6cbca0e0ff56ebf60dbbdfaa5e32d4fdf6bbc821392f25e84885a4b78cdbf47\n",
+   "chunks": [
+    [
+     63,
+     "a6cbca0e0ff56ebf60dbbdfaa5e32d4fdf6bbc821392f25e84885a4b78cdbf47\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "用同一個映像開第一個容器 `web1`。`-d` 讓它在背景跑，印出的是容器 ID。"
+  },
+  {
+   "cmd": "docker run -d --name web2 nginx:1.31",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 159,
+   "output": "90a3d84e5ece415702d808bc71b817ff5dd9c71e303179a82a7292857e7aed39\n",
+   "chunks": [
+    [
+     40,
+     "90a3d84e5ece415702d808bc71b817ff5dd9c71e303179a82a7292857e7aed39\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "同一個映像再開一個 `web2`。"
+  },
+  {
+   "cmd": "docker ps",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 10,
+   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED        STATUS                  PORTS     NAMES\n90a3d84e5ece   nginx:1.31   \"/docker-entrypoint.…\"   1 second ago   Up Less than a second   80/tcp    web2\na6cbca0e0ff5   nginx:1.31   \"/docker-entrypoint.…\"   1 second ago   Up Less than a second   80/tcp    web1\n",
+   "chunks": [
+    [
+     10,
+     "CONTAINER ID   IMAGE        COMMAND                   CREATED        STATUS                  PORTS     NAMES\n90a3d84e5ece   nginx:1.31   \"/docker-entrypoint.…\"   1 second ago   Up Less than a second   80/tcp    web2\na6cbca0e0ff5   nginx:1.31   \"/docker-entrypoint.…\"   1 second ago   Up Less than a second   80/tcp    web1\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "兩個容器都在跑，`IMAGE` 欄都是 `nginx:1.31`。"
+  },
+  {
+   "cmd": "docker exec web1 sh -c 'echo \"<h1>我是 web1</h1>\" > /usr/share/nginx/html/index.html'",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 60,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "在 web1 裡把首頁改掉（`docker exec` 是在執行中的容器裡跑一個指令）。"
+  },
+  {
+   "cmd": "docker exec web1 curl -s http://localhost/",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 57,
+   "output": "<h1>我是 web1</h1>\n",
+   "chunks": [
+    [
+     54,
+     "<h1>我是 web1</h1>\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 web1 裡用 curl 看首頁：已經是新內容。"
+  },
+  {
+   "cmd": "docker exec web2 sh -c 'curl -s http://localhost/ | head -4'",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 80,
+   "output": "<!DOCTYPE html>\n<html>\n<head>\n<title>Welcome to nginx!</title>\n",
+   "chunks": [
+    [
+     76,
+     "<!DOCTYPE html>\n<html>\n<head>\n<title>Welcome to nginx!</title>\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "web2 的首頁還是原本的 nginx 歡迎頁：兩個容器的檔案互不影響。"
+  },
+  {
+   "cmd": "docker diff web1",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 77,
+   "output": "C /var\nC /var/cache\nC /var/cache/nginx\nA /var/cache/nginx/client_temp\nA /var/cache/nginx/fastcgi_temp\nA /var/cache/nginx/proxy_temp\nA /var/cache/nginx/scgi_temp\nA /var/cache/nginx/uwsgi_temp\nC /run\nA /run/nginx.pid\nC /etc\nC /etc/nginx\nC /etc/nginx/conf.d\nC /etc/nginx/conf.d/default.conf\nC /usr\nC /usr/share\nC /usr/share/nginx\nC /usr/share/nginx/html\nC /usr/share/nginx/html/index.html\n",
+   "chunks": [
+    [
+     76,
+     "C /var\nC /var/cache\nC /var/cache/nginx\nA /var/cache/nginx/client_temp\nA /var/cache/nginx/fastcgi_temp\nA /var/cache/nginx/proxy_temp\nA /var/cache/nginx/scgi_temp\nA /var/cache/nginx/uwsgi_temp\nC /run\nA /run/nginx.pid\nC /etc\nC /etc/nginx\nC /etc/nginx/conf.d\nC /etc/nginx/conf.d/default.conf\nC /usr\nC /usr/share\nC /usr/share/nginx\nC /usr/share/nginx/html\nC /usr/share/nginx/html/index.html\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`docker diff` 列出容器相對映像改了哪些檔案（C 改過、A 新增）。改動都記在 web1 自己的可寫層。"
+  },
+  {
+   "cmd": "docker rm -f web1",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 209,
+   "output": "web1\n",
+   "chunks": [
+    [
+     208,
+     "web1\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "把 web1 刪掉（`-f` 表示執行中也直接刪）。它的可寫層跟著一起消失。"
+  },
+  {
+   "cmd": "docker run -d --name web1 nginx:1.31",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 171,
+   "output": "efed6dae374792147e3c2279a7ee7cba3f4f26b41402c68e5740282c96684428\n",
+   "chunks": [
+    [
+     43,
+     "efed6dae374792147e3c2279a7ee7cba3f4f26b41402c68e5740282c96684428\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "用同一個映像重新開一個叫 web1 的容器：這是全新的容器，ID 不一樣了。"
+  },
+  {
+   "cmd": "docker exec web1 sh -c 'curl -s http://localhost/ | head -4'",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 65,
+   "output": "<!DOCTYPE html>\n<html>\n<head>\n<title>Welcome to nginx!</title>\n",
+   "chunks": [
+    [
+     62,
+     "<!DOCTYPE html>\n<html>\n<head>\n<title>Welcome to nginx!</title>\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "首頁又是原本的歡迎頁：剛才的修改只存在被刪掉的那個容器裡，映像從頭到尾沒被改過。"
+  }
+ ]
+}

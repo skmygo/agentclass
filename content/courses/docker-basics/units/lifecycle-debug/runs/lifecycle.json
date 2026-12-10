@@ -1,0 +1,367 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "lifecycle",
+ "title": "容器生命週期：每個指令讓狀態怎麼變",
+ "recorded_at": "2026-12-11T00:17:47+08:00",
+ "env": {
+  "kind": "docker-host",
+  "image": null,
+  "image_digest": null,
+  "os": "Ubuntu 24.04.3 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 28,
+  "memory": "126g",
+  "gpu": null,
+  "tools": {
+   "docker": "29.1.3"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "docker create --name web nginx:1.31",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 42,
+   "output": "d792dc7cbac3539403e17e27539530f7866826f9d0f78d6ad3c35d755324279c\n",
+   "chunks": [
+    [
+     42,
+     "d792dc7cbac3539403e17e27539530f7866826f9d0f78d6ad3c35d755324279c\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`docker create` 只建立容器、不啟動。"
+  },
+  {
+   "cmd": "docker ps -a",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 8,
+   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED                  STATUS    PORTS     NAMES\nd792dc7cbac3   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Created             web\n",
+   "chunks": [
+    [
+     8,
+     "CONTAINER ID   IMAGE        COMMAND                   CREATED                  STATUS    PORTS     NAMES\nd792dc7cbac3   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Created             web\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "狀態是 `Created`：檔案系統準備好了，但程式還沒跑。"
+  },
+  {
+   "cmd": "docker start web",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 187,
+   "output": "web\n",
+   "chunks": [
+    [
+     185,
+     "web\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`docker start` 啟動它。"
+  },
+  {
+   "cmd": "docker ps -a",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 8,
+   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED                  STATUS                  PORTS     NAMES\nd792dc7cbac3   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Up Less than a second   80/tcp    web\n",
+   "chunks": [
+    [
+     7,
+     "CONTAINER ID   IMAGE        COMMAND                   CREATED                  STATUS                  PORTS     NAMES\nd792dc7cbac3   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Up Less than a second   80/tcp    web\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`Up`：執行中。"
+  },
+  {
+   "cmd": "docker start web",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 9,
+   "output": "web\n",
+   "chunks": [
+    [
+     9,
+     "web\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "對執行中的容器再 `start` 一次：什麼都不會發生，只印出名稱。"
+  },
+  {
+   "cmd": "docker pause web",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 23,
+   "output": "web\n",
+   "chunks": [
+    [
+     22,
+     "web\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`docker pause` 把容器裡所有程序凍結（不是停止）。"
+  },
+  {
+   "cmd": "docker ps -a",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 12,
+   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED                  STATUS                           PORTS     NAMES\nd792dc7cbac3   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Up Less than a second (Paused)   80/tcp    web\n",
+   "chunks": [
+    [
+     11,
+     "CONTAINER ID   IMAGE        COMMAND                   CREATED                  STATUS                           PORTS     NAMES\nd792dc7cbac3   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Up Less than a second (Paused)   80/tcp    web\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "狀態後面多了 `(Paused)`。"
+  },
+  {
+   "cmd": "docker pause web",
+   "cwd": "~",
+   "exit_code": 1,
+   "duration_ms": 12,
+   "output": "Error response from daemon: container d792dc7cbac3539403e17e27539530f7866826f9d0f78d6ad3c35d755324279c is already paused\n",
+   "chunks": [
+    [
+     11,
+     "Error response from daemon: container d792dc7cbac3539403e17e27539530f7866826f9d0f78d6ad3c35d755324279c is already paused\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "已經暫停了還要再暫停：錯誤。"
+  },
+  {
+   "cmd": "docker unpause web",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 21,
+   "output": "web\n",
+   "chunks": [
+    [
+     20,
+     "web\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`docker unpause` 解凍。"
+  },
+  {
+   "cmd": "docker unpause web",
+   "cwd": "~",
+   "exit_code": 1,
+   "duration_ms": 17,
+   "output": "Error response from daemon: Container d792dc7cbac3539403e17e27539530f7866826f9d0f78d6ad3c35d755324279c is not paused\n",
+   "chunks": [
+    [
+     16,
+     "Error response from daemon: Container d792dc7cbac3539403e17e27539530f7866826f9d0f78d6ad3c35d755324279c is not paused\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "沒暫停卻要解凍：錯誤。"
+  },
+  {
+   "cmd": "docker rm web",
+   "cwd": "~",
+   "exit_code": 1,
+   "duration_ms": 11,
+   "output": "Error response from daemon: cannot remove container \"web\": container is running: stop the container before removing or force remove\n",
+   "chunks": [
+    [
+     10,
+     "Error response from daemon: cannot remove container \"web\": container is running: stop the container before removing or force remove\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "執行中的容器不能直接 `docker rm`。"
+  },
+  {
+   "cmd": "docker stop web",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 261,
+   "output": "web\n",
+   "chunks": [
+    [
+     258,
+     "web\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`docker stop` 送出停止訊號，讓程式自己收尾結束。"
+  },
+  {
+   "cmd": "docker ps -a",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 10,
+   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED        STATUS                              PORTS     NAMES\nd792dc7cbac3   nginx:1.31   \"/docker-entrypoint.…\"   1 second ago   Exited (0) Less than a second ago             web\n",
+   "chunks": [
+    [
+     9,
+     "CONTAINER ID   IMAGE        COMMAND                   CREATED        STATUS                              PORTS     NAMES\nd792dc7cbac3   nginx:1.31   \"/docker-entrypoint.…\"   1 second ago   Exited (0) Less than a second ago             web\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`Exited (0)`：已停止，括號裡是主程式的結束碼，0 表示正常結束。容器還在，可以再啟動。"
+  },
+  {
+   "cmd": "docker stop web",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 10,
+   "output": "web\n",
+   "chunks": [
+    [
+     9,
+     "web\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "對已停止的容器再 `stop`：不會出錯。"
+  },
+  {
+   "cmd": "docker pause web",
+   "cwd": "~",
+   "exit_code": 1,
+   "duration_ms": 13,
+   "output": "Error response from daemon: container d792dc7cbac3539403e17e27539530f7866826f9d0f78d6ad3c35d755324279c is not running\n",
+   "chunks": [
+    [
+     12,
+     "Error response from daemon: container d792dc7cbac3539403e17e27539530f7866826f9d0f78d6ad3c35d755324279c is not running\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "已停止的容器不能暫停。"
+  },
+  {
+   "cmd": "docker kill web",
+   "cwd": "~",
+   "exit_code": 1,
+   "duration_ms": 9,
+   "output": "Error response from daemon: cannot kill container: web: container d792dc7cbac3539403e17e27539530f7866826f9d0f78d6ad3c35d755324279c is not running\n",
+   "chunks": [
+    [
+     8,
+     "Error response from daemon: cannot kill container: web: container d792dc7cbac3539403e17e27539530f7866826f9d0f78d6ad3c35d755324279c is not running\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "已停止的容器也不能 `kill`。"
+  },
+  {
+   "cmd": "docker start web",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 208,
+   "output": "web\n",
+   "chunks": [
+    [
+     203,
+     "web\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "重新啟動同一個容器（可寫層的內容都還在）。"
+  },
+  {
+   "cmd": "docker kill web",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 240,
+   "output": "web\n",
+   "chunks": [
+    [
+     236,
+     "web\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`docker kill` 直接送 SIGKILL，程式沒機會收尾。"
+  },
+  {
+   "cmd": "docker ps -a",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 10,
+   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED         STATUS                                PORTS     NAMES\nd792dc7cbac3   nginx:1.31   \"/docker-entrypoint.…\"   2 seconds ago   Exited (137) Less than a second ago             web\n",
+   "chunks": [
+    [
+     10,
+     "CONTAINER ID   IMAGE        COMMAND                   CREATED         STATUS                                PORTS     NAMES\nd792dc7cbac3   nginx:1.31   \"/docker-entrypoint.…\"   2 seconds ago   Exited (137) Less than a second ago             web\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "結束碼 137 = 128 + 9（SIGKILL 的編號）：被強制終止。"
+  },
+  {
+   "cmd": "docker restart web",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 207,
+   "output": "web\n",
+   "chunks": [
+    [
+     203,
+     "web\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`docker restart` = stop 再 start。"
+  },
+  {
+   "cmd": "docker ps -a",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 16,
+   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED         STATUS                  PORTS     NAMES\nd792dc7cbac3   nginx:1.31   \"/docker-entrypoint.…\"   2 seconds ago   Up Less than a second   80/tcp    web\n",
+   "chunks": [
+    [
+     16,
+     "CONTAINER ID   IMAGE        COMMAND                   CREATED         STATUS                  PORTS     NAMES\nd792dc7cbac3   nginx:1.31   \"/docker-entrypoint.…\"   2 seconds ago   Up Less than a second   80/tcp    web\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "又回到 `Up`。"
+  },
+  {
+   "cmd": "docker rm -f web",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 236,
+   "output": "web\n",
+   "chunks": [
+    [
+     233,
+     "web\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`docker rm -f`：執行中也直接刪掉。"
+  },
+  {
+   "cmd": "docker ps -a",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 9,
+   "output": "CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES\n",
+   "chunks": [
+    [
+     9,
+     "CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "容器不見了，名稱 `web` 可以再用。"
+  }
+ ]
+}

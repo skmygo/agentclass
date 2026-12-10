@@ -1,0 +1,161 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "custom",
+ "title": "自訂網路：用容器名稱互連",
+ "recorded_at": "2026-12-11T00:23:45+08:00",
+ "env": {
+  "kind": "docker-host",
+  "image": null,
+  "image_digest": null,
+  "os": "Ubuntu 24.04.3 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 28,
+  "memory": "126g",
+  "gpu": null,
+  "tools": {
+   "docker": "29.1.3"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "docker network create app-net",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 69,
+   "output": "37d340db858b608b60590a93c339e2378d3203005affb53c999913a462cf2b88\n",
+   "chunks": [
+    [
+     67,
+     "37d340db858b608b60590a93c339e2378d3203005affb53c999913a462cf2b88\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "建立一個自訂網路 `app-net`（預設的 driver 就是 bridge）。"
+  },
+  {
+   "cmd": "docker network ls --format '{{.Name}}  {{.Driver}}'",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 10,
+   "output": "app-net  bridge\n",
+   "chunks": [
+    [
+     10,
+     "app-net  bridge\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "列出網路的名稱與 driver：`app-net` 是剛建的。（錄製環境只列出自己建的網路；你的電腦上還會看到內建的 `bridge`、`host`、`none`。）"
+  },
+  {
+   "cmd": "docker run -d --name db --network app-net redis:8-alpine",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 172,
+   "output": "8e1202a886a84fd6b27ce1ce23d692ddba2e053fa93c4a676a9cc3902d6064fb\n",
+   "chunks": [
+    [
+     40,
+     "8e1202a886a84fd6b27ce1ce23d692ddba2e053fa93c4a676a9cc3902d6064fb\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "把資料庫 `db` 開在 `app-net` 上。"
+  },
+  {
+   "cmd": "docker run -d --name app --network app-net redis:8-alpine sleep infinity",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 170,
+   "output": "e05a9a5c204241ddf34cb204674ee63266fd5d34bd86e43ce473bcb3ce0576a8\n",
+   "chunks": [
+    [
+     41,
+     "e05a9a5c204241ddf34cb204674ee63266fd5d34bd86e43ce473bcb3ce0576a8\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "再開一個 `app` 容器也接在 `app-net` 上，當作要連資料庫的應用程式（用 redis 映像只是為了有 `redis-cli` 可以用）。"
+  },
+  {
+   "cmd": "docker exec app redis-cli -h db ping",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 53,
+   "output": "PONG\n",
+   "chunks": [
+    [
+     51,
+     "PONG\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "從 app 用**名字** `db` 連資料庫：`PONG`。自訂網路內建 DNS，容器名稱就是主機名稱。"
+  },
+  {
+   "cmd": "docker exec app redis-cli -h db incr visits",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 51,
+   "output": "1\n",
+   "chunks": [
+    [
+     49,
+     "1\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "計數器加一。"
+  },
+  {
+   "cmd": "docker exec app redis-cli -h db incr visits",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 53,
+   "output": "2\n",
+   "chunks": [
+    [
+     51,
+     "2\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "再加一：資料在 db 容器裡。"
+  },
+  {
+   "cmd": "docker exec app ping -c 2 db",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 1066,
+   "output": "PING db (172.23.0.2): 56 data bytes\n64 bytes from 172.23.0.2: seq=0 ttl=64 time=0.074 ms\n64 bytes from 172.23.0.2: seq=1 ttl=64 time=0.151 ms\n\n--- db ping statistics ---\n2 packets transmitted, 2 packets received, 0% packet loss\nround-trip min/avg/max = 0.074/0.112/0.151 ms\n",
+   "chunks": [
+    [
+     60,
+     "PING db (172.23.0.2): 56 data bytes\n64 bytes from 172.23.0.2: seq=0 ttl=64 time=0.074 ms\n"
+    ],
+    [
+     1060,
+     "64 bytes from 172.23.0.2: seq=1 ttl=64 time=0.151 ms\n\n--- db ping statistics ---\n2 packets transmitted, 2 packets received, 0% packet loss\nround-trip min/avg/max = 0.074/0.112/0.151 ms\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`ping` 看看 `db` 解析成哪個 IP：是 app-net 的網段，和預設 bridge 的 `172.17.x.x` 不同。"
+  },
+  {
+   "cmd": "docker network inspect '--format={{range .Containers}}{{.Name}}  {{.IPv4Address}}{{println}}{{end}}' app-net",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 12,
+   "output": "db  172.23.0.2/16\napp  172.23.0.3/16\n\n",
+   "chunks": [
+    [
+     11,
+     "db  172.23.0.2/16\napp  172.23.0.3/16\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`docker network inspect` 列出這個網路上的容器與 IP。"
+  }
+ ]
+}

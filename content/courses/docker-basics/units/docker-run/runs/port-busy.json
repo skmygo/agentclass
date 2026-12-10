@@ -1,0 +1,76 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "port-busy",
+ "title": "埠被占用：同一個網路空間只能有一個程式聽同一個埠",
+ "recorded_at": "2026-12-11T00:16:49+08:00",
+ "env": {
+  "kind": "docker-host",
+  "image": null,
+  "image_digest": null,
+  "os": "Ubuntu 24.04.3 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 28,
+  "memory": "126g",
+  "gpu": null,
+  "tools": {
+   "docker": "29.1.3"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "docker exec site nginx -g 'daemon off;'",
+   "cwd": "~",
+   "exit_code": 1,
+   "duration_ms": 2563,
+   "output": "2026/12/10 16:16:46 [emerg] 57#57: bind() to 0.0.0.0:80 failed (98: Address already in use)\nnginx: [emerg] bind() to 0.0.0.0:80 failed (98: Address already in use)\n2026/12/10 16:16:46 [emerg] 57#57: bind() to [::]:80 failed (98: Address already in use)\nnginx: [emerg] bind() to [::]:80 failed (98: Address already in use)\n2026/12/10 16:16:46 [notice] 57#57: try again to bind() after 500ms\n2026/12/10 16:16:46 [emerg] 57#57: bind() to 0.0.0.0:80 failed (98: Address already in use)\nnginx: [emerg] bind() to 0.0.0.0:80 failed (98: Address already in use)\n2026/12/10 16:16:46 [emerg] 57#57: bind() to [::]:80 failed (98: Address already in use)\nnginx: [emerg] bind() to [::]:80 failed (98: Address already in use)\n2026/12/10 16:16:46 [notice] 57#57: try again to bind() after 500ms\n2026/12/10 16:16:46 [emerg] 57#57: bind() to 0.0.0.0:80 failed (98: Address already in use)\nnginx: [emerg] bind() to 0.0.0.0:80 failed (98: Address already in use)\n2026/12/10 16:16:46 [emerg] 57#57: bind() to [::]:80 failed (98: Address already in use)\nnginx: [emerg] bind() to [::]:80 failed (98: Address already in use)\n2026/12/10 16:16:46 [notice] 57#57: try again to bind() after 500ms\n2026/12/10 16:16:46 [emerg] 57#57: bind() to 0.0.0.0:80 failed (98: Address already in use)\nnginx: [emerg] bind() to 0.0.0.0:80 failed (98: Address already in use)\n2026/12/10 16:16:46 [emerg] 57#57: bind() to [::]:80 failed (98: Address already in use)\nnginx: [emerg] bind() to [::]:80 failed (98: Address already in use)\n2026/12/10 16:16:46 [notice] 57#57: try again to bind() after 500ms\n2026/12/10 16:16:46 [emerg] 57#57: bind() to 0.0.0.0:80 failed (98: Address already in use)\nnginx: [emerg] bind() to 0.0.0.0:80 failed (98: Address already in use)\n2026/12/10 16:16:46 [emerg] 57#57: bind() to [::]:80 failed (98: Address already in use)\nnginx: [emerg] bind() to [::]:80 failed (98: Address already in use)\n2026/12/10 16:16:46 [notice] 57#57: try again to bind() after 500ms\n2026/12/10 16:16:46 [emerg] 57#57: still could not bind()\nnginx: [emerg] still could not bind()\n",
+   "chunks": [
+    [
+     59,
+     "2026/12/10 16:16:46 [emerg] 57#57: bind() to 0.0.0.0:80 failed (98: Address already in use)\nnginx: [emerg] bind() to 0.0.0.0:80 failed (98: Address already in use)\n2026/12/10 16:16:46 [emerg] 57#57: bind() to [::]:80 failed (98: Address already in use)\nnginx: [emerg] bind() to [::]:80 failed (98: Address already in use)\n2026/12/10 16:16:46 [notice] 57#57: try again to bind() after 500ms\n"
+    ],
+    [
+     559,
+     "2026/12/10 16:16:46 [emerg] 57#57: bind() to 0.0.0.0:80 failed (98: Address already in use)\nnginx: [emerg] bind() to 0.0.0.0:80 failed (98: Address already in use)\n2026/12/10 16:16:46 [emerg] 57#57: bind() to [::]:80 failed (98: Address already in use)\nnginx: [emerg] bind() to [::]:80 failed (98: Address already in use)\n2026/12/10 16:16:46 [notice] 57#57: try again to bind() after 500ms\n"
+    ],
+    [
+     1059,
+     "2026/12/10 16:16:46 [emerg] 57#57: bind() to 0.0.0.0:80 failed (98: Address already in use)\nnginx: [emerg] bind() to 0.0.0.0:80 failed (98: Address already in use)\n2026/12/10 16:16:46 [emerg] 57#57: bind() to [::]:80 failed (98: Address already in use)\nnginx: [emerg] bind() to [::]:80 failed (98: Address already in use)\n2026/12/10 16:16:46 [notice] 57#57: try again to bind() after 500ms\n"
+    ],
+    [
+     1559,
+     "2026/12/10 16:16:46 [emerg] 57#57: bind() to 0.0.0.0:80 failed (98: Address already in use)\nnginx: [emerg] bind() to 0.0.0.0:80 failed (98: Address already in use)\n2026/12/10 16:16:46 [emerg] 57#57: bind() to [::]:80 failed (98: Address already in use)\nnginx: [emerg] bind() to [::]:80 failed (98: Address already in use)\n2026/12/10 16:16:46 [notice] 57#57: try again to bind() after 500ms\n"
+    ],
+    [
+     2059,
+     "2026/12/10 16:16:46 [emerg] 57#57: bind() to 0.0.0.0:80 failed (98: Address already in use)\nnginx: [emerg] bind() to 0.0.0.0:80 failed (98: Address already in use)\n2026/12/10 16:16:46 [emerg] 57#57: bind() to [::]:80 failed (98: Address already in use)\nnginx: [emerg] bind() to [::]:80 failed (98: Address already in use)\n2026/12/10 16:16:46 [notice] 57#57: try again to bind() after 500ms\n"
+    ],
+    [
+     2560,
+     "2026/12/10 16:16:46 [emerg] 57#57: still could not bind()\nnginx: [emerg] still could not bind()\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在 `site` 容器裡**再**啟動一個 nginx。容器裡原本的 nginx 已經聽著 80 埠，第二個搶不到：`Address already in use`，試 5 次後放棄。"
+  },
+  {
+   "cmd": "docker ps --filter name=site",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 8,
+   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED          STATUS         PORTS                     NAMES\n6e1eca73fc20   nginx:1.31   \"/docker-entrypoint.…\"   10 seconds ago   Up 9 seconds   127.0.0.1:32770->80/tcp   site2\na86ec586a05a   nginx:1.31   \"/docker-entrypoint.…\"   10 seconds ago   Up 9 seconds   127.0.0.1:32769->80/tcp   site\n",
+   "chunks": [
+    [
+     7,
+     "CONTAINER ID   IMAGE        COMMAND                   CREATED          STATUS         PORTS                     NAMES\n6e1eca73fc20   nginx:1.31   \"/docker-entrypoint.…\"   10 seconds ago   Up 9 seconds   127.0.0.1:32770->80/tcp   site2\n"
+    ],
+    [
+     7,
+     "a86ec586a05a   nginx:1.31   \"/docker-entrypoint.…\"   10 seconds ago   Up 9 seconds   127.0.0.1:32769->80/tcp   site\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "原本那個 nginx 不受影響，容器還在跑。"
+  }
+ ]
+}

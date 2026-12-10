@@ -1,0 +1,97 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "ports",
+ "title": "-p：把容器的埠接到主機",
+ "recorded_at": "2026-12-11T00:16:39+08:00",
+ "env": {
+  "kind": "docker-host",
+  "image": null,
+  "image_digest": null,
+  "os": "Ubuntu 24.04.3 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 28,
+  "memory": "126g",
+  "gpu": null,
+  "tools": {
+   "docker": "29.1.3"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "docker run -d --name site -p 127.0.0.1::80 nginx:1.31",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 326,
+   "output": "a86ec586a05a8836f99d559de820462b9e36f8b662c1f6bbc3a9904cd54ff6d7\n",
+   "chunks": [
+    [
+     98,
+     "a86ec586a05a8836f99d559de820462b9e36f8b662c1f6bbc3a9904cd54ff6d7\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`-p 主機位址:主機埠:容器埠`。錄製環境是共用主機，只能綁 `127.0.0.1`，主機埠留空讓 Docker 自己挑一個空的。在你自己的電腦上通常寫 `-p 8080:80`。"
+  },
+  {
+   "cmd": "docker ps",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 13,
+   "output": "CONTAINER ID   IMAGE        COMMAND                   CREATED                  STATUS                  PORTS                     NAMES\na86ec586a05a   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Up Less than a second   127.0.0.1:32769->80/tcp   site\n5a64942e4c80   nginx:1.31   \"/docker-entrypoint.…\"   24 seconds ago           Up 24 seconds           80/tcp                    web\n",
+   "chunks": [
+    [
+     13,
+     "CONTAINER ID   IMAGE        COMMAND                   CREATED                  STATUS                  PORTS                     NAMES\na86ec586a05a   nginx:1.31   \"/docker-entrypoint.…\"   Less than a second ago   Up Less than a second   127.0.0.1:32769->80/tcp   site\n5a64942e4c80   nginx:1.31   \"/docker-entrypoint.…\"   24 seconds ago           Up 24 seconds           80/tcp                    web\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "看 `PORTS` 欄：`site` 有箭頭 `127.0.0.1:主機埠->80/tcp`，代表主機這個埠會轉進容器的 80；`web` 只有 `80/tcp`，表示容器裡有聽 80，但主機連不進去。"
+  },
+  {
+   "cmd": "docker port site",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 7,
+   "output": "80/tcp -> 127.0.0.1:32769\n",
+   "chunks": [
+    [
+     7,
+     "80/tcp -> 127.0.0.1:32769\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`docker port` 只列這個容器的埠對應。"
+  },
+  {
+   "cmd": "docker run -d --name site2 -p 127.0.0.1::80 nginx:1.31",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 175,
+   "output": "6e1eca73fc203c9850a5abf296b990a1f5b8f7303999a25105feede23fbbf16e\n",
+   "chunks": [
+    [
+     35,
+     "6e1eca73fc203c9850a5abf296b990a1f5b8f7303999a25105feede23fbbf16e\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "再開一個也聽 80 埠的 `site2`：容器埠一樣是 80，沒問題，因為每個容器有自己的網路空間。"
+  },
+  {
+   "cmd": "docker port site2",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 17,
+   "output": "80/tcp -> 127.0.0.1:32770\n",
+   "chunks": [
+    [
+     16,
+     "80/tcp -> 127.0.0.1:32770\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "兩個容器都用容器埠 80，但對應到主機上**不同**的埠。主機上一個埠只能給一個容器。"
+  }
+ ]
+}

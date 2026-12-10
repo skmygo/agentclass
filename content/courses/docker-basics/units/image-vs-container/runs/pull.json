@@ -1,0 +1,158 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "pull",
+ "title": "下載 nginx 映像",
+ "recorded_at": "2026-12-11T00:14:55+08:00",
+ "env": {
+  "kind": "docker-host",
+  "image": null,
+  "image_digest": null,
+  "os": "Ubuntu 24.04.3 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 28,
+  "memory": "126g",
+  "gpu": null,
+  "tools": {
+   "docker": "29.1.3"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "docker pull nginx:1.31",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 5257,
+   "output": "1.31: Pulling from library/nginx\n40748add9f4f: Already exists\ndf7e987f4725: Pulling fs layer\n0f46490caf80: Pulling fs layer\n5dfd90f4cd43: Pulling fs layer\nc745cb659b7c: Pulling fs layer\n36f6fd318124: Pulling fs layer\nb13b36941fe7: Pulling fs layer\nc745cb659b7c: Waiting\nb13b36941fe7: Waiting\n36f6fd318124: Waiting\n5dfd90f4cd43: Verifying Checksum\n5dfd90f4cd43: Download complete\n0f46490caf80: Download complete\ndf7e987f4725: Verifying Checksum\ndf7e987f4725: Download complete\nc745cb659b7c: Verifying Checksum\nc745cb659b7c: Download complete\n36f6fd318124: Download complete\ndf7e987f4725: Pull complete\n0f46490caf80: Pull complete\n5dfd90f4cd43: Pull complete\nc745cb659b7c: Pull complete\nb13b36941fe7: Verifying Checksum\n36f6fd318124: Pull complete\nb13b36941fe7: Pull complete\nDigest: sha256:de707b1306d43065f013aa76e07e2730dc380dd813e45cfd4d36a3cd54fc195d\nStatus: Downloaded newer image for nginx:1.31\ndocker.io/library/nginx:1.31\n",
+   "chunks": [
+    [
+     2728,
+     "1.31: Pulling from library/nginx\n"
+    ],
+    [
+     3404,
+     "40748add9f4f: Already exists\n"
+    ],
+    [
+     3410,
+     "df7e987f4725: Pulling fs layer\n0f46490caf80: Pulling fs layer\n5dfd90f4cd43: Pulling fs layer\nc745cb659b7c: Pulling fs layer\n36f6fd318124: Pulling fs layer\nb13b36941fe7: Pulling fs layer\nc745cb659b7c: Waiting\nb13b36941fe7: Waiting\n36f6fd318124: Waiting\n"
+    ],
+    [
+     4004,
+     "5dfd90f4cd43: Verifying Checksum\n5dfd90f4cd43: Download complete\n"
+    ],
+    [
+     4005,
+     "0f46490caf80: Download complete\n"
+    ],
+    [
+     4571,
+     "df7e987f4725: Verifying Checksum\n"
+    ],
+    [
+     4571,
+     "df7e987f4725: Download complete\n"
+    ],
+    [
+     4603,
+     "c745cb659b7c: Verifying Checksum\nc745cb659b7c: Download complete\n"
+    ],
+    [
+     4609,
+     "36f6fd318124: Download complete\n"
+    ],
+    [
+     5037,
+     "df7e987f4725: Pull complete\n"
+    ],
+    [
+     5066,
+     "0f46490caf80: Pull complete\n"
+    ],
+    [
+     5104,
+     "5dfd90f4cd43: Pull complete\n"
+    ],
+    [
+     5141,
+     "c745cb659b7c: Pull complete\n"
+    ],
+    [
+     5164,
+     "b13b36941fe7: Verifying Checksum\n"
+    ],
+    [
+     5177,
+     "36f6fd318124: Pull complete\n"
+    ],
+    [
+     5216,
+     "b13b36941fe7: Pull complete\n"
+    ],
+    [
+     5240,
+     "Digest: sha256:de707b1306d43065f013aa76e07e2730dc380dd813e45cfd4d36a3cd54fc195d\n"
+    ],
+    [
+     5246,
+     "Status: Downloaded newer image for nginx:1.31\n"
+    ],
+    [
+     5252,
+     "docker.io/library/nginx:1.31\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "從 Docker Hub 下載 `nginx:1.31` 映像。每一行 `Pull complete` 是下載並解開了一層。"
+  },
+  {
+   "cmd": "docker images",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 0,
+   "output": "REPOSITORY   TAG        IMAGE ID       CREATED        SIZE\nnginx        alpine     1ee6c31b8203   19 hours ago   69.1MB\nnginx        1.31       6bbe1989cba4   19 hours ago   171MB\nredis        8-alpine   0b68d5fc1c2e   46 hours ago   135MB\nalpine       3.22       812e99317af7   4 weeks ago    8.3MB\n",
+   "chunks": [
+    [
+     0,
+     "REPOSITORY   TAG        IMAGE ID       CREATED        SIZE\nnginx        alpine     1ee6c31b8203   19 hours ago   69.1MB\nnginx        1.31       6bbe1989cba4   19 hours ago   171MB\nredis        8-alpine   0b68d5fc1c2e   46 hours ago   135MB\nalpine       3.22       812e99317af7   4 weeks ago    8.3MB\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "映像已經在本機了：`SIZE` 是解開後的大小。"
+  },
+  {
+   "cmd": "docker history nginx:1.31",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 9,
+   "output": "IMAGE          CREATED        CREATED BY                                       SIZE      COMMENT\n6bbe1989cba4   19 hours ago   CMD [\"nginx\" \"-g\" \"daemon off;\"]                 0B        buildkit.dockerfile.v0\n<missing>      19 hours ago   STOPSIGNAL SIGQUIT                               0B        buildkit.dockerfile.v0\n<missing>      19 hours ago   EXPOSE map[80/tcp:{}]                            0B        buildkit.dockerfile.v0\n<missing>      19 hours ago   ENTRYPOINT [\"/docker-entrypoint.sh\"]             0B        buildkit.dockerfile.v0\n<missing>      19 hours ago   COPY 30-tune-worker-processes.sh /docker-ent…   4.62kB    buildkit.dockerfile.v0\n<missing>      19 hours ago   COPY 20-envsubst-on-templates.sh /docker-ent…   3.03kB    buildkit.dockerfile.v0\n<missing>      19 hours ago   COPY 15-local-resolvers.envsh /docker-entryp…   389B      buildkit.dockerfile.v0\n<missing>      19 hours ago   COPY 10-listen-on-ipv6-by-default.sh /docker…   2.14kB    buildkit.dockerfile.v0\n<missing>      19 hours ago   COPY docker-entrypoint.sh / # buildkit           1.62kB    buildkit.dockerfile.v0\n<missing>      19 hours ago   RUN /bin/sh -c set -x     && groupadd --syst…   92.6MB    buildkit.dockerfile.v0\n<missing>      19 hours ago   ENV DYNPKG_RELEASE=1~trixie                      0B        buildkit.dockerfile.v0\n<missing>      19 hours ago   ENV PKG_RELEASE=1~trixie                         0B        buildkit.dockerfile.v0\n<missing>      19 hours ago   ENV ACME_VERSION=0.4.2                           0B        buildkit.dockerfile.v0\n<missing>      19 hours ago   ENV NJS_RELEASE=1~trixie                         0B        buildkit.dockerfile.v0\n<missing>      19 hours ago   ENV NJS_VERSION=1.0.2                            0B        buildkit.dockerfile.v0\n<missing>      19 hours ago   ENV NGINX_VERSION=1.31.11                        0B        buildkit.dockerfile.v0\n<missing>      19 hours ago   LABEL maintainer=NGINX Docker Maintainers <d…   0B        buildkit.dockerfile.v0\n<missing>      2 weeks ago    # debian.sh --arch 'amd64' out/ 'trixie' '@1…   78.8MB    debuerreotype 0.17\n",
+   "chunks": [
+    [
+     8,
+     "IMAGE          CREATED        CREATED BY                                       SIZE      COMMENT\n6bbe1989cba4   19 hours ago   CMD [\"nginx\" \"-g\" \"daemon off;\"]                 0B        buildkit.dockerfile.v0\n<missing>      19 hours ago   STOPSIGNAL SIGQUIT                               0B        buildkit.dockerfile.v0\n<missing>      19 hours ago   EXPOSE map[80/tcp:{}]                            0B        buildkit.dockerfile.v0\n<missing>      19 hours ago   ENTRYPOINT [\"/docker-entrypoint.sh\"]             0B        buildkit.dockerfile.v0\n<missing>      19 hours ago   COPY 30-tune-worker-processes.sh /docker-ent…   4.62kB    buildkit.dockerfile.v0\n<missing>      19 hours ago   COPY 20-envsubst-on-templates.sh /docker-ent…   3.03kB    buildkit.dockerfile.v0\n<missing>      19 hours ago   COPY 15-local-resolvers.envsh /docker-entryp…   389B      buildkit.dockerfile.v0\n<missing>      19 hours ago   COPY 10-listen-on-ipv6-by-default.sh /docker…   2.14kB    buildkit.dockerfile.v0\n<missing>      19 hours ago   COPY docker-entrypoint.sh / # buildkit           1.62kB    buildkit.dockerfile.v0\n<missing>      19 hours ago   RUN /bin/sh -c set -x     && groupadd --syst…   92.6MB    buildkit.dockerfile.v0\n"
+    ],
+    [
+     8,
+     "<missing>      19 hours ago   ENV DYNPKG_RELEASE=1~trixie                      0B        buildkit.dockerfile.v0\n<missing>      19 hours ago   ENV PKG_RELEASE=1~trixie                         0B        buildkit.dockerfile.v0\n<missing>      19 hours ago   ENV ACME_VERSION=0.4.2                           0B        buildkit.dockerfile.v0\n<missing>      19 hours ago   ENV NJS_RELEASE=1~trixie                         0B        buildkit.dockerfile.v0\n<missing>      19 hours ago   ENV NJS_VERSION=1.0.2                            0B        buildkit.dockerfile.v0\n<missing>      19 hours ago   ENV NGINX_VERSION=1.31.11                        0B        buildkit.dockerfile.v0\n<missing>      19 hours ago   LABEL maintainer=NGINX Docker Maintainers <d…   0B        buildkit.dockerfile.v0\n<missing>      2 weeks ago    # debian.sh --arch 'amd64' out/ 'trixie' '@1…   78.8MB    debuerreotype 0.17\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`docker history` 列出映像的每一層（最上面是最後加上去的）。有大小的那幾行就是剛才下載的層，`0B` 的只改了設定。"
+  },
+  {
+   "cmd": "docker image inspect --format '{{range .RootFS.Layers}}{{println .}}{{end}}' nginx:1.31",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 8,
+   "output": "sha256:54ae9782e24f4abba5eebc5cc388f983b590abb011b69f20e0e592240bb7a698\nsha256:a43e775dc61fb520ae1990ecd3bbebf4856bb9663bf0cadae5883558b67a0907\nsha256:958a90442147ce6dd5ff8c14bd6990f5fde35093e183c70e4bbe8e9dadc46eb9\nsha256:da337a3f2825129b5f3f3f370415bb2ac4d9105b24f006c0c9e763f13609be94\nsha256:0d966d88ed9fb1dced2ddb68b6691e5ac6e1bc71319c357717665578470a314b\nsha256:f40497ee2e9548a3e697481c7d336dd708b4fe0413138168cb4452662eac2dc1\nsha256:0128d99696c8b2be2bf7211825ad3fadbaad9e54a9f6076ee42cf0fab81b012a\n\n",
+   "chunks": [
+    [
+     7,
+     "sha256:54ae9782e24f4abba5eebc5cc388f983b590abb011b69f20e0e592240bb7a698\nsha256:a43e775dc61fb520ae1990ecd3bbebf4856bb9663bf0cadae5883558b67a0907\nsha256:958a90442147ce6dd5ff8c14bd6990f5fde35093e183c70e4bbe8e9dadc46eb9\nsha256:da337a3f2825129b5f3f3f370415bb2ac4d9105b24f006c0c9e763f13609be94\nsha256:0d966d88ed9fb1dced2ddb68b6691e5ac6e1bc71319c357717665578470a314b\nsha256:f40497ee2e9548a3e697481c7d336dd708b4fe0413138168cb4452662eac2dc1\nsha256:0128d99696c8b2be2bf7211825ad3fadbaad9e54a9f6076ee42cf0fab81b012a\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "映像的檔案系統由這幾層疊起來（`RootFS.Layers`），每一層都是唯讀的。"
+  }
+ ]
+}

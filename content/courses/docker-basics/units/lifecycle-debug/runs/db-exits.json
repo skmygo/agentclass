@@ -1,0 +1,157 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "db-exits",
+ "title": "容器一啟動就結束：資料庫少了密碼",
+ "recorded_at": "2026-12-11T00:18:47+08:00",
+ "env": {
+  "kind": "docker-host",
+  "image": null,
+  "image_digest": null,
+  "os": "Ubuntu 24.04.3 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 28,
+  "memory": "126g",
+  "gpu": null,
+  "tools": {
+   "docker": "29.1.3"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "docker run -d --name db postgres:18-alpine",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 244,
+   "output": "aab0e741ebd0445d66a4a8c5e80ad0096e12dfb30224615df7cd1d5d6dbc0cbd\n",
+   "chunks": [
+    [
+     52,
+     "aab0e741ebd0445d66a4a8c5e80ad0096e12dfb30224615df7cd1d5d6dbc0cbd\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在背景開一個 PostgreSQL 資料庫。看起來很順利，印出了容器 ID。"
+  },
+  {
+   "cmd": "docker ps",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 8,
+   "output": "CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES\n",
+   "chunks": [
+    [
+     7,
+     "CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "幾秒後再看：`docker ps` 裡沒有它。"
+  },
+  {
+   "cmd": "docker ps -a",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 10,
+   "output": "CONTAINER ID   IMAGE                COMMAND                   CREATED         STATUS                     PORTS     NAMES\naab0e741ebd0   postgres:18-alpine   \"docker-entrypoint.s…\"   4 seconds ago   Exited (1) 3 seconds ago             db\n",
+   "chunks": [
+    [
+     9,
+     "CONTAINER ID   IMAGE                COMMAND                   CREATED         STATUS                     PORTS     NAMES\naab0e741ebd0   postgres:18-alpine   \"docker-entrypoint.s…\"   4 seconds ago   Exited (1) 3 seconds ago             db\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "加 `-a` 才看得到：`Exited (1)`，一啟動就結束了，結束碼 1 表示出錯。"
+  },
+  {
+   "cmd": "docker logs db",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 22,
+   "output": "Error: Database is uninitialized and superuser password is not specified.\n       You must specify POSTGRES_PASSWORD to a non-empty value for the\n       superuser. For example, \"-e POSTGRES_PASSWORD=password\" on \"docker run\".\n\n       You may also use \"POSTGRES_HOST_AUTH_METHOD=trust\" to allow all\n       connections without a password. This is *not* recommended.\n\n       See PostgreSQL documentation about \"trust\":\n       https://www.postgresql.org/docs/current/auth-trust.html\n",
+   "chunks": [
+    [
+     20,
+     "Error: Database is uninitialized and superuser password is not specified.\n       You must specify POSTGRES_PASSWORD to a non-empty value for the\n       superuser. For example, \"-e POSTGRES_PASSWORD=password\" on \"docker run\".\n\n       You may also use \"POSTGRES_HOST_AUTH_METHOD=trust\" to allow all\n       connections without a password. This is *not* recommended.\n\n       See PostgreSQL documentation about \"trust\":\n       https://www.postgresql.org/docs/current/auth-trust.html\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "看它結束前說了什麼：缺少 `POSTGRES_PASSWORD`。"
+  },
+  {
+   "cmd": "docker inspect --format '狀態={{.State.Status}} 結束碼={{.State.ExitCode}}' db",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 10,
+   "output": "狀態=exited 結束碼=1\n",
+   "chunks": [
+    [
+     10,
+     "狀態=exited 結束碼=1\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "用 `inspect` 取出狀態與結束碼（寫腳本檢查時很好用）。"
+  },
+  {
+   "cmd": "docker rm db",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 37,
+   "output": "db\n",
+   "chunks": [
+    [
+     36,
+     "db\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "刪掉失敗的容器，補上 `-e POSTGRES_PASSWORD` 重開。"
+  },
+  {
+   "cmd": "docker run -d --name db -e POSTGRES_PASSWORD=change-me postgres:18-alpine",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 277,
+   "output": "3cc1bbdda2d92e657104498aaca385d016a65f07789c67d1e2093c5781c9a010\n",
+   "chunks": [
+    [
+     56,
+     "3cc1bbdda2d92e657104498aaca385d016a65f07789c67d1e2093c5781c9a010\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "這次給了密碼。"
+  },
+  {
+   "cmd": "docker ps",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 9,
+   "output": "CONTAINER ID   IMAGE                COMMAND                   CREATED         STATUS         PORTS      NAMES\n3cc1bbdda2d9   postgres:18-alpine   \"docker-entrypoint.s…\"   4 seconds ago   Up 4 seconds   5432/tcp   db\n",
+   "chunks": [
+    [
+     8,
+     "CONTAINER ID   IMAGE                COMMAND                   CREATED         STATUS         PORTS      NAMES\n3cc1bbdda2d9   postgres:18-alpine   \"docker-entrypoint.s…\"   4 seconds ago   Up 4 seconds   5432/tcp   db\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "幾秒後再看：`Up`，這次留下來了。"
+  },
+  {
+   "cmd": "docker logs --tail 3 db",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 13,
+   "output": "2026-12-10 16:18:53.230 UTC [1] LOG:  listening on Unix socket \"/run/postgresql/.s.PGSQL.5432\"\n2026-12-10 16:18:53.239 UTC [67] LOG:  database system was shut down at 2026-12-10 16:18:53 UTC\n2026-12-10 16:18:53.252 UTC [1] LOG:  database system is ready to accept connections\n",
+   "chunks": [
+    [
+     12,
+     "2026-12-10 16:18:53.230 UTC [1] LOG:  listening on Unix socket \"/run/postgresql/.s.PGSQL.5432\"\n2026-12-10 16:18:53.239 UTC [67] LOG:  database system was shut down at 2026-12-10 16:18:53 UTC\n2026-12-10 16:18:53.252 UTC [1] LOG:  database system is ready to accept connections\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "最後幾行日誌：`database system is ready to accept connections`。"
+  }
+ ]
+}

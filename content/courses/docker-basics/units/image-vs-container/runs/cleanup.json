@@ -1,0 +1,82 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "cleanup",
+ "title": "刪容器、刪映像",
+ "recorded_at": "2026-12-11T00:15:22+08:00",
+ "env": {
+  "kind": "docker-host",
+  "image": null,
+  "image_digest": null,
+  "os": "Ubuntu 24.04.3 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 28,
+  "memory": "126g",
+  "gpu": null,
+  "tools": {
+   "docker": "29.1.3"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "docker rmi nginx:1.31",
+   "cwd": "~",
+   "exit_code": 1,
+   "duration_ms": 8,
+   "output": "Error response from daemon: conflict: unable to remove repository reference \"nginx:1.31\" (must force) - container efed6dae3747 is using its referenced image 6bbe1989cba4\n",
+   "chunks": [
+    [
+     7,
+     "Error response from daemon: conflict: unable to remove repository reference \"nginx:1.31\" (must force) - container efed6dae3747 is using its referenced image 6bbe1989cba4\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "還有容器用著這個映像時，刪映像會被拒絕。"
+  },
+  {
+   "cmd": "docker rm -f web1 web2",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 294,
+   "output": "web1\nweb2\n",
+   "chunks": [
+    [
+     291,
+     "web1\nweb2\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "先把兩個容器刪掉。"
+  },
+  {
+   "cmd": "docker ps -a",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 7,
+   "output": "CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES\n",
+   "chunks": [
+    [
+     7,
+     "CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`-a` 連停止的容器也列出：都刪乾淨了。"
+  },
+  {
+   "cmd": "docker images",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 0,
+   "output": "REPOSITORY   TAG        IMAGE ID       CREATED        SIZE\nnginx        alpine     1ee6c31b8203   19 hours ago   69.1MB\nnginx        1.31       6bbe1989cba4   19 hours ago   171MB\nredis        8-alpine   0b68d5fc1c2e   46 hours ago   135MB\nalpine       3.22       812e99317af7   4 weeks ago    8.3MB\n",
+   "chunks": [
+    [
+     0,
+     "REPOSITORY   TAG        IMAGE ID       CREATED        SIZE\nnginx        alpine     1ee6c31b8203   19 hours ago   69.1MB\nnginx        1.31       6bbe1989cba4   19 hours ago   171MB\nredis        8-alpine   0b68d5fc1c2e   46 hours ago   135MB\nalpine       3.22       812e99317af7   4 weeks ago    8.3MB\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "映像還在，下次 `docker run` 不用重新下載。"
+  }
+ ]
+}

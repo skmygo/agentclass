@@ -1,0 +1,150 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "tools",
+ "title": "除錯四件工具：ps、logs、exec、inspect",
+ "recorded_at": "2026-12-11T00:19:11+08:00",
+ "env": {
+  "kind": "docker-host",
+  "image": null,
+  "image_digest": null,
+  "os": "Ubuntu 24.04.3 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 28,
+  "memory": "126g",
+  "gpu": null,
+  "tools": {
+   "docker": "29.1.3"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "docker exec db psql -U postgres -c 'SELECT version();'",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 61,
+   "output": "                                         version                                         \n-----------------------------------------------------------------------------------------\n PostgreSQL 18.7 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit\n(1 row)\n\n",
+   "chunks": [
+    [
+     59,
+     "                                         version                                         \n-----------------------------------------------------------------------------------------\n PostgreSQL 18.7 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit\n(1 row)\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`docker exec` 在執行中的容器裡跑指令：直接用容器裡的 `psql` 查資料庫版本。"
+  },
+  {
+   "cmd": "docker exec db sh -c 'whoami; hostname; ls /var/lib/postgresql'",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 80,
+   "output": "root\n3cc1bbdda2d9\n18\n",
+   "chunks": [
+    [
+     77,
+     "root\n"
+    ],
+    [
+     78,
+     "3cc1bbdda2d9\n"
+    ],
+    [
+     78,
+     "18\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "看看容器裡的身分、主機名稱（就是容器 ID 的前 12 碼）與資料目錄。"
+  },
+  {
+   "cmd": "docker inspect db",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 12,
+   "output": "[\n    {\n        \"Id\": \"3cc1bbdda2d92e657104498aaca385d016a65f07789c67d1e2093c5781c9a010\",\n        \"Created\": \"2026-12-10T16:18:51.472480762Z\",\n        \"Path\": \"docker-entrypoint.sh\",\n        \"Args\": [\n            \"postgres\"\n        ],\n        \"State\": {\n            \"Status\": \"running\",\n            \"Running\": true,\n            \"Paused\": false,\n            \"Restarting\": false,\n            \"OOMKilled\": false,\n            \"Dead\": false,\n            \"Pid\": 3425407,\n            \"ExitCode\": 0,\n            \"Error\": \"\",\n            \"StartedAt\": \"2026-12-10T16:18:51.538078775Z\",\n            \"FinishedAt\": \"0001-01-01T00:00:00Z\"\n        },\n        \"Image\": \"sha256:366a0fd48ee26cc98914ec8383ed885a683dfb7e30feed4384036ea7ca3cc72e\",\n        \"ResolvConfPath\": \"/var/lib/docker/containers/3cc1bbdda2d92e657104498aaca385d016a65f07789c67d1e2093c5781c9a010/resolv.conf\",\n        \"HostnamePath\": \"/var/lib/docker/containers/3cc1bbdda2d92e657104498aaca385d016a65f07789c67d1e2093c5781c9a010/hostname\",\n        \"HostsPath\": \"/var/lib/docker/containers/3cc1bbdda2d92e657104498aaca385d016a65f07789c67d1e2093c5781c9a010/hosts\",\n        \"LogPath\": \"/var/lib/docker/containers/3cc1bbdda2d92e657104498aaca385d016a65f07789c67d1e2093c5781c9a010/3cc1bbdda2d92e657104498aaca385d016a65f07789c67d1e2093c5781c9a010-json.log\",\n        \"Name\": \"/db\",\n        \"RestartCount\": 0,\n        \"Driver\": \"overlay2\",\n        \"Platform\": \"linux\",\n        \"MountLabel\": \"\",\n        \"ProcessLabel\": \"\",\n        \"AppArmorProfile\": \"docker-default\",\n        \"ExecIDs\": null,\n        \"HostConfig\": {\n            \"Binds\": null,\n            \"ContainerIDFile\": \"\",\n            \"LogConfig\": {\n                \"Type\": \"json-file\",\n                \"Config\": {}\n            },\n            \"NetworkMode\": \"bridge\",\n            \"PortBindings\": {},\n            \"RestartPolicy\": {\n                \"Name\": \"no\",\n                \"MaximumRetryCount\": 0\n            },\n            \"AutoRemove\": false,\n            \"VolumeDriver\": \"\",\n            \"VolumesFrom\": null,\n            \"ConsoleSize\": [\n                0,\n                0\n            ],\n            \"CapAdd\": null,\n            \"CapDrop\": null,\n            \"CgroupnsMode\": \"private\",\n            \"Dns\": null,\n            \"DnsOptions\": [],\n            \"DnsSearch\": [],\n            \"ExtraHosts\": null,\n            \"GroupAdd\": null,\n            \"IpcMode\": \"private\",\n            \"Cgroup\": \"\",\n            \"Links\": null,\n            \"OomScoreAdj\": 0,\n            \"PidMode\": \"\",\n            \"Privileged\": false,\n            \"PublishAllPorts\": false,\n            \"ReadonlyRootfs\": false,\n            \"SecurityOpt\": null,\n            \"UTSMode\": \"\",\n            \"UsernsMode\": \"\",\n            \"ShmSize\": 67108864,\n            \"Runtime\": \"runc\",\n            \"Isolation\": \"\",\n            \"CpuShares\": 0,\n            \"Memory\": 4294967296,\n            \"NanoCpus\": 2000000000,\n            \"CgroupParent\": \"\",\n            \"BlkioWeight\": 0,\n            \"BlkioWeightDevice\": [],\n            \"BlkioDeviceReadBps\": [],\n            \"BlkioDeviceWriteBps\": [],\n            \"BlkioDeviceReadIOps\": [],\n            \"BlkioDeviceWriteIOps\": [],\n            \"CpuPeriod\": 0,\n            \"CpuQuota\": 0,\n            \"CpuRealtimePeriod\": 0,\n            \"CpuRealtimeRuntime\": 0,\n            \"CpusetCpus\": \"\",\n            \"CpusetMems\": \"\",\n            \"Devices\": [],\n            \"DeviceCgroupRules\": null,\n            \"DeviceRequests\": null,\n            \"MemoryReservation\": 0,\n            \"MemorySwap\": 8589934592,\n            \"MemorySwappiness\": null,\n            \"OomKillDisable\": null,\n            \"PidsLimit\": 1024,\n            \"Ulimits\": [],\n            \"CpuCount\": 0,\n            \"CpuPercent\": 0,\n            \"IOMaximumIOps\": 0,\n            \"IOMaximumBandwidth\": 0,\n            \"MaskedPaths\": [\n                \"/proc/acpi\",\n                \"/proc/asound\",\n                \"/proc/interrupts\",\n                \"/proc/kcore\",\n                \"/proc/keys\",\n                \"/proc/latency_stats\",\n                \"/proc/sched_debug\",\n                \"/proc/scsi\",\n                \"/proc/timer_list\",\n                \"/proc/timer_stats\",\n                \"/sys/devices/virtual/powercap\",\n                \"/sys/firmware\",\n                \"/sys/devices/system/cpu/cpu0/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu1/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu2/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu3/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu4/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu5/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu6/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu7/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu8/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu9/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu10/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu11/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu12/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu13/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu14/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu15/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu16/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu17/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu18/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu19/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu20/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu21/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu22/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu23/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu24/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu25/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu26/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu27/thermal_throttle\"\n            ],\n            \"ReadonlyPaths\": [\n                \"/proc/bus\",\n                \"/proc/fs\",\n                \"/proc/irq\",\n                \"/proc/sys\",\n                \"/proc/sysrq-trigger\"\n            ]\n        },\n        \"GraphDriver\": {\n            \"Data\": {\n                \"ID\": \"3cc1bbdda2d92e657104498aaca385d016a65f07789c67d1e2093c5781c9a010\",\n                \"LowerDir\": \"/var/lib/docker/overlay2/4eea6e180de771c50e42b75459dab95d5c0e80d0403fab8829f67a37b3449bf3-init/diff:/var/lib/docker/overlay2/76dc1fdf147cdece4553e85aedeb21ed5958e1ed9af3cfc7b300e73a2d41d2a4/diff:/var/lib/docker/overlay2/d440cb88fb31358d196c5d6668c0891d27b2042685f99d11a211a3475ee2b944/diff:/var/lib/docker/overlay2/394a6c593f7009c563da4e87001005d5ca54602ffb2f7a4acfb7dc3c1b246b7e/diff:/var/lib/docker/overlay2/8540d2f0e2d27c019c4a8eac0035ab5d4f6dd1d4398804ea526c6376463591a5/diff:/var/lib/docker/overlay2/e331fb18a5b8217697c9c15d7108b8d973c44db0c6619b4a44820bb78698bf04/diff:/var/lib/docker/overlay2/f7fe14e2d9f158b1dacf279bbb2561d2b77fb3a0bb6eb2d3b9b072fbf43289c9/diff:/var/lib/docker/overlay2/c0e5b2e3383ff86bb742a00e5bc7937bd8b3f75047e9d1af15a44912de15b25f/diff:/var/lib/docker/overlay2/5b9108c149e2b700a776e334064141f426614db4a9b131e0bbaaa827d3d2b708/diff\",\n                \"MergedDir\": \"/var/lib/docker/overlay2/4eea6e180de771c50e42b75459dab95d5c0e80d0403fab8829f67a37b3449bf3/merged\",\n                \"UpperDir\": \"/var/lib/docker/overlay2/4eea6e180de771c50e42b75459dab95d5c0e80d0403fab8829f67a37b3449bf3/diff\",\n                \"WorkDir\": \"/var/lib/docker/overlay2/4eea6e180de771c50e42b75459dab95d5c0e80d0403fab8829f67a37b3449bf3/work\"\n            },\n            \"Name\": \"overlay2\"\n        },\n        \"Mounts\": [\n            {\n                \"Type\": \"volume\",\n                \"Name\": \"c784a8858732b402e37739e82d147f94db6f6f0b1a7781495fd0f3134956adde\",\n                \"Source\": \"/var/lib/docker/volumes/c784a8858732b402e37739e82d147f94db6f6f0b1a7781495fd0f3134956adde/_data\",\n                \"Destination\": \"/var/lib/postgresql\",\n                \"Driver\": \"local\",\n                \"Mode\": \"\",\n                \"RW\": true,\n                \"Propagation\": \"\"\n            }\n        ],\n        \"Config\": {\n            \"Hostname\": \"3cc1bbdda2d9\",\n            \"Domainname\": \"\",\n            \"User\": \"\",\n            \"AttachStdin\": false,\n            \"AttachStdout\": false,\n            \"AttachStderr\": false,\n            \"ExposedPorts\": {\n                \"5432/tcp\": {}\n            },\n            \"Tty\": false,\n            \"OpenStdin\": false,\n            \"StdinOnce\": false,\n            \"Env\": [\n                \"POSTGRES_PASSWORD=change-me\",\n                \"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\",\n                \"GOSU_VERSION=1.20\",\n                \"LANG=en_US.utf8\",\n                \"PG_MAJOR=18\",\n                \"PG_VERSION=18.7\",\n                \"PG_SHA256=441dfae4280cae3e0425e5f876f80559fb0731c140f1aae22b3e5a54d0411bfd\",\n                \"DOCKER_PG_LLVM_DEPS=llvm22-dev \\t\\tclang22\",\n                \"PGDATA=/var/lib/postgresql/18/docker\"\n            ],\n            \"Cmd\": [\n                \"postgres\"\n            ],\n            \"Image\": \"postgres:18-alpine\",\n            \"Volumes\": {\n                \"/var/lib/postgresql\": {}\n            },\n            \"WorkingDir\": \"/\",\n            \"Entrypoint\": [\n                \"docker-entrypoint.sh\"\n            ],\n            \"Labels\": {\n                \"agentclass.created\": \"2026-12-11T00:18:51+08:00\",\n                \"agentclass.sandbox\": \"1\",\n                \"agentclass.wish\": \"w2612110009570f9b\"\n            },\n            \"StopSignal\": \"SIGINT\"\n        },\n        \"NetworkSettings\": {\n            \"SandboxID\": \"7023b55424cab1e0c12dfaf1a783e25a19798b62087a8aee0a8fa007660db904\",\n            \"SandboxKey\": \"/var/run/docker/netns/7023b55424ca\",\n            \"Ports\": {\n                \"5432/tcp\": null\n            },\n            \"Networks\": {\n                \"bridge\": {\n                    \"IPAMConfig\": null,\n                    \"Links\": null,\n                    \"Aliases\": null,\n                    \"DriverOpts\": null,\n                    \"GwPriority\": 0,\n                    \"NetworkID\": \"84c024c50a51f63560f5ae719b330d1e9cd909486293e08cd00fb93f58f881df\",\n                    \"EndpointID\": \"e35b46a62fe073bf6c4497c821fe83a893128a2780584a6e8f55844b066ebd72\",\n                    \"Gateway\": \"172.17.0.1\",\n                    \"IPAddress\": \"172.17.0.4\",\n                    \"MacAddress\": \"32:a1:05:c2:3c:c1\",\n                    \"IPPrefixLen\": 16,\n                    \"IPv6Gateway\": \"\",\n                    \"GlobalIPv6Address\": \"\",\n                    \"GlobalIPv6PrefixLen\": 0,\n                    \"DNSNames\": null\n                }\n            }\n        }\n    }\n]\n",
+   "chunks": [
+    [
+     11,
+     "[\n    {\n        \"Id\": \"3cc1bbdda2d92e657104498aaca385d016a65f07789c67d1e2093c5781c9a010\",\n        \"Created\": \"2026-12-10T16:18:51.472480762Z\",\n        \"Path\": \"docker-entrypoint.sh\",\n        \"Args\": [\n            \"postgres\"\n        ],\n        \"State\": {\n            \"Status\": \"running\",\n            \"Running\": true,\n            \"Paused\": false,\n            \"Restarting\": false,\n            \"OOMKilled\": false,\n            \"Dead\": false,\n            \"Pid\": 3425407,\n            \"ExitCode\": 0,\n            \"Error\": \"\",\n            \"StartedAt\": \"2026-12-10T16:18:51.538078775Z\",\n            \"FinishedAt\": \"0001-01-01T00:00:00Z\"\n        },\n        \"Image\": \"sha256:366a0fd48ee26cc98914ec8383ed885a683dfb7e30feed4384036ea7ca3cc72e\",\n        \"ResolvConfPath\": \"/var/lib/docker/containers/3cc1bbdda2d92e657104498aaca385d016a65f07789c67d1e2093c5781c9a010/resolv.conf\",\n        \"HostnamePath\": \"/var/lib/docker/containers/3cc1bbdda2d92e657104498aaca385d016a65f07789c67d1e2093c5781c9a010/hostname\",\n        \"HostsPath\": \"/var/lib/docker/containers/3cc1bbdda2d92e657104498aaca385d016a65f07789c67d1e2093c5781c9a010/hosts\",\n        \"LogPath\": \"/var/lib/docker/containers/3cc1bbdda2d92e657104498aaca385d016a65f07789c67d1e2093c5781c9a010/3cc1bbdda2d92e657104498aaca385d016a65f07789c67d1e2093c5781c9a010-json.log\",\n        \"Name\": \"/db\",\n        \"RestartCount\": 0,\n        \"Driver\": \"overlay2\",\n        \"Platform\": \"linux\",\n        \"MountLabel\": \"\",\n        \"ProcessLabel\": \"\",\n        \"AppArmorProfile\": \"docker-default\",\n        \"ExecIDs\": null,\n        \"HostConfig\": {\n            \"Binds\": null,\n            \"ContainerIDFile\": \"\",\n            \"LogConfig\": {\n                \"Type\": \"json-file\",\n                \"Config\": {}\n            },\n            \"NetworkMode\": \"bridge\",\n            \"PortBindings\": {},\n            \"RestartPolicy\": {\n                \"Name\": \"no\",\n                \"MaximumRetryCount\": 0\n            },\n            \"AutoRemove\": false,\n            \"VolumeDriver\": \"\",\n            \"VolumesFrom\": null,\n            \"ConsoleSize\": [\n                0,\n                0\n            ],\n            \"CapAdd\": null,\n            \"CapDrop\": null,\n            \"CgroupnsMode\": \"private\",\n            \"Dns\": null,\n            \"DnsOptions\": [],\n            \"DnsSearch\": [],\n            \"ExtraHosts\": null,\n            \"GroupAdd\": null,\n            \"IpcMode\": \"private\",\n            \"Cgroup\": \"\",\n            \"Links\": null,\n            \"OomScoreAdj\": 0,\n            \"PidMode\": \"\",\n            \"Privileged\": false,\n            \"PublishAllPorts\": false,\n            \"ReadonlyRootfs\": false,\n            \"SecurityOpt\": null,\n            \"UTSMode\": \"\",\n            \"UsernsMode\": \"\",\n            \"ShmSize\": 67108864,\n            \"Runtime\": \"runc\",\n            \"Isolation\": \"\",\n            \"CpuShares\": 0,\n            \"Memory\": 4294967296,\n            \"NanoCpus\": 2000000000,\n            \"CgroupParent\": \"\",\n            \"BlkioWeight\": 0,\n            \"BlkioWeightDevice\": [],\n            \"BlkioDeviceReadBps\": [],\n            \"BlkioDeviceWriteBps\": [],\n            \"BlkioDeviceReadIOps\": [],\n            \"BlkioDeviceWriteIOps\": [],\n            \"CpuPeriod\": 0,\n            \"CpuQuota\": 0,\n            \"CpuRealtimePeriod\": 0,\n            \"CpuRealtimeRuntime\": 0,\n            \"CpusetCpus\": \"\",\n            \"CpusetMems\": \"\",\n            \"Devices\": [],\n            \"DeviceCgroupRules\": null,\n            \"DeviceRequests\": null,\n            \"MemoryReservation\": 0,\n            \"MemorySwap\": 8589934592,\n            \"MemorySwappiness\": null,\n            \"OomKillDisable\": null,\n            \"PidsLimit\": 1024,\n            \"Ulimits\": [],\n            \"CpuCount\": 0,\n            \"CpuPercent\": 0,\n            \"IOMaximumIOps\": 0,\n            \"IOMaximumBandwidth\": 0,\n            \"MaskedPaths\": [\n                \"/proc/acpi\",\n                \"/proc/asound\",\n                \"/proc/interrupts\",\n                \"/proc/kcore\",\n                \"/proc/keys\",\n                \"/proc/latency_stats\",\n                \"/proc/sched_debug\",\n                \"/proc/scsi\",\n                \"/proc/timer_list\",\n                \"/proc/timer_stats\",\n                \"/sys/devices/virtual/powercap\",\n                \"/sys/firmware\",\n                \"/sys/devices/system/cpu/cpu0/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu1/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu2/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu3/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu4/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu5/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu6/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu7/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu8/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu9/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu10/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu11/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu12/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu13/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu14/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu15/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu16/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu17/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu18/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu19/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu20/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu21/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu22/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu23/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu24/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu25/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu26/thermal_throttle\",\n                \"/sys/devices/system/cpu/cpu27/thermal_throttle\"\n            ],\n            \"ReadonlyPaths\": [\n                \"/proc/bus\",\n                \"/proc/fs\",\n                \"/proc/irq\",\n                \"/proc/sys\",\n                \"/proc/sysrq-trigger\"\n            ]\n        },\n        \"GraphDriver\": {\n            \"Data\": {\n                \"ID\": \"3cc1bbdda2d92e657104498aaca385d016a65f07789c67d1e2093c5781c9a010\",\n                \"LowerDir\": \"/var/lib/docker/overlay2/4eea6e180de771c50e42b75459dab95d5c0e80d0403fab8829f67a37b3449bf3-init/diff:/var/lib/docker/overlay2/76dc1fdf147cdece4553e85aedeb21ed5958e1ed9af3cfc7b300e73a2d41d2a4/diff:/var/lib/docker/overlay2/d440cb88fb31358d196c5d6668c0891d27b2042685f99d11a211a3475ee2b944/diff:/var/lib/docker/overlay2/394a6c593f7009c563da4e87001005d5ca54602ffb2f7a4acfb7dc3c1b246b7e/diff:/var/lib/docker/overlay2/8540d2f0e2d27c019c4a8eac0035ab5d4f6dd1d4398804ea526c6376463591a5/diff:/var/lib/docker/overlay2/e331fb18a5b8217697c9c15d7108b8d973c44db0c6619b4a44820bb78698bf04/diff:/var/lib/docker/overlay2/f7fe14e2d9f158b1dacf279bbb2561d2b77fb3a0bb6eb2d3b9b072fbf43289c9/diff:/var/lib/docker/overlay2/c0e5b2e3383ff86bb742a00e5bc7937bd8b3f75047e9d1af15a44912de15b25f/diff:/var/lib/docker/overlay2/5b9108c149e2b700a776e334064141f426614db4a9b131e0bbaaa827d3d2b708/diff\",\n                \"MergedDir\": \"/var/lib/docker/overlay2/4eea6e180de771c50e42b75459dab95d5c0e80d0403fab8829f67a37b3449bf3/merged\",\n                \"UpperDir\": \"/var/lib/docker/overlay2/4eea6e180de771c50e42b75459dab95d5c0e80d0403fab8829f67a37b3449bf3/diff\",\n                \"WorkDir\": \"/var/lib/docker/overlay2/4eea6e180de771c50e42b75459dab95d5c0e80d0403fab8829f67a37b3449bf3/work\"\n            },\n            \"Name\": \"overlay2\"\n        },\n        \"Mounts\": [\n            {\n                \"Type\": \"volume\",\n                \"Name\": \"c784a8858732b402e37739e82d147f94db6f6f0b1a7781495fd0f3134956adde\",\n                \"Source\": \"/var/lib/docker/volumes/c784a8858732b402e37739e82d147f94db6f6f0b1a7781495fd0f3134956adde/_data\",\n                \"Destination\": \"/var/lib/postgresql\",\n                \"Driver\": \"local\",\n                \"Mode\": \"\",\n                \"RW\": true,\n                \"Propagation\": \"\"\n            }\n        ],\n        \"Config\": {\n            \"Hostname\": \"3cc1bbdda2d9\",\n            \"Domainname\": \"\",\n            \"User\": \"\",\n            \"AttachStdin\": false,\n            \"AttachStdout\": false,\n            \"AttachStderr\": false,\n            \"ExposedPorts\": {\n                \"5432/tcp\": {}\n            },\n            \"Tty\": false,\n            \"OpenStdin\": false,\n            \"StdinOnce\": false,\n            \"Env\": [\n                \"POSTGRES_PASSWORD=change-me\",\n                \"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\",\n                \"GOSU_VERSION=1.20\",\n                \"LANG=en_US.utf8\",\n                \"PG_MAJOR=18\",\n                \"PG_VERSION=18.7\",\n                \"PG_SHA256=441dfae4280cae3e0425e5f876f80559fb0731c140f1aae22b3e5a54d0411bfd\",\n                \"DOCKER_PG_LLVM_DEPS=llvm22-dev \\t\\tclang22\",\n                \"PGDATA=/var/lib/postgresql/18/docker\"\n            ],\n            \"Cmd\": [\n                \"postgres\"\n            ],\n            \"Image\": \"postgres:18-alpine\",\n            \"Volumes\": {\n                \"/var/lib/postgresql\": {}\n            },\n            \"WorkingDir\": \"/\",\n            \"Entrypoint\": [\n                \"docker-entrypoint.sh\"\n            ],\n            \"Labels\": {\n                \"agentclass.created\": \"2026-12-11T00:18:51+08:00\",\n                \"agentclass.sandbox\": \"1\",\n                \"agentclass.wish\": \"w2612110009570f9b\"\n            },\n            \"StopSignal\": \"SIGINT\"\n        },\n        \"NetworkSettings\": {\n            \"SandboxID\": \"7023b55424cab1e0c12dfaf1a783e25a19798b62087a8aee0a8fa007660db904\",\n            \"SandboxKey\": \"/var/run/docker/netns/7023b55424ca\",\n            \"Ports\": {\n                \"5432/tcp\": null\n            },\n            \"Networks\": {\n                \"bridge\": {\n                    \"IPAMConfig\": null,\n                    \"Links\": null,\n                    \"Aliases\": null,\n                    \"DriverOpts\": null,\n                    \"GwPriority\": 0,\n                    \"NetworkID\": \"84c024c50a51f63560f5ae719b330d1e9cd909486293e08cd00fb93f58f881df\",\n                    \"EndpointID\": \"e35b46a62fe073bf6c4497c821fe83a893128a2780584a6e8f55844b066ebd72\",\n                    \"Gateway\": \"172.17.0.1\",\n                    \"IPAddress\": \"172.17.0.4\",\n                    \"MacAddress\": \"32:a1:05:c2:3c:c1\",\n                    \"IPPrefixLen\": 16,\n                    \"IPv6Gateway\": \"\",\n                    \"GlobalIPv6Address\": \"\",\n                    \"GlobalIPv6PrefixLen\": 0,\n                    \"DNSNames\": null\n                }\n            }\n        }\n    }\n]\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`docker inspect` 印出容器的完整設定與狀態（JSON，很長）。"
+  },
+  {
+   "cmd": "docker inspect --format '映像={{.Config.Image}} 啟動於={{.State.StartedAt}} 重啟次數={{.RestartCount}}' db",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 10,
+   "output": "映像=postgres:18-alpine 啟動於=2026-12-10T16:18:51.538078775Z 重啟次數=0\n",
+   "chunks": [
+    [
+     10,
+     "映像=postgres:18-alpine 啟動於=2026-12-10T16:18:51.538078775Z 重啟次數=0\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "用 `--format` 只取需要的欄位：映像、啟動時間、重啟次數。"
+  },
+  {
+   "cmd": "docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' db",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 9,
+   "output": "POSTGRES_PASSWORD=change-me\nPATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\nGOSU_VERSION=1.20\nLANG=en_US.utf8\nPG_MAJOR=18\nPG_VERSION=18.7\nPG_SHA256=441dfae4280cae3e0425e5f876f80559fb0731c140f1aae22b3e5a54d0411bfd\nDOCKER_PG_LLVM_DEPS=llvm22-dev \t\tclang22\nPGDATA=/var/lib/postgresql/18/docker\n\n",
+   "chunks": [
+    [
+     9,
+     "POSTGRES_PASSWORD=change-me\nPATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\nGOSU_VERSION=1.20\nLANG=en_US.utf8\nPG_MAJOR=18\nPG_VERSION=18.7\nPG_SHA256=441dfae4280cae3e0425e5f876f80559fb0731c140f1aae22b3e5a54d0411bfd\nDOCKER_PG_LLVM_DEPS=llvm22-dev \t\tclang22\nPGDATA=/var/lib/postgresql/18/docker\n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "容器的環境變數：`-e` 給的密碼也在這裡，任何能執行 `docker inspect` 的人都看得到。"
+  },
+  {
+   "cmd": "docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' db",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 7,
+   "output": "172.17.0.4\n",
+   "chunks": [
+    [
+     7,
+     "172.17.0.4\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "容器在 Docker 網路裡的 IP。"
+  },
+  {
+   "cmd": "docker stats --no-stream db",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 1024,
+   "output": "CONTAINER ID   NAME                         CPU %     MEM USAGE / LIMIT   MEM %     NET I/O         BLOCK I/O     PIDS\n3cc1bbdda2d9   db   0.05%     27.03MiB / 4GiB     0.66%     2.65kB / 126B   0B / 41.1MB   9\n",
+   "chunks": [
+    [
+     1019,
+     "CONTAINER ID   NAME                         CPU %     MEM USAGE / LIMIT   MEM %     NET I/O         BLOCK I/O     PIDS\n3cc1bbdda2d9   db   0.05%     27.03MiB / 4GiB     0.66%     2.65kB / 126B   0B / 41.1MB   9\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`docker stats` 看 CPU、記憶體用量（`--no-stream` 只取一次，不加會持續更新）。`MEM USAGE / LIMIT` 的上限是錄製環境設的 4GiB。"
+  },
+  {
+   "cmd": "docker stats --no-stream --format '{{.Name}}：CPU {{.CPUPerc}}，記憶體 {{.MemUsage}}' db",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 1019,
+   "output": "db：CPU 0.03%，記憶體 28.76MiB / 4GiB\n",
+   "chunks": [
+    [
+     1015,
+     "db：CPU 0.03%，記憶體 28.76MiB / 4GiB\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "用 `--format` 只取名稱、CPU 與記憶體用量。記憶體上限 4GiB 是錄製環境替每個容器設的。"
+  }
+ ]
+}

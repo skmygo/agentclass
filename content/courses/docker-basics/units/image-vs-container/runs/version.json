@@ -1,0 +1,65 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "version",
+ "title": "確認 Docker 裝好了",
+ "recorded_at": "2026-12-11T00:26:19+08:00",
+ "env": {
+  "kind": "docker-host",
+  "image": null,
+  "image_digest": null,
+  "os": "Ubuntu 24.04.3 LTS",
+  "kernel": "7.0.0-34-generic",
+  "arch": "x86_64",
+  "cpus": 28,
+  "memory": "126g",
+  "gpu": null,
+  "tools": {
+   "docker": "29.1.3"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "docker version",
+   "cwd": "~",
+   "exit_code": 0,
+   "duration_ms": 18,
+   "output": "Client: Docker Engine - Community\n Version:           29.1.3\n API version:       1.52\n Go version:        go1.25.5\n Git commit:        f52814d\n Built:             Fri Dec 12 14:49:32 2025\n OS/Arch:           linux/amd64\n Context:           default\n\nServer: Docker Engine - Community\n Engine:\n  Version:          29.1.3\n  API version:      1.52 (minimum version 1.44)\n  Go version:       go1.25.5\n  Git commit:       fbf3ed2\n  Built:            Fri Dec 12 14:49:32 2025\n  OS/Arch:          linux/amd64\n  Experimental:     false\n containerd:\n  Version:          v2.2.1\n  GitCommit:        dea7da592f5d1d2b7755e3a161be07f43fad8f75\n runc:\n  Version:          1.3.4\n  GitCommit:        v1.3.4-0-gd6d73eb8\n docker-init:\n  Version:          0.19.0\n  GitCommit:        de40ad0\n",
+   "chunks": [
+    [
+     16,
+     "Client: Docker Engine - Community\n Version:           29.1.3\n API version:       1.52\n Go version:        go1.25.5\n Git commit:        f52814d\n Built:             Fri Dec 12 14:49:32 2025\n OS/Arch:           linux/amd64\n Context:           default\n\n"
+    ],
+    [
+     16,
+     "Server: Docker Engine - Community\n Engine:\n  Version:          29.1.3\n  API version:      1.52 (minimum version 1.44)\n  Go version:       go1.25.5\n  Git commit:       fbf3ed2\n"
+    ],
+    [
+     16,
+     "  Built:            Fri Dec 12 14:49:32 2025\n  OS/Arch:          linux/amd64\n  Experimental:     false\n containerd:\n"
+    ],
+    [
+     16,
+     "  Version:          v2.2.1\n"
+    ],
+    [
+     16,
+     "  GitCommit:        dea7da592f5d1d2b7755e3a161be07f43fad8f75\n runc:\n"
+    ],
+    [
+     16,
+     "  Version:          1.3.4\n  GitCommit:        v1.3.4-0-gd6d73eb8\n docker-init:\n"
+    ],
+    [
+     17,
+     "  Version:          0.19.0\n"
+    ],
+    [
+     17,
+     "  GitCommit:        de40ad0\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`Client` 是你打指令的 `docker` 程式，`Server` 是在背景真正管理映像與容器的 Docker Engine（daemon）。兩段都有出現才表示都正常。"
+  }
+ ]
+}

@@ -1,0 +1,107 @@
+{
+  "schema": "agentclass.run/1",
+  "id": "isolation",
+  "title": "不同網路互相看不到，要接上才連得到",
+  "recorded_at": "2026-12-11T00:23:53+08:00",
+  "env": {
+    "kind": "docker-host",
+    "image": null,
+    "image_digest": null,
+    "os": "Ubuntu 24.04.3 LTS",
+    "kernel": "7.0.0-34-generic",
+    "arch": "x86_64",
+    "cpus": 28,
+    "memory": "126g",
+    "gpu": null,
+    "tools": {
+      "docker": "29.1.3"
+    }
+  },
+  "steps": [
+    {
+      "cmd": "docker network create other-net",
+      "cwd": "~",
+      "exit_code": 0,
+      "duration_ms": 47,
+      "output": "1858b6c92b6f62606b499dff74c019eea2ff2011d431f8d7483712b1d7fa03cc\n",
+      "chunks": [
+        [
+          46,
+          "1858b6c92b6f62606b499dff74c019eea2ff2011d431f8d7483712b1d7fa03cc\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "建立另一個網路 `other-net`。"
+    },
+    {
+      "cmd": "docker run -d --name stranger --network other-net redis:8-alpine sleep infinity",
+      "cwd": "~",
+      "exit_code": 0,
+      "duration_ms": 185,
+      "output": "9f007ed99cb12520abefb9a7c628cb57b08e35344843bcef60b7080ad1028c00\n",
+      "chunks": [
+        [
+          48,
+          "9f007ed99cb12520abefb9a7c628cb57b08e35344843bcef60b7080ad1028c00\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "在 other-net 上開一個 `stranger` 容器。"
+    },
+    {
+      "cmd": "docker exec stranger redis-cli -h db ping",
+      "cwd": "~",
+      "exit_code": 1,
+      "duration_ms": 20071,
+      "output": "Could not connect to Redis at db:6379: Try again\n",
+      "chunks": [
+        [
+          20068,
+          "Could not connect to Redis at db:6379: Try again\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "從 stranger 用名字找 db：查不到，而且等了約 20 秒才放棄。這裡的訊息是 `Try again`（DNS 暫時查不到答案），和前面預設網路的 `Name does not resolve` 字面不同：Docker 內建 DNS 不認得 db 時會轉問外部 DNS，回應方式因環境而異，意思都是「這個網路上沒有叫 db 的容器」。"
+    },
+    {
+      "cmd": "docker exec stranger nc -zv -w 3 172.23.0.2 6379",
+      "cwd": "~",
+      "exit_code": 1,
+      "duration_ms": 3049,
+      "output": "nc: 172.23.0.2 (172.23.0.2:6379): Operation timed out\n",
+      "chunks": [
+        [
+          3043,
+          "nc: 172.23.0.2 (172.23.0.2:6379): Operation timed out\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "直接用 db 的 IP（`172.23.0.2`）也連不上：不同的自訂網路之間預設是隔離的，封包到不了，等 3 秒逾時。"
+    },
+    {
+      "cmd": "docker network connect app-net stranger",
+      "cwd": "~",
+      "exit_code": 0,
+      "duration_ms": 80,
+      "output": "",
+      "chunks": [],
+      "truncated": false,
+      "note": "`docker network connect` 把 stranger 也接上 app-net（一個容器可以同時在好幾個網路上）。"
+    },
+    {
+      "cmd": "docker exec stranger redis-cli -h db get visits",
+      "cwd": "~",
+      "exit_code": 0,
+      "duration_ms": 41,
+      "output": "2\n",
+      "chunks": [
+        [
+          38,
+          "2\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "現在用名字就連得到了。"
+    }
+  ]
+}
