@@ -1354,9 +1354,11 @@ export { mount } from '../../_shared/gitsim.js';
 | `component-unknown` / `component-attr` / `component-parent` | error | 未知元件、未知屬性、子元件放錯位置（例如 `ac-tab` 不在 `ac-tabs` 裡） |
 | `component-unclosed` / `component-tag-line` | error | 元件沒有結束標籤、開始／結束標籤和內容擠在同一行 |
 | `component-data` / `data-json` / `data-src-missing` | error | 元件資料缺少、JSON 語法錯誤、資料檔不存在、欄位不合規格 |
+| `unit-placeholder` | error/warning | 單元正文（去掉 frontmatter 與 HTML 註解）少於 400 字元：published 課 error、draft 課 warning。還沒寫的單元不要先列進 chapters |
 | `link-broken` / `link-absolute` / `link-slash` | error/warning | 站內連結或資產不存在、用了 `/` 開頭的絕對路徑、頁面連結少了結尾 `/` |
+| `link-draft` | warning | 從別的課連到草稿課（正式站上不存在）；同一門課內的單元與 assets 互連不算 |
 | `external-resource` | error | 從外部網址載入圖片、腳本、樣式、iframe；widget import 外部網址 |
-| `widget-missing` / `widget-syntax` / `widget-export` | error/warning | widget 檔案不存在、語法錯誤、沒有 export mount |
+| `widget-missing` / `widget-syntax` / `widget-export` | error/warning | widget 檔案不存在、語法錯誤、沒有 export mount（課程 `_shared/*.js` 也檢查語法） |
 | `run-schema` | error | runs/*.json 不符合 `agentclass.run/1` |
 | `code-lang` | warning | 程式碼區塊的語言不支援（以純文字顯示） |
 | `forbidden-ip` | error | Tailscale／CGNAT IP（`100.64.0.0/10`）。各環境的內網網段由部署端設定的禁用字擋下（見 `forbidden-host`） |
