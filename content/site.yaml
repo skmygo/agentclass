@@ -10,7 +10,7 @@ footer: 互動式資訊技術課程。指令與輸出皆為拋棄式容器中的
 url: https://class.itsmygo.uk
 lang: zh-Hant
 # 首頁「精選課程」：課程 id 清單（依序，最多 6 門；未發布的課在正式站自動略過）。有這個欄位時 course.yaml 的 featured 不作用
-featured: [git-branching, linux-net-debug]
+featured: [git-branching, linux-net-debug, docker-basics, pg-query-plans]
 # 首頁右側的實跑紀錄卡（必須是已發布課程的紀錄）
 hero_run:
   course: how-to-use
