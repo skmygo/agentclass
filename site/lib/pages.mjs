@@ -1,6 +1,6 @@
 // 頁面模板（純字串樣板，沒有前端框架）。所有站內網址都經過 ctx.url()，才能掛在 --base 子路徑下。
 import { escapeHtml as e } from '../components/lib/dom.js';
-import { youtubeId, legacyLabUrl } from './content.mjs';
+import { youtubeId, legacyLabUrl, legacyAssets } from './content.mjs';
 import { categoryIcon } from './icons.mjs';
 import { ansiToHtml } from '../components/lib/ansi.js';
 
@@ -290,6 +290,26 @@ function tocHtml(headings) {
   return `<ol class="toc__list">${headings.map((h) => `<li class="toc__item toc__item--h${h.level}"><a href="#${e(h.id)}">${e(h.text)}</a></li>`).join('')}</ol>`;
 }
 
+/** 舊課的「實驗場」區塊：molab 開啟 notebook、看原始碼、環境備註（frontmatter 的 legacy_lab） */
+function legacyLabBlock(ctx, lab, srcAttr) {
+  const intro = lab.kind === 'browser'
+    ? '這個單元的實驗場是一份 marimo notebook（舊版放在頁面右側、直接在瀏覽器裡執行）。現在請在 molab——marimo 官方的免費雲端 notebook——開啟：登入後按 Fork 存成自己的副本，就能拉滑桿、改參數、重跑每一格。'
+    : '這個單元的動手實作是一份 marimo notebook，在 molab——marimo 官方的免費雲端 notebook——開啟：登入（GitHub 或 Google）後按 Fork 存成自己的副本，從第一格往下執行；第一次安裝套件約需一分鐘。';
+  const local = lab.file ? `<p class="legacy-lab__local">也可以下載原始檔，在自己的電腦執行 <code>uvx marimo edit --sandbox ${e(lab.file)}</code>。</p>` : '';
+  return `<aside class="legacy-lab" id="lab" aria-labelledby="lab-title"${srcAttr}>
+        <div class="legacy-lab__body">
+          <h2 class="legacy-lab__title" id="lab-title">實驗場</h2>
+          <p>${e(intro)}</p>
+          ${lab.note ? `<p class="legacy-lab__note"><strong>環境需求：</strong>${ctx.inline(lab.note)}</p>` : ''}
+          ${local}
+        </div>
+        <div class="legacy-lab__actions">
+          <a class="ac-btn ac-btn--primary" href="${e(lab.url)}" target="_blank" rel="noopener noreferrer">${e(lab.label)} ${ICON.ext}</a>
+          ${lab.source ? `<a class="ac-btn" href="${e(lab.source)}" target="_blank" rel="noopener noreferrer">看原始碼 ${ICON.ext}</a>` : ''}
+        </div>
+      </aside>`;
+}
+
 export function unitPage(ctx, { course, unit, prev, next }) {
   const fm = unit.fm;
   // 預覽建置：frontmatter 來的元素也帶 data-src（指到 frontmatter 的行）
@@ -299,6 +319,11 @@ export function unitPage(ctx, { course, unit, prev, next }) {
   };
   const vid = youtubeId(fm.video);
   const lab = legacyLabUrl(fm.legacy_lab);
+  // 舊課的樣式與腳本（相對單元網址；腳本 defer，在 ac.js 之後、頁面解析完才執行）
+  const assets = legacyAssets(fm.legacy_assets);
+  const assetHead = assets.map((a) => (a.endsWith('.css')
+    ? `<link rel="stylesheet" href="./${e(a)}">`
+    : `<script src="./${e(a)}" defer></script>`)).join('\n');
   const chapterNo = unit.chapterIndex + 1;
   const unitNo = course.chapters[unit.chapterIndex].units.indexOf(unit) + 1;
   const toc = tocHtml(unit.rendered.headings);
@@ -336,8 +361,8 @@ export function unitPage(ctx, { course, unit, prev, next }) {
         </button>
         <noscript><a href="https://www.youtube.com/watch?v=${e(vid)}">在 YouTube 觀看本單元影片</a></noscript>
       </div>` : ''}
-      ${lab ? `<aside class="legacy-lab"><div><strong>實作 notebook</strong><p>這個單元的動手實作是舊版的 marimo notebook，在 molab（marimo 官方雲端）開啟就能直接執行。</p></div><a class="ac-btn" href="${e(lab.url)}" target="_blank" rel="noopener noreferrer">${e(lab.label)} ${ICON.ext}</a></aside>` : ''}
-      <div class="ac-prose unit-body">
+      ${lab ? legacyLabBlock(ctx, lab, src('legacy_lab')) : ''}
+      <div class="ac-prose unit-body${assets.length ? ' ac-legacy' : ''}">
 ${unit.rendered.html}
       </div>
       <footer class="unit-foot">
@@ -357,6 +382,7 @@ ${unit.rendered.html}
   return layout(ctx, {
     title: `${unit.title}｜${course.data.title}`, description: fm.summary || course.data.summary,
     path: `c/${course.id}/${unit.id}/`, bodyClass: 'page-unit', main, header: headerExtra, ogType: 'article',
+    head: assetHead ? `${assetHead}\n` : '',
   });
 }
 

@@ -51,6 +51,9 @@ sbx down demo
 - `output`：stdout＋stderr 依時間合併，保留 ANSI 色碼。`chunks`（選填）是 `[毫秒, 文字]`，回放時用來還原節奏。
 - `note`：這一步在做什麼（一句話，會顯示在指令上方或回放的說明區）。可以事後補寫 note，**但不要改 cmd／output／exit_code**。
 - 輸出太長可以截斷，但要把 `truncated` 設成 `true`。
+- `timed_out`（選填）：指令超過時限被中止時是 `true`（`sbx` 會自動加上，`note` 也會註明），頁面上那一步標示「逾時」。
+- `env.kind`：`docker-sandbox`（在拋棄式容器裡執行，預設）或 `docker-host`（用 `sbx docker` 在主機上下 docker 指令；
+  這時沒有映像，`env.image` 是 `null`，頁面上的環境顯示「Docker 主機」，`tools.docker` 是 daemon 版本）。
 - 紀錄裡不能有內網 IP、主機名、家目錄路徑、token（`sbx` 會遮蔽，`check` 會再擋一次）。
 
 ### 5.3 怎麼用

@@ -25,6 +25,7 @@ export function validateRun(obj) {
   if (!isObj(obj.env)) err('缺少 env 物件（實跑環境：image、os、kernel、arch…）');
   else {
     const e = obj.env;
+    // kind：docker-sandbox（拋棄式容器）或 docker-host（在主機上下 docker 指令，此時 image 為 null）
     for (const k of ['kind', 'image', 'image_digest', 'os', 'kernel', 'arch']) {
       if (e[k] != null && typeof e[k] !== 'string') err(`env.${k} 必須是字串或 null`);
     }
@@ -46,6 +47,7 @@ export function validateRun(obj) {
       if (s.cwd != null && typeof s.cwd !== 'string') err(`${p}.cwd 必須是字串`);
       if (s.note != null && typeof s.note !== 'string') err(`${p}.note 必須是字串`);
       if (s.truncated != null && typeof s.truncated !== 'boolean') err(`${p}.truncated 必須是 true 或 false`);
+      if (s.timed_out != null && typeof s.timed_out !== 'boolean') err(`${p}.timed_out 必須是 true 或 false（指令逾時被中止時為 true）`);
       if (s.chunks != null) {
         if (!Array.isArray(s.chunks)) err(`${p}.chunks 必須是 [[毫秒, 文字], …] 陣列`);
         else {

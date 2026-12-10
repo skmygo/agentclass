@@ -40,7 +40,9 @@ export async function analyze(root, { preview = false, includeDrafts = true, onl
   const registry = await loadRegistry();
   const mdr = await createMarkdown({ registry, preview });
   const runValidator = await loadRunValidator();
-  const allCourses = loaded.courses;
+  // 連結目標要對照全部課程：只檢查一門課（--course／--unit）時另外載入全站，否則跨課連結會被誤報成 broken。
+  // 全站載入時產生的問題不回報（不屬於這次檢查的範圍）。
+  const allCourses = onlyCourse ? (await loadContent(root)).courses : loaded.courses;
 
   for (const course of courses) {
     for (const unit of course.orderedUnits) {
@@ -122,6 +124,8 @@ async function loadRunValidator() {
 const TOKEN_PATTERNS = [
   [/\bsk-ant-[A-Za-z0-9_-]{20,}/, 'Anthropic API key'],
   [/\bsk-(?:proj-)?[A-Za-z0-9_-]{32,}/, 'OpenAI 形狀的 API key'],
+  // LiteLLM 等閘道的 virtual key 較短（sk- 加 22 字左右）；要求大小寫與數字混合，避免誤判 sk-xxxx… 這類假值
+  [/\bsk-(?=[A-Za-z0-9]*\d)(?=[A-Za-z0-9]*[A-Z])(?=[A-Za-z0-9]*[a-z])[A-Za-z0-9]{20,}\b/, '閘道 virtual key 形狀的 API key'],
   [/\bgh[pousr]_[A-Za-z0-9]{30,}/, 'GitHub token'],
   [/\bgithub_pat_[A-Za-z0-9_]{40,}/, 'GitHub fine-grained token'],
   [/\bAKIA[0-9A-Z]{16}\b/, 'AWS access key'],

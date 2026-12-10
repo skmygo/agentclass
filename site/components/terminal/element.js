@@ -1,7 +1,7 @@
 // <ac-terminal src="./runs/x.json" speed="1" autoplay step="1-3" rows="16" title="…">：實跑紀錄的終端機回放。
 // 逐字打出指令，再依 chunks 的節奏（過長停頓壓縮到 1.2 秒）出現輸出；每一步的 note 顯示在終端機下方。
 import { AcElement, define, h, uid, numAttr, boolAttr, ansiToHtml, inlineMd, prefersReducedMotion, icons, escapeHtml } from '../lib/index.js';
-import { selectSteps, formatDuration, exitHtml } from '../run/shared.js';
+import { selectSteps, statusHtml, stepFailed } from '../run/shared.js';
 import { runHeadHtml, wireRunFrame } from '../run/element.js';
 import './style.css';
 
@@ -170,7 +170,7 @@ class AcTerminal extends AcElement {
     else if (ev.t === 'out') { b.acc += ev.s; b.code.innerHTML = ansiToHtml(b.acc.replace(/\n$/, '')); }
     else if (ev.t === 'end') {
       b.el.classList.add('is-done');
-      if (this.steps[i].exit_code !== 0) b.el.classList.add('is-fail');
+      if (stepFailed(this.steps[i])) b.el.classList.add('is-fail');
     }
   }
 
@@ -212,7 +212,7 @@ class AcTerminal extends AcElement {
     this.noteBar.querySelector('.ac-term__stepno').textContent = `${i + 1}`;
     this.noteText.innerHTML = s.note ? inlineMd(s.note) : `<code>${escapeHtml(s.cmd)}</code>`;
     this.noteStatus.innerHTML = done
-      ? `${exitHtml(s.exit_code)}<span class="ac-run__dur">${icons.clock}${escapeHtml(formatDuration(s.duration_ms))}</span>${s.truncated ? '<span class="ac-run__trunc">輸出已截斷</span>' : ''}`
+      ? statusHtml(s)
       : (this.playing && this.pos > 0 ? '<span class="ac-term__running">執行中…</span>' : '');
     this.segs.forEach((seg, k) => {
       const f = k < i ? 1 : k > i ? 0 : this.pos / this.events[i].length;

@@ -43,7 +43,8 @@ export default {
         ans = pairs.map((p) => `${md(String(p[0]))} → ${md(String(p[1]))}`).join('；');
       }
       const qhtml = md(String(q.q ?? '').replace(/_{3,}/g, '＿＿＿＿'));
-      return `<li class="ac-quiz__fbq"><p><span class="ac-quiz__type">${esc(TYPE_LABEL[type] || type)}</span> ${qhtml}</p>${body}`
+      const code = typeof q.code === 'string' && q.code ? `<pre class="ac-quiz__code" tabindex="0"><code>${esc(q.code)}</code></pre>` : '';
+      return `<li class="ac-quiz__fbq"><p><span class="ac-quiz__type">${esc(TYPE_LABEL[type] || type)}</span> ${qhtml}</p>${code}${body}`
         + `<details class="ac-quiz__fbans"><summary>看答案</summary><p><strong>答案：</strong>${ans}</p>${q.explain ? `<p>${md(q.explain)}</p>` : ''}</details></li>`;
     }).join('');
     return `<div class="ac-quiz__frame ac-quiz--static"><div class="ac-quiz__head"><span class="ac-quiz__badge">測驗</span><span class="ac-quiz__title">${md(title)}</span></div><ol class="ac-quiz__fblist">${qs}</ol></div>`;

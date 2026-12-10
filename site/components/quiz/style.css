@@ -32,6 +32,12 @@ ac-quiz { margin: 2rem 0; container-type: inline-size; }
 }
 .ac-quiz__frame .ac-quiz__q.is-right .ac-quiz__qno { background: var(--ac-ok); color: var(--ac-bg-elev); }
 .ac-quiz__frame .ac-quiz__q.is-wrongans .ac-quiz__qno { background: var(--ac-danger); color: var(--ac-bg-elev); }
+.ac-quiz__code {
+  margin: .5rem 0 .75rem; padding: .7rem .9rem; max-width: 100%; overflow-x: auto;
+  background: var(--ac-code-bg); color: var(--ac-code-fg); border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm);
+  font-family: var(--ac-font-mono); font-size: .84rem; line-height: 1.6; white-space: pre;
+}
+.ac-quiz__code:focus-visible { outline: none; box-shadow: var(--ac-focus-ring); }
 .ac-quiz__frame .ac-quiz__qtext { min-width: 0; font-weight: 600; color: var(--ac-fg); overflow-wrap: anywhere; line-height: 1.9; }
 .ac-quiz__frame .ac-quiz__type {
   flex: none; padding: 0 .45rem; border: 1px solid var(--ac-border-strong); border-radius: 999px;

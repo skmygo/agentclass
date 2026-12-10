@@ -75,8 +75,11 @@ objectives:                           # 建議填，2–4 條「讀完你會…�
 prereqs:                              # 選填，先備知識
   - 會用 `docker run` 跑一個容器
 video: dQw4w9WgXcQ                    # 選填，YouTube 影片 id 或網址（讀者按下才載入）
-legacy_lab:                           # 選填，舊課的 molab 實作連結（搬遷舊課才用）
-  path: content/mlops/mlflow-tracking/mlflow-tracking_ext.py
+legacy_lab:                           # 選填，舊課的「實驗場」：molab 開啟 notebook（搬遷舊課才用）
+  path: content/mlops/mlflow-tracking/mlflow-tracking_ext.py   # tag legacy-2026-12-10 裡的路徑
+  kind: external                      # browser（舊版右欄在瀏覽器執行）｜external（舊版就導到 molab）
+  note: 需要可用的 OpenAI 相容端點     # 選填，環境需求（行內 Markdown）
+legacy_assets: [legacy.css, legacy.js]  # 選填，舊課的樣式與腳本（搬遷舊課才用，見 <ac-legacy>）
 ---
 ```
 

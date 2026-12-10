@@ -74,10 +74,14 @@ export function shortDigest(d) {
   return `${m[1] || ''}${m[2].slice(0, 12)}…${m[2].slice(-4)}`;
 }
 
-/** 標頭徽章的三段：映像、OS、日期 */
+/** env.kind 的顯示名稱：docker-sandbox＝拋棄式容器裡執行；docker-host＝在主機上下 docker 指令（沒有 image） */
+export const ENV_KIND_LABEL = { 'docker-sandbox': '拋棄式容器', 'docker-host': 'Docker 主機' };
+export const envKindLabel = (kind) => (kind ? ENV_KIND_LABEL[kind] || String(kind) : '');
+
+/** 標頭徽章的三段：映像（沒有映像時用執行方式）、OS、日期 */
 export function envSummary(run) {
   const env = run?.env || {};
-  return [env.image || env.kind, env.os, formatDate(run?.recorded_at)].filter(Boolean);
+  return [env.image || envKindLabel(env.kind), env.os, formatDate(run?.recorded_at)].filter(Boolean);
 }
 
 /** 完整環境資訊：[[標籤, 值, 是否等寬字]] */
@@ -96,7 +100,8 @@ export function envRows(run) {
   const tools = env.tools && typeof env.tools === 'object' ? Object.entries(env.tools) : [];
   if (tools.length) add('工具版本', tools.map(([k, v]) => `${k} ${v ?? ''}`.trim()).join('、'), true);
   add('記錄時間', formatDateTime(run?.recorded_at));
-  if (env.kind && env.kind !== 'docker-sandbox') add('執行方式', env.kind);
+  if (env.kind === 'docker-host') add('執行方式', 'Docker 主機（指令直接對 Docker daemon 執行，不在容器裡）');
+  else if (env.kind && env.kind !== 'docker-sandbox') add('執行方式', env.kind);
   return rows;
 }
 
@@ -110,10 +115,22 @@ export function envDlHtml(run) {
     `<div class="ac-run__envrow"><dt>${escapeHtml(k)}</dt><dd${mono ? ' class="is-mono"' : ''}>${escapeHtml(v)}</dd></div>`).join('');
 }
 
-export function exitHtml(code) {
+export function exitHtml(code, step = null) {
+  if (step?.timed_out) {
+    return `<span class="ac-run__exit is-fail is-timeout">${icons.clock}<span>逾時（結束碼 ${escapeHtml(code)}）</span></span>`;
+  }
   const ok = code === 0;
   return `<span class="ac-run__exit ${ok ? 'is-ok' : 'is-fail'}">${ok ? icons.check : icons.x}<span>結束碼 ${escapeHtml(code)}</span></span>`;
 }
+
+/** 一步的狀態列：結束碼（或逾時）、耗時、截斷 */
+export function statusHtml(step) {
+  const trunc = step.truncated ? '<span class="ac-run__trunc">輸出已截斷</span>' : '';
+  return `${exitHtml(step.exit_code, step)}<span class="ac-run__dur">${icons.clock}${escapeHtml(formatDuration(step.duration_ms))}</span>${trunc}`;
+}
+
+/** 這一步算失敗（結束碼非 0 或逾時） */
+export const stepFailed = (step) => step.exit_code !== 0 || step.timed_out === true;
 
 /** 一步的 HTML（指令列、輸出、狀態）。interactive=true 時由 element.js 補上複製與摺疊行為。 */
 export function stepHtml(step, { maxLines = 20, interactive = false, n = null } = {}) {
@@ -128,11 +145,10 @@ export function stepHtml(step, { maxLines = 20, interactive = false, n = null } 
   const more = clamp
     ? `<button type="button" class="ac-run__expand" aria-expanded="false" data-lines="${lines}">${icons.chevronDown}<span>展開全部 ${lines} 行</span></button>`
     : '';
-  const trunc = step.truncated ? '<span class="ac-run__trunc">輸出已截斷</span>' : '';
-  return `<li class="ac-run__step"${n != null ? ` data-step="${n}"` : ''}>${note}`
+  return `<li class="ac-run__step${step.timed_out ? ' is-timeout' : ''}"${n != null ? ` data-step="${n}"` : ''}>${note}`
     + `<div class="ac-run__cmdline">${cwd}<span class="ac-run__prompt" aria-hidden="true">$</span><code class="ac-run__cmd">${escapeHtml(step.cmd)}</code></div>`
     + `${outHtml}${more}`
-    + `<div class="ac-run__status">${exitHtml(step.exit_code)}<span class="ac-run__dur">${icons.clock}${escapeHtml(formatDuration(step.duration_ms))}</span>${trunc}</div></li>`;
+    + `<div class="ac-run__status">${statusHtml(step)}</div></li>`;
 }
 
 /**

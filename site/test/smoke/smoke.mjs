@@ -155,6 +155,43 @@ async function interactions(page, url) {
     return (await s.innerText()) !== before || '按下一步後畫面沒有變化';
   });
 
+  // 舊課（搬遷）的互動示範：依序操作 <ac-legacy> 裡看得到的按鈕／滑桿／下拉（最多 4 個），
+  // 任何一個讓畫面（DOM 或 canvas）有變化就算點得動
+  await tryStep('舊課互動示範', async () => {
+    const isl = page.locator('ac-legacy').filter({ has: page.locator('button, input[type="range"], select') }).first();
+    if (!(await isl.count())) return null;
+    const ctrls = isl.locator('button:visible, input[type="range"]:visible, select:visible');
+    const n = Math.min(await ctrls.count(), 4);
+    if (!n) return '舊互動區塊裡沒有看得到的按鈕或滑桿';
+    const snap = () => isl.evaluate((el) => el.innerHTML + Array.from(el.querySelectorAll('canvas')).map((c) => { try { return c.toDataURL(); } catch { return ''; } }).join(''));
+    const tried = [];
+    for (let k = n - 1; k >= 0; k--) {
+      const ctrl = ctrls.nth(k);
+      await ctrl.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(150);
+      const before = await snap();
+      const kind = await ctrl.evaluate((el) => (el.tagName === 'INPUT' ? 'range' : el.tagName.toLowerCase()));
+      tried.push(kind);
+      if (kind === 'range') {
+        await ctrl.evaluate((el) => {
+          const lo = Number(el.min || 0); const hi = Number(el.max || 100);
+          el.value = String(Number(el.value) === hi ? lo : hi);
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+      } else if (kind === 'select') {
+        const m = await ctrl.locator('option').count();
+        const cur = await ctrl.evaluate((el) => el.selectedIndex);
+        await ctrl.selectOption({ index: cur === m - 1 ? 0 : m - 1 });
+      } else {
+        await ctrl.click();
+      }
+      await page.waitForTimeout(700);
+      if ((await snap()) !== before) return true;
+    }
+    return `操作 ${tried.join('、')} 後畫面都沒有變化`;
+  });
+
   await tryStep('搜尋有結果', async () => {
     if (!url.startsWith('/search/')) return null;
     await page.waitForSelector('.search-hit', { timeout: 4000 });

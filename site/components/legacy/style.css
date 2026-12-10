@@ -1,0 +1,121 @@
+/*
+ * 舊課相容層：舊版（marimo 時代）教學頁的共用樣式變數與版型，對應到網站的深淺色主題。
+ * 範圍：產生器在舊課單元的內文容器加上 .ac-legacy（frontmatter 有 legacy_assets 時），
+ * 以及 <ac-legacy> 區塊本身。各課自己的舊樣式在單元的 legacy.css（選擇器同樣限縮在 .ac-legacy）。
+ *
+ * 變數的預設值用 :where() 壓到零權重，而且只設在最外層（.ac-legacy 內文容器，或不在其中的 <ac-legacy>）：
+ * 各課在 legacy.css 重新宣告的色票（舊 :root → .ac-legacy）才不會在區塊裡被預設值蓋掉。
+ */
+:where(.ac-legacy, ac-legacy:not(.ac-legacy ac-legacy)) {
+  --bg: var(--ac-bg);
+  --panel: var(--ac-bg-elev);
+  --ink: var(--ac-fg);
+  --ink-soft: var(--ac-fg-muted);
+  --grid: var(--ac-border);
+  --chip-bg: var(--ac-surface);
+  --mono: var(--ac-font-mono);
+  --sans: var(--ac-font-sans);
+  /* 舊課的語義色（seaborn 色票）；深色模式換成提高亮度的版本 */
+  --c1: #4C72B0;
+  --c2: #DD8452;
+  --c3: #55A868;
+  --c4: #8172B2;
+  --c5: #937860;
+  --cut: #C44E52;
+}
+:where(:root[data-theme="dark"]) :where(.ac-legacy, ac-legacy:not(.ac-legacy ac-legacy)) {
+  --c1: #7EA2DB;
+  --c2: #E9A177;
+  --c3: #74C287;
+  --c4: #A99BDB;
+  --c5: #BFA287;
+  --cut: #E57C80;
+}
+/* 沒有 JS（沒有 data-theme）時跟著系統深色偏好，與 tokens.css 一致 */
+@media (prefers-color-scheme: dark) {
+  :where(:root:not([data-theme])) :where(.ac-legacy, ac-legacy:not(.ac-legacy ac-legacy)) {
+    --c1: #7EA2DB;
+    --c2: #E9A177;
+    --c3: #74C287;
+    --c4: #A99BDB;
+    --c5: #BFA287;
+    --cut: #E57C80;
+  }
+}
+
+/* break-word：長字串必要時才斷；anywhere 會連帶縮小表格欄的最小寬，把字斷在中間 */
+ac-legacy { display: block; max-width: 100%; margin: 1.25rem 0; overflow-wrap: break-word; }
+ac-legacy > :first-child { margin-top: 0; }
+ac-legacy > :last-child { margin-bottom: 0; }
+ac-legacy svg { max-width: 100%; }
+/* 寫死寬度的圖跟著容器等比縮小；width="100%" 的圖保留自己的 height（例如固定 84px 高的橫條圖） */
+ac-legacy svg:not([width$="%"]) { height: auto; }
+ac-legacy canvas { max-width: 100%; }
+/* 表格：舊共用樣式（lesson.css）的格線與表頭底色；窄螢幕改成表格自身橫向捲動（同舊版） */
+ac-legacy table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 14px; }
+ac-legacy th, ac-legacy td { border: 1px solid var(--grid); padding: 8px 10px; text-align: left; line-height: 1.6; }
+ac-legacy th { background: var(--chip-bg); font-weight: 800; }
+@media (max-width: 760px) {
+  ac-legacy table { display: block; max-width: 100%; overflow-x: auto; }
+}
+ac-legacy button, ac-legacy input, ac-legacy select, ac-legacy textarea { font: inherit; }
+ac-legacy :where(button, a, input, select, summary):focus-visible { outline: none; box-shadow: var(--ac-focus-ring); }
+
+/* hero 互動卡 */
+.ac-legacy .hero-demo, ac-legacy .hero-demo {
+  margin: 1.25rem 0; padding: 18px; max-width: 100%; overflow-x: auto;
+  background: var(--ac-bg-elev); color: var(--ac-fg);
+  border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-lg); box-shadow: var(--ac-shadow-1);
+}
+ac-legacy .hero-demo svg { width: 100%; height: auto; display: block; }
+ac-legacy .hero-demo .ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
+ac-legacy .hero-demo input[type=range] { flex: 1; min-width: 120px; accent-color: var(--ac-accent); }
+ac-legacy .hero-demo .verdict { font-size: 14px; font-weight: 800; margin-top: 10px; }
+
+/* 舊的等寬程式碼塊（原樣保留的區塊裡才會出現；一般程式碼已轉成標準程式碼區塊） */
+ac-legacy .codeblock {
+  font-family: var(--ac-font-mono); font-size: 13.5px; line-height: 1.7; white-space: pre;
+  background: var(--ac-code-bg); color: var(--ac-code-fg); border: 1px solid var(--ac-border);
+  border-radius: var(--ac-radius-sm); padding: 12px 16px; margin: 14px 0; overflow-x: auto; overflow-wrap: normal;
+}
+
+/* 註記、眉標、圖 */
+ac-legacy .note {
+  font-size: .9rem; line-height: 1.8; color: var(--ac-fg-muted);
+  border-left: 3px solid var(--ac-border-strong); padding: 2px 0 2px 14px; margin: 18px 0;
+}
+ac-legacy .eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--ac-font-mono); font-size: 12px; font-weight: 700; letter-spacing: .12em; color: var(--cut);
+}
+ac-legacy .fig { margin: 20px 0; }
+ac-legacy .fig figcaption { font-size: 13px; color: var(--ac-fg-muted); margin-top: 8px; line-height: 1.7; }
+.ac-legacy em.cut, ac-legacy em.cut { color: var(--cut); font-style: normal; font-weight: 800; }
+
+/* 練習卡（分級挑戰） */
+ac-legacy .ex {
+  border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius); padding: 14px 18px; margin: 14px 0;
+  background: var(--ac-bg-elev);
+}
+ac-legacy .ex .lv { font-family: var(--ac-font-mono); font-size: 11.5px; font-weight: 700; letter-spacing: .1em; color: var(--ac-fg-muted); }
+ac-legacy .ex p { margin: 6px 0 0; }
+
+/* 「到實驗場做」按鈕（舊版的 .golab：現在直接連到 molab 的 notebook） */
+.ac-legacy a.golab, ac-legacy .golab {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px;
+  margin: 4px 0; padding: 8px 16px; border: 0; border-radius: 999px;
+  font: inherit; font-size: .9rem; font-weight: 700; line-height: 1.4; text-decoration: none;
+  color: var(--ac-accent-fg); background: var(--ac-accent); cursor: pointer;
+  transition: background .15s var(--ac-ease);
+}
+.ac-legacy a.golab:hover, ac-legacy .golab:hover { background: var(--ac-accent-hover); color: var(--ac-accent-fg); }
+.ac-legacy a.golab::after, ac-legacy .golab::after { content: "↗"; font-size: .85em; }
+.ac-legacy a.golab:focus-visible { outline: none; box-shadow: var(--ac-focus-ring); }
+
+/* 舊測驗（沒有轉成 ac-quiz 時的最小樣式） */
+ac-legacy .quiz-q { border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius); padding: 14px 18px; margin: 14px 0; }
+ac-legacy .quiz-opt { display: block; width: 100%; text-align: left; margin: 8px 0; padding: 9px 14px; border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm); background: var(--ac-bg-elev); color: var(--ac-fg); }
+
+@media (prefers-reduced-motion: reduce) {
+  ac-legacy *, .ac-legacy .golab { animation: none !important; transition: none !important; }
+}

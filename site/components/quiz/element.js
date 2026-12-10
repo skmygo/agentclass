@@ -76,6 +76,8 @@ class AcQuiz extends AcElement {
       h('div', { class: 'ac-quiz__qtext', id: qid }),
       h('span', { class: 'ac-quiz__type' }, TYPE_LABEL[type] || type));
     li.append(qhead);
+    // 題目附帶的程式碼／輸出／錯誤訊息（code 欄位）：原樣顯示在題目下方
+    if (typeof q.code === 'string' && q.code) li.append(h('pre', { class: 'ac-quiz__code', tabindex: '0' }, h('code', {}, q.code)));
     const qtext = qhead.querySelector('.ac-quiz__qtext');
     const st = () => this.state.a[i] || (this.state.a[i] = { v: null, checked: false });
     let body;

@@ -37,19 +37,35 @@ export function youtubeId(v) {
   return m ? m[1] : null;
 }
 
-/** 舊課實作連結：legacy_lab: {path, label?} 或 {url, label?} 或字串路徑 */
+/** 舊課實作連結：legacy_lab: {path, kind?, note?, label?} 或 {url, label?, note?} 或字串路徑 */
 export const LEGACY_TAG = 'legacy-2026-12-10';
+const LEGACY_REPO = 'skmygo/agentclass';
 export function legacyLabUrl(v) {
   if (!v) return null;
   const o = typeof v === 'string' ? { path: v } : v;
-  if (o.url) return { url: o.url, label: o.label || '在 molab 開啟實作' };
+  if (typeof o !== 'object') return null;
+  const note = typeof o.note === 'string' && o.note.trim() ? o.note.trim() : null;
+  const kind = o.kind === 'browser' ? 'browser' : 'external';
+  if (o.url) return { url: String(o.url), label: o.label || '在 molab 開啟實作', note, kind, source: null, file: null };
   if (o.path) {
+    const p = String(o.path).replace(/^\/+/, '');
     return {
-      url: `https://molab.marimo.io/github/skmygo/agentclass/blob/${LEGACY_TAG}/${String(o.path).replace(/^\/+/, '')}`,
-      label: o.label || '在 molab 開啟實作（舊版 notebook）',
+      url: `https://molab.marimo.io/github/${LEGACY_REPO}/blob/${LEGACY_TAG}/${p}`,
+      label: o.label || '在 molab 開啟實驗場',
+      source: `https://github.com/${LEGACY_REPO}/blob/${LEGACY_TAG}/${p}`,
+      file: p.split('/').pop(),
+      note,
+      kind,
     };
   }
   return null;
+}
+
+/** 舊課的樣式與腳本：legacy_assets: [legacy.css, legacy.js]（單元目錄下的相對路徑） */
+export function legacyAssets(v) {
+  if (v == null) return [];
+  const list = Array.isArray(v) ? v : [v];
+  return list.map((x) => String(x).trim().replace(/^\.\//, ''));
 }
 
 /**
@@ -168,7 +184,7 @@ async function loadCourse(root, dir, id, site, problems) {
         err(`章節「${ch.title}」引用的單元「${uid}」不存在（找不到 units/${uid}/unit.md）`, 'chapter-unit-missing');
         continue;
       }
-      const unit = await loadUnit(root, path.join(unitsDir, uid), id, uid, problems);
+      const unit = await loadUnit(root, path.join(unitsDir, uid), id, uid, problems, { legacy: data.legacy === true });
       if (!unit) continue;
       unit.chapterId = chId;
       unit.chapterTitle = ch.title;
@@ -192,7 +208,7 @@ async function loadCourse(root, dir, id, site, problems) {
   };
 }
 
-async function loadUnit(root, dir, courseId, id, problems) {
+async function loadUnit(root, dir, courseId, id, problems, { legacy = false } = {}) {
   const fileAbs = path.join(dir, 'unit.md');
   const file = rel(root, fileAbs);
   if (!ID_RE.test(id)) problems.push({ level: 'error', rule: 'id-format', file, message: `單元 id「${id}」只能用小寫英數與 -` });
@@ -224,11 +240,17 @@ async function loadUnit(root, dir, courseId, id, problems) {
   if (fm.summary == null) err('建議填 summary（一句話說明這個單元）', 1, 'warning');
   if (fm.duration != null && !(Number.isFinite(Number(fm.duration)) && Number(fm.duration) > 0)) err('duration 必須是正數（分鐘）', fmLine('duration'));
   if (fm.objectives != null && !isStrArr(fm.objectives)) err('objectives 必須是字串陣列', fmLine('objectives'));
-  if (fm.objectives == null) err('建議填 objectives（學習目標，2–4 條）', 1, 'warning');
+  if (fm.objectives == null && !legacy) err('建議填 objectives（學習目標，2–4 條）', 1, 'warning');
   if (fm.prereqs != null && !isStrArr(fm.prereqs)) err('prereqs 必須是字串陣列', fmLine('prereqs'));
   if (fm.video != null && !youtubeId(fm.video)) err('video 必須是 YouTube 影片 id 或網址', fmLine('video'), 'error', 'video-format');
   if (fm.legacy_lab != null && !legacyLabUrl(fm.legacy_lab)) err('legacy_lab 格式：{path: <舊路徑>} 或 {url: <網址>}', fmLine('legacy_lab'));
-  const known = new Set(['title', 'summary', 'duration', 'objectives', 'prereqs', 'video', 'legacy_lab', 'updated', 'tags']);
+  if (fm.legacy_assets != null) {
+    for (const a of legacyAssets(fm.legacy_assets)) {
+      if (!/^[\w.-]+(\/[\w.-]+)*\.(css|js)$/.test(a) || a.split('/').includes('..')) err(`legacy_assets 只能列單元目錄下的 .css／.js 檔（相對路徑）：${a}`, fmLine('legacy_assets'));
+      else if (!existsSync(path.join(dir, a))) err(`legacy_assets 列的檔案不存在：${a}`, fmLine('legacy_assets'));
+    }
+  }
+  const known = new Set(['title', 'summary', 'duration', 'objectives', 'prereqs', 'video', 'legacy_lab', 'legacy_assets', 'updated', 'tags']);
   for (const k of Object.keys(fm)) {
     if (!known.has(k)) err(`frontmatter 有不認得的欄位「${k}」`, fmLine(k), 'warning', 'unit-schema');
   }

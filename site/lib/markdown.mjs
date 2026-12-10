@@ -158,6 +158,8 @@ export function highlightCode(highlighter, code, info, { dataSrc = '', onProblem
 export async function createMarkdown({ registry = new Map(), preview = false } = {}) {
   const highlighter = await getHighlighter();
   const md = new MarkdownIt({ html: true, linkify: true, typographer: false, breaks: false });
+  // 只自動連結帶 http(s):// 的網址：不然 lesson.py、model.onnx 這類檔名會被當成網域（.py、.ai 是頂級網域）
+  md.linkify.set({ fuzzyLink: false });
 
   md.block.ruler.before('html_block', 'ac_block', acBlockRule(registry), { alt: ['paragraph', 'reference', 'blockquote', 'list'] });
   md.core.ruler.after('inline', 'ac_tasklist', taskListRule);

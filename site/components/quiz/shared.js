@@ -68,6 +68,7 @@ export function validateQuiz(data) {
     if (!TYPES.includes(type)) { err(`${p} 的 type「${type}」不合法（可用：${TYPES.join('、')}）`); return; }
     if (typeof q.q !== 'string' || !q.q.trim()) err(`${p} 缺少題目文字 q`);
     if (q.explain != null && typeof q.explain !== 'string') err(`${p} 的 explain 必須是字串`);
+    if (q.code != null && typeof q.code !== 'string') err(`${p} 的 code 必須是字串（題目附帶的程式碼或輸出，原樣顯示）`);
     if (type === 'single' || type === 'multi') {
       if (!Array.isArray(q.options) || q.options.length < 2) { err(`${p} 需要 options 陣列（至少 2 個選項）`); return; }
       const n = q.options.length;

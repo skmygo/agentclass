@@ -156,6 +156,7 @@ ac-run { margin: 1.75rem 0; container-type: inline-size; }
 .ac-run__frame .ac-run__exit .ac-icon, .ac-run__frame .ac-run__dur .ac-icon { width: 13px; height: 13px; }
 .ac-run__frame .ac-run__exit.is-ok { color: var(--ac-ansi-2); }
 .ac-run__frame .ac-run__exit.is-fail { color: var(--ac-ansi-1); font-weight: 600; }
+.ac-run__exit.is-timeout, .ac-run__frame .ac-run__exit.is-timeout { color: var(--ac-ansi-3); font-weight: 600; }
 .ac-run__frame .ac-run__trunc { color: var(--ac-ansi-3); }
 .ac-run__frame .ac-run__trunc::before { content: "⋯"; }
 

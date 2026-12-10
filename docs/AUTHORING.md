@@ -75,8 +75,11 @@ objectives:                           # 建議填，2–4 條「讀完你會…�
 prereqs:                              # 選填，先備知識
   - 會用 `docker run` 跑一個容器
 video: dQw4w9WgXcQ                    # 選填，YouTube 影片 id 或網址（讀者按下才載入）
-legacy_lab:                           # 選填，舊課的 molab 實作連結（搬遷舊課才用）
-  path: content/mlops/mlflow-tracking/mlflow-tracking_ext.py
+legacy_lab:                           # 選填，舊課的「實驗場」：molab 開啟 notebook（搬遷舊課才用）
+  path: content/mlops/mlflow-tracking/mlflow-tracking_ext.py   # tag legacy-2026-12-10 裡的路徑
+  kind: external                      # browser（舊版右欄在瀏覽器執行）｜external（舊版就導到 molab）
+  note: 需要可用的 OpenAI 相容端點     # 選填，環境需求（行內 Markdown）
+legacy_assets: [legacy.css, legacy.js]  # 選填，舊課的樣式與腳本（搬遷舊課才用，見 <ac-legacy>）
 ---
 ```
 
@@ -161,6 +164,7 @@ def main():
 
 | 元件 | 內容 | 屬性 |
 |---|---|---|
+| `<ac-legacy>` | 原樣 | — |
 | `<ac-callout>` | Markdown | `type` `title` `collapsed` |
 | `<ac-code>` | Markdown | `labels` `group` `wrap` |
 | `<ac-run>` | JSON | `src` `step` `max-lines` `title` |
@@ -264,7 +268,7 @@ console.log("hello");
 
 **資料格式**（`agentclass.run/1`，由錄製工具產生，不要手寫輸出）：
 `schema`（固定 `"agentclass.run/1"`）、`id`、`title`、`recorded_at`（ISO 8601 含時區）、`env`（`image`、`image_digest`、`os`、`kernel`、`arch`、`cpus`、`memory`、`tools`）、
-`steps[]`：`cmd`（字串）、`cwd`、`exit_code`（整數）、`duration_ms`（數字）、`output`（字串，保留 ANSI 色碼）、`chunks`（選填 `[[毫秒, 文字], …]`）、`truncated`（布林）、`note`（選填，行內 Markdown，顯示在指令上方）。
+`steps[]`：`cmd`（字串）、`cwd`、`exit_code`（整數）、`duration_ms`（數字）、`output`（字串，保留 ANSI 色碼）、`chunks`（選填 `[[毫秒, 文字], …]`）、`truncated`（布林）、`timed_out`（選填布林，逾時被中止時為 `true`，顯示「逾時」）、`note`（選填，行內 Markdown，顯示在指令上方）。`env.kind` 是 `docker-sandbox`（預設）或 `docker-host`（在主機上下 docker 指令，`image` 為 `null`）。
 
 錄製：在許願工作室用 `sbx exec … --record`（見第 5 節）；在這個 repo 開發時也可以用 `record-run.mjs`（在拋棄式容器實際執行；`--note` 依序對應每一步）：
 
@@ -383,7 +387,7 @@ n = int(sys.argv[1])  # python3 fib.py {{n}}
 | `src` ／內嵌 JSON | 題目資料：`./quiz.json` 或 `<script type="application/json">` |
 | `title` | 覆寫資料裡的 `title`（預設「小測驗」） |
 
-**資料格式**：`{"title": "…", "questions": [ … ]}`。所有文字欄位支援行內 Markdown（`` `code` ``、`**粗體**`、`[連結](…)`）。每題都可以有 `explain`（作答後顯示）。
+**資料格式**：`{"title": "…", "questions": [ … ]}`。所有文字欄位支援行內 Markdown（`` `code` ``、`**粗體**`、`[連結](…)`）。每題都可以有 `explain`（作答後顯示）；題目要附一段程式碼、指令輸出或錯誤訊息時放在 `code`（純文字，原樣顯示在題目下方，保留換行與縮排）。
 
 | `type` | 欄位 | 判分 |
 |---|---|---|
@@ -939,6 +943,25 @@ export function mount(el, ctx) {          // 可以是 async
 - 在 `document` 上掛全域事件或計時器卻不清理：用 `ctx.signal`（`addEventListener(…, { signal: ctx.signal })`）或在回傳的清理函式裡移除。
 - 從外部 CDN 載入函式庫：不允許，網站不外連。
 
+### `<ac-legacy>` 舊課相容區塊（只給搬遷的舊課）
+
+**用途**：舊版課程（tag `legacy-2026-12-10`）搬過來時，各課自製的互動示範與自訂版面原樣保留在這裡。**新教材不要用**——
+要自訂互動請寫 `<ac-widget>`。
+
+- 內容原樣輸出（不經 Markdown），不能放 `<script>`。
+- 樣式：相容層把舊樣式用的變數（`--ink`、`--panel`、`--grid`、`--chip-bg`、`--mono`、`--c1`…）對應到網站的深淺色主題；
+  單元自己的舊樣式放 `legacy.css`（選擇器限縮在 `.ac-legacy`）。
+- 行為：單元的 `legacy.js`（一般的 classic script，頁面載入完才執行）。
+- 兩個檔案都要列在 frontmatter：`legacy_assets: [legacy.css, legacy.js]`；產生器會在頁面載入它們，並在內文容器加上 `ac-legacy` class。
+
+```html
+<ac-legacy>
+<div class="hero-demo" id="tok-demo">
+  <div class="chips" id="tok-chips"></div>
+</div>
+</ac-legacy>
+```
+
 ## 5. 真機實跑紀錄（runs）
 
 **原則：讀者在頁面上看到的每一段指令輸出，都必須是真的在機器上跑出來的。** 不要憑記憶寫輸出、不要「修飾」輸出
@@ -992,6 +1015,9 @@ sbx down demo
 - `output`：stdout＋stderr 依時間合併，保留 ANSI 色碼。`chunks`（選填）是 `[毫秒, 文字]`，回放時用來還原節奏。
 - `note`：這一步在做什麼（一句話，會顯示在指令上方或回放的說明區）。可以事後補寫 note，**但不要改 cmd／output／exit_code**。
 - 輸出太長可以截斷，但要把 `truncated` 設成 `true`。
+- `timed_out`（選填）：指令超過時限被中止時是 `true`（`sbx` 會自動加上，`note` 也會註明），頁面上那一步標示「逾時」。
+- `env.kind`：`docker-sandbox`（在拋棄式容器裡執行，預設）或 `docker-host`（用 `sbx docker` 在主機上下 docker 指令；
+  這時沒有映像，`env.image` 是 `null`，頁面上的環境顯示「Docker 主機」，`tools.docker` 是 daemon 版本）。
 - 紀錄裡不能有內網 IP、主機名、家目錄路徑、token（`sbx` 會遮蔽，`check` 會再擋一次）。
 
 ### 5.3 怎麼用
