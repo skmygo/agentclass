@@ -1,0 +1,28 @@
+/* 由 tools/migrate-legacy 從舊課 prompt-caching 的 STYLE 轉換：選擇器限縮在 .ac-legacy（單元內文）。 */
+.ac-legacy { --c1: #4C72B0; --c2: #DD8452; --c3: #55A868; --cut: #C44E52; }
+.ac-legacy #pc-calc .ctrl label { font-size: 13.5px; font-weight: 800; min-width: 138px; }
+.ac-legacy #pc-calc .ctrl label b { font-family: var(--mono); }
+.ac-legacy #pc-calc .bars { margin-top: 18px; display: grid; gap: 9px; }
+.ac-legacy #pc-calc .barrow { display: grid; grid-template-columns: 72px 1fr 88px; align-items: center; gap: 10px; }
+.ac-legacy #pc-calc .bl { font-size: 12.5px; font-weight: 800; color: var(--ink-soft); }
+.ac-legacy #pc-calc .track { height: 22px; background: var(--chip-bg); border-radius: 6px; overflow: hidden; }
+.ac-legacy #pc-calc .fill { height: 100%; width: 0; border-radius: 6px; transition: width .25s ease; }
+.ac-legacy #pc-calc .fill.plain { background: var(--cut); }
+.ac-legacy #pc-calc .fill.cache { background: var(--c3); }
+.ac-legacy #pc-calc .bv { font-family: var(--mono); font-size: 13px; font-weight: 800; text-align: right; }
+.ac-legacy #pc-calc .save { font-size: 14.5px; font-weight: 800; margin-top: 14px; line-height: 1.6; }
+.ac-legacy #pc-calc .save b { font-size: 21px; }
+.ac-legacy #pc-calc .save.bad { color: var(--cut); }
+.ac-legacy #pc-calc .strip { margin-top: 16px; border-top: 1px solid var(--grid); padding-top: 12px; }
+.ac-legacy #pc-calc .cap { font-size: 11.5px; font-weight: 800; letter-spacing: .05em; color: var(--ink-soft); }
+.ac-legacy #pc-calc .striprow { display: flex; align-items: flex-end; gap: 3px; height: 40px; margin: 5px 0 10px; }
+.ac-legacy #pc-calc .striprow i { flex: 1; min-width: 3px; border-radius: 2px 2px 0 0; display: block; }
+.ac-legacy #pc-calc .fine { font-size: 12.5px; color: var(--ink-soft); margin: 14px 0 0; line-height: 1.7; }
+.ac-legacy table.cmp { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 14px 0; }
+.ac-legacy table.cmp th, .ac-legacy table.cmp td { border-bottom: 1px solid var(--grid); padding: 8px 10px; text-align: left; vertical-align: top; }
+.ac-legacy table.cmp th { font-size: 12px; letter-spacing: .04em; color: var(--ink-soft); }
+.ac-legacy table.cmp td.num { font-family: var(--mono); font-weight: 800; text-align: right; white-space: nowrap; }
+.ac-legacy table.cmp tr.key td { background: var(--chip-bg); }
+.ac-legacy .kbd { font-family: var(--mono); background: var(--chip-bg); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+:root[data-theme="dark"] .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; } }

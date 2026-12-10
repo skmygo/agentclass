@@ -1,0 +1,22 @@
+# 由 tools/migrate-legacy 產生（舊版主題 → 課程）。
+title: MLOps 自動化技術
+summary: MLflow 與 Dagster 兩大工具詳解：實驗追蹤、模型註冊與 alias 上線、軟體定義資產、排程與感測器，最後串成一條會自己訓練、評估、把關、上線的管線。
+category: ai
+tags: [MLOps, MLflow, Dagster, 模型部署, 模型監控]
+level: 進階
+status: published
+updated: 2026-12-10
+legacy: true
+description: |
+  模型訓好只是開始：怎麼記住每一次實驗、怎麼把「最好的那版」變成「線上那版」、怎麼讓資料一更新就自動重訓、怎麼擋下不合格的模型。這條主線用 **MLflow**（實驗追蹤、模型註冊）與 **Dagster**（資產管線、排程、感測器）兩大熱門工具，每課都在 molab 免費環境真的跑一遍，最後串成一條會自己運轉的管線。有 Python 與基礎 ML 背景即可，照順序上；主線之後的**補充系列**把上線後會遇到的事一件件補齊：模型服務、監控、自動調參、資料驗證、LLM 追蹤、特徵倉、資料版本、模型測試、可解釋性。
+
+  這門課從舊版網站搬過來：教學頁的文字、圖解與互動示範照原樣保留；舊版頁面右側的 marimo notebook，現在是每個單元上的「實驗場」區塊，按下就在 molab（marimo 官方的免費雲端 notebook）開啟。
+chapters:
+  - id: main
+    title: 主線：從實驗追蹤到自動化管線
+    summary: MLflow 與 Dagster，照順序上
+    units: [mlops-why, mlflow-tracking, mlflow-registry, dagster-assets, dagster-automation, mlops-pipeline]
+  - id: after-launch
+    title: 補充系列：上線之後
+    summary: 上完主線再來
+    units: [model-serving, model-monitoring, optuna-hpo, data-validation, mlflow-tracing, feature-store, dvc-basics, ml-testing, model-explainability, onnx-export]

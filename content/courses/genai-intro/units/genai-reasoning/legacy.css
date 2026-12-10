@@ -1,0 +1,43 @@
+/* 由 tools/migrate-legacy 從舊課 genai-reasoning 的 STYLE 轉換：選擇器限縮在 .ac-legacy（單元內文）。 */
+.ac-legacy { --c1: #4C72B0; --c2: #DD8452; --c3: #55A868; --c4: #8172B2; --cut: #C44E52; }
+.ac-legacy .tldr { border-left: 4px solid var(--tc, var(--c1)); background: var(--chip-bg);
+    border-radius: 0 10px 10px 0; padding: 10px 14px; margin: 12px 0 16px;
+    font-size: 14.5px; line-height: 1.7; }
+.ac-legacy .tldr b { color: var(--tc, var(--c1)); }
+.ac-legacy #cot-demo .q { font-size: 14.5px; line-height: 1.75; border: 2px solid var(--ink);
+    border-radius: 12px; padding: 10px 14px; margin-bottom: 10px; background: var(--panel); }
+.ac-legacy #cot-demo .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.ac-legacy #cot-demo .go { font: inherit; font-size: 13.5px; font-weight: 800; color: var(--ink);
+    background: var(--panel); border: 2px solid var(--grid); border-radius: 999px;
+    padding: 7px 16px; cursor: pointer; transition: border-color .15s, background .15s; }
+.ac-legacy #cot-demo .go:hover { border-color: var(--ink-soft); }
+.ac-legacy #cot-demo .go.on-a { border-color: var(--cut); background: color-mix(in srgb, var(--cut) 12%, var(--panel)); color: var(--cut); }
+.ac-legacy #cot-demo .go.on-b { border-color: var(--c1); background: color-mix(in srgb, var(--c1) 12%, var(--panel)); color: var(--c1); }
+.ac-legacy #cot-demo .trace { border: 2px solid var(--grid); border-radius: 12px; padding: 12px 14px;
+    font-size: 13.5px; line-height: 1.8; white-space: pre-wrap; min-height: 72px;
+    max-height: 320px; overflow-y: auto; }
+.ac-legacy #cot-demo .trace .ln { opacity: 0; animation: cotln .3s ease forwards; display: block; }
+@keyframes cotln { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+.ac-legacy #cot-demo .trace .ln { animation: none; opacity: 1; }
+}
+.ac-legacy #cot-demo .verdict { margin-top: 8px; font-size: 14px; font-weight: 800; }
+.ac-legacy #cot-demo .verdict.bad { color: var(--cut); }
+.ac-legacy #cot-demo .verdict.good { color: var(--c3); }
+.ac-legacy #cot-demo .src { font-size: 12px; color: var(--ink-soft); margin-top: 6px; }
+.ac-legacy table.cmp { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 14px 0; }
+.ac-legacy table.cmp th, .ac-legacy table.cmp td { border-bottom: 1px solid var(--grid); padding: 8px 10px; text-align: left; vertical-align: top; }
+.ac-legacy table.cmp th { font-size: 12px; letter-spacing: .04em; color: var(--ink-soft); }
+.ac-legacy table.cmp td.n { font-family: var(--mono); font-weight: 800; white-space: nowrap; }
+.ac-legacy .kbd { font-family: var(--mono); background: var(--chip-bg); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+.ac-legacy .src { font-size: 12.5px; color: var(--ink-soft); margin-top: -6px; }
+.ac-legacy table.cheat { width: 100%; border-collapse: collapse; font-size: 14px; margin: 14px 0; }
+.ac-legacy table.cheat td { border-bottom: 1px solid var(--grid); padding: 10px 12px; vertical-align: top; line-height: 1.7; }
+.ac-legacy table.cheat td.t { font-weight: 800; white-space: nowrap; width: 11em; }
+.ac-legacy .tot-fig { display: flex; gap: 14px; flex-wrap: wrap; margin: 14px 0; }
+.ac-legacy .tot-fig figure { flex: 1 1 150px; margin: 0; text-align: center; }
+.ac-legacy .tot-fig figcaption { font-size: 12.5px; color: var(--ink-soft); margin-top: 4px; line-height: 1.6; }
+:root[data-theme="dark"] .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --c4: #A99BDB; --cut: #E57C80; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --c4: #A99BDB; --cut: #E57C80; } }
+/* 搬遷審稿補上的樣式（tools/migrate-legacy/rewrites_*.py 的 EXTRA_CSS） */
+.ac-legacy .tot-fig svg { height: 84px; }

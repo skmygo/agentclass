@@ -1,0 +1,48 @@
+/* 由 tools/migrate-legacy 從舊課 genai-agent-sdk 的 STYLE 轉換：選擇器限縮在 .ac-legacy（單元內文）。 */
+.ac-legacy { --c1: #4C72B0; --c2: #DD8452; --c3: #55A868; --c4: #8172B2; --cut: #C44E52; }
+.ac-legacy .tldr { border-left: 4px solid var(--tc, var(--c1)); background: var(--chip-bg);
+    border-radius: 0 10px 10px 0; padding: 10px 14px; margin: 12px 0 16px;
+    font-size: 14.5px; line-height: 1.7; }
+.ac-legacy .tldr b { color: var(--tc, var(--c1)); }
+.ac-legacy .kbd { font-family: var(--mono); background: var(--chip-bg); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+.ac-legacy .src { font-size: 12.5px; color: var(--ink-soft); }
+.ac-legacy #sdk-demo .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.ac-legacy #sdk-demo .tab { font: inherit; font-size: 13px; font-weight: 700; color: var(--ink);
+    background: var(--panel); border: 2px solid var(--grid); border-radius: 999px;
+    padding: 5px 13px; cursor: pointer; }
+.ac-legacy #sdk-demo .tab.on { border-color: var(--c1); background: var(--chip-bg); color: var(--c1); }
+.ac-legacy #sdk-demo .opts { font-family: var(--mono); font-size: 12px; line-height: 1.55; white-space: pre-wrap;
+    word-break: break-word; background: var(--chip-bg); border-left: 4px solid var(--c1);
+    border-radius: 0 8px 8px 0; padding: 8px 12px; margin: 0 0 10px; }
+.ac-legacy #sdk-demo .stage { border: 2px solid var(--ink); border-radius: 12px; padding: 8px 10px;
+    min-height: 160px; max-height: 430px; overflow-y: auto; }
+.ac-legacy #sdk-demo .bub { border: 2px solid var(--bc); border-radius: 10px; padding: 5px 10px; margin: 6px 0; }
+.ac-legacy #sdk-demo .bub.fresh { animation: sdkup .22s ease; }
+.ac-legacy #sdk-demo .bub .who { font-size: 10.5px; font-weight: 800; letter-spacing: .04em; color: var(--bc); }
+.ac-legacy #sdk-demo .bub .txt { font-size: 13px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+.ac-legacy #sdk-demo .bub .txt.mono { font-family: var(--mono); font-size: 12px; }
+@keyframes sdkup { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+.ac-legacy #sdk-demo .bub.fresh { animation: none; }
+}
+.ac-legacy #sdk-demo .ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.ac-legacy #sdk-demo .btn { font: inherit; font-size: 13.5px; font-weight: 800; border-radius: 10px;
+    padding: 6px 14px; cursor: pointer; border: 2px solid var(--c1); }
+.ac-legacy #sdk-demo .btn.go { color: var(--panel); background: var(--c1); }
+.ac-legacy #sdk-demo .btn.alt { color: var(--ink); background: var(--panel); border-color: var(--grid); }
+.ac-legacy #sdk-demo .btn:disabled { opacity: .4; cursor: default; }
+.ac-legacy #sdk-demo .pos { font-family: var(--mono); font-size: 12px; color: var(--ink-soft); }
+.ac-legacy #sdk-demo .outcome { margin-top: 10px; border: 2px solid var(--oc, var(--ink)); border-radius: 10px;
+    padding: 7px 12px; font-size: 13.5px; font-weight: 700; color: var(--oc, var(--ink)); }
+.ac-legacy .tw { overflow-x: auto; }
+.ac-legacy table.cmp { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 14px 0; }
+.ac-legacy table.cmp th, .ac-legacy table.cmp td { border-bottom: 1px solid var(--grid); padding: 7px 9px; text-align: left; vertical-align: top; }
+.ac-legacy table.cmp th { font-size: 12px; letter-spacing: .04em; color: var(--ink-soft); }
+.ac-legacy table.cmp td.n { font-family: var(--mono); font-weight: 800; white-space: nowrap; }
+.ac-legacy ol.gates { margin: 10px 0 14px; padding-left: 1.4em; line-height: 1.75; font-size: 14.5px; }
+.ac-legacy ol.gates b { color: var(--c4); }
+.ac-legacy table.cheat { width: 100%; border-collapse: collapse; font-size: 14px; margin: 14px 0; }
+.ac-legacy table.cheat td { border-bottom: 1px solid var(--grid); padding: 9px 11px; vertical-align: top; line-height: 1.7; }
+.ac-legacy table.cheat td.t { font-weight: 800; width: 12em; }
+:root[data-theme="dark"] .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --c4: #A99BDB; --cut: #E57C80; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --c4: #A99BDB; --cut: #E57C80; } }

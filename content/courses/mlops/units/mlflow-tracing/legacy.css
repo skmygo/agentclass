@@ -1,0 +1,52 @@
+/* 由 tools/migrate-legacy 從舊課 mlflow-tracing 的 STYLE 轉換：選擇器限縮在 .ac-legacy（單元內文）。 */
+.ac-legacy { --c1: #4C72B0; --c2: #DD8452; --c3: #55A868; --cut: #C44E52; }
+.ac-legacy a.golab { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+.ac-legacy #tr-demo .ctl { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; margin-bottom: 9px; }
+.ac-legacy #tr-demo .lbl { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; color: var(--ink-soft); min-width: 60px; }
+.ac-legacy #tr-demo .ctl button { font-family: var(--mono); font-size: 12.5px; padding: 5px 11px; border-radius: 8px;
+    border: 1.5px solid var(--grid); background: var(--panel); color: var(--ink); cursor: pointer;
+    transition: border-color .15s, background .15s, color .15s; }
+.ac-legacy #tr-demo .ctl button:hover { background: var(--chip-bg); }
+.ac-legacy #tr-demo .ctl button.on { border-color: var(--ink); background: var(--ink); color: var(--panel); }
+.ac-legacy #tr-demo .card { border: 1.5px solid var(--grid); border-radius: 10px; padding: 10px 11px 11px; margin-top: 12px; }
+.ac-legacy #tr-demo .hd { font-family: var(--mono); font-size: 11.5px; color: var(--ink-soft); line-height: 1.7;
+    word-break: break-word; border-bottom: 1px solid var(--grid); padding-bottom: 7px; margin-bottom: 8px; }
+.ac-legacy #tr-demo .hd b { color: var(--ink); }
+.ac-legacy #tr-demo .sp { border-radius: 7px; padding: 3px 5px; margin: 1px 0; cursor: pointer; transition: background .12s; }
+.ac-legacy #tr-demo .sp:hover { background: var(--chip-bg); }
+.ac-legacy #tr-demo .sp.kid { margin-left: 16px; }
+.ac-legacy #tr-demo .sp.open { background: var(--chip-bg); }
+.ac-legacy #tr-demo .sp-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-family: var(--mono); font-size: 12.5px; }
+.ac-legacy #tr-demo .nm { font-weight: 700; min-width: 0; }
+.ac-legacy #tr-demo .ty { font-size: 10.5px; font-weight: 800; letter-spacing: .05em; padding: 1px 7px;
+    border-radius: 999px; color: var(--panel); white-space: nowrap; }
+.ac-legacy #tr-demo .ty.CHAIN { background: var(--ink); }
+.ac-legacy #tr-demo .ty.RETRIEVER { background: var(--c1); }
+.ac-legacy #tr-demo .ty.LLM { background: var(--c2); }
+.ac-legacy #tr-demo .track { flex: 1 1 90px; min-width: 60px; overflow: hidden; display: flex; align-items: center; }
+.ac-legacy #tr-demo .track i { display: block; height: 10px; border-radius: 3px; flex: none; }
+.ac-legacy #tr-demo .track i.CHAIN { background: var(--ink); }
+.ac-legacy #tr-demo .track i.RETRIEVER { background: var(--c1); }
+.ac-legacy #tr-demo .track i.LLM { background: var(--c2); }
+.ac-legacy #tr-demo .ms { font-size: 11.5px; color: var(--ink-soft); white-space: nowrap; }
+.ac-legacy #tr-demo .sp-io { display: none; font-family: var(--mono); font-size: 11.5px; line-height: 1.55;
+    margin: 6px 0 4px 6px; padding-left: 9px; border-left: 2px solid var(--grid); }
+.ac-legacy #tr-demo .sp.open .sp-io { display: block; }
+.ac-legacy #tr-demo .sp-io pre { margin: 2px 0 7px; white-space: pre-wrap; word-break: break-word;
+    overflow-wrap: anywhere; color: var(--ink); }
+.ac-legacy #tr-demo .sp-io .k { font-size: 10.5px; font-weight: 800; letter-spacing: .07em; color: var(--ink-soft); }
+.ac-legacy #tr-demo .hint { font-size: 11.5px; color: var(--ink-soft); margin-top: 8px; }
+.ac-legacy #tr-demo .verdict { font-size: 13px; margin-top: 9px; padding: 7px 10px; border-radius: 8px;
+    border-left: 3px solid var(--c3); background: var(--chip-bg); }
+.ac-legacy #tr-demo .verdict.bad { border-left-color: var(--cut); }
+.ac-legacy table.cmp { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 14px 0; }
+.ac-legacy table.cmp th, .ac-legacy table.cmp td { border-bottom: 1px solid var(--grid); padding: 8px 10px; text-align: left; vertical-align: top; }
+.ac-legacy table.cmp th { font-size: 12px; letter-spacing: .04em; color: var(--ink-soft); }
+.ac-legacy table.cmp td.b { color: var(--c1); font-weight: 700; }
+.ac-legacy table.cmp td.o { color: var(--c2); font-weight: 700; }
+.ac-legacy table.cmp td.g { color: var(--c3); font-weight: 700; }
+.ac-legacy table.cmp td.r { color: var(--cut); font-weight: 700; }
+.ac-legacy .kbd { font-family: var(--mono); background: var(--chip-bg); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+:root[data-theme="dark"] .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; } }

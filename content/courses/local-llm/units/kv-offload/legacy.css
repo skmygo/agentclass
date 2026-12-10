@@ -1,0 +1,26 @@
+/* 由 tools/migrate-legacy 從舊課 kv-offload 的 STYLE 轉換：選擇器限縮在 .ac-legacy（單元內文）。 */
+.ac-legacy { --c1: #4C72B0; --c2: #DD8452; --c3: #55A868; --cut: #C44E52; }
+.ac-legacy #kv-tiers .stack { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.ac-legacy #kv-tiers .tier { display: flex; align-items: center; gap: 10px; width: 100%; font: inherit; text-align: left;
+    color: var(--ink); background: var(--panel); border: 2px solid var(--grid); border-radius: 10px;
+    padding: 9px 12px; cursor: pointer; transition: border-color .15s, background .15s; }
+.ac-legacy #kv-tiers .tier:hover { border-color: var(--ink-soft); }
+.ac-legacy #kv-tiers .tier.on { border-color: var(--tc); background: var(--chip-bg); }
+.ac-legacy #kv-tiers .tier .bar { width: 6px; align-self: stretch; border-radius: 3px; background: var(--tc); }
+.ac-legacy #kv-tiers .tier .nm { font-weight: 800; font-size: 14.5px; }
+.ac-legacy #kv-tiers .tier .sub { font-family: var(--mono); font-size: 11.5px; color: var(--ink-soft); }
+.ac-legacy #kv-tiers .tier .bw { margin-left: auto; font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--tc); white-space: nowrap; }
+.ac-legacy #kv-tiers .detail { border: 2px solid var(--ink); border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.75; }
+.ac-legacy #kv-tiers .detail .lbl { font-size: 11.5px; letter-spacing: .07em; font-weight: 800; color: var(--ink-soft); margin-bottom: 4px; }
+.ac-legacy #kv-tiers .detail .t { display: inline-block; font-family: var(--mono); font-weight: 800; background: var(--chip-bg); border-radius: 6px; padding: 2px 8px; }
+.ac-legacy #kv-tiers .base { margin-top: 10px; font-size: 13px; line-height: 1.7; color: var(--ink-soft);
+    border-left: 3px solid var(--cut); padding-left: 10px; }
+.ac-legacy #kv-tiers .base b { color: var(--cut); }
+.ac-legacy table.cmp { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 14px 0; }
+.ac-legacy table.cmp th, .ac-legacy table.cmp td { border-bottom: 1px solid var(--grid); padding: 8px 10px; text-align: left; vertical-align: top; }
+.ac-legacy table.cmp th { font-size: 12px; letter-spacing: .04em; color: var(--ink-soft); }
+.ac-legacy table.cmp td.n { font-family: var(--mono); font-weight: 800; white-space: nowrap; }
+.ac-legacy .kbd { font-family: var(--mono); background: var(--chip-bg); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+.ac-legacy .src { font-size: 12.5px; color: var(--ink-soft); margin-top: -6px; }
+:root[data-theme="dark"] .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; } }

@@ -1,0 +1,35 @@
+/* 由 tools/migrate-legacy 從舊課 litellm-basics 的 STYLE 轉換：選擇器限縮在 .ac-legacy（單元內文）。 */
+.ac-legacy { --c1: #4C72B0; --c2: #DD8452; --c3: #55A868; --cut: #C44E52; }
+.ac-legacy a.golab { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+.ac-legacy #gw-demo .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.ac-legacy #gw-demo select, .ac-legacy #gw-demo button { font: inherit; font-size: 13.5px; }
+.ac-legacy #gw-demo select { padding: 6px 10px; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--panel); }
+.ac-legacy #gw-demo button { padding: 7px 14px; border: 2px solid var(--ink); border-radius: 10px; background: var(--c1); color: var(--panel); font-weight: 800; cursor: pointer; }
+.ac-legacy #gw-demo button:hover { filter: brightness(1.08); }
+.ac-legacy #gw-demo .stage { position: relative; height: 154px; margin: 6px 0 4px; }
+.ac-legacy #gw-demo .node { position: absolute; border: 2px solid var(--ink); border-radius: 10px; padding: 6px 10px; font-size: 12.5px; font-weight: 800; background: var(--panel); text-align: center; transition: all .25s; }
+.ac-legacy #gw-demo .client { left: 0; top: 54px; width: 96px; border-color: var(--c1); color: var(--c1); }
+.ac-legacy #gw-demo .gate { left: 150px; top: 44px; width: 120px; padding: 12px 10px; background: var(--c1); color: var(--panel); }
+.ac-legacy #gw-demo .prov { right: 0; width: 150px; opacity: .28; padding: 4px 8px; font-size: 12px; }
+.ac-legacy #gw-demo .prov.on { opacity: 1; border-color: var(--c2); }
+.ac-legacy #gw-demo .prov.hit { background: var(--c2); color: var(--panel); transform: scale(1.06); }
+.ac-legacy #gw-demo .pkt { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: var(--c3); border: 2px solid var(--ink); top: 64px; left: 92px; opacity: 0; }
+.ac-legacy #gw-demo .verdict { min-height: 22px; }
+.ac-legacy #gw-demo .dist { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; font-size: 12px; font-family: var(--mono); }
+.ac-legacy #gw-demo .dist span { background: var(--chip-bg); border-radius: 6px; padding: 2px 8px; }
+@media (max-width: 560px) {
+.ac-legacy #gw-demo .prov { width: 118px; font-size: 11px; }
+.ac-legacy #gw-demo .gate { left: 112px; width: 100px; }
+}
+.ac-legacy table.cmp { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 14px 0; }
+.ac-legacy table.cmp th, .ac-legacy table.cmp td { border-bottom: 1px solid var(--grid); padding: 8px 10px; text-align: left; vertical-align: top; }
+.ac-legacy table.cmp th { font-size: 12px; letter-spacing: .04em; color: var(--ink-soft); }
+.ac-legacy .kbd { font-family: var(--mono); background: var(--chip-bg); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+:root[data-theme="dark"] .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; } }
+/* 搬遷審稿補上的樣式（tools/migrate-legacy/rewrites_*.py 的 EXTRA_CSS） */
+@media (max-width: 560px) {
+  .ac-legacy #gw-demo .client { width: 84px; padding: 6px 6px; }
+  .ac-legacy #gw-demo .gate { left: 98px; width: 92px; padding: 10px 6px; }
+  .ac-legacy #gw-demo .prov { width: 108px; }
+}

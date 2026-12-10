@@ -1,0 +1,42 @@
+/* 由 tools/migrate-legacy 從舊課 optuna-hpo 的 STYLE 轉換：選擇器限縮在 .ac-legacy（單元內文）。 */
+.ac-legacy { --c1: #4C72B0; --c2: #DD8452; --c3: #55A868; --cut: #C44E52; }
+.ac-legacy a.golab { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+.ac-legacy #hpo-demo .panes { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 14px; }
+.ac-legacy #hpo-demo .pane { min-width: 0; border: 1.5px solid var(--grid); border-radius: 10px; padding: 9px 10px 10px; }
+.ac-legacy #hpo-demo .ptag { display: block; font-family: var(--mono); font-size: 11px; font-weight: 800;
+    letter-spacing: .07em; margin-bottom: 6px; }
+.ac-legacy #hpo-demo .pane.tpe .ptag { color: var(--c1); }
+.ac-legacy #hpo-demo .pane.grid .ptag { color: var(--c2); }
+.ac-legacy #hpo-demo .board { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px;
+    overflow: hidden; border-radius: 6px; }
+.ac-legacy #hpo-demo .cell { aspect-ratio: 1 / 1; border-radius: 3px; position: relative;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 9px; font-weight: 800; color: transparent; }
+.ac-legacy #hpo-demo .cell.hit { color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.9); }
+.ac-legacy #hpo-demo .cell.hit.dark { color: var(--ink); box-shadow: inset 0 0 0 1.5px rgba(28,43,51,.55); }
+.ac-legacy #hpo-demo .cell.top { outline: 2.5px solid var(--c3); outline-offset: -2.5px; }
+.ac-legacy #hpo-demo .stat { font-family: var(--mono); font-size: 12px; margin-top: 7px; color: var(--ink-soft); }
+.ac-legacy #hpo-demo .stat b { color: var(--ink); font-size: 14px; }
+.ac-legacy #hpo-demo .pane.tpe .stat b.v { color: var(--c1); }
+.ac-legacy #hpo-demo .pane.grid .stat b.v { color: var(--c2); }
+.ac-legacy #hpo-demo .axis { font-size: 11.5px; color: var(--ink-soft); margin-top: 12px; line-height: 1.7; }
+.ac-legacy #hpo-demo .btns { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+.ac-legacy #hpo-demo button { font-family: inherit; font-size: 13.5px; font-weight: 800; padding: 8px 16px;
+    border-radius: 999px; border: 2px solid var(--ink); background: var(--ink); color: var(--panel); cursor: pointer; }
+.ac-legacy #hpo-demo button.ghost { background: var(--panel); color: var(--ink); }
+.ac-legacy #hpo-demo button:disabled { opacity: .35; cursor: default; }
+.ac-legacy #hpo-demo .verdict { font-size: 13px; line-height: 1.8; margin-top: 11px; padding-top: 10px;
+    border-top: 1px solid var(--grid); color: var(--ink); }
+.ac-legacy #hpo-demo .verdict.hidden { display: none; }
+.ac-legacy table.cmp { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 14px 0; }
+.ac-legacy table.cmp th, .ac-legacy table.cmp td { border-bottom: 1px solid var(--grid); padding: 8px 10px; text-align: left; vertical-align: top; }
+.ac-legacy table.cmp th { font-size: 12px; letter-spacing: .04em; color: var(--ink-soft); }
+.ac-legacy table.cmp td.b { color: var(--c1); font-weight: 700; }
+.ac-legacy table.cmp td.o { color: var(--c2); font-weight: 700; }
+.ac-legacy table.cmp td.g { color: var(--c3); font-weight: 700; }
+.ac-legacy table.cmp td.cut { color: var(--cut); font-weight: 700; }
+.ac-legacy .kbd { font-family: var(--mono); background: var(--chip-bg); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+:root[data-theme="dark"] .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; } }
+/* 搬遷審稿補上的樣式（tools/migrate-legacy/rewrites_*.py 的 EXTRA_CSS） */
+.ac-legacy #hpo-demo .cell.hit.dark { color: #1c2b33; }

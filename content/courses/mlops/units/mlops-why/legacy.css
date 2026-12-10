@@ -1,0 +1,26 @@
+/* 由 tools/migrate-legacy 從舊課 mlops-why 的 STYLE 轉換：選擇器限縮在 .ac-legacy（單元內文）。 */
+.ac-legacy { --c1: #4C72B0; --c2: #DD8452; --c3: #55A868; --cut: #C44E52; --c4: #8172B3; }
+.ac-legacy #mw .ctrl label { font-size: 13.5px; font-weight: 800; min-width: 152px; }
+.ac-legacy #mw .ctrl label b { font-family: var(--mono); }
+.ac-legacy #mw .btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.ac-legacy #mw .btns button {
+    font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer;
+    padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--ink);
+    background: var(--ink); color: var(--panel);
+  }
+.ac-legacy #mw .btns button.ghost { background: var(--panel); color: var(--ink); }
+.ac-legacy #mw .btns button:hover { background: var(--c3); border-color: var(--c3); color: var(--panel); }
+.ac-legacy #mw .verdict b { font-size: 20px; font-family: var(--mono); }
+.ac-legacy #mw .verdict .bad { color: var(--cut); }
+.ac-legacy #mw .verdict .good { color: var(--c3); }
+.ac-legacy #mw .fine { font-size: 12.5px; color: var(--ink-soft); margin: 12px 0 0; line-height: 1.7; }
+.ac-legacy #mw text { font-family: var(--sans); }
+.ac-legacy table.cmp { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 14px 0; }
+.ac-legacy table.cmp th, .ac-legacy table.cmp td { border-bottom: 1px solid var(--grid); padding: 8px 10px; text-align: left; vertical-align: top; }
+.ac-legacy table.cmp th { font-size: 12px; letter-spacing: .04em; color: var(--ink-soft); }
+.ac-legacy table.cmp td.num { font-family: var(--mono); font-weight: 800; text-align: right; white-space: nowrap; }
+.ac-legacy table.cmp tr.key td { background: var(--chip-bg); }
+.ac-legacy .kbd { font-family: var(--mono); background: var(--chip-bg); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+.ac-legacy .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+:root[data-theme="dark"] .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; --c4: #A99BDB; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; --c4: #A99BDB; } }

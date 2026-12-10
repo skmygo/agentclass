@@ -1,0 +1,54 @@
+/* 由 tools/migrate-legacy 從舊課 feature-store 的 STYLE 轉換：選擇器限縮在 .ac-legacy（單元內文）。 */
+.ac-legacy { --c1: #4C72B0; --c2: #DD8452; --c3: #55A868; --cut: #C44E52; }
+.ac-legacy a.golab { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+.ac-legacy #fs-demo .ctl { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 11px; }
+.ac-legacy #fs-demo .lbl { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; color: var(--ink-soft); }
+.ac-legacy #fs-demo input[type="range"] { flex: 1 1 190px; min-width: 150px; max-width: 300px; accent-color: var(--cut); }
+.ac-legacy #fs-demo .dayout { font-family: var(--mono); font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.ac-legacy #fs-demo .ttl { font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
+.ac-legacy #fs-demo .ttl input { accent-color: var(--c3); }
+.ac-legacy #fs-demo .tl { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 4px; }
+.ac-legacy #fs-demo .cell { flex: 1 1 0; min-width: 31px; border: 1.5px solid var(--grid); border-radius: 8px;
+    background: var(--panel); color: var(--ink); cursor: pointer; padding: 6px 2px 5px; text-align: center;
+    font-family: var(--mono); line-height: 1.25; transition: border-color .15s, background .15s, opacity .15s; }
+.ac-legacy #fs-demo .cell b { display: block; font-size: 14px; font-weight: 700; }
+.ac-legacy #fs-demo .cell i { display: block; font-style: normal; font-size: 9.5px; color: var(--ink-soft); letter-spacing: .02em; }
+.ac-legacy #fs-demo .cell.none { background: repeating-linear-gradient(135deg, var(--panel), var(--panel) 4px, var(--chip-bg) 4px, var(--chip-bg) 8px); }
+.ac-legacy #fs-demo .cell.none b { color: var(--ink-soft); font-weight: 500; }
+.ac-legacy #fs-demo .cell.pick { border-color: var(--c1); box-shadow: inset 0 0 0 1.5px var(--c1); }
+.ac-legacy #fs-demo .cell.pick b { color: var(--c1); }
+.ac-legacy #fs-demo .cell.leak { border-color: var(--c2); box-shadow: inset 0 0 0 1.5px var(--c2); }
+.ac-legacy #fs-demo .cell.leak b { color: var(--c2); }
+.ac-legacy #fs-demo .cell.now { border-style: dashed; border-color: var(--cut); }
+.ac-legacy #fs-demo .cell.gone { opacity: .42; border-color: var(--cut); box-shadow: none; }
+.ac-legacy #fs-demo .cell.gone b { color: var(--cut); text-decoration: line-through; }
+.ac-legacy #fs-demo .io { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.ac-legacy #fs-demo .pane { border: 1.5px solid var(--grid); border-radius: 10px; padding: 8px 10px 10px; min-width: 0; }
+.ac-legacy #fs-demo .pane.pit { border-color: var(--c1); }
+.ac-legacy #fs-demo .pane.leak { border-color: var(--c2); }
+.ac-legacy #fs-demo .ptag { font-size: 10px; font-weight: 800; letter-spacing: .06em; display: block; margin-bottom: 6px; }
+.ac-legacy #fs-demo .pane.pit .ptag { color: var(--c1); }
+.ac-legacy #fs-demo .pane.leak .ptag { color: var(--c2); }
+.ac-legacy #fs-demo .kv { font-family: var(--mono); font-size: 12.5px; line-height: 1.65; }
+.ac-legacy #fs-demo .kv em { font-style: normal; color: var(--ink-soft); }
+.ac-legacy #fs-demo .kv b { font-size: 15px; }
+.ac-legacy #fs-demo .verdict { margin-top: 11px; font-size: 13px; line-height: 1.6; border-top: 1px solid var(--grid); padding-top: 9px; }
+.ac-legacy #fs-demo .verdict b { color: var(--cut); }
+@media (max-width: 620px) {
+.ac-legacy #fs-demo .io { grid-template-columns: 1fr; }
+.ac-legacy #fs-demo .tl { gap: 3px; }
+.ac-legacy #fs-demo .cell { min-width: 24px; padding: 5px 1px 4px; }
+.ac-legacy #fs-demo .cell b { font-size: 12.5px; }
+.ac-legacy #fs-demo .cell i { font-size: 9px; }
+.ac-legacy #fs-demo input[type="range"] { flex: 1 1 120px; min-width: 110px; }
+}
+.ac-legacy table.cmp { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 14px 0; }
+.ac-legacy table.cmp th, .ac-legacy table.cmp td { border-bottom: 1px solid var(--grid); padding: 8px 10px; text-align: left; vertical-align: top; }
+.ac-legacy table.cmp th { font-size: 12px; letter-spacing: .04em; color: var(--ink-soft); }
+.ac-legacy table.cmp td.b { color: var(--c1); font-weight: 700; }
+.ac-legacy table.cmp td.o { color: var(--c2); font-weight: 700; }
+.ac-legacy table.cmp td.r { color: var(--cut); font-weight: 700; }
+.ac-legacy table.cmp td.num, .ac-legacy table.cmp th.num { white-space: nowrap; }
+.ac-legacy .kbd { font-family: var(--mono); background: var(--chip-bg); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+:root[data-theme="dark"] .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; } }

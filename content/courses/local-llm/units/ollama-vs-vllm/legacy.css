@@ -1,0 +1,47 @@
+/* 由 tools/migrate-legacy 從舊課 ollama-vs-vllm 的 STYLE 轉換：選擇器限縮在 .ac-legacy（單元內文）。 */
+.ac-legacy { --c1: #4C72B0; --c2: #DD8452; --c3: #55A868; --cut: #C44E52; --waste: #D9DEE2; }
+.ac-legacy .kbd { font-family: var(--mono); background: var(--chip-bg); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+.ac-legacy table.cmp { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 14px 0; }
+.ac-legacy table.cmp th, .ac-legacy table.cmp td { border-bottom: 1px solid var(--grid); padding: 8px 10px; text-align: left; vertical-align: top; }
+.ac-legacy table.cmp th { font-size: 12px; letter-spacing: .04em; color: var(--ink-soft); font-weight: 800; }
+.ac-legacy table.cmp th.oll, .ac-legacy table.cmp td.oll { color: var(--c2); }
+.ac-legacy table.cmp th.vll, .ac-legacy table.cmp td.vll { color: var(--c1); }
+.ac-legacy table.cmp td:first-child { font-weight: 800; color: var(--ink); white-space: nowrap; }
+.ac-legacy table.cmp tr:hover td { background: var(--chip-bg); }
+.ac-legacy .punch { border: 2px solid var(--ink); border-radius: 12px; background: var(--panel);
+           padding: 14px 16px; margin: 18px 0; font-size: 15px; font-weight: 800; line-height: 1.7; }
+.ac-legacy .punch small { display: block; font-weight: 500; font-size: 13px; color: var(--ink-soft); margin-top: 6px; }
+.ac-legacy #pick { margin-top: 4px; }
+.ac-legacy #pick .chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 14px; }
+.ac-legacy #pick .chip {
+    font: inherit; font-size: 12.5px; font-weight: 700; line-height: 1.35;
+    color: var(--ink); background: var(--panel);
+    border: 1.5px solid var(--grid); border-radius: 10px;
+    padding: 9px 8px; cursor: pointer; text-align: left;
+    transition: border-color .15s, background .15s, transform .1s;
+  }
+.ac-legacy #pick .chip:hover { border-color: var(--ink); transform: translateY(-1px); }
+.ac-legacy #pick .chip.on { border-color: var(--ink); border-width: 2px; background: var(--chip-bg); }
+.ac-legacy #pick .engines { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ac-legacy #pick .eng {
+    border: 2px solid var(--grid); border-radius: 12px; padding: 11px 12px;
+    background: var(--panel); opacity: .42; transition: all .25s;
+  }
+.ac-legacy #pick .eng b { display: block; font-size: 15px; margin-bottom: 2px; }
+.ac-legacy #pick .eng small { font-size: 12px; color: var(--ink-soft); }
+.ac-legacy #pick .eng.win { opacity: 1; transform: scale(1.02); }
+.ac-legacy #pick .eng.oll.win { border-color: var(--c2); box-shadow: inset 0 0 0 3px rgba(221,132,82,.12); }
+.ac-legacy #pick .eng.oll.win b { color: var(--c2); }
+.ac-legacy #pick .eng.vll.win { border-color: var(--c1); box-shadow: inset 0 0 0 3px rgba(76,114,176,.12); }
+.ac-legacy #pick .eng.vll.win b { color: var(--c1); }
+.ac-legacy #pick .why {
+    margin-top: 11px; min-height: 42px; font-size: 13.5px; line-height: 1.65;
+    border-left: 3px solid var(--grid); padding-left: 11px; color: var(--ink-soft);
+  }
+.ac-legacy #pick .why.oll { border-left-color: var(--c2); color: var(--ink); }
+.ac-legacy #pick .why.vll { border-left-color: var(--c1); color: var(--ink); }
+@media (max-width: 620px) {
+.ac-legacy #pick .chips { grid-template-columns: 1fr 1fr; }
+}
+:root[data-theme="dark"] .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; --waste: #393D41; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; --waste: #393D41; } }

@@ -1,0 +1,63 @@
+/* 由 tools/migrate-legacy 從舊課 llm-observability 的 STYLE 轉換：選擇器限縮在 .ac-legacy（單元內文）。 */
+.ac-legacy { --c1: #4C72B0; --c2: #DD8452; --c3: #55A868; --cut: #C44E52; }
+.ac-legacy #tc .tc-pick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.ac-legacy #tc button.tc-case {
+    font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+    padding: 7px 12px; border-radius: 999px;
+    border: 1.5px solid var(--ink); background: var(--panel); color: var(--ink);
+  }
+.ac-legacy #tc button.tc-case:hover { background: var(--chip-bg); }
+.ac-legacy #tc button.tc-case.on { background: var(--c2); color: var(--panel); border-color: var(--c2); }
+.ac-legacy #tc .tc-log {
+    min-height: 214px; border-left: 3px solid var(--grid); padding-left: 14px;
+    font-size: 13.5px; line-height: 1.5;
+  }
+.ac-legacy #tc .tc-row { margin: 0 0 9px; opacity: 0; transform: translateY(4px); animation: tcIn .28s ease forwards; }
+@keyframes tcIn { to { opacity: 1; transform: none; } }
+.ac-legacy #tc .tc-step {
+    font-family: var(--mono); font-size: 12px; font-weight: 700;
+    background: var(--chip-bg); border-radius: 6px; padding: 2px 7px; margin-right: 6px;
+    white-space: nowrap;
+  }
+.ac-legacy #tc .tc-row.bad .tc-step { background: var(--cut); color: var(--panel); }
+.ac-legacy #tc .tc-row.key .tc-step { background: var(--c2); color: var(--panel); }
+.ac-legacy #tc .tc-say { color: var(--ink-soft); }
+.ac-legacy #tc .tc-say b { color: var(--ink); }
+.ac-legacy #tc .tc-foot {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--grid);
+  }
+.ac-legacy #tc .tc-verdict { flex: 1 1 260px; font-size: 13px; }
+.ac-legacy #tc button.tc-replay {
+    font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    padding: 5px 12px; border-radius: 8px;
+    border: 1.5px solid var(--ink); background: var(--panel); color: var(--ink);
+  }
+@media (prefers-reduced-motion: reduce) {
+.ac-legacy #tc .tc-row { animation: none; opacity: 1; transform: none; }
+}
+.ac-legacy #lesson h3.sub {
+    font-size: 17px; font-weight: 900; letter-spacing: -.01em;
+    margin: 30px 0 10px; padding-left: 11px; border-left: 4px solid var(--ink);
+  }
+.ac-legacy .callout {
+    margin: 20px 0; background: var(--panel);
+    border: 2px solid var(--ink); border-radius: 12px;
+    padding: 14px 16px; box-shadow: 6px 6px 0 var(--grid);
+  }
+.ac-legacy .callout p { margin: 0 0 12px; }
+.ac-legacy table.two th:nth-child(2) { color: var(--c1); }
+.ac-legacy table.two th:nth-child(3) { color: var(--c2); }
+.ac-legacy .kbd { font-family: var(--mono); background: var(--chip-bg); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+.ac-legacy .layer {
+    display: inline-block; font-size: 11.5px; font-weight: 800; letter-spacing: .04em;
+    border-radius: 5px; padding: 2px 8px; color: #fff; margin-bottom: 8px;
+  }
+.ac-legacy .layer.infra { background: var(--c1); }
+.ac-legacy .layer.req { background: var(--c2); }
+:root[data-theme="dark"] .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; } }
+/* 搬遷審稿補上的樣式（tools/migrate-legacy/rewrites_*.py 的 EXTRA_CSS） */
+.ac-legacy #tc button.tc-case.on { color: var(--panel); }
+.ac-legacy #tc .tc-row.bad .tc-step, .ac-legacy #tc .tc-row.key .tc-step { color: var(--panel); }
+.ac-legacy .layer { color: var(--panel); }

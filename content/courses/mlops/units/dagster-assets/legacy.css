@@ -1,0 +1,46 @@
+/* 由 tools/migrate-legacy 從舊課 dagster-assets 的 STYLE 轉換：選擇器限縮在 .ac-legacy（單元內文）。 */
+.ac-legacy { --c1: #4C72B0; --c2: #DD8452; --c3: #55A868; --cut: #C44E52; }
+.ac-legacy a.golab { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+.ac-legacy #dg-demo .ctl { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; font-size: 12.5px; }
+.ac-legacy #dg-demo .ctl .hint { color: var(--ink-soft); }
+.ac-legacy #dg-demo .sw { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; border: 1.5px solid var(--grid); border-radius: 8px; padding: 5px 10px; cursor: pointer; font-family: var(--mono); }
+.ac-legacy #dg-demo .sw input { accent-color: var(--cut); }
+.ac-legacy #dg-demo .ctl button { font-family: var(--mono); font-size: 12.5px; padding: 5px 11px; border-radius: 8px; border: 1.5px solid var(--ink); background: var(--panel); color: var(--ink); cursor: pointer; }
+.ac-legacy #dg-demo .ctl button:hover { background: var(--chip-bg); }
+.ac-legacy #dg-demo .map { display: flex; align-items: stretch; gap: 2px; overflow-x: auto; }
+.ac-legacy #dg-demo .arrow { display: flex; align-items: center; color: var(--ink-soft); font-size: 12px; flex: 0 0 auto; }
+.ac-legacy #dg-demo .node { flex: 1 1 auto; min-width: 0; text-align: left; border: 2px dashed var(--grid); border-radius: 12px; padding: 8px 8px; background: var(--panel); color: var(--ink); cursor: pointer; font-family: var(--sans); transition: border-color .18s, background .18s; }
+.ac-legacy #dg-demo .node:hover { border-color: var(--ink); }
+.ac-legacy #dg-demo .node b { display: block; font-family: var(--mono); font-size: 11px; margin-bottom: 3px; color: var(--c1); white-space: nowrap; }
+.ac-legacy #dg-demo .node .st { font-size: 11px; font-weight: 800; color: var(--ink-soft); }
+.ac-legacy #dg-demo .node .mt { font-size: 11px; color: var(--ink-soft); font-family: var(--mono); margin-top: 3px; line-height: 1.45; }
+.ac-legacy #dg-demo .node.fresh { border-style: solid; border-color: var(--c3); background: rgba(85,168,104,.10); }
+.ac-legacy #dg-demo .node.fresh .st { color: var(--c3); }
+.ac-legacy #dg-demo .node.stale { border-style: solid; border-color: var(--c2); background: rgba(221,132,82,.10); }
+.ac-legacy #dg-demo .node.stale .st { color: var(--c2); }
+.ac-legacy #dg-demo .node.blocked { border-style: solid; border-color: var(--cut); background: rgba(196,78,82,.10); }
+.ac-legacy #dg-demo .node.blocked .st { color: var(--cut); }
+.ac-legacy #dg-demo .chk { margin-top: 11px; font-family: var(--mono); font-size: 12px; background: var(--chip-bg); border-radius: 9px; padding: 8px 11px; line-height: 1.75; }
+.ac-legacy #dg-demo .chk .bad { color: var(--cut); font-weight: 800; }
+.ac-legacy #dg-demo .chk .good { color: var(--c3); font-weight: 800; }
+.ac-legacy #dg-demo .log { margin-top: 8px; font-family: var(--mono); font-size: 11.5px; color: var(--ink-soft); line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ac-legacy #dg-demo .log .err { color: var(--cut); }
+@media (max-width: 620px) {
+.ac-legacy #dg-demo .map { flex-direction: column; }
+.ac-legacy #dg-demo .arrow { justify-content: center; transform: rotate(90deg); height: 14px; }
+.ac-legacy #dg-demo .node { flex: 1 1 auto; }
+}
+.ac-legacy table.cmp { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 14px 0; }
+.ac-legacy table.cmp th, .ac-legacy table.cmp td { border-bottom: 1px solid var(--grid); padding: 8px 10px; text-align: left; vertical-align: top; }
+.ac-legacy table.cmp th { font-size: 12px; letter-spacing: .04em; color: var(--ink-soft); }
+.ac-legacy .kbd { font-family: var(--mono); background: var(--chip-bg); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+.ac-legacy .two { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0; }
+.ac-legacy .two div { border: 1.5px solid var(--grid); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; }
+.ac-legacy .two b { display: block; font-family: var(--mono); margin-bottom: 4px; }
+.ac-legacy .two .a b { color: var(--c1); }
+.ac-legacy .two .b b { color: var(--c2); }
+@media (max-width: 560px) {
+.ac-legacy .two { grid-template-columns: 1fr; }
+}
+:root[data-theme="dark"] .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; } }

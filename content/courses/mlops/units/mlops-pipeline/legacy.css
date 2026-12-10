@@ -1,0 +1,62 @@
+/* 由 tools/migrate-legacy 從舊課 mlops-pipeline 的 STYLE 轉換：選擇器限縮在 .ac-legacy（單元內文）。 */
+.ac-legacy { --c1: #4C72B0; --c2: #DD8452; --c3: #55A868; --cut: #C44E52; }
+.ac-legacy a.golab { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+.ac-legacy #pl-demo .ctl { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.ac-legacy #pl-demo .ctl .hint { font-size: 12.5px; color: var(--ink-soft); flex: 1 1 100%; }
+.ac-legacy #pl-demo .ctl button { font-family: var(--mono); font-size: 12.5px; padding: 6px 11px; border-radius: 8px;
+    border: 1.5px solid var(--grid); background: var(--panel); color: var(--ink); cursor: pointer; transition: border-color .15s, background .15s; }
+.ac-legacy #pl-demo .ctl button:hover { border-color: var(--ink); background: var(--chip-bg); }
+.ac-legacy #pl-demo .ctl button.on { border-color: var(--ink); background: var(--ink); color: var(--panel); }
+.ac-legacy #pl-demo .board { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.ac-legacy #pl-demo .step { border: 1.5px solid var(--grid); border-left-width: 4px; border-radius: 9px; padding: 6px 10px;
+    margin-bottom: 5px; background: var(--panel); opacity: .42; transition: opacity .18s, border-color .18s, background .18s; }
+.ac-legacy #pl-demo .step b { font-family: var(--mono); font-size: 12.5px; display: block; }
+.ac-legacy #pl-demo .step .mt { font-family: var(--mono); font-size: 11px; color: var(--ink-soft); line-height: 1.5; }
+.ac-legacy #pl-demo .step.gate { border-style: dashed; border-left-style: solid; }
+.ac-legacy #pl-demo .step.on { opacity: 1; }
+.ac-legacy #pl-demo .step.data.on { border-left-color: var(--c1); }
+.ac-legacy #pl-demo .step.data.on b { color: var(--c1); }
+.ac-legacy #pl-demo .step.model.on { border-left-color: var(--c2); }
+.ac-legacy #pl-demo .step.model.on b { color: var(--c2); }
+.ac-legacy #pl-demo .step.deploy.on { border-left-color: var(--c3); background: rgba(85,168,104,.10); }
+.ac-legacy #pl-demo .step.deploy.on b { color: var(--c3); }
+.ac-legacy #pl-demo .step.pass.on { border-color: var(--c3); border-left-color: var(--c3); background: rgba(85,168,104,.10); }
+.ac-legacy #pl-demo .step.pass.on b { color: var(--c3); }
+.ac-legacy #pl-demo .step.fail.on { border-color: var(--cut); border-left-color: var(--cut); background: rgba(196,78,82,.10); }
+.ac-legacy #pl-demo .step.fail.on b { color: var(--cut); }
+.ac-legacy #pl-demo .step.skip.on { opacity: .85; border-style: dashed; border-left-color: var(--grid); background: repeating-linear-gradient(135deg, var(--panel), var(--panel) 6px, var(--chip-bg) 6px, var(--chip-bg) 12px); }
+.ac-legacy #pl-demo .step.skip.on b { color: var(--ink-soft); text-decoration: line-through; }
+.ac-legacy #pl-demo .reg { border: 1.5px solid var(--grid); border-radius: 11px; padding: 9px 11px; background: var(--chip-bg); }
+.ac-legacy #pl-demo .reg .rt { font-size: 11px; letter-spacing: .05em; color: var(--ink-soft); font-weight: 800; }
+.ac-legacy #pl-demo .reg .rn { font-family: var(--mono); font-size: 12.5px; font-weight: 800; margin-bottom: 6px; }
+.ac-legacy #pl-demo .ver { background: var(--panel); border: 1.5px solid var(--grid); border-radius: 8px; padding: 5px 8px; margin-bottom: 5px;
+    font-family: var(--mono); font-size: 11.5px; position: relative; }
+.ac-legacy #pl-demo .ver.live { border-color: var(--c3); box-shadow: 0 0 0 2.5px rgba(85,168,104,.16); }
+.ac-legacy #pl-demo .ver .al { color: var(--c3); font-weight: 800; }
+.ac-legacy #pl-demo .reg .empty { font-family: var(--mono); font-size: 11.5px; color: var(--ink-soft); }
+.ac-legacy #pl-demo .reg .svc { margin-top: 7px; font-family: var(--mono); font-size: 10.5px; color: var(--ink-soft); line-height: 1.55; overflow-wrap: anywhere; }
+.ac-legacy #pl-demo .verdict { margin-top: 10px; border-radius: 9px; padding: 8px 11px; font-size: 13px; font-weight: 800; }
+.ac-legacy #pl-demo .verdict.ok { background: rgba(85,168,104,.14); color: #2F6B45; }
+.ac-legacy #pl-demo .verdict.no { background: rgba(196,78,82,.13); color: #8E2F32; }
+.ac-legacy #pl-demo .log { margin-top: 8px; font-family: var(--mono); font-size: 11.5px; color: var(--ink-soft);
+    line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; min-height: 3.4em; }
+.ac-legacy #pl-demo .log .ok { color: var(--c3); font-weight: 800; }
+.ac-legacy #pl-demo .log .no { color: var(--cut); font-weight: 800; }
+@media (max-width: 640px) {
+.ac-legacy #pl-demo .board { grid-template-columns: 1fr; }
+}
+.ac-legacy table.cmp { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 14px 0; }
+.ac-legacy table.cmp th, .ac-legacy table.cmp td { border-bottom: 1px solid var(--grid); padding: 8px 10px; text-align: left; vertical-align: top; }
+.ac-legacy table.cmp th { font-size: 12px; letter-spacing: .04em; color: var(--ink-soft); }
+.ac-legacy table.cmp td.ok { color: var(--c3); font-weight: 800; }
+.ac-legacy table.cmp td.no { color: var(--cut); font-weight: 800; }
+.ac-legacy .kbd { font-family: var(--mono); background: var(--chip-bg); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+.ac-legacy .flow { font-family: var(--mono); font-size: 12px; line-height: 1.9; background: var(--chip-bg); border-radius: 10px;
+    padding: 10px 12px; margin: 14px 0; overflow-x: auto; white-space: pre; }
+:root[data-theme="dark"] .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; } }
+/* 搬遷審稿補上的樣式（tools/migrate-legacy/rewrites_*.py 的 EXTRA_CSS） */
+:root[data-theme="dark"] .ac-legacy #pl-demo .verdict.ok { color: var(--c3); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .ac-legacy #pl-demo .verdict.ok { color: var(--c3); } }
+:root[data-theme="dark"] .ac-legacy #pl-demo .verdict.no { color: var(--cut); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .ac-legacy #pl-demo .verdict.no { color: var(--cut); } }

@@ -40,7 +40,9 @@ node site/dev/record-run.mjs --image ubuntu:24.04 --out <runs/x.json> -- "<指�
 - **漸進增強**：每個元件沒有 JS 時都要可讀；390px 寬不能有橫向捲動；鍵盤可操作；淺深色都要正確。
 - 改 `site/styles/`、`site/components/lib/` 是改全站：跑 `npm test` 與 `npm run smoke`，並打開 `shots/` 的截圖看過。
 - 新增或改元件後跑 `npm run docs`（`npm test` 會檢查 docs/AUTHORING.md 是否同步）。
-- `legacy-src/` 是舊課原始檔的暫存（不參與建置），搬遷完成後刪除。
+- `legacy: true` 的四門課（genai-intro、llm-apps、local-llm、mlops）是從舊版搬來的：`unit.md` 是正本，
+  互動示範在 `<ac-legacy>`＋單元的 `legacy.css`／`legacy.js`；不要重跑 `tools/migrate-legacy/`（會蓋掉手改）。
+  見 `docs/legacy-migration.md`。
 - 這台主機是共用的：docker 容器一律帶 `agentclass.sandbox=1` label 並限制資源；不用 sudo、pkill。
   本機伺服器只綁 127.0.0.1 的 3241–3249。
 - 部署由許願工作室做；不要在這個 repo 執行 `wrangler pages deploy`，不要推 `main`。

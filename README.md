@@ -5,7 +5,8 @@
 建置結果是純靜態網站，部署在 Cloudflare Pages（<https://class.itsmygo.uk>）。
 
 教材由「許願工作室」後台的 AI 產生與修改（另一個 repo），這個 repo 是內容與網站產生器。
-舊版網站（marimo 課程）保存在 tag `legacy-2026-12-10`。
+舊版網站（marimo 課程）保存在 tag `legacy-2026-12-10`；它的 47 堂課已搬成 4 門 `legacy: true` 的課，
+搬遷紀錄見 [docs/legacy-migration.md](docs/legacy-migration.md)。
 
 ## 快速開始
 
@@ -38,7 +39,8 @@ site/                    產生器與元件庫
   test/                  單元測試與冒煙測試
   dev/                   開發工具（元件展示頁、實跑紀錄錄製、手冊組合）
 docs/AUTHORING.md        教材製作手冊（給 AI 作者；由 npm run docs 組合）
-legacy-src/              舊課原始檔（暫存，搬遷完成後刪除；不參與建置）
+docs/legacy-migration.md 舊課搬遷紀錄（轉換規則、逐課清單、丟掉的東西）
+tools/migrate-legacy/    舊課搬遷工具（已完成；從 tag 讀舊內容，不參與建置）
 ```
 
 ## 指令介面（與許願工作室的契約）
@@ -52,7 +54,7 @@ npm run check -- [--json] [--course <id>] [--unit <course>/<unit>]
 - `--preview`：draft 課也輸出並標示；由 unit.md 產生的區塊元素帶 `data-src="<檔案>:<起>-<迄>"`；`<html data-ac-preview>`。
 - `--json`：build 的 stdout 最後一行是 `{ok, courses, warnings, errors}`；check 輸出 `{ok, problems}`。
 - 結束碼：0 成功、1 內容有錯、2 用法或環境錯。
-- 禁用字：repo 是公開的，check 內建 token 形狀與 Tailscale／CGNAT IP 規則；主機名、內網網段等環境專屬的禁用字
+- 禁用字：repo 是公開的，check 內建 token 形狀（含閘道 virtual key）與 Tailscale／CGNAT IP 規則；主機名、內網網段等環境專屬的禁用字
   由呼叫端用環境變數 `AC_FORBIDDEN_WORDS`（逗號分隔）或 repo 根的 `.forbidden-words`（不進版控，每行一個）提供，
   `/…/` 寫法是正規式（例如 `/\b10\.0\.\d+\.\d+\b/`）。執行者的家目錄路徑一律禁止。
 

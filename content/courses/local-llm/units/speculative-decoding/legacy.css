@@ -1,0 +1,63 @@
+/* 由 tools/migrate-legacy 從舊課 speculative-decoding 的 STYLE 轉換：選擇器限縮在 .ac-legacy（單元內文）。 */
+.ac-legacy { --c1: #4C72B0; --c2: #DD8452; --c3: #55A868; --cut: #C44E52; }
+.ac-legacy #sd-demo .sd-line { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+.ac-legacy #sd-demo .sd-lbl {
+    flex: none; width: 84px; padding-top: 5px;
+    font-size: 11.5px; font-weight: 800; line-height: 1.4; color: var(--ink-soft);
+  }
+.ac-legacy #sd-demo .sd-toks { display: flex; flex-wrap: wrap; gap: 5px; min-height: 30px; flex: 1; }
+.ac-legacy #sd-demo .tok {
+    font-size: 13px; font-weight: 700; padding: 4px 9px; border-radius: 7px;
+    border: 1.5px solid var(--grid); background: var(--chip-bg); color: var(--ink);
+    transition: all .18s;
+  }
+.ac-legacy #sd-demo .tok.draft { border: 1.5px dashed var(--c2); background: #FDF3EC; color: #A95A2A; }
+.ac-legacy #sd-demo .tok.ok { border-color: var(--c3); background: #EEF6EC; color: #2F6B3E; }
+.ac-legacy #sd-demo .tok.no { border-color: var(--cut); background: #FAEDED; color: var(--cut); text-decoration: line-through; opacity: .75; }
+.ac-legacy #sd-demo .tok.fix { border-color: var(--c1); background: #EDF2F9; color: var(--c1); }
+.ac-legacy #sd-demo .tok.from-draft { border-color: var(--c3); background: #F2F8F1; }
+.ac-legacy #sd-demo .tok.from-target { border-color: var(--c1); background: #F1F5FA; }
+.ac-legacy #sd-demo .tok .mk { font-size: 11px; margin-left: 3px; }
+.ac-legacy #sd-demo .sd-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.ac-legacy #sd-demo button {
+    font: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer;
+    padding: 7px 15px; border-radius: 999px;
+    border: 2px solid var(--ink); background: var(--ink); color: var(--panel);
+  }
+.ac-legacy #sd-demo button.ghost { background: var(--panel); color: var(--ink); }
+.ac-legacy #sd-demo button:hover:enabled { filter: brightness(1.12); }
+.ac-legacy #sd-demo button:disabled { opacity: .4; cursor: default; }
+.ac-legacy #sd-demo .ctrl { margin-top: 14px; }
+.ac-legacy #sd-demo .sd-num { font-family: var(--mono); font-size: 13px; font-weight: 800; min-width: 42px; }
+.ac-legacy #sd-demo .verdict { line-height: 1.8; font-weight: 700; }
+.ac-legacy #sd-demo .verdict b { font-family: var(--mono); font-size: 15px; }
+.ac-legacy #sd-demo .verdict .win { color: var(--c3); }
+.ac-legacy table.vtab { table-layout: fixed; font-size: 13px; }
+.ac-legacy table.vtab th, .ac-legacy table.vtab td { text-align: center; padding: 7px 4px; }
+.ac-legacy table.vtab td.lbl, .ac-legacy table.vtab th.lbl { text-align: left; width: 30%; font-size: 12px; color: var(--ink-soft); font-weight: 700; }
+.ac-legacy table.vtab td.d { background: #FDF3EC; color: #A95A2A; font-weight: 800; }
+.ac-legacy table.vtab td.t { background: #EDF2F9; color: var(--c1); font-weight: 800; }
+.ac-legacy table.vtab td.y { background: #EEF6EC; color: #2F6B3E; font-weight: 800; }
+.ac-legacy table.vtab td.n { background: #FAEDED; color: var(--cut); font-weight: 800; }
+.ac-legacy table.vtab td.x { color: var(--ink-soft); opacity: .6; }
+.ac-legacy table.cmp { font-size: 13.5px; }
+.ac-legacy table.cmp td, .ac-legacy table.cmp th { padding: 7px 9px; }
+.ac-legacy .kbd { font-family: var(--mono); background: var(--chip-bg); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+.ac-legacy .src { font-size: 12.5px; color: var(--ink-soft); font-style: normal; }
+:root[data-theme="dark"] .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; } }
+/* 搬遷審稿補上的樣式（tools/migrate-legacy/rewrites_*.py 的 EXTRA_CSS） */
+.ac-legacy #sd-demo .tok.draft { background: color-mix(in srgb, var(--c2) 12%, var(--panel)); color: color-mix(in srgb, var(--c2) 60%, var(--ink)); }
+.ac-legacy #sd-demo .tok.ok { background: color-mix(in srgb, var(--c3) 12%, var(--panel)); color: color-mix(in srgb, var(--c3) 60%, var(--ink)); }
+.ac-legacy #sd-demo .tok.no { background: color-mix(in srgb, var(--cut) 12%, var(--panel)); }
+.ac-legacy #sd-demo .tok.fix { background: color-mix(in srgb, var(--c1) 12%, var(--panel)); }
+.ac-legacy #sd-demo .tok.from-draft { background: color-mix(in srgb, var(--c3) 7%, var(--panel)); }
+.ac-legacy #sd-demo .tok.from-target { background: color-mix(in srgb, var(--c1) 7%, var(--panel)); }
+.ac-legacy table.vtab td.d { background: color-mix(in srgb, var(--c2) 12%, var(--panel)); color: color-mix(in srgb, var(--c2) 60%, var(--ink)); }
+.ac-legacy table.vtab td.t { background: color-mix(in srgb, var(--c1) 12%, var(--panel)); }
+.ac-legacy table.vtab td.y { background: color-mix(in srgb, var(--c3) 12%, var(--panel)); color: color-mix(in srgb, var(--c3) 60%, var(--ink)); }
+.ac-legacy table.vtab td.n { background: color-mix(in srgb, var(--cut) 12%, var(--panel)); }
+/* 原樣保留的驗證對照表：補回舊共用樣式的格線與表頭底色，並撐滿寬度 */
+.ac-legacy table.vtab { display: table; width: 100%; border-collapse: collapse; margin: 16px 0; }
+.ac-legacy table.vtab th, .ac-legacy table.vtab td { border: 1px solid var(--grid); }
+.ac-legacy table.vtab th { background: var(--chip-bg); }

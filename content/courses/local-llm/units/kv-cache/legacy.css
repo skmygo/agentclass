@@ -1,0 +1,48 @@
+/* 由 tools/migrate-legacy 從舊課 kv-cache 的 STYLE 轉換：選擇器限縮在 .ac-legacy（單元內文）。 */
+.ac-legacy { --c1: #4C72B0; --c2: #DD8452; --c3: #55A868; --cut: #C44E52; }
+.ac-legacy #kv-demo .lane { margin-bottom: 16px; }
+.ac-legacy #kv-demo .lane-name { font-size: 12px; font-weight: 800; letter-spacing: .06em; color: var(--ink-soft); margin-bottom: 7px; }
+.ac-legacy #kv-demo .cells { display: flex; gap: 6px; flex-wrap: wrap; min-height: 44px; }
+.ac-legacy #kv-demo .tok {
+    width: 38px; height: 42px; display: flex; align-items: center; justify-content: center;
+    border: 2px solid var(--grid); border-radius: 8px; background: var(--panel);
+    font-size: 17px; font-weight: 800; color: var(--ink);
+    transition: background .18s, border-color .18s, color .18s, transform .18s;
+  }
+.ac-legacy #kv-demo .tok.kept { border-color: var(--c1); color: var(--c1); background: #EDF2F9; }
+.ac-legacy #kv-demo .tok.hot { border-color: var(--cut); background: var(--cut); color: var(--panel); }
+.ac-legacy #kv-demo .tok.fresh { border-color: var(--c3); background: var(--c3); color: var(--panel); transform: translateY(-3px); }
+.ac-legacy #kv-demo .cost { font-family: var(--mono); font-size: 12.5px; color: var(--ink-soft); margin-top: 8px; }
+.ac-legacy #kv-demo .cost b { color: var(--ink); font-size: 14px; }
+.ac-legacy #kv-demo .ctrl { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.ac-legacy #kv-demo button {
+    font: inherit; font-size: 13.5px; font-weight: 800; padding: 7px 15px;
+    border: 2px solid var(--ink); border-radius: 10px;
+    background: var(--ink); color: var(--panel); cursor: pointer;
+  }
+.ac-legacy #kv-demo button.ghost { background: var(--panel); color: var(--ink); }
+.ac-legacy #kv-demo button:hover:enabled { filter: brightness(1.1); }
+.ac-legacy #kv-demo button:disabled { opacity: .38; cursor: default; }
+.ac-legacy #kv-demo .verdict { margin-top: 12px; font-size: 13.5px; font-weight: 700; line-height: 1.85; min-height: 48px; }
+@media (prefers-reduced-motion: reduce) {
+.ac-legacy #kv-demo .tok { transition: none; }
+}
+.ac-legacy table.cmp { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 16px 0; }
+.ac-legacy table.cmp th, .ac-legacy table.cmp td { border-bottom: 1px solid var(--grid); padding: 8px 10px; text-align: left; vertical-align: top; }
+.ac-legacy table.cmp th { font-size: 12px; letter-spacing: .04em; color: var(--ink-soft); font-weight: 700; }
+.ac-legacy table.cmp td.num { font-family: var(--mono); white-space: nowrap; }
+.ac-legacy table.cmp tr.over td { color: var(--cut); font-weight: 700; }
+.ac-legacy .roles { display: grid; gap: 10px; margin: 16px 0; }
+.ac-legacy .role { border: 1.5px solid var(--grid); border-left: 4px solid var(--c1); border-radius: 10px; padding: 11px 14px; background: var(--panel); }
+.ac-legacy .role b { font-size: 15px; }
+.ac-legacy .role.q { border-left-color: var(--c2); }
+.ac-legacy .role p { font-size: 14px; margin-top: 3px; }
+.ac-legacy .kbd { font-family: var(--mono); background: var(--chip-bg); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+.ac-legacy b.cut { color: var(--cut); }
+:root[data-theme="dark"] .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; } }
+/* 搬遷審稿補上的樣式（tools/migrate-legacy/rewrites_*.py 的 EXTRA_CSS） */
+.ac-legacy #kv-demo .tok.kept { background: color-mix(in srgb, var(--c1) 12%, var(--panel)); }
+.ac-legacy #kv-demo .tok.hot, .ac-legacy #kv-demo .tok.fresh { color: var(--panel); }
+/* 原樣保留的記憶體估算表：相容層把 ac-legacy 裡的表格設成 display: block，寬度不會撐滿 */
+.ac-legacy table#kv-mem-table { display: table; }

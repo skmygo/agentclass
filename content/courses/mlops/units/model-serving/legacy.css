@@ -1,0 +1,44 @@
+/* 由 tools/migrate-legacy 從舊課 model-serving 的 STYLE 轉換：選擇器限縮在 .ac-legacy（單元內文）。 */
+.ac-legacy { --c1: #4C72B0; --c2: #DD8452; --c3: #55A868; --cut: #C44E52; }
+.ac-legacy a.golab { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+.ac-legacy #sv-demo .ctl { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; margin-bottom: 9px; }
+.ac-legacy #sv-demo .lbl { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; color: var(--ink-soft); min-width: 54px; }
+.ac-legacy #sv-demo .ctl button { font-family: var(--mono); font-size: 12.5px; padding: 5px 11px; border-radius: 8px;
+    border: 1.5px solid var(--grid); background: var(--panel); color: var(--ink); cursor: pointer; transition: border-color .15s, background .15s; }
+.ac-legacy #sv-demo .ctl button:hover { background: var(--chip-bg); }
+.ac-legacy #sv-demo .ctl button.on { border-color: var(--ink); background: var(--ink); color: var(--panel); }
+.ac-legacy #sv-demo .ctl.dim { opacity: .38; pointer-events: none; }
+.ac-legacy #sv-demo .io { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 4px; }
+.ac-legacy #sv-demo .pane { border: 1.5px solid var(--grid); border-radius: 10px; padding: 8px 10px 10px; min-width: 0; }
+.ac-legacy #sv-demo .ptag { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; color: var(--ink-soft); display: block; margin-bottom: 5px; }
+.ac-legacy #sv-demo pre { font-family: var(--mono); font-size: 11.5px; line-height: 1.5; margin: 0; white-space: pre-wrap;
+    word-break: break-word; overflow-wrap: anywhere; max-height: 168px; overflow-y: auto; }
+.ac-legacy #sv-demo .stat { font-family: var(--mono); font-size: 12px; font-weight: 800; margin-bottom: 6px; }
+.ac-legacy #sv-demo .stat .code { padding: 1px 7px; border-radius: 999px; color: var(--panel); margin-right: 7px; }
+.ac-legacy #sv-demo .stat.ok .code { background: var(--c3); }
+.ac-legacy #sv-demo .stat.bad .code { background: var(--cut); }
+.ac-legacy #sv-demo .stat .ms { color: var(--ink-soft); font-weight: 600; }
+.ac-legacy #sv-demo .lat { border-top: 1px solid var(--grid); margin-top: 10px; padding-top: 10px; }
+.ac-legacy #sv-demo .lat label { font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+.ac-legacy #sv-demo .bars { margin-top: 8px; display: grid; gap: 5px; }
+.ac-legacy #sv-demo .bar { display: grid; grid-template-columns: 128px 1fr; gap: 8px; align-items: center; font-size: 12px; opacity: .5; transition: opacity .15s; }
+.ac-legacy #sv-demo .bar.now { opacity: 1; }
+.ac-legacy #sv-demo .bar > span { font-family: var(--mono); font-size: 11.5px; color: var(--ink-soft); }
+.ac-legacy #sv-demo .track { display: flex; align-items: center; gap: 7px; min-width: 0; overflow: hidden; }
+.ac-legacy #sv-demo .bar i { height: 15px; border-radius: 4px; display: block; flex: none; }
+.ac-legacy #sv-demo .bar em { font-style: normal; font-family: var(--mono); font-size: 11px; color: var(--ink-soft); white-space: nowrap; }
+.ac-legacy #sv-demo .bar.now em { color: var(--ink); font-weight: 700; }
+.ac-legacy #sv-demo .bar.fast i { background: var(--c2); }
+.ac-legacy #sv-demo .bar.slow i { background: var(--cut); }
+@media (max-width: 620px) {
+.ac-legacy #sv-demo .io { grid-template-columns: 1fr; }
+.ac-legacy #sv-demo .bar { grid-template-columns: 104px 1fr; }
+}
+.ac-legacy table.cmp { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 14px 0; }
+.ac-legacy table.cmp th, .ac-legacy table.cmp td { border-bottom: 1px solid var(--grid); padding: 8px 10px; text-align: left; vertical-align: top; }
+.ac-legacy table.cmp th { font-size: 12px; letter-spacing: .04em; color: var(--ink-soft); }
+.ac-legacy table.cmp td.b { color: var(--c1); font-weight: 700; }
+.ac-legacy table.cmp td.o { color: var(--c2); font-weight: 700; }
+.ac-legacy .kbd { font-family: var(--mono); background: var(--chip-bg); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+:root[data-theme="dark"] .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; } }

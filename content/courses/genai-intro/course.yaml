@@ -1,0 +1,22 @@
+# 由 tools/migrate-legacy 產生（舊版主題 → 課程）。
+title: 生成式 AI 導論
+summary: 給新手的 LLM 名詞地圖：Token、LoRA、量化、CoT、Agent、MCP、RAG，每個名詞一句話講到重點，配真實工具程式碼與互動實驗；再加六堂進階補充。
+category: ai
+tags: [生成式 AI, LLM, RAG, Agent, MCP]
+level: 入門
+status: published
+updated: 2026-12-10
+legacy: true
+description: |
+  新聞和文件裡那些名詞——Token、LoRA、量化、CoT、Agent、MCP、RAG——七堂課一次講懂。每個名詞一句話重點、一段真實工具的程式碼、一個可以親手玩的實驗；示範全部來自真實執行，不畫大餅。不用數學背景。上完主線，再用六堂**進階補充**往下挖：父子檢索與 Rerank、微調工具、Claude Agent SDK、MCP 新版協定、Agent Skills、Vibe Coding 的回饋迴圈。
+
+  這門課從舊版網站搬過來：教學頁的文字、圖解與互動示範照原樣保留；舊版頁面右側的 marimo notebook，現在是每個單元上的「實驗場」區塊，按下就在 molab（marimo 官方的免費雲端 notebook）開啟。
+chapters:
+  - id: main
+    title: 主線：七堂課一張名詞地圖
+    summary: 依序上完，30 個常見名詞都會碰到一次
+    units: [genai-tokens, genai-training, genai-inference, genai-reasoning, genai-agents, genai-devstyle, genai-rag]
+  - id: advanced
+    title: 進階補充
+    summary: 上完主線再來（A→F）
+    units: [genai-rag-advanced, genai-finetune, genai-agent-sdk, genai-mcp-fastmcp, genai-skills, genai-vibecoding]

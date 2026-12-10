@@ -1,0 +1,18 @@
+# 由 tools/migrate-legacy 產生（舊版主題 → 課程）。
+title: 個人地端大語言模型實作
+summary: 在自己的機器上跑開源 LLM：引擎選型、取樣參數、KV Cache、快取計費、SSD 卸載、投機解碼、可觀測性、LoRA 微調，原理與取捨用互動模擬一次看懂。
+category: ai
+tags: [地端 LLM, vLLM, Ollama, KV Cache, LoRA]
+level: 進階
+status: published
+updated: 2026-12-10
+legacy: true
+description: |
+  想在自己的電腦或自家 GPU 上跑開源大模型？八堂課把整條路走一遍：先選對推理引擎，看懂 KV Cache 這條貫穿選型、計費、加速的主線，再學會把服務看好、把模型調成你的。原理與取捨全部用互動模擬呈現，不用先買顯卡。
+
+  這門課從舊版網站搬過來：教學頁的文字、圖解與互動示範照原樣保留；舊版頁面右側的 marimo notebook，現在是每個單元上的「實驗場」區塊，按下就在 molab（marimo 官方的免費雲端 notebook）開啟。
+chapters:
+  - id: main
+    title: 八堂課：從選引擎到微調
+    summary: 照順序上，KV Cache 是貫穿全課的主線
+    units: [ollama-vs-vllm, sampling-params, kv-cache, prompt-caching, kv-offload, speculative-decoding, llm-observability, lora-basics]

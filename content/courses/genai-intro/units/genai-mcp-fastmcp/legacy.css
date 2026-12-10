@@ -1,0 +1,57 @@
+/* 由 tools/migrate-legacy 從舊課 genai-mcp-fastmcp 的 STYLE 轉換：選擇器限縮在 .ac-legacy（單元內文）。 */
+.ac-legacy { --c1: #4C72B0; --c2: #DD8452; --c3: #55A868; --c4: #8172B2; --cut: #C44E52; }
+.ac-legacy .tldr { border-left: 4px solid var(--tc, var(--c1)); background: var(--chip-bg);
+    border-radius: 0 10px 10px 0; padding: 10px 14px; margin: 12px 0 16px;
+    font-size: 14.5px; line-height: 1.7; }
+.ac-legacy .tldr b { color: var(--tc, var(--c1)); }
+.ac-legacy #era-demo .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.ac-legacy #era-demo .pill { font: inherit; font-size: 12.5px; font-weight: 800; font-family: var(--mono);
+    color: var(--ink); background: var(--panel); border: 2px solid var(--grid); border-radius: 999px;
+    padding: 5px 11px; cursor: pointer; }
+.ac-legacy #era-demo .pill.on { color: var(--panel); background: var(--ec, var(--c1)); border-color: var(--ec, var(--c1)); }
+.ac-legacy #era-demo .cap { border-left: 4px solid var(--ec, var(--c1)); padding: 4px 12px; margin-bottom: 10px; }
+.ac-legacy #era-demo .cap b { font-size: 15px; }
+.ac-legacy #era-demo .cap .who { font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+.ac-legacy #era-demo .rows { display: flex; flex-direction: column; gap: 5px; }
+.ac-legacy #era-demo .row { font: inherit; text-align: left; width: 100%; color: var(--ink);
+    background: var(--panel); border: 1.5px solid var(--grid); border-radius: 9px; padding: 6px 9px;
+    cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    animation: fadeup .22s ease both; }
+.ac-legacy #era-demo .row:hover { border-color: var(--ink-soft); }
+.ac-legacy #era-demo .row.open { border-color: var(--ec, var(--c1)); }
+.ac-legacy #era-demo .row .no { font-family: var(--mono); font-size: 11px; color: var(--ink-soft); width: 1.8em; }
+.ac-legacy #era-demo .row .verb { font-family: var(--mono); font-size: 12px; font-weight: 800; }
+.ac-legacy #era-demo .row .what { font-family: var(--mono); font-size: 12.5px; flex: 1; min-width: 8em; }
+.ac-legacy #era-demo .tag { font-size: 10.5px; font-weight: 800; color: var(--panel); border-radius: 5px; padding: 1px 6px; }
+.ac-legacy #era-demo .tag.sid { background: var(--cut); }
+.ac-legacy #era-demo .tag.meta { background: var(--c1); }
+.ac-legacy #era-demo .tag.acc { background: var(--c4); }
+.ac-legacy #era-demo .tag.st { background: var(--c3); }
+.ac-legacy #era-demo .tag.st.bad { background: var(--cut); }
+.ac-legacy #era-demo .detail { border: 1.5px dashed var(--grid); border-radius: 9px; padding: 8px 10px; margin: -2px 0 4px;
+    font-size: 12px; }
+.ac-legacy #era-demo .detail .lab { font-size: 11px; font-weight: 800; letter-spacing: .05em; color: var(--ink-soft); margin-top: 6px; }
+.ac-legacy #era-demo .detail pre { font-family: var(--mono); font-size: 11.5px; line-height: 1.5; white-space: pre-wrap;
+    word-break: break-all; background: var(--chip-bg); border-radius: 7px; padding: 6px 8px; margin: 3px 0;
+    max-height: 260px; overflow: auto; }
+.ac-legacy #era-demo .sum { margin-top: 10px; font-size: 13.5px; font-weight: 700; line-height: 1.7; }
+.ac-legacy #era-demo .ctrl { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.ac-legacy #era-demo .ctrl button { font: inherit; font-size: 13.5px; font-weight: 800; color: var(--panel);
+    background: var(--ink); border: 2px solid var(--ink); border-radius: 10px; padding: 6px 14px; cursor: pointer; }
+.ac-legacy #era-demo .ctrl button:disabled { opacity: .35; cursor: default; }
+.ac-legacy #era-demo .src { font-size: 12px; color: var(--ink-soft); margin-top: 8px; }
+@keyframes fadeup { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+.ac-legacy table.cmp { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 14px 0; min-width: 520px; }
+.ac-legacy table.cmp th, .ac-legacy table.cmp td { border-bottom: 1px solid var(--grid); padding: 8px 10px; text-align: left; vertical-align: top; }
+.ac-legacy table.cmp th { font-size: 12px; letter-spacing: .04em; color: var(--ink-soft); }
+.ac-legacy table.cmp td.v { font-family: var(--mono); font-weight: 800; white-space: nowrap; }
+.ac-legacy .tw { overflow-x: auto; }
+.ac-legacy .kbd { font-family: var(--mono); background: var(--chip-bg); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+.ac-legacy .src { font-size: 12.5px; color: var(--ink-soft); }
+.ac-legacy .box { border: 2px solid var(--grid); border-radius: 12px; padding: 10px 14px; margin: 14px 0; font-size: 14px; line-height: 1.75; }
+.ac-legacy .box h3.sub { margin: 0 0 6px; font-size: 15px; }
+.ac-legacy table.cheat { width: 100%; border-collapse: collapse; font-size: 14px; margin: 14px 0; }
+.ac-legacy table.cheat td { border-bottom: 1px solid var(--grid); padding: 10px 12px; vertical-align: top; line-height: 1.7; }
+.ac-legacy table.cheat td.t { font-weight: 800; white-space: nowrap; width: 10em; }
+:root[data-theme="dark"] .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --c4: #A99BDB; --cut: #E57C80; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --c4: #A99BDB; --cut: #E57C80; } }

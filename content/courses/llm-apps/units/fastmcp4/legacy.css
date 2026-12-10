@@ -1,0 +1,30 @@
+/* 由 tools/migrate-legacy 從舊課 fastmcp4 的 STYLE 轉換：選擇器限縮在 .ac-legacy（單元內文）。 */
+.ac-legacy { --c1: #4C72B0; --c2: #DD8452; --c3: #55A868; --cut: #C44E52; }
+.ac-legacy a.golab { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+.ac-legacy #st-demo .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.ac-legacy #st-demo button { font: inherit; font-size: 13.5px; padding: 7px 14px; border: 2px solid var(--ink); border-radius: 10px; background: var(--ink); color: var(--panel); font-weight: 800; cursor: pointer; }
+.ac-legacy #st-demo label { font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; }
+.ac-legacy #st-demo input[type=range] { width: 110px; accent-color: var(--ink); }
+.ac-legacy #st-demo .lanes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ac-legacy #st-demo .lane { border: 1.5px solid var(--grid); border-radius: 12px; padding: 10px 12px; background: var(--panel); }
+.ac-legacy #st-demo .lane h4 { margin: 0 0 8px; font-size: 13px; letter-spacing: .03em; }
+.ac-legacy #st-demo .lane.legacy h4 { color: var(--c2); }
+.ac-legacy #st-demo .lane.modern h4 { color: var(--c1); }
+.ac-legacy #st-demo .reqs { display: flex; flex-direction: column; gap: 5px; min-height: 178px; }
+.ac-legacy #st-demo .req { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; padding: 4px 8px; border-radius: 7px; background: var(--chip-bg); opacity: .25; transition: opacity .2s, transform .2s; }
+.ac-legacy #st-demo .req.on { opacity: 1; transform: translateX(2px); }
+.ac-legacy #st-demo .req .m { flex: 1; }
+.ac-legacy #st-demo .req .sid { font-size: 10.5px; font-weight: 800; color: var(--panel); background: var(--cut); border-radius: 5px; padding: 1px 6px; }
+.ac-legacy #st-demo .req .srv { font-size: 10.5px; font-weight: 800; border-radius: 5px; padding: 1px 6px; background: var(--c3); color: var(--panel); }
+.ac-legacy #st-demo .sum { margin-top: 8px; font-size: 13px; font-weight: 800; min-height: 20px; }
+.ac-legacy #st-demo .servers { display: flex; gap: 6px; margin-top: 8px; }
+.ac-legacy #st-demo .server { flex: 1; text-align: center; font-size: 11.5px; font-weight: 800; border: 1.5px dashed var(--c3); color: var(--c3); border-radius: 8px; padding: 4px; }
+@media (max-width: 560px) {
+.ac-legacy #st-demo .lanes { grid-template-columns: 1fr; }
+}
+.ac-legacy table.cmp { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 14px 0; }
+.ac-legacy table.cmp th, .ac-legacy table.cmp td { border-bottom: 1px solid var(--grid); padding: 8px 10px; text-align: left; vertical-align: top; }
+.ac-legacy table.cmp th { font-size: 12px; letter-spacing: .04em; color: var(--ink-soft); }
+.ac-legacy .kbd { font-family: var(--mono); background: var(--chip-bg); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+:root[data-theme="dark"] .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; } }

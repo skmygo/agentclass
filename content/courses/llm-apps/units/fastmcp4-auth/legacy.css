@@ -1,0 +1,30 @@
+/* 由 tools/migrate-legacy 從舊課 fastmcp4-auth 的 STYLE 轉換：選擇器限縮在 .ac-legacy（單元內文）。 */
+.ac-legacy { --c1: #55A868; --c2: #C44E52; --c3: #4C72B0; --c4: #DD8452; --cut: #C44E52; }
+.ac-legacy a.golab { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+.ac-legacy #au-demo .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.ac-legacy #au-demo button { font: inherit; font-size: 13.5px; padding: 7px 14px; border: 2px solid var(--ink); border-radius: 10px; background: var(--ink); color: var(--panel); font-weight: 800; cursor: pointer; }
+.ac-legacy #au-demo .toks { display: flex; gap: 6px; flex-wrap: wrap; }
+.ac-legacy #au-demo .tok { font: inherit; font-family: var(--mono); font-size: 12px; padding: 5px 10px; border: 1.5px solid var(--grid); border-radius: 8px; background: var(--panel); color: var(--ink); font-weight: 600; cursor: pointer; }
+.ac-legacy #au-demo .tok.on { border-color: var(--ink); background: var(--chip-bg); font-weight: 800; }
+.ac-legacy #au-demo .reqs { display: flex; flex-direction: column; gap: 6px; min-height: 150px; }
+.ac-legacy #au-demo .req { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; font-family: var(--mono); font-size: 12px; padding: 6px 10px; border-radius: 8px; background: var(--chip-bg); opacity: .2; transition: opacity .2s, transform .2s; }
+.ac-legacy #au-demo .req.on { opacity: 1; transform: translateX(2px); }
+.ac-legacy #au-demo .req .resp { font-weight: 800; padding: 1px 8px; border-radius: 6px; color: var(--panel); }
+.ac-legacy #au-demo .req .ok { background: var(--c1); }
+.ac-legacy #au-demo .req .no { background: var(--c2); }
+.ac-legacy #au-demo .req .info { background: var(--c3); }
+.ac-legacy #au-demo .verdict { margin-top: 10px; font-size: 13.5px; font-weight: 800; min-height: 20px; }
+.ac-legacy table.cmp { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 14px 0; }
+.ac-legacy table.cmp th, .ac-legacy table.cmp td { border-bottom: 1px solid var(--grid); padding: 8px 10px; text-align: left; vertical-align: top; }
+.ac-legacy table.cmp th { font-size: 12px; letter-spacing: .04em; color: var(--ink-soft); }
+.ac-legacy .kbd { font-family: var(--mono); background: var(--chip-bg); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+.ac-legacy ol.flow { counter-reset: step; list-style: none; padding: 0; margin: 14px 0; }
+.ac-legacy ol.flow li { position: relative; padding: 8px 0 8px 38px; border-left: 2px solid var(--grid); margin-left: 12px; font-size: 14px; }
+.ac-legacy ol.flow li::before { counter-increment: step; content: counter(step); position: absolute; left: -13px; top: 8px; width: 24px; height: 24px; border-radius: 50%; background: var(--c3); color: var(--panel); font-family: var(--mono); font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.ac-legacy ol.flow li:first-child::before { counter-increment: step 0; content: "0"; background: var(--c2); }
+.ac-legacy ol.flow li b.ep { font-family: var(--mono); font-weight: 700; font-size: 12.5px; color: var(--c3); }
+:root[data-theme="dark"] .ac-legacy { --c1: #74C287; --c2: #E57C80; --c3: #7EA2DB; --c4: #E9A177; --cut: #E57C80; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .ac-legacy { --c1: #74C287; --c2: #E57C80; --c3: #7EA2DB; --c4: #E9A177; --cut: #E57C80; } }
+/* 搬遷審稿補上的樣式（tools/migrate-legacy/rewrites_*.py 的 EXTRA_CSS） */
+.ac-legacy, .ac-legacy ac-legacy { --c1: #55A868; --c2: #C44E52; --c3: #4C72B0; --c4: #DD8452; }
+:root[data-theme="dark"] .ac-legacy, :root[data-theme="dark"] .ac-legacy ac-legacy { --c1: #74C287; --c2: #E57C80; --c3: #7EA2DB; --c4: #E9A177; }

@@ -1,0 +1,36 @@
+/* 由 tools/migrate-legacy 從舊課 lora-basics 的 STYLE 轉換：選擇器限縮在 .ac-legacy（單元內文）。 */
+.ac-legacy { --c1: #3D6B8F; --c2: #E0913C; --c3: #55A868; --cut: #C44E52; }
+.ac-legacy .hero-demo .ctrl + .ctrl { margin-top: 8px; }
+.ac-legacy .hero-demo .ctrl label { font-size: 13px; font-weight: 800; white-space: nowrap; min-width: 92px; }
+.ac-legacy .hero-demo .verdict { line-height: 1.9; }
+.ac-legacy .hero-demo .verdict b { color: var(--c1); font-variant-numeric: tabular-nums; }
+.ac-legacy .hero-demo .verdict .hot { color: var(--c2); }
+.ac-legacy .steps { list-style: none; padding-left: 0; margin: 18px 0; counter-reset: st; }
+.ac-legacy .steps li {
+    position: relative; padding: 10px 0 10px 46px; margin: 0;
+    border-top: 1px solid var(--grid); counter-increment: st;
+  }
+.ac-legacy .steps li:last-child { border-bottom: 1px solid var(--grid); }
+.ac-legacy .steps li::before {
+    content: counter(st); position: absolute; left: 0; top: 12px;
+    width: 28px; height: 28px; border-radius: 50%; background: var(--c1); color: var(--panel);
+    font-family: var(--mono); font-size: 13px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+.ac-legacy .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 18px 0; }
+.ac-legacy .duo > div {
+    border: 2px solid var(--ink); border-radius: 12px; padding: 14px 16px;
+    background: var(--panel); box-shadow: 4px 4px 0 var(--grid);
+  }
+.ac-legacy .duo h3 { font-size: 15px; margin-bottom: 4px; }
+.ac-legacy .duo .sub { font-family: var(--mono); font-size: 11px; letter-spacing: .06em; color: var(--ink-soft); }
+.ac-legacy .duo p { font-size: 14px; margin-top: 8px; }
+.ac-legacy .duo.sft h3 { color: var(--c3); }
+.ac-legacy .duo.dpo h3 { color: var(--c2); }
+@media (max-width: 620px) {
+.ac-legacy .duo { grid-template-columns: 1fr; }
+}
+:root[data-theme="dark"] .ac-legacy { --c1: #76A2C4; --c2: #EBB982; --c3: #74C287; --cut: #E57C80; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .ac-legacy { --c1: #76A2C4; --c2: #EBB982; --c3: #74C287; --cut: #E57C80; } }
+/* 搬遷審稿補上的樣式（tools/migrate-legacy/rewrites_*.py 的 EXTRA_CSS） */
+.ac-legacy .steps li::before { color: var(--panel); }

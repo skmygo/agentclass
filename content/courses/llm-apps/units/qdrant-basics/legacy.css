@@ -1,0 +1,27 @@
+/* 由 tools/migrate-legacy 從舊課 qdrant-basics 的 STYLE 轉換：選擇器限縮在 .ac-legacy（單元內文）。 */
+.ac-legacy { --c1: #4C72B0; --c2: #DD8452; --c3: #55A868; --cut: #C44E52; }
+.ac-legacy a.golab { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+.ac-legacy #vq-demo .ctrls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 16px; margin-bottom: 8px; }
+.ac-legacy #vq-demo .ctrls label { font-size: 12.5px; font-weight: 800; display: flex; flex-direction: column; gap: 4px; }
+.ac-legacy #vq-demo .ctrls input[type=range] { width: 100%; accent-color: var(--ink); }
+.ac-legacy #vq-demo .opts { display: flex; gap: 14px; align-items: center; font-size: 13px; margin: 6px 0 10px; flex-wrap: wrap; }
+.ac-legacy #vq-demo .opts label { display: inline-flex; gap: 6px; align-items: center; font-weight: 700; }
+.ac-legacy #vq-demo svg text { font-family: var(--sans); font-size: 11px; fill: var(--ink); }
+.ac-legacy #vq-demo svg .axis { stroke: var(--ink); stroke-width: 1.2; }
+.ac-legacy #vq-demo svg .dish { stroke: var(--ink); stroke-width: 1.5; fill: var(--panel); transition: r .2s, fill .2s, opacity .2s; }
+.ac-legacy #vq-demo svg .dish.hit { fill: var(--c2); }
+.ac-legacy #vq-demo svg .dish.dim { opacity: .25; }
+.ac-legacy #vq-demo svg .q { fill: var(--c1); stroke: var(--ink); stroke-width: 2; }
+.ac-legacy #vq-demo svg .link { stroke: var(--c2); stroke-width: 2; stroke-dasharray: 4 3; }
+.ac-legacy #vq-demo .top { display: flex; gap: 8px; flex-wrap: wrap; font-size: 13px; font-family: var(--mono); }
+.ac-legacy #vq-demo .top span { background: var(--chip-bg); border-radius: 7px; padding: 4px 10px; border: 1.5px solid var(--c2); }
+.ac-legacy #vq-demo .top span:first-child { background: var(--c2); color: var(--panel); }
+@media (max-width: 560px) {
+.ac-legacy #vq-demo .ctrls { grid-template-columns: 1fr; }
+}
+.ac-legacy table.cmp { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 14px 0; }
+.ac-legacy table.cmp th, .ac-legacy table.cmp td { border-bottom: 1px solid var(--grid); padding: 8px 10px; text-align: left; vertical-align: top; }
+.ac-legacy table.cmp th { font-size: 12px; letter-spacing: .04em; color: var(--ink-soft); }
+.ac-legacy .kbd { font-family: var(--mono); background: var(--chip-bg); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+:root[data-theme="dark"] .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; } }

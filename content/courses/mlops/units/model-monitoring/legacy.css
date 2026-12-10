@@ -1,0 +1,42 @@
+/* 由 tools/migrate-legacy 從舊課 model-monitoring 的 STYLE 轉換：選擇器限縮在 .ac-legacy（單元內文）。 */
+.ac-legacy { --c1: #4C72B0; --c2: #DD8452; --c3: #55A868; --cut: #C44E52; }
+.ac-legacy a.golab { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+.ac-legacy #dm .ctl { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 14px; }
+.ac-legacy #dm .ctl label { font-size: 12.5px; font-weight: 800; display: inline-flex; align-items: center; gap: 8px; }
+.ac-legacy #dm .ctl input[type=range] { width: 132px; accent-color: var(--c2); }
+.ac-legacy #dm .ctl .val { font-family: var(--mono); font-size: 12.5px; color: var(--c2); min-width: 34px; }
+.ac-legacy #dm .ctl button { font-family: var(--mono); font-size: 12px; padding: 5px 10px; border-radius: 8px; border: 1.5px solid var(--ink); background: var(--panel); color: var(--ink); cursor: pointer; }
+.ac-legacy #dm .ctl button:hover { background: var(--chip-bg); }
+.ac-legacy #dm .bars { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; align-items: end; height: 116px; margin-bottom: 6px; position: relative; }
+.ac-legacy #dm .bar { background: var(--c1); border-radius: 3px 3px 0 0; min-height: 2px; transition: height .18s ease, background .18s ease; }
+.ac-legacy #dm .bar.over { background: var(--c2); }
+.ac-legacy #dm .bar.alarm { background: var(--cut); }
+.ac-legacy #dm .names { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; font-family: var(--mono); font-size: 9.5px; color: var(--ink-soft); text-align: center; margin-bottom: 12px; }
+.ac-legacy #dm .thr { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--c3); }
+.ac-legacy #dm .thr span { position: absolute; right: 0; top: -13px; font-family: var(--mono); font-size: 9.5px; color: var(--c3); background: var(--paper); padding: 0 3px; }
+.ac-legacy #dm .thr.a { border-top-color: var(--cut); }
+.ac-legacy #dm .thr.a span { color: var(--cut); }
+.ac-legacy #dm .out { display: grid; grid-template-columns: repeat(auto-fit, minmax(122px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.ac-legacy #dm .cell { background: var(--chip-bg); border-radius: 10px; padding: 8px 10px; }
+.ac-legacy #dm .cell .k { font-size: 11px; color: var(--ink-soft); letter-spacing: .03em; }
+.ac-legacy #dm .cell .v { font-family: var(--mono); font-size: 17px; font-weight: 800; }
+.ac-legacy #dm .cell .s { font-family: var(--mono); font-size: 11px; color: var(--ink-soft); }
+.ac-legacy #dm .verdict { border-radius: 10px; padding: 9px 12px; font-size: 13.5px; font-weight: 800; border: 2px solid var(--c3); color: var(--c3); }
+.ac-legacy #dm .verdict.watch { border-color: var(--c2); color: var(--c2); }
+.ac-legacy #dm .verdict.retrain { border-color: var(--cut); color: var(--cut); }
+@media (max-width: 560px) {
+.ac-legacy #dm .names { font-size: 8px; }
+.ac-legacy #dm .bars { height: 92px; }
+}
+.ac-legacy #lesson h3.sub {
+    font-size: 17px; font-weight: 900; letter-spacing: -.01em;
+    margin: 30px 0 10px; padding-left: 11px; border-left: 4px solid var(--ink);
+  }
+.ac-legacy #lesson ol.parts { padding-left: 22px; margin: 12px 0; }
+.ac-legacy #lesson ol.parts li { font-size: 15px; line-height: 1.95; margin: 4px 0; }
+.ac-legacy table.cmp { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 14px 0; }
+.ac-legacy table.cmp th, .ac-legacy table.cmp td { border-bottom: 1px solid var(--grid); padding: 8px 10px; text-align: left; vertical-align: top; }
+.ac-legacy table.cmp th { font-size: 12px; letter-spacing: .04em; color: var(--ink-soft); }
+.ac-legacy .kbd { font-family: var(--mono); background: var(--chip-bg); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+:root[data-theme="dark"] .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; } }

@@ -1,0 +1,40 @@
+/* 由 tools/migrate-legacy 從舊課 sampling-params 的 STYLE 轉換：選擇器限縮在 .ac-legacy（單元內文）。 */
+.ac-legacy { --c1: #4C72B0; --c2: #DD8452; --c3: #55A868; --cut: #C44E52; }
+.ac-legacy #dice .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+.ac-legacy #dice label { font-family: var(--mono); font-size: 13px; font-weight: 800; }
+.ac-legacy #dice input[type="range"] { flex: 1; min-width: 140px; accent-color: var(--c2); }
+.ac-legacy #dice .tval { font-family: var(--mono); font-size: 14px; font-weight: 800; color: var(--c2); min-width: 42px; }
+.ac-legacy #dice button {
+    font: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+    padding: 6px 14px; border: 2px solid var(--ink); border-radius: 999px;
+    background: var(--panel); color: var(--ink);
+  }
+.ac-legacy #dice button:hover { background: var(--ink); color: var(--panel); }
+.ac-legacy #dice .bar-row { display: grid; grid-template-columns: 52px 1fr 54px; align-items: center; gap: 8px; margin: 5px 0; }
+.ac-legacy #dice .bar-lab { font-size: 13px; font-weight: 800; text-align: right; }
+.ac-legacy #dice .bar-track { display: block; height: 15px; background: var(--chip-bg); border: 1px solid var(--grid); border-radius: 4px; overflow: hidden; }
+.ac-legacy #dice .bar-fill { display: block; height: 100%; width: 0; min-width: 2px; background: var(--c1); transition: width .16s ease; }
+.ac-legacy #dice .bar-row.rare .bar-lab { color: var(--cut); }
+.ac-legacy #dice .bar-row.rare .bar-fill { background: var(--cut); }
+.ac-legacy #dice .bar-pct { font-family: var(--mono); font-size: 12.5px; color: var(--ink-soft); }
+.ac-legacy #dice .verdict { margin-top: 12px; font-size: 13.5px; min-height: 20px; }
+.ac-legacy #dice .rolls { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 5px; min-height: 24px; }
+.ac-legacy #dice .rolls span {
+    font-size: 12.5px; padding: 2px 8px; border-radius: 6px;
+    background: var(--chip-bg); border: 1px solid var(--grid);
+  }
+.ac-legacy #dice .rolls span.rare { background: var(--cut); color: var(--panel); border-color: var(--cut); font-weight: 800; }
+.ac-legacy table.cmp { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 14px 0; }
+.ac-legacy table.cmp th, .ac-legacy table.cmp td { border-bottom: 1px solid var(--grid); padding: 8px 10px; text-align: left; vertical-align: top; }
+.ac-legacy table.cmp th { font-size: 12px; letter-spacing: .04em; color: var(--ink-soft); }
+.ac-legacy table.cmp td.num { font-family: var(--mono); white-space: nowrap; }
+.ac-legacy .kbd { font-family: var(--mono); background: var(--chip-bg); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+.ac-legacy .formula {
+    font-family: var(--mono); font-size: 14px; text-align: center;
+    background: var(--chip-bg); border: 1px solid var(--grid); border-radius: 8px;
+    padding: 12px 10px; margin: 14px 0; line-height: 1.7;
+  }
+:root[data-theme="dark"] .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; } }
+/* 搬遷審稿補上的樣式（tools/migrate-legacy/rewrites_*.py 的 EXTRA_CSS） */
+.ac-legacy #dice .rolls span.rare { color: var(--panel); }

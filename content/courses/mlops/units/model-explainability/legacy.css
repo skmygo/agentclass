@@ -1,0 +1,71 @@
+/* 由 tools/migrate-legacy 從舊課 model-explainability 的 STYLE 轉換：選擇器限縮在 .ac-legacy（單元內文）。 */
+.ac-legacy { --c1: #4C72B0; --c2: #DD8452; --c3: #55A868; --cut: #C44E52; }
+.ac-legacy a.golab { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+.ac-legacy #xa-demo .tabs { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.ac-legacy #xa-demo .tabs button { font-family: var(--mono); font-size: 12.5px; padding: 5px 11px; border-radius: 8px;
+    border: 1.5px solid var(--grid); background: var(--panel); color: var(--ink); cursor: pointer;
+    transition: border-color .15s, background .15s, color .15s; }
+.ac-legacy #xa-demo .tabs button:hover { background: var(--chip-bg); }
+.ac-legacy #xa-demo .tabs button.on { border-color: var(--ink); background: var(--ink); color: var(--panel); }
+.ac-legacy #xa-demo .tabs .lbl { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; color: var(--ink-soft); }
+.ac-legacy #xa-demo .meter { margin: 4px 0 12px; }
+.ac-legacy #xa-demo .mtrack { position: relative; height: 22px; border-radius: 6px; background: var(--chip-bg);
+    overflow: hidden; border: 1px solid var(--grid); }
+.ac-legacy #xa-demo .mfill { position: absolute; inset: 0 auto 0 0; width: 48.8%; background: var(--cut);
+    opacity: .82; transition: width .34s ease; }
+.ac-legacy #xa-demo .mbase { position: absolute; top: 0; bottom: 0; left: 48.8%; width: 2px; background: var(--ink); opacity: .55; }
+.ac-legacy #xa-demo .mnums { display: flex; justify-content: space-between; align-items: baseline; margin-top: 6px;
+    font-family: var(--mono); font-size: 11.5px; color: var(--ink-soft); gap: 8px; }
+.ac-legacy #xa-demo .mnums b { font-size: 17px; color: var(--ink); }
+.ac-legacy #xa-demo .steps { display: grid; gap: 4px; }
+.ac-legacy #xa-demo .step { display: grid; grid-template-columns: 86px 1fr 52px; gap: 8px; align-items: center;
+    font-size: 12px; opacity: .28; transition: opacity .25s; min-width: 0; }
+.ac-legacy #xa-demo .step.on { opacity: 1; }
+.ac-legacy #xa-demo .step .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-family: var(--mono); font-weight: 700; font-size: 11.5px; }
+.ac-legacy #xa-demo .step .nm em { font-style: normal; font-weight: 400; color: var(--ink-soft); }
+.ac-legacy #xa-demo .bar { position: relative; height: 14px; border-radius: 4px; background: var(--chip-bg); overflow: hidden; }
+.ac-legacy #xa-demo .bar::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: var(--grid); }
+.ac-legacy #xa-demo .bar i { position: absolute; top: 2px; bottom: 2px; width: 0; border-radius: 3px; transition: width .3s ease; }
+.ac-legacy #xa-demo .step.pos .bar i { left: 50%; background: var(--cut); }
+.ac-legacy #xa-demo .step.neg .bar i { right: 50%; background: var(--c1); }
+.ac-legacy #xa-demo .step .val { font-family: var(--mono); font-size: 11.5px; text-align: right; white-space: nowrap; }
+.ac-legacy #xa-demo .step.pos .val { color: var(--cut); }
+.ac-legacy #xa-demo .step.neg .val { color: var(--c1); }
+.ac-legacy #xa-demo .say { margin-top: 13px; padding: 11px 12px; border-radius: 9px; background: var(--chip-bg);
+    font-size: 13px; line-height: 1.75; min-height: 74px; }
+.ac-legacy #xa-demo .say span { display: block; }
+.ac-legacy #xa-demo .say span + span { margin-top: 4px; }
+.ac-legacy #xa-demo .rule { border: 0; border-top: 1px dashed var(--grid); margin: 18px 0 14px; }
+.ac-legacy #xa-demo .rank { display: grid; gap: 3px; }
+.ac-legacy #xa-demo .rrow { display: grid; grid-template-columns: 22px 34px 1fr 56px; gap: 7px; align-items: center;
+    font-size: 12px; min-width: 0; }
+.ac-legacy #xa-demo .rrow .rk { font-family: var(--mono); font-size: 10.5px; color: var(--ink-soft); text-align: right; }
+.ac-legacy #xa-demo .rrow .fn { font-family: var(--mono); font-weight: 700; }
+.ac-legacy #xa-demo .rrow .rb { height: 11px; border-radius: 3px; background: var(--chip-bg); overflow: hidden; }
+.ac-legacy #xa-demo .rrow .rb i { display: block; height: 100%; width: 0; background: var(--c3); transition: width .3s ease; border-radius: 3px; }
+.ac-legacy #xa-demo .rrow .rv { font-family: var(--mono); font-size: 11px; color: var(--ink-soft); text-align: right; white-space: nowrap; }
+.ac-legacy #xa-demo .rrow.top .fn { color: var(--c3); }
+.ac-legacy #xa-demo[data-m="builtin"] .rrow .rb i { background: var(--c1); }
+.ac-legacy #xa-demo[data-m="builtin"] .rrow.top .fn { color: var(--c1); }
+.ac-legacy #xa-demo[data-m="perm"] .rrow .rb i { background: var(--c2); }
+.ac-legacy #xa-demo[data-m="perm"] .rrow.top .fn { color: var(--c2); }
+.ac-legacy #xa-demo .hint { font-size: 12.5px; color: var(--ink-soft); line-height: 1.7; margin: 10px 0 0; }
+@media (max-width: 560px) {
+.ac-legacy #xa-demo .step { grid-template-columns: 74px 1fr 46px; font-size: 11.5px; }
+.ac-legacy #xa-demo .rrow { grid-template-columns: 20px 30px 1fr 50px; }
+}
+.ac-legacy table.cmp { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 14px 0; }
+.ac-legacy table.cmp th, .ac-legacy table.cmp td { border-bottom: 1px solid var(--grid); padding: 7px 9px; text-align: left; vertical-align: top; }
+.ac-legacy table.cmp th { font-size: 12px; letter-spacing: .04em; color: var(--ink-soft); }
+.ac-legacy table.cmp td.n { font-family: var(--mono); white-space: nowrap; }
+.ac-legacy table.cmp td.b { color: var(--c1); font-weight: 700; }
+.ac-legacy table.cmp td.o { color: var(--c2); font-weight: 700; }
+.ac-legacy table.cmp td.g { color: var(--c3); font-weight: 700; }
+.ac-legacy table.cmp td.r { color: var(--cut); font-weight: 700; }
+.ac-legacy .tw { overflow-x: auto; }
+.ac-legacy .tw table.cmp { min-width: 470px; }
+.ac-legacy .tw table.cmp th:first-child, .ac-legacy .tw table.cmp td:first-child { white-space: nowrap; }
+.ac-legacy .kbd { font-family: var(--mono); background: var(--chip-bg); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+:root[data-theme="dark"] .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .ac-legacy { --c1: #7EA2DB; --c2: #E9A177; --c3: #74C287; --cut: #E57C80; } }
