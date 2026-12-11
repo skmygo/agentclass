@@ -3,7 +3,7 @@
 #   - from: /舊課程id/          # 以 / 開頭；也可用 * 萬用字元：/old/*
 #     to: /c/新課程id/單元id/    # 站內路徑（建置時自動加上 --base）或完整網址
 #     status: 301               # 選填，預設 301
-# 上限 2000 筆。
+# 上限 2000 筆。輸出的 _redirects 中動態規則（from 含 * 或 :名稱）上限 100 條；建置時靜態規則一律排在動態規則之前。
 #
 # 以下由 tools/migrate-legacy 產生：舊版（tag legacy-2026-12-10）的主題頁與課程頁。
 - from: /genai-intro/

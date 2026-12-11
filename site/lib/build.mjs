@@ -47,19 +47,64 @@ export async function loadRedirects(root, problems) {
     out.push({ from: r.from, to: r.to, status });
   }
   if (out.length > 2000) problems.push({ level: 'error', rule: 'redirect-limit', file: 'content/redirects.yaml', message: `轉址 ${out.length} 筆，超過 Cloudflare Pages 的 2000 筆上限` });
+  // 以實際輸出的 _redirects 依 Cloudflare 規則計數（base 不影響規則數與動靜態分類）
+  const c = countRedirectRules(renderRedirects(out, '/'));
+  if (c.dynamic > REDIRECT_MAX_DYNAMIC) problems.push({ level: 'error', rule: 'redirect-limit', file: 'content/redirects.yaml', message: `輸出的 _redirects 有 ${c.dynamic} 條動態規則（from 含 * 或 :名稱），超過 Cloudflare Pages 的 ${REDIRECT_MAX_DYNAMIC} 條上限` });
+  if (c.static > REDIRECT_MAX_STATIC) problems.push({ level: 'error', rule: 'redirect-limit', file: 'content/redirects.yaml', message: `輸出的 _redirects 有 ${c.static} 條靜態規則，超過 Cloudflare Pages 的 ${REDIRECT_MAX_STATIC} 條上限` });
   return out;
 }
 
-/** _redirects 檔內容（加上 base；to 是站內路徑時也加 base）。from 沒有結尾 / 時兩種都輸出 */
+/** Cloudflare Pages _redirects 上限（wrangler parseRedirects） */
+export const REDIRECT_MAX_STATIC = 2000;
+export const REDIRECT_MAX_DYNAMIC = 100;
+
+/** from 含 * 或 :名稱 即為動態規則（與 wrangler 的 SPLAT_REGEX／PLACEHOLDER_REGEX 相同） */
+export function isDynamicRedirect(from) {
+  return /\*/.test(from) || /:[A-Za-z]\w*/.test(from);
+}
+
+/**
+ * 依 Cloudflare 的解析方式計數 _redirects：遇到第一條動態規則後，其後所有規則都算動態；
+ * 靜態超過上限的逐行跳過，動態超過上限時 Cloudflare 會丟掉其後全部規則。
+ * 回傳 {static, dynamic, skipped, firstDynamicLine}：static／dynamic 是依此規則分類的總數（含被跳過的），
+ * skipped 是會被 Cloudflare 跳過的規則數，firstDynamicLine 從 1 起算（沒有動態規則時為 0）
+ */
+export function countRedirectRules(text) {
+  const lines = String(text).split('\n');
+  let nStatic = 0;
+  let nDynamic = 0;
+  let skipped = 0;
+  let firstDynamicLine = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (!line || line.startsWith('#')) continue;
+    if (!firstDynamicLine && !isDynamicRedirect(line.split(/\s+/)[0])) {
+      if (++nStatic > REDIRECT_MAX_STATIC) skipped++;
+      continue;
+    }
+    if (!firstDynamicLine) firstDynamicLine = i + 1;
+    if (++nDynamic > REDIRECT_MAX_DYNAMIC) skipped++;
+  }
+  return { static: nStatic, dynamic: nDynamic, skipped, firstDynamicLine };
+}
+
+/**
+ * _redirects 檔內容（加上 base；to 是站內路徑時也加 base）。from 沒有結尾 / 時兩種都輸出。
+ * 靜態規則全部排在動態規則之前（兩組內各自維持原順序）：Cloudflare 遇到第一條動態規則後，
+ * 其後所有規則都算動態，而動態規則只有 100 條額度，超過的會被整段丟掉。
+ */
 export function renderRedirects(list, base) {
   const pre = (p) => (p.startsWith('/') ? base.replace(/\/$/, '') + p : p);
-  const lines = [];
+  const statics = [];
+  const dynamics = [];
   for (const r of list) {
     const to = /^https?:\/\//.test(r.to) ? r.to : pre(r.to);
     const from = pre(r.from);
+    const lines = isDynamicRedirect(from) ? dynamics : statics;
     lines.push(`${from} ${to} ${r.status}`);
     if (from.endsWith('/') && !from.includes('*') && from !== `${base}`) lines.push(`${from.replace(/\/$/, '')} ${to} ${r.status}`);
   }
+  const lines = [...statics, ...dynamics];
   return lines.join('\n') + (lines.length ? '\n' : '');
 }
 

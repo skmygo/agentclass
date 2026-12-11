@@ -1,10 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { readFile, readdir } from 'node:fs/promises';
+import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { build, renderRedirects, normalizeBase } from '../lib/build.mjs';
-import { makeSite, course, FILLER } from './helpers.mjs';
+import { spawnSync } from 'node:child_process';
+import { build, renderRedirects, normalizeBase, loadRedirects, countRedirectRules, REDIRECT_MAX_DYNAMIC } from '../lib/build.mjs';
+import { makeSite, course, FILLER, ROOT } from './helpers.mjs';
 
 const UNIT = [
   '---',                       // 1
@@ -141,13 +142,76 @@ test('_redirects 產生規則', () => {
   assert.equal(s, [
     '/mlflow-tracking/ /c/mlops/tracking/ 301',
     '/mlflow-tracking /c/mlops/tracking/ 301',
-    '/old/* /c/x/:splat 302',
     '/ext/ https://example.com/ 301',
     '/ext https://example.com/ 301',
+    '/old/* /c/x/:splat 302',
     '',
   ].join('\n'));
   assert.equal(normalizeBase('preview/a'), '/preview/a/');
   assert.equal(normalizeBase('/'), '/');
+});
+
+test('_redirects：靜態規則全部排在動態規則之前，兩組內維持原順序', () => {
+  const s = renderRedirects([
+    { from: '/a/', to: '/c/a/', status: 301 },
+    { from: '/a/nb/*', to: '/c/a/', status: 301 },
+    { from: '/b/', to: '/c/b/', status: 301 },
+    { from: '/u/:id/', to: '/c/u/:id/', status: 302 },
+    { from: '/c', to: '/c/c/', status: 301 },
+    { from: '/z/*', to: '/c/z/:splat', status: 301 },
+  ], '/preview/x/');
+  assert.deepEqual(s.trimEnd().split('\n'), [
+    '/preview/x/a/ /preview/x/c/a/ 301',
+    '/preview/x/a /preview/x/c/a/ 301',
+    '/preview/x/b/ /preview/x/c/b/ 301',
+    '/preview/x/b /preview/x/c/b/ 301',
+    '/preview/x/c /preview/x/c/c/ 301',
+    '/preview/x/a/nb/* /preview/x/c/a/ 301',
+    '/preview/x/u/:id/ /preview/x/c/u/:id/ 302',
+    '/preview/x/u/:id /preview/x/c/u/:id/ 302',
+    '/preview/x/z/* /preview/x/c/z/:splat 301',
+  ]);
+  assert.deepEqual(countRedirectRules(s), { static: 5, dynamic: 4, skipped: 0, firstDynamicLine: 6 });
+});
+
+test('_redirects：用 content/redirects.yaml 建置，依 Cloudflare 規則計數沒有被跳過的規則', async () => {
+  const yamlText = await readFile(path.join(ROOT, 'content/redirects.yaml'), 'utf8');
+  const root = await site();
+  await writeFile(path.join(root, 'content/redirects.yaml'), yamlText);
+  const r = await build({ root, out: 'dist' });
+  assert.equal(r.errors.filter((p) => p.file === 'content/redirects.yaml').length, 0, JSON.stringify(r.errors));
+  const text = await readFile(path.join(root, 'dist/_redirects'), 'utf8');
+  const c = countRedirectRules(text);
+  assert.ok(c.dynamic > 0, 'redirects.yaml 應含動態規則');
+  assert.equal(c.skipped, 0, JSON.stringify(c));
+  assert.ok(c.dynamic <= REDIRECT_MAX_DYNAMIC);
+  const lines = text.trimEnd().split('\n');
+  assert.equal(c.static + c.dynamic, lines.length);
+  // 第一條動態規則之前全是靜態、之後全是動態
+  const dyn = (l) => /[*]|:[A-Za-z]/.test(l.split(' ')[0]);
+  assert.ok(lines.slice(0, c.firstDynamicLine - 1).every((l) => !dyn(l)));
+  assert.ok(lines.slice(c.firstDynamicLine - 1).every(dyn));
+  // 舊做法（依 yaml 順序輸出）在 Cloudflare 會丟掉後段規則：確認模擬抓得到
+  const list = await loadRedirects(ROOT, []);
+  const old = list.flatMap((x) => renderRedirects([x], '/').trimEnd().split('\n')).join('\n');
+  assert.ok(countRedirectRules(old).skipped > 0);
+});
+
+test('_redirects：動態規則超過 100 條時 check 報 redirect-limit error', async () => {
+  const entries = Array.from({ length: REDIRECT_MAX_DYNAMIC + 1 }, (_, i) => `- from: /old${i}/nb/*\n  to: /c/x/`);
+  const root = await makeSite({ ...course('a', { units: ['u'] }), 'content/courses/a/units/u/unit.md': `---\ntitle: 單元\nsummary: 摘要\nduration: 10\nobjectives: [一]\n---\n\n正文${FILLER}`, 'content/redirects.yaml': entries.join('\n') });
+  const problems = [];
+  await loadRedirects(root, problems);
+  assert.deepEqual(problems.map((p) => [p.level, p.rule]), [['error', 'redirect-limit']]);
+  assert.match(problems[0].message, /101 條動態規則.*100 條上限/);
+  const out = spawnSync(process.execPath, [path.join(ROOT, 'site/cli/check.mjs'), '--json', '--root', root], { encoding: 'utf8' });
+  assert.equal(out.status, 1);
+  const j = JSON.parse(out.stdout.trim().split('\n').pop());
+  assert.ok(j.problems.some((p) => p.level === 'error' && p.rule === 'redirect-limit'), out.stdout);
+  // 剛好 100 條不報錯
+  const ok = [];
+  await loadRedirects(await makeSite({ 'content/redirects.yaml': entries.slice(1).join('\n') }), ok);
+  assert.deepEqual(ok, []);
 });
 
 test('搜尋索引包含課程、單元、小標與內文', async () => {
