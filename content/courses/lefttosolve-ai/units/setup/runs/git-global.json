@@ -1,0 +1,104 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "git-global",
+ "title": "如果用了 --global：公司專案也換了身分",
+ "recorded_at": "2026-12-14T17:22:28+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "ubuntu:24.04",
+  "image_digest": "sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0",
+  "arch": "x86_64",
+  "cpus": 1,
+  "memory": "1g",
+  "gpu": null,
+  "tools": {
+   "git": "2.43.0"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "git config --global user.email \"you@company.example\" && git config --global --get user.email",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 73,
+   "output": "you@company.example\n",
+   "chunks": [
+    [
+     71,
+     "you@company.example\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "假設你原本在這台電腦設了全域信箱（這裡用公司信箱 you@company.example 當例子）"
+  },
+  {
+   "cmd": "git config --global user.name \"your-handle\" && git config --global user.email \"12345678+your-handle@users.noreply.github.com\" && git config --global --get user.email",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 74,
+   "output": "12345678+your-handle@users.noreply.github.com\n",
+   "chunks": [
+    [
+     70,
+     "12345678+your-handle@users.noreply.github.com\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "AI 用 `--global` 設定 noreply 信箱：原本的全域信箱被直接蓋掉，git 不會提醒"
+  },
+  {
+   "cmd": "git init -q company-project && cd company-project && echo \"fix\" > a.txt && git add a.txt && git commit -q -m \"公司專案的修改\" && git log -1 --format=\"作者：%an%n信箱：%ae\"",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 106,
+   "output": "作者：your-handle\n信箱：12345678+your-handle@users.noreply.github.com\n",
+   "chunks": [
+    [
+     99,
+     "作者：your-handle\n信箱：12345678+your-handle@users.noreply.github.com\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "到另一個沒有自己設定的 repo（公司專案）commit：作者與信箱變成你的 GitHub 帳號與 noreply 信箱"
+  },
+  {
+   "cmd": "git config --show-scope --show-origin --get user.email",
+   "cwd": "/root/company-project",
+   "exit_code": 0,
+   "duration_ms": 76,
+   "output": "global\tfile:/root/.gitconfig\t12345678+your-handle@users.noreply.github.com\n",
+   "chunks": [
+    [
+     73,
+     "global\tfile:/root/.gitconfig\t12345678+your-handle@users.noreply.github.com\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "驗收時看第一欄：`global`、來源是家目錄的 `.gitconfig`——設定不在這個 repo 裡，而是整台電腦共用"
+  },
+  {
+   "cmd": "git config --global user.email \"you@company.example\" && git config --global --unset user.name && git config --global --list",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 76,
+   "output": "user.email=you@company.example\n",
+   "chunks": [
+    [
+     70,
+     "user.email=you@company.example\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "還原：全域信箱改回原本的值、刪掉多出來的 user.name，再列出全域設定確認"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612141702339b57",
+  "signed_at": "2026-12-14T17:22:33+08:00",
+  "sig": "hmac-sha256:a53324f0e66e7c016bf060d895580889d69c92324e2569e01174b8cabbf2851b"
+ }
+}

@@ -1,0 +1,22 @@
+title: 用 AI 在 Left to Solve 解數學題（新手入門）
+summary: 不用學 Lean 語法：你負責判斷，AI（Claude Code）負責操作，Lean 檢查器讓 AI 騙不了人。從準備、選題、解題到送出 PR，一步步跟著真實紀錄走一遍。
+category: ai
+tags: [Left to Solve, Lean, Claude Code, AI 代理, 數學證明, GitHub PR]
+level: 入門
+status: published
+updated: 2026-12-14
+description: |
+  給完全不會 Lean、也不打算學 Lean 語法的人。整門課跟著一份 2026-12-14 的真實實作紀錄走：讓 Claude Code 安裝環境、選題、
+  從零解出「10 階正交拉丁方」、做出只有 105 字元的「更短證明」並送出 PR。你要學的不是怎麼寫證明，而是**怎麼判斷 AI 做得對不對、什麼時候該喊停**。
+
+  Lean 檢查、拉丁方搜尋與驗證、證明長度計算都在拋棄式容器（Ubuntu 24.04＋Lean 4.36.0、Python 3.12）裡真的跑過；
+  fork、送 PR 這類會動到你 GitHub 帳號的步驟，引用實作紀錄的原文並標明出處。
+chapters:
+  - id: basics
+    title: 先懂分工
+    summary: Left to Solve 是什麼、為什麼可以放心把證明交給 AI、你要負責判斷哪些事。
+    units: [concepts, setup]
+  - id: workflow
+    title: 一題從頭到尾
+    summary: 選題、解題與檢查、上傳與追蹤，每一步都有交給 AI 的提示詞與該喊停的訊號。
+    units: [pick-problem, solve-and-check, submit-and-track]

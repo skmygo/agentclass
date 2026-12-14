@@ -1,0 +1,108 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "prooflen",
+ "title": "更短證明：去掉註解與空白再數",
+ "recorded_at": "2026-12-14T17:12:34+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "python:3.12-slim",
+  "image_digest": "sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "kernel": "7.0",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "2g",
+  "gpu": null,
+  "tools": {
+   "python": "3.12.16"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "cat short.lean",
+   "cwd": "/work/py",
+   "exit_code": 0,
+   "duration_ms": 77,
+   "output": "import OMAReductions.R_mo_458116_R1\n\ntheorem OMA.solution : OMA.R_mo_458116_R1.H1 :=\n  OMA.R_mo_458116_R1.proved_H1\n",
+   "chunks": [
+    [
+     75,
+     "import OMAReductions.R_mo_458116_R1\n\ntheorem OMA.solution : OMA.R_mo_458116_R1.H1 :=\n  OMA.R_mo_458116_R1.proved_H1\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "紀錄裡送出的更短證明，全文只有 4 行"
+  },
+  {
+   "cmd": "python3 prooflen.py short.lean --old 5016",
+   "cwd": "/work/py",
+   "exit_code": 0,
+   "duration_ms": 99,
+   "output": "short.lean：原文 116 字元，去掉註解與空白後 105 字元\n原證明 5016 字元 → 新證明要 ≤ 4765.2（短 5%）且 ≤ 4996（短 20 字元）\n  新證明 105 字元：短了 4911 字元（97.9%）\n  5% 門檻：過；20 字元門檻：過\n結論：符合更短證明的條件\n",
+   "chunks": [
+    [
+     95,
+     "short.lean：原文 116 字元，去掉註解與空白後 105 字元\n原證明 5016 字元 → 新證明要 ≤ 4765.2（短 5%）且 ≤ 4996（短 20 字元）\n  新證明 105 字元：短了 4911 字元（97.9%）\n  5% 門檻：過；20 字元門檻：過\n結論：符合更短證明的條件\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "和紀錄的 `shorter 105 5016` 對照：去掉空白後正好 105 字元，遠低於兩道門檻"
+  },
+  {
+   "cmd": "cat short-commented.lean && python3 prooflen.py short-commented.lean",
+   "cwd": "/work/py",
+   "exit_code": 0,
+   "duration_ms": 90,
+   "output": "-- 更短證明：reduction 檔已經證明了 H1，直接引用\nimport OMAReductions.R_mo_458116_R1\n\n/- 原本 main 上的證明把 H1 重新證明了一遍（5016 字元） -/\ntheorem OMA.solution : OMA.R_mo_458116_R1.H1 :=\n  OMA.R_mo_458116_R1.proved_H1  -- 一行就夠\nshort-commented.lean：原文 198 字元，去掉註解與空白後 105 字元\n",
+   "chunks": [
+    [
+     61,
+     "-- 更短證明：reduction 檔已經證明了 H1，直接引用\nimport OMAReductions.R_mo_458116_R1\n\n/- 原本 main 上的證明把 H1 重新證明了一遍（5016 字元） -/\ntheorem OMA.solution : OMA.R_mo_458116_R1.H1 :=\n  OMA.R_mo_458116_R1.proved_H1  -- 一行就夠\n"
+    ],
+    [
+     85,
+     "short-commented.lean：原文 198 字元，去掉註解與空白後 105 字元\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "同一份證明加上註解：原文變長，但去掉註解與空白後還是 105——註解不算分"
+  },
+  {
+   "cmd": "python3 prooflen.py --new 284 --old 300",
+   "cwd": "/work/py",
+   "exit_code": 0,
+   "duration_ms": 99,
+   "output": "原證明 300 字元 → 新證明要 ≤ 285（短 5%）且 ≤ 280（短 20 字元）\n  新證明 284 字元：短了 16 字元（5.3%）\n  5% 門檻：過；20 字元門檻：沒過\n結論：不符合，送了也不會取代原證明\n",
+   "chunks": [
+    [
+     94,
+     "原證明 300 字元 → 新證明要 ≤ 285（短 5%）且 ≤ 280（短 20 字元）\n  新證明 284 字元：短了 16 字元（5.3%）\n  5% 門檻：過；20 字元門檻：沒過\n結論：不符合，送了也不會取代原證明\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "假設原證明 300 字元、新證明 284：短了 5.3%，但不到 20 字元"
+  },
+  {
+   "cmd": "python3 prooflen.py --new 970 --old 1000",
+   "cwd": "/work/py",
+   "exit_code": 0,
+   "duration_ms": 94,
+   "output": "原證明 1000 字元 → 新證明要 ≤ 950（短 5%）且 ≤ 980（短 20 字元）\n  新證明 970 字元：短了 30 字元（3.0%）\n  5% 門檻：沒過；20 字元門檻：過\n結論：不符合，送了也不會取代原證明\n",
+   "chunks": [
+    [
+     90,
+     "原證明 1000 字元 → 新證明要 ≤ 950（短 5%）且 ≤ 980（短 20 字元）\n  新證明 970 字元：短了 30 字元（3.0%）\n  5% 門檻：沒過；20 字元門檻：過\n結論：不符合，送了也不會取代原證明\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "假設原證明 1000 字元、新證明 970：短了 30 字元，但只有 3%"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612141702339b57",
+  "signed_at": "2026-12-14T17:12:36+08:00",
+  "sig": "hmac-sha256:b0a048d862a3c86b1663f92939f92cbc4bebeeaee284ab0a563c1f6cee9c9c14"
+ }
+}

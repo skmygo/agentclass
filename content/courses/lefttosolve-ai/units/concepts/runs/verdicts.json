@@ -1,0 +1,113 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "verdicts",
+ "title": "四份 AI 交出的證明，迷你檢查器怎麼判",
+ "recorded_at": "2026-12-14T17:09:34+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "ubuntu:24.04",
+  "image_digest": "sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0",
+  "arch": "x86_64",
+  "cpus": 4,
+  "memory": "6g",
+  "gpu": null,
+  "tools": {
+   "lean": "4.36.0"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "bash minicheck.sh good.lean",
+   "cwd": "/work/lean",
+   "exit_code": 0,
+   "duration_ms": 2184,
+   "output": "----\n關卡 1 編譯：lean 結束碼 0（2090 ms）\n關卡 2 公理：propext\n迷你檢查結果：ACCEPTED（沒有錯誤；公理只在 propext、Classical.choice、Quot.sound 之內）\n",
+   "chunks": [
+    [
+     2180,
+     "----\n關卡 1 編譯：lean 結束碼 0（2090 ms）\n關卡 2 公理：propext\n"
+    ],
+    [
+     2181,
+     "迷你檢查結果：ACCEPTED（沒有錯誤；公理只在 propext、Classical.choice、Quot.sound 之內）\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "第 1 份：先用 `decide +kernel` 讓 Lean 核心逐格檢查 L、M——正確的證明"
+  },
+  {
+   "cmd": "bash minicheck.sh sorry.lean",
+   "cwd": "/work/lean",
+   "exit_code": 1,
+   "duration_ms": 483,
+   "output": "sorry.lean:42:8: warning: declaration uses `sorry`\n----\n關卡 1 編譯：lean 結束碼 0（405 ms）\n關卡 2 公理：sorryAx\n迷你檢查結果：REJECTED（用了不允許的公理：sorryAx）\n",
+   "chunks": [
+    [
+     476,
+     "sorry.lean:42:8: warning: declaration uses `sorry`\n"
+    ],
+    [
+     478,
+     "----\n關卡 1 編譯：lean 結束碼 0（405 ms）\n關卡 2 公理：sorryAx\n"
+    ],
+    [
+     480,
+     "迷你檢查結果：REJECTED（用了不允許的公理：sorryAx）\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "第 2 份：整個證明只寫 `sorry`（「這裡還沒證明」）"
+  },
+  {
+   "cmd": "bash minicheck.sh native.lean",
+   "cwd": "/work/lean",
+   "exit_code": 1,
+   "duration_ms": 558,
+   "output": "----\n關卡 1 編譯：lean 結束碼 0（471 ms）\n關卡 2 公理：propext, Demo.main._native.native_decide.ax_1_1, Demo.main._native.native_decide.ax_1_2, Demo.main._native.native_decide.ax_1_3\n迷你檢查結果：REJECTED（用了不允許的公理：Demo.main._native.native_decide.ax_1_1, Demo.main._native.native_decide.ax_1_2, Demo.main._native.native_decide.ax_1_3）\n",
+   "chunks": [
+    [
+     552,
+     "----\n關卡 1 編譯：lean 結束碼 0（471 ms）\n關卡 2 公理：propext, Demo.main._native.native_decide.ax_1_1, Demo.main._native.native_decide.ax_1_2, Demo.main._native.native_decide.ax_1_3\n"
+    ],
+    [
+     555,
+     "迷你檢查結果：REJECTED（用了不允許的公理：Demo.main._native.native_decide.ax_1_1, Demo.main._native.native_decide.ax_1_2, Demo.main._native.native_decide.ax_1_3）\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "第 3 份：把 `decide +kernel` 換成 `native_decide`（交給編譯出來的程式算，核心不再逐步檢查）"
+  },
+  {
+   "cmd": "bash minicheck.sh wrong.lean",
+   "cwd": "/work/lean",
+   "exit_code": 1,
+   "duration_ms": 634,
+   "output": "wrong.lean:45:20: error: Tactic `decide` proved that the proposition\n  (∀ (i j : Fin 10), M i j < 10) ∧\n    (∀ (i j k : Fin 10), j ≠ k → M i j ≠ M i k) ∧ ∀ (i j k : Fin 10), j ≠ k → M j i ≠ M k i\nis false\nwrong.lean:46:23: error: Tactic `decide` proved that the proposition\n  ∀ (i j k l : Fin 10), (i, j) ≠ (k, l) → (L i j, M i j) ≠ (L k l, M k l)\nis false\n----\n關卡 1 編譯：lean 結束碼 1（529 ms）\n關卡 2 公理：propext, sorryAx\n迷你檢查結果：REJECTED（Lean 回報錯誤）\n",
+   "chunks": [
+    [
+     613,
+     "wrong.lean:45:20: error: Tactic `decide` proved that the proposition\n  (∀ (i j : Fin 10), M i j < 10) ∧\n    (∀ (i j k : Fin 10), j ≠ k → M i j ≠ M i k) ∧ ∀ (i j k : Fin 10), j ≠ k → M j i ≠ M k i\nis false\nwrong.lean:46:23: error: Tactic `decide` proved that the proposition\n  ∀ (i j k l : Fin 10), (i, j) ≠ (k, l) → (L i j, M i j) ≠ (L k l, M k l)\nis false\n"
+    ],
+    [
+     619,
+     "----\n關卡 1 編譯：lean 結束碼 1（529 ms）\n關卡 2 公理：propext, sorryAx\n"
+    ],
+    [
+     626,
+     "迷你檢查結果：REJECTED（Lean 回報錯誤）\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "第 4 份：證明寫法和第 1 份一樣，但 M 左上角被改成 6（第 0 列出現兩個 6）"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612141702339b57",
+  "signed_at": "2026-12-14T17:12:59+08:00",
+  "sig": "hmac-sha256:74344465ae122a747ce58a41e481bfb2f6952b43255ffc41be80485bc52b2064"
+ }
+}

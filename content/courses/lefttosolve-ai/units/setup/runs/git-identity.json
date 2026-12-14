@@ -1,0 +1,104 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "git-identity",
+ "title": "git 身分只設在這個 repo，用 noreply 信箱",
+ "recorded_at": "2026-12-14T17:12:54+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "ubuntu:24.04",
+  "image_digest": "sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0",
+  "arch": "x86_64",
+  "cpus": 4,
+  "memory": "6g",
+  "gpu": null,
+  "tools": {
+   "git": "2.43.0"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "git init -q mathsolve-demo && cd mathsolve-demo && git config user.name \"your-handle\" && git config user.email \"12345678+your-handle@users.noreply.github.com\" && echo \"設定完成\"",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 100,
+   "output": "設定完成\n",
+   "chunks": [
+    [
+     98,
+     "設定完成\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "建一個示範 repo，只在這個 repo 裡設定名稱與 GitHub noreply 信箱（不加 `--global`）"
+  },
+  {
+   "cmd": "git config --show-scope --show-origin --get user.email",
+   "cwd": "/root/mathsolve-demo",
+   "exit_code": 0,
+   "duration_ms": 80,
+   "output": "local\tfile:.git/config\t12345678+your-handle@users.noreply.github.com\n",
+   "chunks": [
+    [
+     77,
+     "local\tfile:.git/config\t12345678+your-handle@users.noreply.github.com\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "確認設定寫在哪裡：`local`、`.git/config`——只影響這個 repo"
+  },
+  {
+   "cmd": "git config --global --get user.email; echo \"結束碼：$?\"",
+   "cwd": "/root",
+   "exit_code": 0,
+   "duration_ms": 74,
+   "output": "結束碼：1\n",
+   "chunks": [
+    [
+     71,
+     "結束碼：1\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "全域設定是空的：結束碼 1 代表沒有這個設定"
+  },
+  {
+   "cmd": "echo \"theorem demo : 1 + 1 = 2 := rfl\" > Demo.lean && git add Demo.lean && git commit -q -m \"示範 commit\" && git log -1 --format=\"作者：%an%n信箱：%ae\"",
+   "cwd": "/root/mathsolve-demo",
+   "exit_code": 0,
+   "duration_ms": 89,
+   "output": "作者：your-handle\n信箱：12345678+your-handle@users.noreply.github.com\n",
+   "chunks": [
+    [
+     83,
+     "作者：your-handle\n信箱：12345678+your-handle@users.noreply.github.com\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "做一個 commit，看它記下的作者與信箱——送 PR 後這兩行就是公開的"
+  },
+  {
+   "cmd": "git init -q other && cd other && echo x > a.txt && git add a.txt && git commit -q -m test",
+   "cwd": "/root",
+   "exit_code": 128,
+   "duration_ms": 68,
+   "output": "Author identity unknown\n\n*** Please tell me who you are.\n\nRun\n\n  git config --global user.email \"you@example.com\"\n  git config --global user.name \"Your Name\"\n\nto set your account's default identity.\nOmit --global to set the identity only in this repository.\n\nfatal: unable to auto-detect email address (got 'root@lean.(none)')\n",
+   "chunks": [
+    [
+     65,
+     "Author identity unknown\n\n*** Please tell me who you are.\n\nRun\n\n  git config --global user.email \"you@example.com\"\n  git config --global user.name \"Your Name\"\n\nto set your account's default identity.\nOmit --global to set the identity only in this repository.\n\nfatal: unable to auto-detect email address (got 'root@lean.(none)')\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "在另一個沒設定的 repo 試著 commit：git 拒絕並要你先表明身分（所以 AI 不會不小心用到別的信箱）"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612141702339b57",
+  "signed_at": "2026-12-14T17:12:55+08:00",
+  "sig": "hmac-sha256:6ad204ed30e36a3be252d06804d227c64b65520fcdbabbcf3be10222febd07aa"
+ }
+}
