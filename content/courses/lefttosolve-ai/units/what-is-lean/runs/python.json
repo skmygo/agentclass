@@ -1,0 +1,124 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "python",
+ "title": "Python 3.12：同一個 double，算、抽查、說錯",
+ "recorded_at": "2026-12-15T18:19:15+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "python:3.12-slim",
+  "image_digest": "sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "kernel": "7.0",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "2g",
+  "gpu": null,
+  "tools": {
+   "python": "3.12.16"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "python3 --version",
+   "cwd": "/work/py",
+   "exit_code": 0,
+   "duration_ms": 101,
+   "output": "Python 3.12.16\n",
+   "chunks": [
+    [
+     97,
+     "Python 3.12.16\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "沙盒裡的 Python 版本"
+  },
+  {
+   "cmd": "head -n 5 intro.py > layer1.py && python3 layer1.py; echo \"結束碼：$?\"",
+   "cwd": "/work/py",
+   "exit_code": 0,
+   "duration_ms": 75,
+   "output": "6\n200\n結束碼：0\n",
+   "chunks": [
+    [
+     71,
+     "6\n200\n"
+    ],
+    [
+     73,
+     "結束碼：0\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "第 1 層：只取 intro.py 的前 5 行（定義 double、印出兩個答案）"
+  },
+  {
+   "cmd": "head -n 8 intro.py > layer2a.py && python3 layer2a.py; echo \"結束碼：$?\"",
+   "cwd": "/work/py",
+   "exit_code": 0,
+   "duration_ms": 85,
+   "output": "6\n200\ndouble(3) == 6 檢查通過\n結束碼：0\n",
+   "chunks": [
+    [
+     82,
+     "6\n200\ndouble(3) == 6 檢查通過\n"
+    ],
+    [
+     83,
+     "結束碼：0\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "第 2 層之一：前 8 行，多了 assert double(3) == 6——檢查一個"
+  },
+  {
+   "cmd": "head -n 11 intro.py > layer2b.py && python3 layer2b.py; echo \"結束碼：$?\"",
+   "cwd": "/work/py",
+   "exit_code": 0,
+   "duration_ms": 143,
+   "output": "6\n200\ndouble(3) == 6 檢查通過\n一百萬個都對： True\n結束碼：0\n",
+   "chunks": [
+    [
+     139,
+     "6\n200\ndouble(3) == 6 檢查通過\n一百萬個都對： True\n"
+    ],
+    [
+     140,
+     "結束碼：0\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "第 2 層之二：前 11 行，多了一百萬個的抽查"
+  },
+  {
+   "cmd": "python3 intro.py",
+   "cwd": "/work/py",
+   "exit_code": 1,
+   "duration_ms": 129,
+   "output": "6\n200\ndouble(3) == 6 檢查通過\n一百萬個都對： True\nTraceback (most recent call last):\n  File \"/work/py/intro.py\", line 13, in <module>\n    assert double(3) == 7          # 說錯了\n           ^^^^^^^^^^^^^^\nAssertionError\n",
+   "chunks": [
+    [
+     126,
+     "6\n200\ndouble(3) == 6 檢查通過\n一百萬個都對： True\nTraceback (most recent call last):\n  File \"/work/py/intro.py\", line 13, in <module>\n"
+    ],
+    [
+     126,
+     "    assert double(3) == 7          # 說錯了\n"
+    ],
+    [
+     126,
+     "           ^^^^^^^^^^^^^^\nAssertionError\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "整份 intro.py：最後一行說錯了（double(3) == 7），assert 丟出 AssertionError"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w261215181416fede",
+  "signed_at": "2026-12-15T18:19:16+08:00",
+  "sig": "hmac-sha256:e3a73eba23715fa17180b51ffcc7b3dd82ec8efe33e205d87d6f5cda075cf7f8"
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "a004642",
+ "title": "Python 3.12：抽查 2ⁿ 的三進位有沒有 0",
+ "recorded_at": "2026-12-15T18:19:22+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "python:3.12-slim",
+  "image_digest": "sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "kernel": "7.0",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "2g",
+  "gpu": null,
+  "tools": {
+   "python": "3.12.16"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "python3 a004642.py",
+   "cwd": "/work/py",
+   "exit_code": 0,
+   "duration_ms": 1137,
+   "output": "2^4 = 16，三進位 121\n2^15 = 32768，三進位 1122221122\n2^16 = 65536，三進位 10022220021\nn < 3000 裡，三進位沒有 0 的 n： [0, 1, 2, 3, 4, 15]\n",
+   "chunks": [
+    [
+     1133,
+     "2^4 = 16，三進位 121\n2^15 = 32768，三進位 1122221122\n2^16 = 65536，三進位 10022220021\nn < 3000 裡，三進位沒有 0 的 n： [0, 1, 2, 3, 4, 15]\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "先看 2⁴、2¹⁵、2¹⁶ 的三進位，再把 n = 0 到 2999 全部抽查一遍，列出三進位沒有 0 的 n"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w261215181416fede",
+  "signed_at": "2026-12-15T18:19:22+08:00",
+  "sig": "hmac-sha256:1d1f511dda4b0ff9929fdeb03be781a37d08f0f686345c1d608b61970bd39903"
+ }
+}
