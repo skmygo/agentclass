@@ -29,6 +29,18 @@ prereqs:
 | 2 抽查很多個 | `all(double(n) == 2 * n for n in range(1_000_000))` 印出 `True`：一百萬個都對，但還是抽查 | `example : double 3 = 6 := by decide` 沒有任何訊息＝通過，但也只是一個例子 |
 | 3 證明全部 | 寫不出來：`range` 再大也是有限個 | `theorem double_eq_two_mul (n : Nat) : double n = 2 * n` 沒有任何訊息＝檢查器接受，對所有 n 都成立 |
 
+**第 3 層為什麼就是證明？** `n` 是一個字母，代表「隨便哪一個自然數」。三行各做一件事，而且每一步都不需要知道 n 是幾。這和國中代數寫證明是同一件事：
+
+| Lean 第幾行 | 在做什麼 | 國中代數會這樣寫 | 只寫到這一行就交給 Lean，它說還要證的（`⊢` 後面） |
+|---|---|---|---|
+| 11 `theorem … := by` | 寫下主張 | 設 n 是任何自然數，要證 double(n) = 2 × n | `⊢ double n = 2 * n` |
+| 12 `unfold double` | 照第 2 行的定義，把 `double n` 換成 `n + n` | 由定義，要證的變成 n + n = 2 × n | `⊢ n + n = 2 * n` |
+| 13 `omega` | 自動整理加減：兩邊都是「2 個 n」 | n + n 是 2 個 n，左右相同，證畢 | 沒有了，`結束碼：0` |
+
+沒有一步用到「n 是幾」，所以 n 換成任何數，這三步都走得通。拿掉任何一行，檢查器都不收（第 4 步是拿掉 `unfold double` 的結果）：
+
+<ac-run src="./runs/proof-steps.json" focus='["⊢ double n = 2 * n", "⊢ n + n = 2 * n", "omega could not prove the goal"]'></ac-run>
+
 </ac-widget>
 
 ## 三層，只有第三層是證明

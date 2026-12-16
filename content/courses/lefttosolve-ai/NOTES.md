@@ -50,6 +50,7 @@
 | `solve-and-check/runs/lean-check.json` | ubuntu:24.04 | Lean 4.36.0 | `unfold` 錯誤 → diff → ACCEPTED |
 | `submit-and-track/runs/prooflen.json` | python:3.12-slim | Python 3.12.16 | 更短證明長度：105 vs 5016、加註解仍 105、兩個不合格的例子 |
 | `what-is-lean/runs/lean.json` | ubuntu:24.04 | Lean 4.33.1（elan，只有核心） | `lean --version`；`head -n 5／8／13 Intro.lean` 逐段檢查（結束碼 0）；整份 `lean Intro.lean`（和附件 `Intro.out` 一字不差）；只留 `sorry` 的 `owe.lean`（warning、結束碼 0） |
+| `what-is-lean/runs/proof-steps.json` | ubuntu:24.04 | Lean 4.33.1（elan，只有核心） | 2026-12-16 加：`head -n 11／12／13 Intro.lean` 寫到一半就交卷（`unsolved goals` 的 `⊢ double n = 2 * n` → `⊢ n + n = 2 * n` → 結束碼 0）；`sed '12d'` 拿掉 `unfold double`（omega 把 `double n` 當成未知數 b，證不出來） |
 | `what-is-lean/runs/python.json` | python:3.12-slim | Python 3.12.16 | `head -n 5／8／11 intro.py` 逐段；整份 `python3 intro.py`（AssertionError，第 13 行） |
 | `what-is-lean/runs/a004642.json` | python:3.12-slim | Python 3.12.16 | `a004642.py`：2⁴、2¹⁵、2¹⁶ 的三進位；n < 3000 沒有 0 的只有 [0, 1, 2, 3, 4, 15] |
 | `open-attempt/runs/a261307.json` | python:3.12-slim | Python 3.12.16 | `a261307.py terms 25`（前 25 步）、`zeros 100000`（零點 n=2、23、113、899、6973、55633；n>2 的 7n+6 全是質數） |
@@ -94,6 +95,12 @@
    並明說「也只是例子」，不寫附件沒有的 Lean 抽查寫法。
    `ac-terminal` 回放 Lean 逐段檢查（強調「沒有訊息就是通過」）；兩個 `ac-reveal`（decide 判定為假、omega 的反例線索 `a ≥ 1`）；
    `sorry` 用單獨的 `owe.lean` 實跑呈現「只有 warning、結束碼 0」；`#print axioms` 那一行用表格對照三個允許的公理。
+   **2026-12-16（框選修改 w261216101936093c）**：擁有者看不懂第 3 層「為什麼這就是證明」。`layers.js` 第 3 層答完後多出
+   「為什麼這三行就是證明？」：`ctx.stepper` 4 步（寫下主張／照定義換掉／整理加法／結論），每步左邊 Lean 第 11–13 行標亮目前那行、
+   右邊「國中代數會這樣寫」逐行累加，下方是 `runs/proof-steps.json` 的真實輸出（`⊢` 那行標亮）；第 3 步先猜「omega 是試數字還是整理成幾個 n」
+   （猜之前代數那一列先不揭曉）；結論步用「抽查 vs 證明」對照。再下面「拿掉一行試試」：三行都在／拿掉 omega／拿掉 unfold，先猜收不收再看實跑。
+   狀態存在 `ctx.persist('why')`，「重來」一起清掉。說法刻意不用新比喻：國中代數是「同一件事」的對照，不是比喻。
+   沒有 JS 的替代內容多了一張四欄表＋`<ac-run src="./runs/proof-steps.json">`。
    **`readline.js` 讀懂一行 Lean**：oeis-a004642 的敘述拆成 6 段（`:= by` 與 `sorry` 分在兩行但同一段），點片段看中文與符號讀法，
    下方「逐段翻譯」照中文閱讀順序（`Nat.digits…` 在 `0 ∈` 前面，和附件一致）；六段讀完才出現「整句是什麼意思？」三選一。
    **`base3.js` 自己抽查**：n（0–3000）→ 2ⁿ 十進位與三進位（BigInt，0 用朱色框起來）；先猜「16 到 2999 有沒有例外」，
