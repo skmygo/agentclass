@@ -149,3 +149,38 @@
   - `runs/python.json`（python:3.12-slim）：前 5／8／11 行、整份 `intro.py`（AssertionError）。
   - `runs/a004642.json`（python:3.12-slim）：2⁴、2¹⁵、2¹⁶ 的三進位；n < 3000 沒有 0 的只有 [0, 1, 2, 3, 4, 15]。
 - 其他單元只改一處：`concepts` 開頭加一句連回本單元；`course.yaml` 的 description 提一句新章節。
+
+## 新第 2 章　Mathlib 與證明工具（2026-12-16 加深，願望 w261216113444081b；接在「先認識 Lean」後面）
+
+- 擁有者的願望：接著一個小章節，簡單介紹 Mathlib 的歷史、Lean 的 `omega` 是什麼，以及 Mathlib 能做更多基礎證明的工具（常用 tactic，給範例）。
+- 位置：新章節 `lean-tools`，排在 `lean-intro` 之後、`basics` 之前；兩個短單元，各約 12–15 分鐘。受眾同第 1 章（完全不會 Lean 的新手），
+  仍然不教「怎麼寫」，只教「看到這些名字知道在做什麼、看到失敗訊息知道是什麼意思」。
+- **事實來源**：全部是本課沙盒的實跑（2026-12-16）。歷史日期與人數用 `git log` 從四個公開 repo（leanprover/lean4、leanprover-community/mathlib、
+  mathlib4、lean-liquid）查出來；Mathlib 的規模用 `find`／`grep` 數；tactic 的成敗全部真的交給 Lean 4.36.0＋Mathlib v4.36.0 檢查。
+  查不到紀錄的歷史（論文、獎項、人物軼事）不寫。
+
+### 單元 2.1　Mathlib：大家一起蓋的數學定理庫（`mathlib`）
+
+- 學習目標：說出 Mathlib 是什麼、為什麼題目離不開它；用時間軸講出它的來歷；會用名字猜定理在說什麼；知道 `exact?` 會找定理、不存在的名字會被 Lean 擋下。
+- 互動：
+  - 開場 `ac-terminal`（`runs/digits.json`）：同一行 `#eval Nat.digits 3 (2 ^ 16)`，沒有 Mathlib → `Unknown constant`；`import Mathlib` → 算出來；再用 `norm_num` 證「有 0」、讀進 oeis-a004642 的敘述（只有 `sorry` warning）。
+  - **自製 `shelf.js`「Mathlib 書架」**：先猜大約幾個定理、哪一櫃最多，再看實跑數出來的長條；點書櫃看放在那裡的名定理（`#check` 原文＋檔案路徑）。
+  - `ac-timeline` 歷史（每個日期都對到 `runs/history.json` 的 git 輸出）＋ `ac-reveal`（猜 2026 年有幾個人）＋兩張 `ac-chart`（每年貢獻者、每月移植 commit）。
+  - **自製 `names.js`「定理名字解碼器」**：名字拆成零件（`add`、`comm`、`sq`、`nonneg`、`lt`、`of`…），先猜它說什麼，再看 `#check` 的真實輸出（只看最後冒號後面那段）。
+  - `exact?` 實跑（`runs/search.json`）＋ `ac-reveal`：AI 編出不存在的名字 `square_nonneg` → `Unknown identifier`。
+  - 測驗 4 題、動手 5 項。
+- 實跑：`runs/digits.json`、`runs/shelf.json`、`runs/names.json`、`runs/search.json`（ubuntu:24.04＋elan＋Lean 4.36.0＋Mathlib v4.36.0，`lake exe cache get` 下載 9117 個預編譯檔）；
+  `runs/history.json`（ubuntu:24.04＋git 2.43.0，`git clone --bare --filter=tree:0` 只抓 commit 紀錄）。
+
+### 單元 2.2　omega 與常用 tactic：AI 證明裡的工具箱（`tactics`）
+
+- 學習目標：說出 omega 會什麼、不會什麼；讀懂 omega 的反例線索，分辨「說法錯了」與「超出 omega 的能力」；認得 norm_num、simp、ring、linarith、nlinarith、positivity、decide 各管哪一類目標；跟著一份四行證明看懂每一行。
+- 互動：
+  - **自製 `omega.js`「omega 收不收？」**（開場）：六個敘述先猜收不收，再看實跑輸出；揭曉後切換「omega 看到的樣子」（x * x 變成新字母 a），並分類「說法錯了／超出 omega 的能力」。
+  - **自製 `toolbox.js`「選對工具」**：7 個目標 × 8 個 tactic，每格都是實跑。讀者先勾「你猜哪幾個會收下」，再一次揭曉；點任一格看 Lean 的原文與耗時；下方總表隨答題填滿。
+  - `ac-steps`「一份四行的證明」：`Solve.lean`（x + y = 10、x − y = 2 → x · y = 24），每一步嵌入「寫到這一行就交給 Lean」的實跑輸出；`ac-reveal` 把第 5 行寫錯會怎樣。
+  - 速查表（tactic／管什麼／失敗時的訊息開頭，全部引用實跑原文）；測驗 5 題、動手 5 項。
+- 實跑：`runs/omega.json`（6 步）、`runs/toolbox.json`（56 步）、`runs/steps.json`（7 步），環境同上。
+- 第 1 章 `what-is-lean` 只改小結與詞彙表：連到本章。
+- 第 1 輪審稿後（2026-12-16）：`mathlib` 加 `growth.js`（成長滑桿，取代人數圖表）、`decode.js`（換你拆）；`tactics` 加 `sees.js`（omega 看得懂嗎，取代對照表）、
+  `fix.js`（修一修＋速查表）、hint 的 `ac-reveal`；`what-is-lean` 加「AI 悄悄改了題目」`swap.js`（Lean 4.36.0＋Mathlib 實跑）與 Python 改對再跑的 `ac-reveal`。

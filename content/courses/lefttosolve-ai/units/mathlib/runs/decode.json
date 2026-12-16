@@ -1,0 +1,165 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "decode",
+ "title": "換你拆：再查九個名字的 #check",
+ "recorded_at": "2026-12-16T12:20:52+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "ubuntu:24.04",
+  "image_digest": "sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0",
+  "arch": "x86_64",
+  "cpus": 8,
+  "memory": "12g",
+  "gpu": null,
+  "tools": {
+   "lean": "4.36.0",
+   "mathlib": "4.36.0"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "lake env lean --stdin <<'EOF'\nimport Mathlib\n#check mul_comm\nEOF",
+   "cwd": "/work/mathdemo",
+   "exit_code": 0,
+   "duration_ms": 2167,
+   "output": "mul_comm.{u_1} {G : Type u_1} [CommMagma G] (a b : G) : a * b = b * a\n",
+   "chunks": [
+    [
+     2016,
+     "mul_comm.{u_1} {G : Type u_1} [CommMagma G] (a b : G) : a * b = b * a\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`#check mul_comm`：冒號後面就是它說的事"
+  },
+  {
+   "cmd": "lake env lean --stdin <<'EOF'\nimport Mathlib\n#check sub_nonneg\nEOF",
+   "cwd": "/work/mathdemo",
+   "exit_code": 0,
+   "duration_ms": 1880,
+   "output": "sub_nonneg.{u} {α : Type u} [AddGroup α] [LE α] [AddRightMono α] {a b : α} : 0 ≤ a - b ↔ b ≤ a\n",
+   "chunks": [
+    [
+     1855,
+     "sub_nonneg.{u} {α : Type u} [AddGroup α] [LE α] [AddRightMono α] {a b : α} : 0 ≤ a - b ↔ b ≤ a\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`#check sub_nonneg`：冒號後面就是它說的事"
+  },
+  {
+   "cmd": "lake env lean --stdin <<'EOF'\nimport Mathlib\n#check lt_of_le_of_lt\nEOF",
+   "cwd": "/work/mathdemo",
+   "exit_code": 0,
+   "duration_ms": 2104,
+   "output": "lt_of_le_of_lt.{u_1} {α : Type u_1} [Preorder α] {a b c : α} (hab : a ≤ b) (hbc : b < c) : a < c\n",
+   "chunks": [
+    [
+     1942,
+     "lt_of_le_of_lt.{u_1} {α : Type u_1} [Preorder α] {a b c : α} (hab : a ≤ b) (hbc : b < c) : a < c\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`#check lt_of_le_of_lt`：冒號後面就是它說的事"
+  },
+  {
+   "cmd": "lake env lean --stdin <<'EOF'\nimport Mathlib\n#check mul_self_nonneg\nEOF",
+   "cwd": "/work/mathdemo",
+   "exit_code": 0,
+   "duration_ms": 2019,
+   "output": "mul_self_nonneg.{u} {R : Type u} [Semiring R] [LinearOrder R] [ExistsAddOfLE R] [PosMulMono R] [AddLeftMono R] (a : R) :\n  0 ≤ a * a\n",
+   "chunks": [
+    [
+     1993,
+     "mul_self_nonneg.{u} {R : Type u} [Semiring R] [LinearOrder R] [ExistsAddOfLE R] [PosMulMono R] [AddLeftMono R] (a : R) :\n  0 ≤ a * a\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`#check mul_self_nonneg`：冒號後面就是它說的事"
+  },
+  {
+   "cmd": "lake env lean --stdin <<'EOF'\nimport Mathlib\n#check pow_pos\nEOF",
+   "cwd": "/work/mathdemo",
+   "exit_code": 0,
+   "duration_ms": 2023,
+   "output": "pow_pos.{u_2} {M₀ : Type u_2} [MonoidWithZero M₀] [PartialOrder M₀] {a : M₀} [PosMulStrictMono M₀] [ZeroLEOneClass M₀]\n  (ha : 0 < a) (n : ℕ) : 0 < a ^ n\n",
+   "chunks": [
+    [
+     1998,
+     "pow_pos.{u_2} {M₀ : Type u_2} [MonoidWithZero M₀] [PartialOrder M₀] {a : M₀} [PosMulStrictMono M₀] [ZeroLEOneClass M₀]\n  (ha : 0 < a) (n : ℕ) : 0 < a ^ n\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`#check pow_pos`：冒號後面就是它說的事"
+  },
+  {
+   "cmd": "lake env lean --stdin <<'EOF'\nimport Mathlib\n#check add_sq\nEOF",
+   "cwd": "/work/mathdemo",
+   "exit_code": 0,
+   "duration_ms": 1908,
+   "output": "add_sq.{u} {α : Type u} [CommSemiring α] (a b : α) : (a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2\n",
+   "chunks": [
+    [
+     1879,
+     "add_sq.{u} {α : Type u} [CommSemiring α] (a b : α) : (a + b) ^ 2 = a ^ 2 + 2 * a * b + b ^ 2\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`#check add_sq`：冒號後面就是它說的事"
+  },
+  {
+   "cmd": "lake env lean --stdin <<'EOF'\nimport Mathlib\n#check Nat.Prime.one_lt\nEOF",
+   "cwd": "/work/mathdemo",
+   "exit_code": 0,
+   "duration_ms": 2052,
+   "output": "Nat.Prime.one_lt {p : ℕ} : Nat.Prime p → 1 < p\n",
+   "chunks": [
+    [
+     1890,
+     "Nat.Prime.one_lt {p : ℕ} : Nat.Prime p → 1 < p\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`#check Nat.Prime.one_lt`：冒號後面就是它說的事"
+  },
+  {
+   "cmd": "lake env lean --stdin <<'EOF'\nimport Mathlib\n#check add_pos\nEOF",
+   "cwd": "/work/mathdemo",
+   "exit_code": 0,
+   "duration_ms": 2026,
+   "output": "add_pos.{u_1} {α : Type u_1} {a b c : α} [AddZeroClass α] [Preorder α] [AddLeftStrictMono α] (hbc : b < c)\n  (ha : 0 < a) : b < c + a\n",
+   "chunks": [
+    [
+     2001,
+     "add_pos.{u_1} {α : Type u_1} {a b c : α} [AddZeroClass α] [Preorder α] [AddLeftStrictMono α] (hbc : b < c)\n  (ha : 0 < a) : b < c + a\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`#check add_pos`：冒號後面就是它說的事"
+  },
+  {
+   "cmd": "lake env lean --stdin <<'EOF'\nimport Mathlib\n#check abs_nonneg\nEOF",
+   "cwd": "/work/mathdemo",
+   "exit_code": 0,
+   "duration_ms": 2036,
+   "output": "abs_nonneg.{u_1} {α : Type u_1} [Lattice α] [AddGroup α] [AddLeftMono α] [AddRightMono α] (a : α) : 0 ≤ |a|\n",
+   "chunks": [
+    [
+     2006,
+     "abs_nonneg.{u_1} {α : Type u_1} [Lattice α] [AddGroup α] [AddLeftMono α] [AddRightMono α] (a : α) : 0 ≤ |a|\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "`#check abs_nonneg`：冒號後面就是它說的事"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w261216113444081b",
+  "signed_at": "2026-12-16T12:21:10+08:00",
+  "sig": "hmac-sha256:db7cac82baa02cb0f67a7c4dbf0e734b3c7a260c81b966b7172ae888ddee2ed2"
+ }
+}

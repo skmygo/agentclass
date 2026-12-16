@@ -185,7 +185,7 @@ const LAYERS = [
     why: '一百萬個都對，但第一百萬零一個沒有檢查。再多也是有限個，這叫**抽查**，不叫證明。',
     py: { lines: [7, 11], match: /head -n 11 intro\.py/, duration: true },
     lean: { lines: [7, 8], match: /head -n 8 Intro\.lean/ },
-    leanNote: 'Lean 這邊的 `example … := by decide` 也是檢查一個具體的例子，和 Python 的 `assert` 一樣。輸出沒有多任何一行，就是通過。但不管檢查幾個，都還是例子。',
+    leanNote: '注意兩邊不對稱：Lean 這邊的 `example … := by decide` **一次只驗一個**具體命題（`double 3 = 6`），和 Python 的 `assert` 一樣；要驗一百萬個得自己另外寫，這裡不示範。輸出沒有多任何一行，就是通過。但不管檢查幾個，都還是例子。',
     take: '檢查再多個，都是有限個。抽查不是證明。',
     cover: 'Python 抽查了 100 萬個；第 1,000,001 個沒有檢查',
   },
@@ -394,7 +394,7 @@ export async function mount(el, ctx) {
     const n = (t) => `<span class="ly-n">✗</span> ${escapeHtml(t)}`;
     const rows = [
       ['算一個', y('印出 6、200'), y('#eval 印出 6、200')],
-      ['抽查很多個', y('一百萬個都對（還是抽查）'), y('example 檢查具體例子（還是例子）')],
+      ['抽查很多個', y('一百萬個都對（還是抽查）'), y('example 只驗一個例子（和 assert 一樣）')],
       ['證明全部', n('寫不出來，只能抽查'), y('theorem 對所有 n 成立，檢查器接受')],
     ];
     return h('div', { class: 'ly-sum' }, h('table', {},

@@ -36,6 +36,12 @@
   擁有者要求：附件沒寫的 Lean 歷史、功能、數字都不寫；不教一般語法或 tactic 細節；比喻只用一個（計算機 vs 改考卷的老師）。
   `Intro.lean`、`intro.py` 原樣放在 `what-is-lean/assets/`（widget 從這裡切行顯示，改檔案要一起重錄 runs）。
 
+- **第 2 章「Mathlib 與證明工具」（`mathlib`、`tactics`，2026-12-16 願望 w261216113444081b）沒有附件**：事實全部來自本課沙盒的實跑。
+  歷史日期與人數用 `git log` 從四個公開 repo（leanprover/lean4、leanprover-community/mathlib、mathlib4、lean-liquid）查（`mathlib/runs/history.json`）；
+  規模用 `find`／`grep` 數（`shelf.json`）；tactic 的成敗都是真的交給 Lean 檢查。查不到紀錄的歷史（論文、獎項、軼事、日期以外的評價）**不寫**。
+  時間軸裡唯一不是從 git 讀出的說法是「LTE 是把 Peter Scholze 和 Dustin Clausen 的定理寫成 Lean」與「Lean 4 不能直接讀 Lean 3 的檔案」（公開、廣為人知的背景）。
+  2026 年的人數、commit 數只算到 12 月 16 日；之後重錄會變，正文（時間軸、`ac-reveal`、圖表、小結的「520 人」）要一起改。
+
 ## 實跑環境（sbx 沙盒）
 
 | 紀錄 | 映像 | 工具 | 內容 |
@@ -54,6 +60,19 @@
 | `what-is-lean/runs/python.json` | python:3.12-slim | Python 3.12.16 | `head -n 5／8／11 intro.py` 逐段；整份 `python3 intro.py`（AssertionError，第 13 行） |
 | `what-is-lean/runs/a004642.json` | python:3.12-slim | Python 3.12.16 | `a004642.py`：2⁴、2¹⁵、2¹⁶ 的三進位；n < 3000 沒有 0 的只有 [0, 1, 2, 3, 4, 15] |
 | `open-attempt/runs/a261307.json` | python:3.12-slim | Python 3.12.16 | `a261307.py terms 25`（前 25 步）、`zeros 100000`（零點 n=2、23、113、899、6973、55633；n>2 的 7n+6 全是質數） |
+| `mathlib/runs/history.json` | ubuntu:24.04 | git 2.43.0 | `git clone --bare --filter=tree:0`（只抓 commit）四個 repo；Lean 第一個 commit、mathlib 開頭、LTE 建立與 DONE、Lean 4 m1／4.0.0 日期、mathlib4 第一個 commit、每月 `feat: port` 數、Lean 3 版最後 commit、每年 commit 數與作者數 |
+| `mathlib/runs/digits.json`（第 1 輪審稿後重錄：不用 echo、各步說明寫在 note） | ubuntu:24.04 | Lean 4.36.0＋Mathlib v4.36.0 | `lakefile.toml`；沒有 Mathlib 時 `Unknown constant Nat.digits`；`import Mathlib` 後算出 `[1, 2, 0, 0, 2, 2, 2, 2, 0, 0, 1]`；`norm_num` 證有 0；oeis-a004642 敘述只剩 sorry warning；8731 個 .olean、6.8G |
+| `mathlib/runs/shelf.json` | 同上 | 同上＋grep 3.11 | 8712 檔、2,368,060 行、192,772 個 theorem／lemma 行；每個第一層資料夾的數量；九個名定理的位置與 `#check`；`Nat.digits` 定義在 Data 櫃 |
+| `mathlib/runs/names.json` | 同上 | 同上 | 六個名字的 `#check`（解碼器用，依 `#check 名字\nEOF` 找步驟） |
+| `mathlib/runs/search.json`（第 1 輪審稿後重錄：不用 echo） | 同上 | 同上 | 三個 `exact?`（Try this）；AI 編的 `square_nonneg` → `Unknown identifier`；換成 `sq_nonneg` 收下 |
+| `tactics/runs/omega.json` | 同上 | 同上 | 六個只用 `omega` 的敘述（3 收下、`n - 5 + 5 = n` 反例 `0 ≤ a ≤ 4`、`0 ≤ x * x` 反例 `a ≤ -1`、實數 No usable constraints） |
+| `tactics/runs/toolbox.json` | 同上 | 同上 | 7 個目標 × 8 個 tactic＝56 步，每步一個 `lake env lean --stdin` heredoc；收下 16 格、不收 40 格 |
+| `tactics/runs/steps.json` | 同上 | 同上 | `Solve.lean`（x+y=10、x−y=2 ⟹ xy=24）每寫一行交一次（`head -n 4…7`）、整份結束碼 0、第 5 行改成 x = 7 的兩個 error、第 6 行換成 omega（No usable constraints）。**第 1 輪審稿後重錄，不再用 `; echo 結束碼`**，步驟的 exit_code 就是 Lean 的結束碼 |
+| `tactics/runs/sees.json` | 同上 | 同上 | 八句「對的」敘述只用 omega：4 收 4 不收（x*y、x^2、ℚ、2^n） |
+| `tactics/runs/hint.json` | 同上 | 同上 | `0 ≤ x^2 + 2x + 1`：positivity／linarith／nlinarith 都不收，`nlinarith [sq_nonneg (x + 1)]` 收下 |
+| `mathlib/runs/decode.json` | 同上 | 同上 | 九個名字的 `#check`（換你拆 8 個＋測驗用的 `abs_nonneg`）。**`add_pos` 在 v4.36.0 的敘述是 `b < c → 0 < a → b < c + a`**，不是「正＋正＝正」：測驗不要再用它考「正數相加」 |
+| `what-is-lean/runs/swap.json` | 同上（Lean 4.36.0＋Mathlib） | 同上 | 原題 sorry；AI 改弱成 `15 < n ∧ n < 20`、`interval_cases` 證完、`#print axioms` 只有三個標準公理（收下）；同一份證明用在原題，`interval_cases failed` |
+| `what-is-lean/runs/python-fix.json` | python:3.12-slim | Python 3.12.16 | `intro.py` 最後一行 `== 7` 改 `== 6` 再跑：不再有 AssertionError |
 
 - Lean 檔是**本課自寫的簡化陳述**（`namespace Demo`，`IsLatin`／`Orthogonal` 用 `Fin 10 → Fin 10 → Nat`），和題庫原檔
   （值是 `Fin 10`、名稱在 `OMA.S_mo_191593`）不同，頁面上都有說明。沙盒的錯誤訊息用反引號（Lean 4.36.0），紀錄原文用單引號，兩者都呈現。
@@ -64,6 +83,14 @@
 - `what-is-lean` 用 Lean **4.33.1**（擁有者附件：formal-conjectures 專案用的版本），其他單元用 4.36.0。重錄：
   `sh elan-init.sh -y --default-toolchain leanprover/lean4:v4.33.1`，安裝約半分鐘；把 `assets/Intro.lean` 複製到沙盒的 `/work/lean`。
   `layers.js` 用 `findStep` 依指令（`head -n 5 Intro.lean`、`head -n 11 intro.py`…）找步驟，重錄時指令要一樣。
+- **第 2 章用 Lean 4.36.0＋Mathlib v4.36.0**（Mathlib 的 release tag，配 Lean 4.36.0，和第 3 章以後的 Lean 版本一致）。重錄：
+  `sbx up ml --image ubuntu:24.04 --mem 12g --cpus 8`、裝 curl git、elan（`--default-toolchain none`），在 `/work/mathdemo` 寫 `lean-toolchain`
+  （`leanprover/lean4:v4.36.0`）與 `lakefile.toml`（require mathlib，`rev = "v4.36.0"`），`lake update` 會自動 `cache get`（9117 個檔，約 1.5 分鐘，專案 7.4 GB）。
+  每次 `lake env lean --stdin` 約 2.2 秒（大部分是載入 Mathlib），所以 toolbox 的耗時沒有比較意義，頁面上不顯示。
+  `sbx record-env` 要寫 `/root/.elan/bin/lean +leanprover/lean4:v4.36.0 --version`（record-env 不在專案目錄裡跑）。
+  `mathdemo/` 是容器裡 root 建的，主機寫不進去：檔案先寫到 `/work/explore/` 再在沙盒裡 `cp`。`sbx down` 之後擁有者會改回主機使用者，
+  再開新沙盒時要先 `git config --global --add safe.directory '*'`（否則 lake 碰到 dubious ownership），重裝 elan 後工具鏈約 15 秒下載完，Mathlib 不必重抓。
+  **錄 Lean 的步驟不要用 `; echo "結束碼：$?"`**：步驟的 exit_code 會變成 echo 的 0，`ac-run` 的徽章顯示綠色 0、輸出卻是 error（第 1 輪審稿指出）。
 - 重錄 Lean：`sbx up lean --image ubuntu:24.04`，`apt-get install curl git`，`curl … elan-init.sh` → `sh elan-init.sh -y --default-toolchain stable`；
   `sbx record-env` 要寫完整路徑 `/root/.elan/bin/lean --version`（record-env 不是 login shell）。
 
@@ -109,6 +136,38 @@
    2026-12-15 確認 `THE EXACT LEAN TARGET` 一節就是這行敘述）。
    其他單元只改一處：`concepts` 開頭加一行 tip 連回本單元。
 
+第 2 章「Mathlib 與證明工具」（2026-12-16 加深，願望 w261216113444081b；放在「先認識 Lean」之後）：
+- 擁有者的願望：「簡單介紹 Mathlib 的歷史、Lean 的 omega 是什麼、Mathlib 可以做更多基礎證明的工具，常用 tactic 給範例」。拆成兩個短單元；
+  仍然不教「怎麼寫」，教「看到名字知道在做什麼、看到失敗知道是什麼意思」。
+- 共用 `_shared/leankit.js`（不是 widget）：`heredocCode`（從 `lake env lean --stdin <<'EOF' … EOF` 的指令取出程式碼）、`codeBlock`（Lean 上色＋標亮行）、
+  `outBox`（終端機樣式輸出＋底色標記＋結束碼）、`ask`（先猜再看）。四個新 widget 都用它，畫面上的程式碼一律從實跑指令取出，和紀錄必然一致。
+1b. `mathlib`：開場 `ac-terminal`（digits.json，同一行有沒有 Mathlib）；**`shelf.js` 書架**（先猜定理總數〔答案位置 2〕、最大的櫃〔位置 1〕，
+   再看長條；預設顯示前 12 櫃＋有名定理的櫃，可展開全部 31 櫃；點櫃或名定理 chip 看 `#check` 原文＋grep 位置；全部數字從 shelf.json 解析）；
+   `ac-timeline`（10 筆，全部對到 history.json）＋兩張 `ac-chart`（每月 port、每年作者；數字用程式從 history.json 解析後貼上，**沒有手打**）＋`ac-reveal`（520 人）；
+   **`names.js` 名字解碼器**（6 個名字拆零件、三選一〔答案位置 0／1／2／1／1／2〕、揭曉 `#check` 原文並標亮最後一個冒號後面、零件字典逐步解鎖）；
+   `exact?` 的 `ac-run`＋`ac-reveal`（`square_nonneg` 被擋）。測驗 `mathlib-quiz` 4 題、動手 `mathlib-hands-on` 5 項。
+1c. `tactics`：開場 **`omega.js`**（六張卡：先猜收不收〔以實跑結束碼為準，和卡片設定不一致就丟錯〕→ 不收的再猜「說法錯了／超出能力」→
+   「omega 看到的樣子」〔x * x 框成新字母 a〕→ 第 4、5 張可以把反例代回去自己算；答完出現整理表）；「看得懂／看不懂」表引用 Lean 自己的錯誤訊息；
+   **`toolbox.js` 選對工具**（7 × 8，複選猜測 → 一次揭曉 8 格〔猜中幾格〕→ 點 tactic 看原文；總表隨揭曉填滿，全部揭曉後出現「收下幾題」；窄於 560px 總表列名只顯示題號）；
+   `ac-steps` 四行證明（每一步嵌 `ac-run` 的 `head -n N` 輸出）＋`ac-reveal`（x = 7 的兩個 error，先看第一個）；失敗訊息速查表（全部是實跑原文）。
+   測驗 `tactics-quiz` 5 題（答案 1／0／2／配對／1）、動手 `tactics-hands-on` 5 項。
+- `what-is-lean` 只改小結（連到本章，並保留直接跳到 `concepts` 的連結）與詞彙表兩項（tactic、Mathlib 各加一個連結）。
+- **第 1 輪審稿（84 分）後的修改**（審稿以「兩個互動之間的純文字 ≤ 約 300 字」為目標）：
+  - `mathlib`：開場終端機前加 `ac-reveal`（先猜再播），各步說明搬進 digits.json 的 note，正文只留一句＋縮短的 key 提示框；
+    **`growth.js`**（取代「每年人數」圖表）：先猜哪一年 commit 最多（答案 2025，位置 2），再用年份滑桿看兩版的 commit／作者名字數、那年的事件，
+    2022、2023 年另列每月 port 數；作者一律寫「作者名字」並註明是人數上限估計。**`decode.js`「換你拆」**：8 個沒見過的名字，依 `.`／`_` 自動拆零件查字典，
+    讀者先寫自己的白話（只存在瀏覽器）再看 `#check`，最後自評「一樣／差一點／不一樣」；`add_pos` 故意放最後當「名字只是線索」的例子。
+    測驗第 1、2、3 題改成應用（引用為什麼安全、全部 Unknown constant 是漏了 import、`abs_nonneg`）；動手加「換你拆」與請 Claude Code `#check` 兩項。
+    刪掉沒有紀錄支持的「題目一律 import Mathlib」「AI 大部分時間在找定理」「AI 常先用 exact?」。
+  - `tactics`：「看得懂／看不懂」表換成 **`sees.js`**（8 張卡，答完出現兩欄整理）；8 個 tactic 的表刪掉（toolbox 按鈕已有用途）；
+    新增 **`fix.js`「修一修」**（5 份用錯工具的證明，從 toolbox.json 取結果，失敗時提示訊息代表什麼；「失敗訊息速查表」收在 widget 裡的展開按鈕，替代內容也有同一張表）；
+    新增 `ac-reveal`＋hint.json（三個工具都不收≠說法錯，給 `nlinarith` 提示）；骨架 tactic（have／rw／exact／unfold）用一段話帶過並指出在哪裡看過；
+    測驗第 4 題改成 positivity 失敗的原因（答案位置 0）；動手加「修一修」與「第 6 行換成 omega」兩項。
+  - `what-is-lean`（擁有者指定的單元，上一輪的 5 個 minor）：key 提示框補「確認 AI 證的是題目那一句」；Python 錯誤後加 `ac-reveal`（改成 `== 6` 再跑，python-fix.json）；
+    a004642.py 加下載連結並說明真題敘述需要 Mathlib；**新增「AI 悄悄改了題目」一節與 `swap.js`**（先猜收不收 → 點出被改的片段 `∧ n < 20` → 同一份證明用在原題被擋）；
+    `layers.js` 第 2 層 Lean 註解與總表改成「一次只驗一個例子」；測驗第 1 題換成應用題、第 4 題配對改成「輸出 ↔ 判決」、新增第 5 題（拿掉 15 < n，n = 4 是反例）；
+    動手清單在**最後**加兩項（不插在中間，避免讀者已勾的項目錯位）。duration 10 → 13。
+
 第 3 章（2026-12-15 加深）：
 6. `system-map`：`ac-diagram` 只畫五站主線（題庫 → 派題台 → AI → Lean 檢查器 → PR），不畫 Wiki 回流（第 1 輪審稿：加了 wiki 邊後靜態圖的「送 PR」標籤被蓋掉）；
    派題台的 detail 連回單元 3。**`kinds.js`「known 還是 open？」分類**：六句官方／網站說法（內嵌 JSON），按 known／open 立刻揭曉並附原文，全部分完顯示兩欄整理（取代原本的 `ac-compare`）。
@@ -136,6 +195,9 @@
   Lean 字串裡的 `--` 會被誤判成註解（證明裡很少見）。
 - `lifecycle.js` 的狀態圖是概念模型；「退件後租約是否還在」紀錄沒寫，圖上只畫「修正後重送」與「歸還」兩條路。
 
+- 第 2 章的定理數是 grep 以 `theorem`／`lemma` 開頭的行數（192,772），不是 Lean 環境裡的精確常數數；頁面都寫「粗略」。
+- 第 2 章的「單元 2.x」編號：加了這一章之後，`concepts` 在網站上顯示成 3.1；前面各單元正文裡的流水號沒有改（見上一條）。
+
 ## 還能加深的方向
 
 - `what-is-lean`：等擁有者提供 Mathlib 版的紀錄後，實跑 oeis-a004642 的敘述本身（`Nat.digits` 在 Mathlib，本課沙盒只有 Lean 核心，所以沒跑）；
@@ -148,3 +210,6 @@
 - PR 293031 有結果後，補上真實的合併或退件經過（退件留言的樣子、怎麼判斷能不能修）。
 - 加一個單元：攻一題真正的 step 題（幾小時）的節奏，什麼時候該 release。
 - 用 sbx 錄一份 Mathlib 版的檢查（需要下載 Mathlib 快取，數 GB），讓簡化陳述與題庫原檔一致。
+- 第 2 章：再加一個「讀一份真實的 Left to Solve 證明」單元——拿一份已合併的 Mathlib 版證明，逐行標出用到的 tactic 與 Mathlib 定理（需要擁有者指定題目）。
+- `tactics`：補 `simp?`／`exact?` 的「Try this」如何把長證明縮短、`gcongr`、`field_simp`、`interval_cases`；或做一個「把 `omega` 換成別的工具」的錯誤修正練習（每一步實跑）。
+- `mathlib`：用 Lean 讀進整個 Mathlib 數精確的定理數（`env.constants`），和 grep 的粗略數字對照。

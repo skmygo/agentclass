@@ -4,12 +4,13 @@ category: ai
 tags: [Left to Solve, Lean, Claude Code, AI 代理, 數學證明, GitHub PR]
 level: 入門
 status: published
-updated: 2026-12-15
+updated: 2026-12-16
 description: |
-  給完全不會 Lean、也不打算學 Lean 語法的人。第一章先花 10 分鐘認識 Lean：同一個小函數，Python 只能算、只能抽查，Lean 還能證明「所有 n 都對」。接著整門課跟著一份 2026-12-14 的真實實作紀錄走：讓 Claude Code 安裝環境、選題、
+  給完全不會 Lean、也不打算學 Lean 語法的人。第一章先花 10 分鐘認識 Lean：同一個小函數，Python 只能算、只能抽查，Lean 還能證明「所有 n 都對」。第二章再花 25 分鐘看 Lean 背後的數學定理庫 Mathlib（它的歷史、有多大）
+  和 AI 證明裡常見的工具（omega、simp、ring、linarith…），每個例子都真的交給 Lean＋Mathlib 檢查過。接著整門課跟著一份 2026-12-14 的真實實作紀錄走：讓 Claude Code 安裝環境、選題、
   從零解出「10 階正交拉丁方」、做出只有 105 字元的「更短證明」並送出 PR。你要學的不是怎麼寫證明，而是**怎麼判斷 AI 做得對不對、什麼時候該喊停**。
 
-  Lean 檢查、拉丁方搜尋與驗證、證明長度計算都在拋棄式容器（Ubuntu 24.04＋Lean 4.36.0、Python 3.12；第一章用題庫的版本 Lean 4.33.1）裡真的跑過；
+  Lean 檢查、拉丁方搜尋與驗證、證明長度計算都在拋棄式容器（Ubuntu 24.04＋Lean 4.36.0、Python 3.12；第一章用題庫的版本 Lean 4.33.1，第二章加上 Mathlib v4.36.0）裡真的跑過；
   fork、送 PR 這類會動到你 GitHub 帳號的步驟，引用實作紀錄的原文並標明出處。
 
   最後一章「挑戰開放問題」跟著 2026-12-15 的另一份紀錄：一支 AI 隊伍挑戰開放問題，用量 12% 就主動停損。看懂為什麼這麼難，以及你的判斷為什麼最值錢。
@@ -18,6 +19,10 @@ chapters:
     title: 先認識 Lean
     summary: 不教語法，只讓你有畫面：Lean 是會改考卷的程式語言，AI 寫的證明由它一步一步檢查。
     units: [what-is-lean]
+  - id: lean-tools
+    title: Mathlib 與證明工具
+    summary: Lean 背後那座數學定理庫怎麼來的、有多大；AI 證明裡常見的 omega、simp、ring、linarith 各在做什麼，失敗時長什麼樣子。
+    units: [mathlib, tactics]
   - id: basics
     title: 先懂分工
     summary: Left to Solve 是什麼、為什麼可以放心把證明交給 AI、你要負責判斷哪些事。
