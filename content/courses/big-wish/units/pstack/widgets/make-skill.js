@@ -9,15 +9,15 @@ import { copyTextButton } from './cards.js';
 export const SAMPLES = [
   {
     id: 'notes', label: '整理上課筆記', name: 'class-notes', zh: '整理上課筆記', when: '下課後，把筆記變成複習重點。',
-    body: '目標：把我這次貼給你的上課筆記，整理成考前十分鐘看得完的重點。\n驗收：每一條重點後面，附上我筆記裡的原句，我要自己對。\n界線：我筆記裡沒寫的不要加進來。看不懂的地方先列出來問我。\n回報：最多十條，老師說會考的排最前面。',
+    body: '目標：把我這次貼給你的上課筆記，整理成考前十分鐘看得完的重點。\n尺度：這次貼的筆記從頭到尾都要整理到，不要只做前面幾頁。\n界線：我筆記裡沒寫的不要加進來。看不懂的地方先列出來問我。\n驗收：每一條重點後面，附上我筆記裡的原句，我要自己對。\n回報：最多十條，老師說會考的排最前面。',
   },
   {
     id: 'closing', label: '打烊日報', name: 'closing-report', zh: '打烊日報', when: '每天打烊後，把當天的訂單整理成日報。',
-    body: '目標：把我這次給你的訂單，整理成店長三十秒看得完的日報。\n驗收：列出總杯數和總金額，寫出你是怎麼加的，我要拿來對收銀機。\n界線：看不懂的訂單先列出來問我，不要自己猜。\n回報：最多五行。最後一行寫明天要注意什麼。',
+    body: '目標：把我這次給你的訂單，整理成店長三十秒看得完的日報。\n尺度：這次給你的訂單，每一筆都要算到，一筆都不能漏。\n界線：看不懂的訂單先列出來問我，不要自己猜。\n驗收：列出總杯數和總金額，寫出你是怎麼加的，我要拿來對收銀機。\n回報：最多五行。最後一行寫明天要注意什麼。',
   },
   {
     id: 'reply', label: '回客人的信', name: 'reply-guest', zh: '回客人的信', when: '客人寫信來問事情或抱怨，要擬回信的時候。',
-    body: '目標：幫我回覆我貼上的這封信，讓客人知道我們看懂了，也知道接下來會怎麼做。\n驗收：把客人提到的每一件事列成清單，旁邊寫出回信的哪一句回答了它。\n界線：不要答應退款或賠償，需要的話先問我。只寫草稿，不要寄出。\n回報：先給我回信，再給我那張清單。',
+    body: '目標：幫我回覆我貼上的這封信，讓客人知道我們看懂了，也知道接下來會怎麼做。\n尺度：客人信裡提到的每一件事都要回到，一件都不能漏。\n界線：不要答應退款或賠償，需要的話先問我。只寫草稿，不要寄出。\n驗收：把客人提到的每一件事列成清單，旁邊寫出回信的哪一句回答了它。\n回報：先給我回信，再給我那張清單。',
   },
   {
     id: 'plain', label: '說人話', name: 'plain-words', zh: '說人話', when: 'AI 說的話看不懂，要它重說一遍的時候。', noCheck: true,
@@ -126,9 +126,11 @@ export function askToSave(draft, place) {
 /**
  * 讀上一個單元存的願望卡：{scene, goal, scale, check, limit, report, complete, text}。
  * 沒做過、清空了、版本不同或只寫了一格，都回傳 null（getJSON 讀不到時給 null，不會丟錯）。
+ * compose 是願望產生器的 composeText：有的話照現在的五格順序（目標、尺度、界線、驗收、回報）重組，
+ * 舊存檔的 text 是舊順序（驗收在界線前）也會排好；沒有就用存著的 text。
  * scenes 是願望產生器的現成題：目標還是現成的那件事，才給建議的名字；改成別的事就留空，讓讀者自己取。
  */
-export function readWishCard(getJSON, scenes = []) {
+export function readWishCard(getJSON, scenes = [], compose = null) {
   const path = new URL('../more-words/', document.baseURI).pathname;
   const raw = getJSON(`el:${path}:ac-widget:wish-builder:w:p:card`);
   const d = raw?.v === 1 ? raw.d : null;
@@ -136,7 +138,8 @@ export function readWishCard(getJSON, scenes = []) {
   if (filled.length < 2 || !filled.includes('goal') || typeof d.text !== 'string' || !d.text.trim()) return null;
   const preset = scenes.find((s) => s.id === d.scene)?.ex.goal || [];
   const [name, when, zh = ''] = (preset.some((g) => sameTopic(d.goal, g)) && CARD_HINTS[d.scene]) || ['', ''];
-  return { id: 'card', label: '我的願望卡', name, zh, when, body: d.text.trim() };
+  const body = (typeof compose === 'function' && compose(d)?.trim()) || d.text.trim();
+  return { id: 'card', label: '我的願望卡', name, zh, when, body };
 }
 
 const CSS = `
@@ -190,8 +193,8 @@ export async function mount(el, ctx) {
   const { h, note, choiceGroup, getJSON } = ctx.lib;
   ctx.css(CSS);
   // 現成題的句子在上一個單元的檔案裡；讀不到就當成讀者自己寫的，名字留空
-  const { SCENES = [] } = await import('../../more-words/widgets/builder.js').catch(() => ({}));
-  const card = readWishCard(getJSON, SCENES);
+  const { SCENES = [], composeText } = await import('../../more-words/widgets/builder.js').catch(() => ({}));
+  const card = readWishCard(getJSON, SCENES, composeText);
   const sources = card ? [card, ...SAMPLES] : SAMPLES;
   const sourceOf = (id) => sources.find((s) => s.id === id);
   const fresh = (s) => ({ name: placeName(s.name, s, st.place), when: s.when, body: s.body, noCheck: !!s.noCheck, noOnce: false, base: s.body });
@@ -212,6 +215,8 @@ export async function mount(el, ctx) {
     const d = st.drafts[from];
     // 願望卡在上一頁改過、這裡還沒動過：換成最新的
     if (!d || (from === 'card' && d.body === d.base && d.base !== s.body)) return fresh(s);
+    // 現成範例的字換過（例如補了尺度）、讀者沒動過內容：內容換成新的，名字和說明照舊
+    if (from !== 'card' && d.body === d.base && d.base !== s.body) { d.body = s.body; d.base = s.body; }
     // 以前存的現成名字都是英文，打開時也照現在放的地方換
     d.name = placeName(d.name, s, st.place);
     return d;

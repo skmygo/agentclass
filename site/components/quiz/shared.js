@@ -160,6 +160,41 @@ export function heldHint(q, v) {
   return bad === n ? `${n} ${unit}${what}都不對。` : `${n} ${unit}裡有 ${bad} ${unit}${what}不對。`;
 }
 
+/**
+ * 作者寫的答錯提示（hint）：只在保留答案時顯示，放在 heldHint 後面。沒有寫、或不是字串時回傳空字串。
+ * 只有兩個選項的題目不會保留答案，hint 也就不會出現。
+ */
+export function authorHint(q) {
+  return typeof q?.hint === 'string' ? q.hint.trim() : '';
+}
+
+/**
+ * 作答紀錄的簽章：題目改版時讓舊紀錄作廢。hint 只影響答錯當下的顯示，不算在內，
+ * 替題目補提示不會清掉讀者的作答（沒有 hint 的題目，簽章和加入這個欄位之前完全一樣）。
+ */
+export function quizSig(qs) {
+  return hashStr(JSON.stringify((qs || []).map((q) => {
+    if (!q || typeof q !== 'object' || !('hint' in q)) return q;
+    const rest = { ...q };
+    delete rest.hint;
+    return rest;
+  })));
+}
+
+/** hint 裡出現的正確答案原文（單選、多選比對正確選項；填空比對兩個字以上的可接受答案）。沒有就回傳 [] */
+export function hintLeaks(q) {
+  const hint = authorHint(q);
+  if (!hint) return [];
+  const type = q.type || 'single';
+  const norm = (s) => String(s ?? '').normalize('NFKC').replace(/[`*_]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const h = norm(hint);
+  let cands = [];
+  if (type === 'single') cands = [q.options?.[q.answer]];
+  else if (type === 'multi') cands = (Array.isArray(q.answer) ? q.answer : []).map((k) => q.options?.[k]);
+  else if (type === 'fill') cands = blanksOf(q).flat().filter((a) => norm(a).length >= 2);
+  return cands.filter((c) => typeof c === 'string' && norm(c) && h.includes(norm(c)));
+}
+
 /** 決定性的洗牌（同一題每次順序相同）；保證不是原本的順序（n ≥ 2） */
 export function seededOrder(n, seed) {
   let x = parseInt(hashStr(String(seed)), 36) || 1;
@@ -185,6 +220,10 @@ export function validateQuiz(data) {
     if (typeof q.q !== 'string' || !q.q.trim()) err(`${p} 缺少題目文字 q`);
     if (q.explain != null && typeof q.explain !== 'string') err(`${p} 的 explain 必須是字串`);
     if (q.code != null && typeof q.code !== 'string') err(`${p} 的 code 必須是字串（題目附帶的程式碼或輸出，原樣顯示）`);
+    if (q.hint != null) {
+      if (typeof q.hint !== 'string') err(`${p} 的 hint 必須是字串（一行行內 Markdown，第一次答錯時顯示）`);
+      else if (/\n/.test(q.hint)) warn(`${p} 的 hint 只能一行（換行不會顯示）`);
+    }
     if (type === 'single' || type === 'multi') {
       if (!Array.isArray(q.options) || q.options.length < 2) { err(`${p} 需要 options 陣列（至少 2 個選項）`); return; }
       const n = q.options.length;
@@ -211,6 +250,11 @@ export function validateQuiz(data) {
       if (!Array.isArray(q.pairs) || q.pairs.length < 2) err(`${p}（配對）需要 pairs 陣列 [[左, 右], …]（至少 2 組）`);
       else if (!q.pairs.every((x) => Array.isArray(x) && x.length === 2)) err(`${p} 的 pairs 每一組都要是 [左, 右]`);
       else if (new Set(q.pairs.map((x) => String(x[1]))).size !== q.pairs.length) err(`${p} 的右側選項有重複，會無法判斷對錯`);
+    }
+    if (typeof q.hint === 'string' && q.hint.trim()) {
+      const leak = hintLeaks(q);
+      if (leak.length) warn(`${p} 的 hint 裡出現正確答案的原文「${leak[0]}」：提示不要給答案`);
+      if (!canHold(q)) warn(`${p} 的 hint 不會顯示：只有兩個選項（項目）的題目答錯就直接給答案`);
     }
   });
   return out;

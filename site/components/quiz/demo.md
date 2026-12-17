@@ -19,6 +19,7 @@
       "q": "SSH 預設使用哪一個 TCP 埠？",
       "options": ["21", "22", "80", "443"],
       "answer": 1,
+      "hint": "想一想：遠端登入用的是哪一個服務？",
       "explain": "21 是 FTP、80 是 HTTP、443 是 HTTPS。可以用 `ss -tlnp | grep :22` 看 sshd 有沒有在聽。"
     },
     {
