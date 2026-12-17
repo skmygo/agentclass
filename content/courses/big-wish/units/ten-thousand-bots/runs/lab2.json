@@ -1,0 +1,161 @@
+{
+  "schema": "agentclass.run/1",
+  "id": "lab2",
+  "title": "測試全過的結帳程式，放一萬個機器人進去",
+  "recorded_at": "2026-12-18T01:30:40+08:00",
+  "env": {
+    "kind": "docker-sandbox",
+    "image": "node:22-slim",
+    "image_digest": "sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070",
+    "os": "Debian GNU/Linux 12 (bookworm)",
+    "kernel": "7.0.0-34-generic",
+    "arch": "x86_64",
+    "cpus": 2,
+    "memory": "2g",
+    "gpu": null,
+    "tools": {
+      "node": "22.24.0"
+    }
+  },
+  "steps": [
+    {
+      "cmd": "node --test checkout.test.mjs",
+      "cwd": "/work/cafe-checkout",
+      "exit_code": 0,
+      "duration_ms": 115,
+      "output": "\u001b[32m✔ subtotal adds price times quantity \u001b[90m(0.473224ms)\u001b[39m\u001b[39m\n\u001b[32m✔ percent coupon \u001b[90m(0.121635ms)\u001b[39m\u001b[39m\n\u001b[32m✔ amount coupon \u001b[90m(0.062112ms)\u001b[39m\u001b[39m\n\u001b[32m✔ split between two people \u001b[90m(0.435316ms)\u001b[39m\u001b[39m\n\u001b[32m✔ refund one item \u001b[90m(1.005205ms)\u001b[39m\u001b[39m\n\u001b[34mℹ tests 5\u001b[39m\n\u001b[34mℹ suites 0\u001b[39m\n\u001b[34mℹ pass 5\u001b[39m\n\u001b[34mℹ fail 0\u001b[39m\n\u001b[34mℹ cancelled 0\u001b[39m\n\u001b[34mℹ skipped 0\u001b[39m\n\u001b[34mℹ todo 0\u001b[39m\n\u001b[34mℹ duration_ms 40.379376\u001b[39m\n",
+      "chunks": [
+        [
+          101,
+          "\u001b[32m✔ subtotal adds price times quantity \u001b[90m(0.473224ms)\u001b[39m\u001b[39m\n\u001b[32m✔ percent coupon \u001b[90m(0.121635ms)\u001b[39m\u001b[39m\n\u001b[32m✔ amount coupon \u001b[90m(0.062112ms)\u001b[39m\u001b[39m\n\u001b[32m✔ split between two people \u001b[90m(0.435316ms)\u001b[39m\u001b[39m\n\u001b[32m✔ refund one item \u001b[90m(1.005205ms)\u001b[39m\u001b[39m\n\u001b[34mℹ tests 5\u001b[39m\n\u001b[34mℹ suites 0\u001b[39m\n\u001b[34mℹ pass 5\u001b[39m\n\u001b[34mℹ fail 0\u001b[39m\n\u001b[34mℹ cancelled 0\u001b[39m\n\u001b[34mℹ skipped 0\u001b[39m\n\u001b[34mℹ todo 0\u001b[39m\n\u001b[34mℹ duration_ms 40.379376\u001b[39m\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "先跑原本就有的 5 個測試"
+    },
+    {
+      "cmd": "node bots.mjs",
+      "cwd": "/work/cafe-checkout",
+      "exit_code": 1,
+      "duration_ms": 95,
+      "output": "10000 個機器人，18 ms\n✗ 分帳加起來要等於總額：5505 個機器人弄壞，重播 --seed 1\n✗ 退的錢不能比付的多：1823 個機器人弄壞，重播 --seed 15\n✗ 付的錢不能是負的：451 個機器人弄壞，重播 --seed 6\n✗ 退款不能是負的：442 個機器人弄壞，重播 --seed 62\n",
+      "chunks": [
+        [
+          90,
+          "10000 個機器人，18 ms\n✗ 分帳加起來要等於總額：5505 個機器人弄壞，重播 --seed 1\n✗ 退的錢不能比付的多：1823 個機器人弄壞，重播 --seed 15\n✗ 付的錢不能是負的：451 個機器人弄壞，重播 --seed 6\n✗ 退款不能是負的：442 個機器人弄壞，重播 --seed 62\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "放一萬個隨機機器人進去買東西、分帳、退款"
+    },
+    {
+      "cmd": "node bots.mjs --seed 1",
+      "cwd": "/work/cafe-checkout",
+      "exit_code": 1,
+      "duration_ms": 68,
+      "output": "買 1x2 + 295x3 + 85x2，優惠 amount 171\n付了 886\n6 人分帳，收到 888\n破壞規則：分帳加起來要等於總額\n",
+      "chunks": [
+        [
+          65,
+          "買 1x2 + 295x3 + 85x2，優惠 amount 171\n付了 886\n6 人分帳，收到 888\n破壞規則：分帳加起來要等於總額\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "重播 1 號機器人：分帳加起來不等於總額"
+    },
+    {
+      "cmd": "node bots.mjs --seed 15",
+      "cwd": "/work/cafe-checkout",
+      "exit_code": 1,
+      "duration_ms": 67,
+      "output": "買 122x2，優惠 percent 23\n付了 188\n4 人分帳，收到 188\n退第 1 項，退了 188，累計 188\n退第 1 項，退了 188，累計 376\n破壞規則：退的錢不能比付的多\n",
+      "chunks": [
+        [
+          64,
+          "買 122x2，優惠 percent 23\n付了 188\n4 人分帳，收到 188\n退第 1 項，退了 188，累計 188\n退第 1 項，退了 188，累計 376\n破壞規則：退的錢不能比付的多\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "重播 15 號機器人：退的錢比付的多"
+    },
+    {
+      "cmd": "node bots.mjs --seed 6",
+      "cwd": "/work/cafe-checkout",
+      "exit_code": 1,
+      "duration_ms": 69,
+      "output": "買 1x2 + 61x2 + 22x1，優惠 amount 389\n付了 -243\n破壞規則：付的錢不能是負的\n",
+      "chunks": [
+        [
+          66,
+          "買 1x2 + 61x2 + 22x1，優惠 amount 389\n付了 -243\n破壞規則：付的錢不能是負的\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "重播 6 號機器人：付的錢變成負的"
+    },
+    {
+      "cmd": "node bots.mjs --seed 62",
+      "cwd": "/work/cafe-checkout",
+      "exit_code": 1,
+      "duration_ms": 69,
+      "output": "買 59x1 + 126x1 + 84x3，優惠 amount 331\n付了 106\n2 人分帳，收到 106\n退第 2 項，退了 -205，累計 -205\n破壞規則：退款不能是負的\n",
+      "chunks": [
+        [
+          67,
+          "買 59x1 + 126x1 + 84x3，優惠 amount 331\n付了 106\n2 人分帳，收到 106\n退第 2 項，退了 -205，累計 -205\n破壞規則：退款不能是負的\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "重播 62 號機器人：退款變成負的"
+    },
+    {
+      "cmd": "node --test --test-reporter=tap invariants.by-agent.mjs | grep -E \"^(not )?ok\"",
+      "cwd": "/work/cafe-checkout",
+      "exit_code": 0,
+      "duration_ms": 190,
+      "output": "ok 1 - R1 subtotal is a non-negative integer and 0 for empty cart\nok 2 - R2 subtotal is additive over carts and order-independent\nok 3 - R3 applyCoupon never mutates its inputs\nok 4 - R4 valid coupon never raises the price (result <= input)\nok 5 - R5 applyCoupon result is an integer\nnot ok 6 - R6 applyCoupon result is never negative (cannot owe the customer money)\nok 7 - R7 applyCoupon is monotonic: more cents never gives a cheaper result\nok 8 - R8 percent 0 is identity, percent 100 is free\nnot ok 9 - R9 splitBill shares add up to the bill (nobody is over/under-charged in total)\nok 10 - R10 splitBill returns exactly `people` shares, each an integer, within 1 cent of each other\nnot ok 11 - R11 splitBill with 0 people must not silently lose the bill\nnot ok 12 - R12 refunding every item once returns exactly what was paid\nnot ok 13 - R13 total refunded never exceeds paid\nnot ok 14 - R14 a single refund is never negative\nnot ok 15 - R15 the same item cannot be refunded twice\nok 16 - R16 refund bookkeeping: order.refunded equals sum of log, returned value equals logged amount\nok 17 - R17 createOrder with no coupon: paid equals subtotal; paid never exceeds subtotal\nnot ok 18 - R18 an order is a snapshot: mutating the caller's cart afterwards must not change refunds\nnot ok 19 - R19 refunding a non-existent line gives a clear domain error, not a TypeError\nok 20 - CE-R6 amount coupon larger than bill gives a negative price\nok 21 - CE-R9 splitBill(100, 3) charges 99 in total\nok 22 - CE-R11 splitBill with 0 people returns [] (bill vanishes)\nok 23 - CE-R12 amount coupon is subtracted per line: full refund returns 0 of 1000 paid\nok 24 - CE-R13 percent rounding over-refunds: two 1-cent lines, 50% off -> paid 1, refunded 2\nok 25 - CE-R14 amount coupon makes a small line refund negative\nok 26 - CE-R15 double refund doubles the money back\nok 27 - CE-R18 order aliases the caller cart\nok 28 - CE-R19 refund of missing index throws TypeError\n",
+      "chunks": [
+        [
+          172,
+          "ok 1 - R1 subtotal is a non-negative integer and 0 for empty cart\nok 2 - R2 subtotal is additive over carts and order-independent\nok 3 - R3 applyCoupon never mutates its inputs\nok 4 - R4 valid coupon never raises the price (result <= input)\nok 5 - R5 applyCoupon result is an integer\nnot ok 6 - R6 applyCoupon result is never negative (cannot owe the customer money)\nok 7 - R7 applyCoupon is monotonic: more cents never gives a cheaper result\nok 8 - R8 percent 0 is identity, percent 100 is free\nnot ok 9 - R9 splitBill shares add up to the bill (nobody is over/under-charged in total)\nok 10 - R10 splitBill returns exactly `people` shares, each an integer, within 1 cent of each other\nnot ok 11 - R11 splitBill with 0 people must not silently lose the bill\nnot ok 12 - R12 refunding every item once returns exactly what was paid\nnot ok 13 - R13 total refunded never exceeds paid\nnot ok 14 - R14 a single refund is never negative\nnot ok 15 - R15 the same item cannot be refunded twice\nok 16 - R16 refund bookkeeping: order.refunded equals sum of log, returned value equals logged amount\nok 17 - R17 createOrder with no coupon: paid equals subtotal; paid never exceeds subtotal\nnot ok 18 - R18 an order is a snapshot: mutating the caller's cart afterwards must not change refunds\nnot ok 19 - R19 refunding a non-existent line gives a clear domain error, not a TypeError\nok 20 - CE-R6 amount coupon larger than bill gives a negative price\nok 21 - CE-R9 splitBill(100, 3) charges 99 in total\nok 22 - CE-R11 splitBill with 0 people returns [] (bill vanishes)\nok 23 - CE-R12 amount coupon is subtracted per line: full refund returns 0 of 1000 paid\nok 24 - CE-R13 percent rounding over-refunds: two 1-cent lines, 50% off -> paid 1, refunded 2\n"
+        ],
+        [
+          182,
+          "ok 25 - CE-R14 amount coupon makes a small line refund negative\nok 26 - CE-R15 double refund doubles the money back\nok 27 - CE-R18 order aliases the caller cart\nok 28 - CE-R19 refund of missing index throws TypeError\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "跑 AI 寫的 19 條規則（R1–R19）：`not ok` 是不成立。後面 9 個 CE 是它附的最小反例，`ok` 表示反例確實重現"
+    },
+    {
+      "cmd": "cp checkout.fixed.mjs checkout.mjs && node --test checkout.test.mjs",
+      "cwd": "/work/cafe-checkout",
+      "exit_code": 0,
+      "duration_ms": 118,
+      "output": "\u001b[32m✔ subtotal adds price times quantity \u001b[90m(0.752102ms)\u001b[39m\u001b[39m\n\u001b[32m✔ percent coupon \u001b[90m(0.141408ms)\u001b[39m\u001b[39m\n\u001b[32m✔ amount coupon \u001b[90m(0.111334ms)\u001b[39m\u001b[39m\n\u001b[32m✔ split between two people \u001b[90m(0.667756ms)\u001b[39m\u001b[39m\n\u001b[32m✔ refund one item \u001b[90m(0.841609ms)\u001b[39m\u001b[39m\n\u001b[34mℹ tests 5\u001b[39m\n\u001b[34mℹ suites 0\u001b[39m\n\u001b[34mℹ pass 5\u001b[39m\n\u001b[34mℹ fail 0\u001b[39m\n\u001b[34mℹ cancelled 0\u001b[39m\n\u001b[34mℹ skipped 0\u001b[39m\n\u001b[34mℹ todo 0\u001b[39m\n\u001b[34mℹ duration_ms 48.851037\u001b[39m\n",
+      "chunks": [
+        [
+          106,
+          "\u001b[32m✔ subtotal adds price times quantity \u001b[90m(0.752102ms)\u001b[39m\u001b[39m\n\u001b[32m✔ percent coupon \u001b[90m(0.141408ms)\u001b[39m\u001b[39m\n\u001b[32m✔ amount coupon \u001b[90m(0.111334ms)\u001b[39m\u001b[39m\n\u001b[32m✔ split between two people \u001b[90m(0.667756ms)\u001b[39m\u001b[39m\n\u001b[32m✔ refund one item \u001b[90m(0.841609ms)\u001b[39m\u001b[39m\n\u001b[34mℹ tests 5\u001b[39m\n\u001b[34mℹ suites 0\u001b[39m\n\u001b[34mℹ pass 5\u001b[39m\n\u001b[34mℹ fail 0\u001b[39m\n\u001b[34mℹ cancelled 0\u001b[39m\n\u001b[34mℹ skipped 0\u001b[39m\n\u001b[34mℹ todo 0\u001b[39m\n\u001b[34mℹ duration_ms 48.851037\u001b[39m\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "換上修好的版本，原本的 5 個測試再跑一次"
+    },
+    {
+      "cmd": "node bots.mjs",
+      "cwd": "/work/cafe-checkout",
+      "exit_code": 0,
+      "duration_ms": 96,
+      "output": "10000 個機器人，23 ms\n✓ 沒有人弄壞任何規則\n",
+      "chunks": [
+        [
+          91,
+          "10000 個機器人，23 ms\n✓ 沒有人弄壞任何規則\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "同樣的一萬個機器人再放一次"
+    }
+  ]
+}
