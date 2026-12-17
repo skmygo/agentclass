@@ -1,0 +1,90 @@
+{
+  "schema": "agentclass.run/1",
+  "id": "install-claude-code",
+  "title": "在一台全新的機器上安裝 pstack（沒有登入）",
+  "recorded_at": "2026-12-18T01:44:12+08:00",
+  "env": {
+    "kind": "docker-sandbox",
+    "image": "node:22-slim",
+    "image_digest": "sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070",
+    "os": "Debian GNU/Linux 12 (bookworm)",
+    "kernel": "7.0.0-34-generic",
+    "arch": "x86_64",
+    "cpus": 2,
+    "memory": "2g",
+    "gpu": null,
+    "tools": {
+      "claude": "2.1.351"
+    }
+  },
+  "steps": [
+    {
+      "cmd": "claude plugin marketplace add cursor/plugins | cat",
+      "cwd": "/root",
+      "exit_code": 0,
+      "duration_ms": 3112,
+      "output": "Adding marketplace…SSH not configured, cloning via HTTPS: https://github.com/cursor/plugins.git\nRefreshing marketplace cache (timeout: 120s)…\nCloning repository (timeout: 120s): https://github.com/cursor/plugins.git\nClone complete, validating marketplace…\n✔ Successfully added marketplace: cursor-plugins (declared in user settings)\n",
+      "chunks": [
+        [
+          113,
+          "Adding marketplace…"
+        ],
+        [
+          2895,
+          "SSH not configured, cloning via HTTPS: https://github.com/cursor/plugins.git\nRefreshing marketplace cache (timeout: 120s)…\nCloning repository (timeout: 120s): https://github.com/cursor/plugins.git\nClone complete, validating marketplace…\n✔ Successfully added marketplace: cursor-plugins (declared in user settings)\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "告訴 Claude Code，去哪裡找這個工具包"
+    },
+    {
+      "cmd": "claude plugin install pstack@cursor-plugins | cat",
+      "cwd": "/root",
+      "exit_code": 0,
+      "duration_ms": 369,
+      "output": "Installing plugin \"pstack@cursor-plugins\"...✔ Successfully installed plugin: pstack@cursor-plugins (scope: user)\n",
+      "chunks": [
+        [
+          109,
+          "Installing plugin \"pstack@cursor-plugins\"..."
+        ],
+        [
+          152,
+          "✔ Successfully installed plugin: pstack@cursor-plugins (scope: user)\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "安裝 pstack"
+    },
+    {
+      "cmd": "claude plugin list | head -6",
+      "cwd": "/root",
+      "exit_code": 0,
+      "duration_ms": 316,
+      "output": "Installed plugins:\n\n  ❯ pstack@cursor-plugins\n    Version: 0.15.51\n    Scope: user\n    Status: ✔ enabled\n",
+      "chunks": [
+        [
+          109,
+          "Installed plugins:\n\n  ❯ pstack@cursor-plugins\n    Version: 0.15.51\n    Scope: user\n    Status: ✔ enabled\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "確認裝好了，順便看版本"
+    },
+    {
+      "cmd": "cat ~/.claude/plugins/cache/cursor-plugins/pstack/*/skills/bro/SKILL.md",
+      "cwd": "/root",
+      "exit_code": 0,
+      "duration_ms": 50,
+      "output": "---\nname: bro\ndescription: Restate the last message in plain human language, with no jargon.\ndisable-model-invocation: true\n---\n\nRestate your last message. Stop using jargon and speak coherently. State it more simply and concisely, like one human talking to another.\n",
+      "chunks": [
+        [
+          48,
+          "---\nname: bro\ndescription: Restate the last message in plain human language, with no jargon.\ndisable-model-invocation: true\n---\n\nRestate your last message. Stop using jargon and speak coherently. State it more simply and concisely, like one human talking to another.\n"
+        ]
+      ],
+      "truncated": false,
+      "note": "打開 `/bro` 的檔案看一眼"
+    }
+  ]
+}

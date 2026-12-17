@@ -1,0 +1,1 @@
+{ "name": "cafe-report", "private": true, "type": "module", "scripts": { "check": "node judge/check.mjs" } }

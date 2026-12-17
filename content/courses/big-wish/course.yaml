@@ -1,0 +1,28 @@
+title: 對 AI 許願：願望要大，驗收要硬
+summary: 不用會寫程式：把「幫我優化一下」改成敢開口的大願望，再用 AI 賴不掉的方法驗收。
+category: ai
+tags: [AI 代理, 提示詞, 驗收, Lauren Tan, pstack, Claude Code, ChatGPT]
+level: 入門
+status: published
+updated: 2026-12-18
+description: |
+  給會用 ChatGPT、不一定會寫程式的人。這門課整理 Lauren Tan 在 2026 年 9 到 12 月公開分享的做法：
+  對 AI 的要求可以說得很大，但每一個大願望都要配上它賴不掉的驗收。每句引文都附原文與出處。
+  「許願式開發」是中文社群的叫法，不是她的用詞。
+
+  課裡的兩個小實驗是我們自己跑的：同一份寫得很慢的咖啡店報表程式，分別用小願望和大願望交給 AI；
+  以及一支測試全過的結帳程式，放一萬個隨機機器人去試。樣本很小（每種願望 1 到 3 次），結果照實寫，
+  包括「小願望其實也做得很好」。
+chapters:
+  - id: wish
+    title: 敢許願
+    summary: 先把願望說大，再把「要什麼」和「怎麼做」分開講。
+    units: [first-wish, goal-vs-steps]
+  - id: check
+    title: 硬驗收
+    summary: 不收「做好了」，只收證據；再放一萬個機器人去撞沒寫明的規則。
+    units: [hard-check, ten-thousand-bots]
+  - id: habit
+    title: 變成習慣
+    summary: 學更多詞，願望才說得出口；再把好用的願望存成按鈕。
+    units: [more-words, pstack]
