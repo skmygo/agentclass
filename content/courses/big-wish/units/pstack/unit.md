@@ -1,7 +1,7 @@
 ---
 title: 把願望存成按鈕：常說的那段話，不用每次重打
 summary: 打開 Lauren Tan 的工具包 pstack，會發現好用的工具常常只是一句存起來的好願望。最後替自己做一個，不用安裝任何東西。
-duration: 15
+duration: 20
 objectives:
   - 說得出 skill 是什麼：存起來、下次叫得出來的一段願望
   - 看不懂、怕它聽錯、說不清楚的時候，知道該按哪個按鈕
@@ -128,7 +128,7 @@ disable-model-invocation: true
 ```
 
 - 不裝任何工具：把最下面四行存進備忘錄，標題用中文也可以。
-- 要放進下面兩個工具，名字只能用英文小寫、數字和 `-`，要跟資料夾的名字一樣。
+- 要放進下面兩個工具，名字用英文小寫、數字和 `-`，跟資料夾的名字一樣，兩邊都能用。
 - 用 Claude Code：放在 `~/.claude/skills/closing-report/SKILL.md`。
 - 用 Cursor（Grok Build）：放在 `~/.cursor/skills/closing-report/SKILL.md`。
 
@@ -166,7 +166,7 @@ disable-model-invocation: true
 </ac-tab>
 <ac-tab label="電腦">
 
-**Windows**：複製那段話，按「Windows 鍵＋V」，把它釘選起來。第一次要先選「開啟」。重新開機，釘選的還在。見 [Microsoft 的說明](https://support.microsoft.com/zh-tw/windows/apps/using-the-clipboard)。
+**Windows**：按「Windows 鍵＋V」，第一次要先選「開啟」。複製那段話，再按一次「Windows 鍵＋V」，把它釘選起來。重新開機，釘選的還在。見 [Microsoft 的說明](https://support.microsoft.com/zh-tw/windows/apps/using-the-clipboard)。
 
 **Mac**：打開「系統設定」，點「鍵盤」「文字替代」，再點「＋」。填 `bro` 和那段話，按「加入」。見 [Apple 的說明](https://support.apple.com/zh-tw/guide/mac-help/mh35735/mac)。
 
@@ -249,12 +249,12 @@ pstack 是一個<ac-term def="裝進 AI 工具裡，讓它多出新功能的一�
       "type": "single",
       "q": "朋友說：「我不會寫程式，沒辦法做自己的 skill。」哪一句回答最對？",
       "options": [
-        "對，skill 是一種程式，要先學會寫",
-        "最簡單的 skill 就是一個名字、一句說明，再加上你想對 AI 說的話",
-        "要先裝好 pstack，才能做自己的"
+        "一個名字、一句說明、一段你想對 AI 說的話，就是一個 skill 了",
+        "對，skill 是一種程式，要先學會寫，或找會寫的人幫忙",
+        "要先裝好 pstack，再從裡面挑一個來改，才能做自己的"
       ],
-      "answer": 1,
-      "explain": "`/bro` 就是這樣，願望的部分只有三句話。有些 skill 會附上小程式，但那不是必要的。"
+      "answer": 0,
+      "explain": "最簡單的 skill 就是這樣，`/bro` 的願望只有三句話。有些 skill 會附上小程式，但那不是必要的。"
     },
     {
       "type": "match",

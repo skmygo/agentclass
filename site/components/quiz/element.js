@@ -1,6 +1,6 @@
 // <ac-quiz id="…" src="./quiz.json">：測驗（single／multi／fill／order／match），即時回饋、計分、記住作答。
 import { AcElement, define, h, uid, inlineMd, inlineText, escapeHtml, icons } from '../lib/index.js';
-import { blanksOf, clozeSegments, isCorrect, seededOrder, TYPE_LABEL, normalizeAnswer, hashStr } from './shared.js';
+import { blanksOf, clozeSegments, inputModeOf, isCorrect, seededOrder, TYPE_LABEL, normalizeAnswer, hashStr } from './shared.js';
 import './style.css';
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -122,7 +122,7 @@ class AcQuiz extends AcElement {
       const inputs = [];
       const mkInput = (k) => {
         const input = h('input', {
-          type: 'text', class: 'ac-quiz__blank', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
+          type: 'text', class: 'ac-quiz__blank', inputmode: inputModeOf(blanksOf(q)[k]), autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false',
           'aria-label': nBlanks > 1 ? `第 ${k + 1} 格` : '答案', size: String(Math.max(6, Math.min(24, ...blanksOf(q)[k].map((s) => String(s).length + 2)))),
         });
         input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); if (!st().checked) check(); } });

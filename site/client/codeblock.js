@@ -60,6 +60,6 @@ export function enhanceCodeblocks(root = document) {
     const nocopy = own || (fig.dataset.flags || '').split(' ').includes('nocopy');
     try { setupWideCode(fig, { button: !fig.closest('ac-code, ac-playground') }); } catch (err) { console.warn('[agentclass]', err); }
     if (nocopy) { fig.classList.add('is-nocopy'); continue; }
-    fig.append(copyButton(() => codeTextOf(fig), { label: '複製程式碼' }));
+    fig.append(copyButton(() => codeTextOf(fig), { label: '複製程式碼', text: true }));
   }
 }

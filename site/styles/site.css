@@ -267,6 +267,11 @@ a:hover { color: var(--ac-accent-hover); }
 .unit-head__state { color: var(--ac-accent); font-weight: 600; }
 .draft-flag { font-size: .8125rem; color: var(--ac-warn); margin: 0 0 .75rem; }
 
+/* 再次打開讀到一半的單元：「上次讀到〈節名〉」（client/resume.js） */
+.resume-bar { display: flex; align-items: center; gap: .35rem; margin: 0 0 1.25rem; padding: .45rem .4rem .45rem .9rem; border: 1px solid var(--ac-border); border-left: 3px solid var(--ac-accent); border-radius: var(--ac-radius-sm); background: var(--ac-accent-soft); font-size: .875rem; line-height: 1.5; }
+.resume-bar__text { flex: 1 1 auto; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.resume-bar .ac-btn, .resume-bar .icon-btn { flex: none; min-height: 2.5rem; min-width: 2.5rem; }
+
 .objectives { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem 2rem; margin: 0 0 2rem; padding: 1.1rem 1.3rem; border: 1px solid var(--ac-border); border-left: 3px solid var(--ac-accent); border-radius: var(--ac-radius-sm); background: var(--ac-bg-elev); }
 .objectives:has(.objectives__pre) { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
 .objectives__title { margin: 0 0 .45rem; font-size: .8rem; font-weight: 700; letter-spacing: .1em; color: var(--ac-accent); }
@@ -441,6 +446,9 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; a
 /* 長單元的浮動按鈕：目錄（側欄看不到時）與回到頂端 */
 .unit-fab { position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 50; display: flex; align-items: center; gap: .5rem; }
 .unit-fab[hidden], .unit-fab__btn[hidden] { display: none; }
+/* 手機上收起（client/toc.js）：看不到、觸控穿過去；不用 visibility，鍵盤才到得了 */
+.unit-fab { transition: opacity .18s var(--ac-ease); }
+.unit-fab.is-tucked { opacity: 0; pointer-events: none; }
 .unit-fab__btn {
   -webkit-appearance: none; appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
   min-width: 44px; height: 44px; padding: 0 .85rem; border: 1px solid var(--ac-border-strong); border-radius: 999px;
@@ -453,4 +461,4 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; a
   padding: .75rem .9rem; border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-lg); background: var(--ac-bg-elev); box-shadow: var(--ac-shadow-2);
 }
 .unit-fab__panel .toc__item a { padding-top: .45rem; padding-bottom: .45rem; font-size: .875rem; }
-@media print { .unit-fab { display: none !important; } }
+@media print { .unit-fab, .resume-bar { display: none !important; } }

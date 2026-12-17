@@ -57,6 +57,8 @@ const CSS = `${BOARD_CSS}
 .oc .jd-ans li { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); gap: .5rem; margin: 0; }
 .oc .jd-ans li.is-out b { color: var(--ac-danger); }
 .oc-ideas { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; font-size: .85rem; color: var(--ac-fg-muted); }
+.oc-tip { grid-column: 1 / -1; margin: 0; font-size: .88rem; color: var(--ac-danger); }
+.oc-tip:empty { display: none; }
 .oc-idea { min-height: 44px; padding: .3rem .7rem; border: 1px solid var(--ac-border-strong); border-radius: 999px; background: var(--ac-bg); color: var(--ac-fg); font: inherit; font-size: .9rem; cursor: pointer; }
 .oc-idea:hover { border-color: var(--ac-accent); background: var(--ac-accent-soft); }
 .oc-idea[aria-pressed="true"] { border-color: var(--ac-accent); background: var(--ac-accent-soft); color: var(--ac-accent); font-weight: 700; }
@@ -79,10 +81,14 @@ export function mount(el, ctx) {
   });
   const st = () => store.get();
 
+  const tip = h('p', { class: 'oc-tip', role: 'status' });
+  /** 打了欄位不收的內容：說明原因，不要安靜地改回去 */
+  const hint = (t) => { tip.textContent = t; };
+
   /** 一個數字欄位：減、可以直接打字的數字、加 */
   function stepper(key, label, lo, hi) {
     const set = (n) => change({ [key]: Math.min(hi, Math.max(lo, n)), ...(key === 'qty' ? { why: 'buy' } : { raw: null, why: null }) });
-    const input = h('input', { type: 'text', inputmode: 'numeric', autocomplete: 'off', maxlength: String(hi).length, 'aria-label': label, onfocus: () => input.select(), onblur: () => { input.value = st()[key]; },
+    const input = h('input', { type: 'text', inputmode: 'numeric', autocomplete: 'off', maxlength: String(hi).length, 'aria-label': label, onfocus: () => input.select(), onblur: () => { if (input.value.trim() !== String(st()[key])) hint(`「${label}」只收 ${lo} 到 ${hi} 的數字，已經改回 ${st()[key]}。`); input.value = st()[key]; },
       oninput: () => { const t = input.value.trim(); if (/^\d+$/.test(t) && +t >= lo && +t <= hi) set(+t); },
       onkeydown: (e) => { const by = { ArrowUp: 1, ArrowDown: -1 }[e.key]; if (by) { e.preventDefault(); set(st()[key] + by); input.value = st()[key]; } } });
     const b = (by, t) => h('button', { type: 'button', 'data-step': `${key}${by > 0 ? '+' : '-'}`, 'aria-label': `${label}${by > 0 ? '加' : '減'} 1`, onclick: () => { set(st()[key] + by); input.value = st()[key]; } }, t);
@@ -102,7 +108,7 @@ export function mount(el, ctx) {
   const root = h('div', { class: 'oc' },
     h('p', { class: 'oc-goal' }, '現在是普通的一天，七份都過關。把日期改怪，改到有人露餡。'),
     h('div', { class: 'oc-cols' },
-      h('div', { class: 'oc-form' }, steps.map((x) => x.el), h('label', { class: 'oc-field' }, '買什麼', sku), qty.el, h('div', { class: 'oc-str' }, '程式收到 ', code), ideaRow),
+      h('div', { class: 'oc-form' }, steps.map((x) => x.el), h('label', { class: 'oc-field' }, '買什麼', sku), qty.el, h('div', { class: 'oc-str' }, '程式收到 ', code), tip, ideaRow),
       h('div', {}, h('p', { class: 'oc-kicker' }, '每改一次，七份馬上重考：和原版一樣嗎？'), bd.el, h('div', { class: 'oc-out', 'aria-live': 'polite' }, say, why, list))),
     h('div', { class: 'oc-foot' }, h('small', {}, '你的瀏覽器正在真的執行這 8 支程式。換一個瀏覽器，怪日期的答案可能不同。'), reset));
   el.append(root);
@@ -112,6 +118,7 @@ export function mount(el, ctx) {
   };
 
   function change(patch) {
+    hint('');
     Object.assign(st(), patch);
     render(true);
     store.save();

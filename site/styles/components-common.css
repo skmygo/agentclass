@@ -55,6 +55,7 @@
 .ac-btn--sm { min-height: 1.9rem; padding: .2rem .6rem; font-size: .8125rem; }
 .ac-btn--sm.ac-btn--icon { width: 1.9rem; min-width: 1.9rem; }
 .ac-btn.is-done { color: var(--ac-ok); }
+.ac-btn.is-failed { color: var(--ac-danger); }
 .ac-icon { display: block; flex: none; }
 
 /* 分段切換（速度、模式） */
@@ -124,7 +125,7 @@ kbd, .ac-kbd {
 }
 .ac-codeblock__title {
   display: flex; align-items: center; gap: .5rem;
-  padding: .45rem .9rem; padding-right: 3rem;
+  padding: .45rem .9rem; padding-right: 6.4rem; /* 留給右上角的換行與複製鈕：標題再長也只會折行 */
   border-bottom: 1px solid var(--ac-border);
   background: var(--ac-surface);
   font-family: var(--ac-font-mono); font-size: .8125rem; color: var(--ac-fg-muted);
@@ -172,15 +173,20 @@ kbd, .ac-kbd {
   background: var(--ac-mark); color: #fff; font-weight: 700; font-size: .7rem;
 }
 .ac-anno__text { color: var(--ac-fg-muted) !important; font-style: italic; }
-/* 程式碼區塊右上角的複製按鈕（client/codeblock.js 加上） */
+/* 程式碼區塊右上角的複製按鈕（client/codeblock.js 加上）；變成「已複製 ✓」時往左蓋過換行鈕，不影響版面 */
 .ac-codeblock > .ac-copy {
   position: absolute; top: .3rem; right: .35rem; z-index: 1;
-  background: var(--ac-code-bg); border-color: var(--ac-border);
+  min-width: 3.1rem; min-height: 2rem; padding: .15rem .6rem; font-size: .8125rem;
   opacity: 0; transition: opacity .15s;
 }
-.ac-codeblock:hover > .ac-copy, .ac-codeblock > .ac-copy:focus-visible, .ac-codeblock > .ac-copy.is-done { opacity: 1; }
-@media (hover: none) { .ac-codeblock > .ac-copy { opacity: 1; } }
-.ac-codeblock[data-title] > .ac-copy { top: .2rem; background: transparent; border-color: transparent; }
+.ac-codeblock:hover > .ac-copy, .ac-codeblock > .ac-copy:focus-visible, .ac-codeblock > .ac-copy:is(.is-done, .is-failed) { opacity: 1; }
+@media (hover: none) {
+  .ac-codeblock > .ac-copy { opacity: 1; }
+  /* 沒有標題列時按鈕壓在第一行上：行尾留出空間，捲到底（或換行）看得到被壓住的字 */
+  .ac-codeblock:not([data-title]):has(> .ac-copy) .line:first-child { padding-right: 3.7rem; }
+  .ac-codeblock:not([data-title]):has(> .ac-copy):has(> .ac-codeblock__wrap:not([hidden])) .line:first-child { padding-right: 5.9rem; }
+}
+.ac-codeblock[data-title] > .ac-copy { top: .15rem; }
 
 /* 尚未升級的 ac-* 元素：保持可讀 */
 :where([class^="ac-"], [class*=" ac-"]) { box-sizing: border-box; }
@@ -274,7 +280,7 @@ kbd, .ac-kbd {
 .ac-codeblock.is-wrap code, .is-wrap > .ac-codeblock code { min-width: 0; }
 .ac-codeblock.is-wrap .line, .is-wrap > .ac-codeblock .line { width: 100%; }
 .ac-codeblock > .ac-codeblock__wrap {
-  position: absolute; top: .3rem; right: 2.65rem; z-index: 3;
+  position: absolute; top: .35rem; right: 3.7rem; z-index: 3;
   background: var(--ac-code-bg); border-color: var(--ac-border);
   opacity: 0; transition: opacity .15s;
 }
@@ -282,9 +288,16 @@ kbd, .ac-kbd {
 .ac-codeblock:hover > .ac-codeblock__wrap, .ac-codeblock > .ac-codeblock__wrap:focus-visible,
 .ac-codeblock > .ac-codeblock__wrap[aria-pressed="true"] { opacity: 1; }
 .ac-codeblock > .ac-codeblock__wrap[aria-pressed="true"] { color: var(--ac-accent); background: var(--ac-accent-soft); }
-@media (hover: none) { .ac-codeblock > .ac-codeblock__wrap { opacity: 1; } }
 .ac-codeblock[data-title] > .ac-codeblock__wrap { top: .2rem; background: transparent; border-color: transparent; }
 .ac-codeblock[data-title] > .ac-codeblock__wrap[aria-pressed="true"] { background: var(--ac-accent-soft); }
+.ac-codeblock:has(> .ac-copy:is(.is-done, .is-failed)) > .ac-codeblock__wrap { visibility: hidden; }
+/* 觸控裝置一直看得到，但比複製低調：沒有框線，開著時只有一條底線 */
+@media (hover: none) {
+  .ac-codeblock > .ac-codeblock__wrap { opacity: 1; border-color: transparent; color: var(--ac-fg-subtle); }
+  .ac-codeblock > .ac-codeblock__wrap[aria-pressed="true"],
+  .ac-codeblock[data-title] > .ac-codeblock__wrap[aria-pressed="true"] { color: var(--ac-fg-muted); background: transparent; }
+  .ac-codeblock > .ac-codeblock__wrap[aria-pressed="true"]:not(:focus-visible) { box-shadow: inset 0 -2px 0 var(--ac-border-strong); }
+}
 .ac-codeblock.is-nocopy > .ac-codeblock__wrap { right: .35rem; }
 .ac-codeblock > .ac-copy { z-index: 3; }
 

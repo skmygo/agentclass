@@ -1,4 +1,5 @@
-// 學習進度：ac:progress:<course> = {units: {<unit>: {read: 0–100, done: bool, at: ISO}}}
+// 學習進度：ac:progress:<course> = {units: {<unit>: {read: 0–100, done: bool, at: ISO, pos?}}}
+// pos：上次讀到的位置（見 resume.js 的 capture），較舊的紀錄沒有這個欄位
 import { getJSON, setJSON } from '../components/lib/storage.js';
 
 export function getProgress(course) {

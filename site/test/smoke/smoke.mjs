@@ -123,7 +123,7 @@ async function interactions(page, url) {
     const before = await q.innerText();
     await radio.check({ force: true });
     const btn = q.locator('button:has-text("檢查"), button:has-text("送出")').first();
-    if (await btn.count() && await btn.isEnabled().catch(() => false)) await btn.click().catch(() => {});
+    if (await btn.count() && await btn.isVisible() && await btn.isEnabled().catch(() => false)) await btn.click().catch(() => {});
     await page.waitForTimeout(250);
     return (await q.innerText()) !== before || 'ac-quiz 作答後畫面沒有變化';
   });
