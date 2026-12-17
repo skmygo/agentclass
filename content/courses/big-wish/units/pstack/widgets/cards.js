@@ -13,7 +13,7 @@ export const BUTTONS = [
     orig: '“Restate your last message. Stop using jargon and speak coherently. State it more simply and concisely, like one human talking to another.”',
     prompt: '把你上一則訊息重說一遍。不要用術語，話要講得清楚。說簡單一點、短一點，像一個人在跟另一個人講話。',
     kind: '翻成中文，直接貼就能用',
-    back: [['你在', null], ['第 2 個單元', '../goal-vs-steps/'], ['用過這一招。', null]],
+    back: [['你在〈', null], ['說你要什麼', '../goal-vs-steps/'], ['〉用過這一招。', null]],
   },
   {
     id: 'in-your-own-words', label: '先說一遍給我聽', does: '請它用自己的話，說一遍你要什麼',
@@ -22,7 +22,7 @@ export const BUTTONS = [
     orig: "“Restate in your own words what you think the user's goals are and what problem they're trying to solve.”",
     prompt: '用你自己的話說一遍：你認為我的目標是什麼？我想解決的是什麼問題？',
     kind: '翻成中文，直接貼就能用',
-    back: [['', null], ['第 2 個單元', '../goal-vs-steps/'], ['的「先說一遍」，就是這一句。', null]],
+    back: [['〈', null], ['說你要什麼', '../goal-vs-steps/'], ['〉的「先說一遍」，就是這一句。', null]],
   },
   {
     id: 'reframe', label: '教我內行的詞', does: '教你內行人怎麼說這件事，再幫你重寫一遍',
@@ -32,7 +32,7 @@ export const BUTTONS = [
     zh: '他正在做的這件事，內行人會用哪些詞？教他。',
     prompt: '我想做的是：〔用你自己的話說，講得亂也沒關係〕\n\n教我內行人會用的詞：\n1. 給我 8 個詞，對結果影響最大的排前面。每個詞用一句白話解釋，再說：有了它，我可以怎麼開口要求。\n2. 找兩個別的行業，看他們遇到同樣的問題時怎麼稱呼。\n3. 說出我沒提到、但應該在意的事。\n4. 用這些詞，把我的描述重寫一遍。\n每個詞附一個你打開確認過的連結。沒辦法確認的就拿掉。',
     kind: '本課縮短過的中文版',
-    back: [['', null], ['上一個單元', '../more-words/'], ['的「請 AI 教你詞」，是同一個想法。', null]],
+    back: [['〈', null], ['學更多詞', '../more-words/'], ['〉的「請 AI 教你詞」，是同一個想法。', null]],
   },
   {
     id: 'sharpen', label: '把願望問深', does: '把你的願望問深一點，再重寫一遍',
@@ -52,7 +52,7 @@ export const BUTTONS = [
     zh: '證據要指得出在哪裡，不是寫一段話交代。',
     prompt: '做這件事的時候，請留一份紀錄。每做一個決定，就記一行：\n做了什麼決定｜為什麼｜證據在哪裡｜結果怎樣\n寫白話。證據要是我打得開、查得到的東西，不要寫一段話代替。\n記錯了就再補一行更正，舊的不要刪。\n做完把整份紀錄給我，再告訴我，哪幾行最需要我親自看。',
     kind: '本課縮短過的中文版',
-    back: [['', null], ['第 3 個單元', '../hard-check/'], ['說只收證據。這個按鈕讓它邊做邊留證據。', null]],
+    back: [['〈', null], ['驗收要硬', '../hard-check/'], ['〉說只收證據。這個按鈕讓它邊做邊留證據。', null]],
   },
   {
     id: 'poteto-help', label: '不知道按哪個', does: '告訴你該按哪個按鈕，還有可以怎麼說',

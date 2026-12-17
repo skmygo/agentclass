@@ -14,7 +14,7 @@ const IDEAS = [
   { t: '2026 年 2 月 29 日', at: '2026-02-29T10:00:00.000Z', why: '2026 年不是閏年，2 月只有 28 天。' },
   { t: '晚上 25 點', at: '2026-03-01T25:00:00.000Z', why: '一天最多到 24 點。有些店會把凌晨 1 點寫成 25 點。' },
   { t: '明天', at: '明天', why: '人看得懂，程式不知道是哪一天。' },
-  { t: '3/1', at: '3/1', why: '沒寫年份，瀏覽器得自己猜，每一種猜的可能不同。' },
+  { t: '3/1', at: '3/1', why: '沒寫年份，瀏覽器得自己猜。我們試過：Chrome 猜 2001 年，Firefox 說看不懂。' },
 ];
 const FIRST = { at: '2026-06-31T10:00:00.000Z', sku: 'latte', qty: '1' };
 
@@ -34,6 +34,7 @@ const CSS = `${BOARD_CSS}
 .oc-form .oc-wide { grid-column: 1 / -1; }
 .oc-form small { font-weight: 400; color: var(--ac-fg-muted); line-height: 1.5; }
 .oc input, .oc select { width: 100%; min-width: 0; min-height: 42px; padding: .35rem .6rem; border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm); background: var(--ac-bg); color: var(--ac-fg); font: inherit; font-size: 1rem; font-weight: 400; }
+.oc input[aria-invalid="true"] { border-color: var(--ac-danger); box-shadow: inset 0 0 0 1px var(--ac-danger); }
 .oc input.oc-at { font-family: var(--ac-font-mono); font-size: 1rem; }
 .oc .ac-btn { min-height: 42px; white-space: normal; }
 .oc-acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -55,6 +56,7 @@ export function mount(el, ctx) {
     validate: (v) => typeof v?.at === 'string' && ITEMS.some(([id]) => id === v.sku) && typeof v.qty === 'string' && Array.isArray(v.hit) && v.hit.every((x) => ids.has(x)),
   });
   const st = () => store.get();
+  let shown = false; // 看板上是不是表單這一題的結果；數量填錯時是 false，看板退回「還沒考」
 
   const at = h('input', { type: 'text', class: 'oc-at', maxlength: 60, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
   const sku = h('select', {}, ITEMS.map(([id, t]) => h('option', { value: id }, t)));
@@ -74,7 +76,7 @@ export function mount(el, ctx) {
     h('div', {}, h('p', { class: 'oc-kicker' }, '先點一個試試，或在下面自己寫一筆訂單'), h('div', { class: 'oc-ideas' }, ideas)),
     h('div', { class: 'oc-cols' }, form, h('div', {}, h('p', { class: 'oc-kicker' }, '七份成果，和原版一不一樣'), bd.el)),
     out,
-    h('p', { class: 'oc-note' }, '這一題是你的瀏覽器現場執行的：原版加七份成果，一共 8 支程式。每種瀏覽器看待怪日期的方式可能不同，換一個瀏覽器，答案可能跟著變，也可能和前面的紀錄不一樣。')));
+    h('p', { class: 'oc-note' }, '這一題是你的瀏覽器現場執行的：原版加七份成果，一共 8 支程式。同一個怪日期，換一個瀏覽器，答案可能不同，也可能和前面的紀錄不一樣。')));
 
   function fill() {
     at.value = st().at;
@@ -82,7 +84,7 @@ export function mount(el, ctx) {
     qty.value = st().qty;
   }
   for (const x of [at, sku, qty]) x.addEventListener('input', mark);
-  function mark() { ideas.forEach((b, i) => b.setAttribute('aria-pressed', String(st().ran && at.value === st().at && IDEAS[i].at === at.value))); }
+  function mark() { ideas.forEach((b, i) => b.setAttribute('aria-pressed', String(shown && at.value === st().at && IDEAS[i].at === at.value))); }
 
   const answer = (v, orders) => {
     try { return JSON.stringify(v.buildReport(MENU, orders)); } catch (e) { return `丟出 ${e.name}`; }
@@ -91,10 +93,11 @@ export function mount(el, ctx) {
   function run() {
     const n = Number(qty.value);
     if (!qty.value.trim() || !Number.isInteger(n) || n < 1) {
-      say.say('「買幾份」要填 1 以上的整數。', 'warn');
-      why.textContent = '';
-      list.replaceChildren();
-      qty.focus();
+      blank('這一題還沒考。「買幾份」要填 1 以上的整數，改好再按一次「考考它們」。', 'warn');
+      qty.setAttribute('aria-invalid', 'true');
+      reset.disabled = false;
+      qty.focus({ preventScroll: true });
+      out.scrollIntoView({ block: 'nearest' });
       return;
     }
     Object.assign(st(), { at: at.value, sku: sku.value, qty: qty.value, ran: true });
@@ -103,17 +106,23 @@ export function mount(el, ctx) {
     out.scrollIntoView({ block: 'nearest' });
   }
 
+  /** 七格都退回「還沒考」，下面只留一句話 */
+  function blank(text, tone) {
+    shown = false;
+    mark();
+    bd.update(() => ({ idle: true, word: '還沒考', sub: '—' }), false);
+    say.say(text, tone);
+    why.textContent = '';
+    list.replaceChildren();
+  }
+
   function render(animate = false) {
     const s = st();
-    mark();
+    qty.removeAttribute('aria-invalid');
     reset.disabled = !s.ran;
-    if (!s.ran) {
-      bd.update(() => ({ idle: true, word: '還沒考', sub: '—' }), false);
-      say.say('輪到你了。想一個很怪、但真的有人會打錯的日期。', 'info');
-      why.textContent = '';
-      list.replaceChildren();
-      return;
-    }
+    if (!s.ran) return blank('輪到你了。想一個很怪、但真的有人會打錯的日期。', 'info');
+    shown = true;
+    mark();
     const orders = [{ id: 0, customer: 1, at: s.at, lines: [{ sku: s.sku, qty: Number(s.qty) }] }];
     const want = answer(VERSIONS[0], orders);
     const got = Object.fromEntries(RESULTS.map((v) => [v.id, answer(v, orders)]));

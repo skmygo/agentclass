@@ -41,11 +41,13 @@ const RESERVED = ['synced', 'ship', 'ship-local', 'steward'];
 const BUILT_IN = ['agents', 'batch', 'clear', 'code-review', 'color', 'compact', 'config', 'context', 'debug', 'doctor', 'effort', 'goal', 'help', 'init', 'loop', 'mcp', 'model', 'recap', 'rename', 'run', 'simplify', 'usage', 'verify'];
 export const fixName = (v) => v.toLowerCase().replace(/[\s_.]+/g, '-').replace(/[^a-z0-9-]/g, '').replace(/-+/g, '-').slice(0, 64).replace(/^-|-$/g, '');
 
-export function checkName(v) {
+/** 名字。聊天視窗只是拿它當備忘錄的標題，什麼字都行；放進工具才有限制。spare 是中文名字沒辦法直接轉時，拿來建議的英文名字 */
+export function checkName(v, place = 'claude', spare = '') {
+  if (place === 'chat') return v ? { level: 'ok', text: '可以用。它會是備忘錄的標題，中文、英文都行。' } : { level: 'warn', text: '還沒取名字。用中文就可以，例如「打烊日報」。' };
   const fix = fixName(v);
   const bad = (text) => ({ level: 'err', text, fix: fix && fix !== v ? fix : null });
   if (!v) return { level: 'err', text: '還沒取名字。用英文小寫，例如 closing-report。' };
-  if (/[㐀-鿿぀-ヿ]/.test(v)) return bad('名字不能用中文。用英文小寫、數字和 - 來取，中文寫在下一格。');
+  if (/[㐀-鿿぀-ヿ]/.test(v)) return { ...bad(`放進 ${PLACES[place].label}，名字不能用中文。換成英文小寫、數字和 -，中文寫在下一格。`), fix: (/[a-z]{3}/.test(fix) ? fix : spare) || null };
   if (/[A-Z]/.test(v)) return bad('要全部小寫。');
   if (/[\s_]/.test(v)) return bad('不能有空白或底線，用 - 連起來。');
   if (/[^a-z0-9-]/.test(v)) return bad('只能用英文小寫、數字和 -。');
@@ -188,12 +190,12 @@ export function mount(el, ctx) {
     label: '從哪一句開始', value: from, onChange: (id) => { from = id; draft = load(); undo = null; st.from = from; store.save(); fill(); render(); },
   });
   const body = h('textarea', { class: 'mk-in', rows: '6', 'aria-label': '願望：把你常常貼給 AI 的那段話，貼進來', placeholder: '把你常常貼給 AI 的那段話，貼進來。', oninput: () => { draft.body = body.value; fit(); changed(); } });
-  const name = h('input', { class: 'mk-in', type: 'text', 'aria-label': '名字：用英文小寫、數字和 -', placeholder: 'closing-report', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', oninput: () => { draft.name = name.value.trim(); changed(); } });
+  const name = h('input', { class: 'mk-in', type: 'text', autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', oninput: () => { draft.name = name.value.trim(); changed(); } });
   const when = h('input', { class: 'mk-in', type: 'text', 'aria-label': '什麼時候會按它，一句話', placeholder: '每天打烊後，把當天的訂單整理成日報。', oninput: () => { draft.when = when.value; changed(); } });
   const notes = { body: note({ tone: 'ok' }), name: note({ tone: 'ok' }), when: note({ tone: 'ok' }) };
   const step = (n, title, ...rest) => h('div', { class: `mk-f mk-${n}` }, h('h4', {}, h('span', { class: 'mk-n', 'aria-hidden': 'true' }, n), title), rest);
   const form = h('div', { class: 'mk-form' },
-    step(1, '它要幫你做什麼？', h('p', { class: 'mk-lab' }, card ? '上一個單元的願望卡已經帶過來了。也可以換一句：' : ['先挑一句來改，或寫你自己的。在', h('a', { href: '../more-words/' }, '上一個單元'), '做過願望卡的話，這裡會多一個「我的願望卡」。']), pick.el, body, notes.body),
+    step(1, '它要幫你做什麼？', h('p', { class: 'mk-lab' }, card ? '你在〈學更多詞〉做的願望卡已經帶過來了。也可以換一句：' : ['先挑一句來改，或寫你自己的。在〈', h('a', { href: '../more-words/' }, '學更多詞'), '〉做過願望卡的話，這裡會多一個「我的願望卡」。']), pick.el, body, notes.body),
     step(2, '取個名字', h('div', { class: 'mk-name' }, h('span', { 'aria-hidden': 'true' }, '/'), name), notes.name),
     step(3, '什麼時候會按它？', when, notes.when));
 
@@ -203,6 +205,8 @@ export function mount(el, ctx) {
   const place = choiceGroup(Object.entries(PLACES).map(([id, p]) => ({ id, label: p.label })), {
     label: '要放在哪裡', value: st.place, variant: 'seg', onChange: (id) => { st.place = id; store.save(); render(); },
   });
+  // 換地方之後名字不能用了：在切換鈕旁邊就說，讀者打的字不動
+  const nameNote = note({ tone: 'bad' });
   const pathEl = h('div', { class: 'mk-path' });
   const code = h('pre', { class: 'mk-code', tabindex: '0', 'aria-label': '檔案內容' });
   const how = h('div', {});
@@ -215,7 +219,7 @@ export function mount(el, ctx) {
   } }, '下載 SKILL.md，自己放');
   const out = h('div', { class: 'mk-out' },
     h('h4', {}, '你的按鈕'), h('div', { class: 'mk-cap' }, key, status),
-    h('p', { class: 'mk-lab' }, '要放在哪裡用？'), place.el,
+    h('p', { class: 'mk-lab' }, '要放在哪裡用？'), place.el, nameNote,
     h('div', { class: 'mk-file' }, pathEl, code),
     h('div', { class: 'mk-acts' }, copy, save), how);
 
@@ -242,7 +246,10 @@ export function mount(el, ctx) {
   const fixBtn = (label, fn, focus) => h('button', { type: 'button', class: 'ac-btn', onclick: () => { fn(); fill(); changed(); focus.focus({ preventScroll: true }); } }, label);
 
   function render() {
-    const r = { body: checkBody(draft.body, draft), name: checkName(draft.name), when: checkWhen(draft.when) };
+    const chat = st.place === 'chat';
+    const r = { body: checkBody(draft.body, draft), name: checkName(draft.name, st.place, sourceOf(from).name), when: checkWhen(draft.when) };
+    name.placeholder = chat ? '打烊日報' : 'closing-report';
+    name.setAttribute('aria-label', chat ? '名字：中文、英文都可以' : '名字：用英文小寫、數字和 -');
     say(notes.body, r.body, (t) => ({
       check: h('div', { class: 'mk-fix' },
         fixBtn('＋ 加一句驗收', () => { draft.body = `${draft.body.trimEnd()}\n${ADD_CHECK}`; }, body),
@@ -252,15 +259,19 @@ export function mount(el, ctx) {
     say(notes.name, [r.name], (t) => (t.fix ? h('div', { class: 'mk-fix' }, fixBtn(`改成 ${t.fix}`, () => { draft.name = t.fix; }, name)) : null));
     say(notes.when, [r.when]);
 
-    const chat = st.place === 'chat';
-    const all = chat ? r.body : [...r.body, r.name, r.when];
+    const all = chat ? [...r.body, r.name] : [...r.body, r.name, r.when];
     const errs = all.filter((t) => t.level === 'err').length;
     const warns = all.filter((t) => t.level === 'warn').length;
-    const named = r.name.level !== 'err';
-    setText(key, named ? `/${draft.name}` : '還沒有名字');
+    const named = !!draft.name && r.name.level !== 'err';
+    setText(key, draft.name ? `/${draft.name}` : '還沒有名字');
     key.classList.toggle('is-off', !named);
     setText(status, errs ? `還差 ${errs} 件事才能用` : warns ? `可以用了，有 ${warns} 個建議` : '可以用了');
     status.className = `mk-st${errs ? ' is-err' : warns ? '' : ' is-ok'}`;
+
+    const badName = !!draft.name && !named;
+    nameNote.hidden = !badName;
+    if (badName) say(nameNote, [{ level: 'err', text: `「${draft.name}」只能在聊天視窗用。放進 ${PLACES[st.place].label}，名字要用英文小寫、數字和 -。` }],
+      () => h('div', { class: 'mk-fix' }, h('button', { type: 'button', class: 'ac-btn', onclick: () => { name.scrollIntoView({ block: 'center' }); name.focus({ preventScroll: true }); } }, '去改名字')));
 
     // 檔案預覽：左邊的色條對應三格的號碼顏色
     const line = (t, n) => h('span', { class: `mk-p${n ? ` mk-${n}` : ' is-none'}` }, t || ' ');

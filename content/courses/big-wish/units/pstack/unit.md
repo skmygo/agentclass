@@ -9,9 +9,9 @@ objectives:
   - 帶走一份從明天開始的五天小計畫
 ---
 
-你手上有一張願望卡了。可是明天要用，後天也要用，每次都得找出來重貼一遍。
+你手上有一張願望卡了。可是每次要用，都得找出來重貼一遍。
 
-Lauren Tan（X 帳號 @poteto）的做法，是把常對 AI 說的話存成按鈕。她把這些按鈕放進一個公開的工具包，叫做 <ac-term def="Lauren Tan 公開分享的工具包，裡面是她常用的提示詞和工作方法。">pstack</ac-term>。[第 2 個單元](../goal-vs-steps/)那句「說人話」，就是從裡面的 `/bro` 翻譯來的。打開 `/bro`，全部就這三句話：
+Lauren Tan 的做法，是把常對 AI 說的話存成按鈕。她把這些按鈕放進一個公開的工具包，叫做 <ac-term def="Lauren Tan 公開分享的工具包，裡面是她常用的提示詞和工作方法。">pstack</ac-term>。〈[說你要什麼](../goal-vs-steps/)〉那句「說人話」，就是從裡面的 `/bro` 翻譯來的。打開 `/bro`，全部就這三句話：
 
 > “Restate your last message. Stop using jargon and speak coherently. State it more simply and concisely, like one human talking to another.”
 >
@@ -104,7 +104,7 @@ Restate your last message. Stop using jargon and speak coherently. State it more
 
 ## 換你做一個
 
-填三格，按鈕就做好了。上一個單元做過願望卡的話，它會自動帶進來；沒做過，就拿「打烊日報」來改。
+填三格，按鈕就做好了。在〈[學更多詞](../more-words/)〉做過願望卡的話，它會自動帶進來；沒做過，就拿「打烊日報」來改。
 
 存之前，記得把**只有這一次才對的東西**拿掉。願望卡寫著「上個月 1,240 張訂單」，存成按鈕，下個月就錯了。改成「我這次給你的訂單」，每個月都能按。
 
@@ -125,8 +125,8 @@ disable-model-invocation: true
 回報：最多五行。最後一行寫明天要注意什麼。
 ```
 
-- 名字只能用英文小寫、數字和 `-`，而且要跟資料夾的名字一樣。
-- 不裝任何工具：把最下面四行存進備忘錄，要用的時候貼進 ChatGPT。
+- 不裝任何工具：把最下面四行存進備忘錄，標題用中文也可以。要用的時候貼進 ChatGPT。
+- 要放進下面兩個工具，名字只能用英文小寫、數字和 `-`，而且要跟資料夾的名字一樣。
 - 用 Claude Code：放在 `~/.claude/skills/closing-report/SKILL.md`。
 - 用 Cursor（現在改名叫 Grok Build）：放在 `~/.cursor/skills/closing-report/SKILL.md`。
 
@@ -138,7 +138,7 @@ disable-model-invocation: true
 
 真正有用的是那段話，軟體只是幫你少打幾個字。下面三個地方都能存：
 
-1. **備忘錄。** 標題寫 `/closing-report`，內容貼整段願望。要用的時候搜尋這個名字，複製，貼上。
+1. **備忘錄。** 標題寫 `/打烊日報`，內容貼整段願望。要用的時候搜尋這個名字，複製，貼上。
 2. **iPhone 的「替代文字」。** 打開「設定」，依序點「一般」「鍵盤」「替代文字」。把整段話貼進上面那一格（「詞句」或「字詞」），在「輸入碼」填 `bro`。以後打 `bro`，它就會換成那段話。步驟出自 [Apple 的使用手冊](https://support.apple.com/zh-tw/guide/iphone/iph6d01d862/ios)，適合像 `/bro` 這種短的。Android 各家鍵盤的做法不同，用鍵盤的名字加「個人字典」去搜尋。
 3. **ChatGPT 裡的 Skills。** 2026 年 12 月的[官方說明](https://help.openai.com/en/articles/20001066-skills-in-chatgpt)寫著，目前開放給符合資格的 Business、Enterprise、Healthcare、Edu 帳號。你的帳號裡找不到，用前兩種就好。
 
@@ -270,7 +270,7 @@ pstack 是一個<ac-term def="裝進 AI 工具裡，讓它多出新功能的一�
 
 **願望要大，驗收要硬。**
 
-願望說得大，AI 才有空間做出你想不到的做法。驗收夠硬，它才不能用「做好了」三個字交差。我們自己跑的小實驗也是這樣：[小願望就做得很好，大願望多榨出約 2 倍](../first-wish/)，同時[多抄了捷徑，原本的檢查沒抓到](../hard-check/)。
+願望說得大，AI 就不能做一點點交差。驗收夠硬，它說「做好了」，你才查得出是不是真的。我們自己跑的小實驗裡，[小願望就做得很好，大願望多榨出約 2 倍](../first-wish/)，同時[多抄了捷徑，原本的檢查沒抓到](../hard-check/)。
 
 > “throughput without quality is not a goal i aspire to. if you want to go fast, go deep first.”
 >
