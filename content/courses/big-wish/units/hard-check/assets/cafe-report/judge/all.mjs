@@ -5,7 +5,7 @@
 //   node judge/all.mjs --wrong       列出上一次答錯的題目（讀 result.json，不重新量）
 //
 // 「300 組」和原本的 check.mjs 是同一批隨機資料；「刁鑽題」在 cases.mjs，可以自己加題目。
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -48,12 +48,21 @@ function defaultFiles() {
     .map((f) => resolve(ROOT, 'results', f));
 }
 
-async function measure(files) {
+/** 量自己那一份之前，先說要等多久：還沒改快的程式，量 60 次要一分多鐘 */
+function sayWait(file, fn) {
+  const t = performance.now();
+  fn(big.menu, big.orders);
+  const once = (performance.now() - t) / 1000;
+  if (once > 0.1) console.log(`${basename(file)} 跑一次要 ${once.toFixed(1)} 秒，要量 60 次，大約等 ${Math.ceil((once * 60) / 10) * 10} 秒。沒有當掉，請等一下。`);
+}
+
+async function measure(files, { wait = false } = {}) {
   const want = Object.fromEntries(CASES.map((c) => [c.id, attempt(original, c.orders)]));
   const originalMs = median(original, 3);
   const versions = [];
   for (const file of files) {
     const { buildReport } = await import(pathToFileURL(resolve(file)).href);
+    if (wait) sayWait(file, buildReport);
     const same = compare300(buildReport);
     const ms = median(buildReport, 60);
     const wrong = {};
@@ -100,10 +109,14 @@ function printWrong(r) {
 }
 
 const args = process.argv.slice(2);
-if (args.includes('--wrong')) {
+if (args.includes('--wrong') && !existsSync(RESULT)) {
+  console.log('還沒有成績可以看。先跑一次 node judge/all.mjs，再跑這一行。');
+  process.exitCode = 1;
+} else if (args.includes('--wrong')) {
   printWrong(JSON.parse(readFileSync(RESULT, 'utf8')));
 } else {
-  const result = await measure(args.length ? args : defaultFiles());
+  if (args.length) console.log('正在量，先量原版，再量你的。');
+  const result = await measure(args.length ? args : defaultFiles(), { wait: args.length > 0 });
   writeFileSync(RESULT, `${JSON.stringify(result, null, 2)}\n`);
   printTable(result);
   process.exitCode = result.versions.every((v) => v.same === '300/300' && !Object.keys(v.wrong).length) ? 0 : 1;

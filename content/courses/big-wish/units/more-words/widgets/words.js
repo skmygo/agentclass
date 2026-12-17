@@ -1,55 +1,44 @@
-// 詞彙卡：8 個詞，每張卡三面——白話解釋、沒有這個詞時會怎麼說、有了之後可以怎麼說。
-// 每個詞各有兩組例子（生活與工作／做網站、寫程式），用上方的切換鈕換。
-// 看完可以「考考自己」：給情境，選該用哪個詞；考完出現加分卡（變異測試）。
-// 例子是為了說明寫的，不是實驗紀錄。進度記在讀者瀏覽器（ctx.persist）。
+// 換一個詞試試：看一句卡住的話，從三個詞裡挑一個放進去，看整句變成什麼、AI 又怎麼回。
+// 三個必學（完成的樣子、邊界情況、反例），五個選學；全部玩完有一張加分卡（變異測試）。
+// 對話是寫好的示範，不是實跑紀錄。進度記在讀者瀏覽器（ctx.persist）。
 
 const CSS = `
 .wd { display: grid; gap: .75rem; }
-.wd h4, .wd p { margin: 0; }
-.wd-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .8rem; }
-.wd-chips { gap: .45rem .35rem; }
-.wd-chips .ac-choice__btn { position: relative; padding: .3rem .65rem; }
-.wd-chips .ac-choice__btn.is-seen::after { content: "✓"; position: absolute; top: -5px; right: -3px; width: 16px; height: 16px; border-radius: 50%;
-  display: grid; place-items: center; background: var(--ac-ok); color: var(--ac-bg-elev); font-size: 11px; font-weight: 700; line-height: 1; box-shadow: 0 0 0 2px var(--ac-bg-elev); }
-.wd-card, .wd-quiz { scroll-margin-top: 4.5rem; }
-.wd-card { border: 1px solid var(--ac-border); border-radius: var(--ac-radius); background: var(--ac-surface); padding: .85rem .9rem; display: grid; gap: .7rem; }
-.wd-head { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: .9rem; align-items: center; }
+.wd h4, .wd h5, .wd p { margin: 0; }
+.wd-count { font-size: .9rem; color: var(--ac-fg-muted); }
+.wd-card { scroll-margin-top: 4.5rem; display: grid; gap: .7rem; }
+.wd-chat { display: grid; gap: .5rem; }
+.wd-b { max-width: 34rem; padding: .5rem .8rem; border: 1px solid var(--ac-border); border-radius: 4px var(--ac-radius) var(--ac-radius) var(--ac-radius); background: var(--ac-surface); justify-self: start; line-height: 1.7; min-width: 0; overflow-wrap: anywhere; }
+.wd-b small { display: block; font-size: .8rem; font-weight: 600; color: var(--ac-fg-muted); }
+.wd-b.is-me { justify-self: end; margin-left: 1.5rem; background: var(--ac-accent-soft); border-color: var(--ac-accent); border-radius: var(--ac-radius) 4px var(--ac-radius) var(--ac-radius); }
+.wd-b.is-new { border-color: var(--ac-ok); box-shadow: inset 3px 0 0 var(--ac-ok); }
+.wd-b strong { background: linear-gradient(transparent 62%, color-mix(in srgb, var(--ac-ok) 32%, transparent) 62%); }
+.wd-ask { font-size: 1.05rem; font-weight: 700; line-height: 1.6; }
+.wd-ask:focus, .wd-got:focus, .wd-end:focus { outline: none; }
+.wd-opts { display: grid; gap: .5rem; }
+@container (min-width: 600px) { .wd-opts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.wd-opt { min-height: 56px; display: grid; gap: .1rem; align-content: center; padding: .5rem .8rem; border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm); background: var(--ac-bg-elev); color: var(--ac-fg); font: inherit; text-align: left; cursor: pointer; }
+.wd-opt b { line-height: 1.45; }
+.wd-opt span { font-size: .9rem; line-height: 1.5; color: var(--ac-fg-muted); }
+.wd-opt:hover:not(:disabled) { border-color: var(--ac-accent); background: var(--ac-accent-soft); }
+.wd-opt:focus-visible { outline: none; box-shadow: var(--ac-focus-ring); }
+.wd-opt:disabled { cursor: default; border-style: dashed; background: transparent; color: var(--ac-fg-muted); }
+.wd .ac-wnote { margin: 0; }
+.wd-try { display: grid; gap: .5rem; }
+.wd-got { border: 1px solid var(--ac-ok); border-radius: var(--ac-radius); background: var(--ac-ok-soft); padding: .7rem .8rem; display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: .6rem .8rem; align-items: center; scroll-margin-top: 4.5rem; }
 .wd-pic { border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm); background: var(--ac-bg-elev); padding: .3rem; }
 .wd-pic svg { display: block; width: 100%; height: auto; }
-.wd-word { font-size: 1.25rem; line-height: 1.35; color: var(--ac-fg); }
-.wd-en { font-size: .85rem; line-height: 1.55; color: var(--ac-fg-muted); }
-.wd-plain { font-size: 1rem; line-height: 1.7; }
-.wd-track { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; font-size: .85rem; color: var(--ac-fg-muted); }
-.wd-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .65rem; }
-@container (max-width: 560px) { .wd-cols { grid-template-columns: minmax(0, 1fr); } }
-@container (max-width: 420px) { .wd-head { grid-template-columns: 88px minmax(0, 1fr); gap: .7rem; } .wd-card { padding: .7rem .65rem; } }
-.wd-side { border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm); background: var(--ac-bg-elev); padding: .65rem .75rem; display: grid; gap: .45rem; align-content: start; min-width: 0; }
-.wd-side h5 { margin: 0; font-size: .85rem; line-height: 1.5; font-weight: 600; color: var(--ac-fg-muted); }
-.wd-side.is-strong { border-color: var(--ac-ok); background: var(--ac-ok-soft); }
-.wd-side.is-strong h5 { color: var(--ac-ok); }
-.wd-side.is-wait { border-style: dashed; background: transparent; align-content: center; text-align: center; color: var(--ac-fg-muted); font-size: .9rem; min-height: 6.5rem; }
-.wd-say { font-size: 1rem; line-height: 1.75; overflow-wrap: anywhere; }
-.wd-say strong { background: linear-gradient(transparent 62%, color-mix(in srgb, var(--ac-ok) 32%, transparent) 62%); }
-.wd-then { font-size: .9rem; line-height: 1.65; color: var(--ac-fg-muted); }
-.wd-side .ac-btn { min-height: 36px; justify-self: start; }
+.wd-got h5 { font-size: 1.1rem; line-height: 1.4; color: var(--ac-fg); }
+.wd-got small { font-size: .82rem; line-height: 1.5; color: var(--ac-fg-muted); }
+.wd-got p { line-height: 1.65; }
 .wd-nav { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: space-between; }
-.wd-nav .ac-btn { min-height: 42px; white-space: normal; }
-.wd-nav .ac-btn--primary { flex: 1 1 12rem; font-size: .95rem; }
-.wd-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
-.wd-opt { min-height: 44px; padding: .5rem .7rem; border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm); background: var(--ac-bg-elev); color: var(--ac-fg); font: inherit; font-size: 1rem; line-height: 1.4; text-align: left; cursor: pointer; }
-.wd-opt:hover:not(:disabled) { border-color: var(--ac-accent); }
-.wd-opt:focus-visible, .wd-focus:focus-visible { outline: none; box-shadow: var(--ac-focus-ring); }
-.wd-opt:disabled { cursor: default; }
-.wd-opt.is-ok { border-color: var(--ac-ok); background: var(--ac-ok-soft); font-weight: 600; }
-.wd-opt.is-bad { border-color: var(--ac-danger); background: var(--ac-danger-soft); }
-.wd-opt.is-dim { color: var(--ac-fg-muted); }
-.wd-sit { font-size: 1.05rem; line-height: 1.75; }
-.wd-count { font-size: .85rem; color: var(--ac-fg-muted); }
-.wd-review { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
-.wd-review .ac-btn { min-height: 36px; }
-.wd-bonus { border: 1px solid var(--ac-accent); border-radius: var(--ac-radius-sm); background: var(--ac-accent-soft); padding: .7rem .8rem; display: grid; gap: .4rem; line-height: 1.75; }
+.wd-nav .ac-btn { min-height: 44px; white-space: normal; }
+.wd-nav .ac-btn--primary { flex: 1 1 12rem; }
+.wd-end { border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius); background: var(--ac-surface); padding: .8rem .9rem; display: grid; gap: .6rem; scroll-margin-top: 4.5rem; line-height: 1.7; }
+.wd-more .ac-choice__btn, .wd-end > .ac-btn { min-height: 44px; }
+.wd-bonus { border: 1px solid var(--ac-accent); border-radius: var(--ac-radius-sm); background: var(--ac-accent-soft); padding: .7rem .8rem; display: grid; gap: .4rem; line-height: 1.7; }
 .wd-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .8rem; font-size: .82rem; color: var(--ac-fg-muted); }
-.wd-foot .ac-btn { min-height: 36px; }
+.wd-foot .ac-btn { min-height: 44px; }
 .wd-in { animation: wd-in .28s var(--ac-ease); }
 @keyframes wd-in { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { .wd-in { animation: none; } }
@@ -64,154 +53,106 @@ const CSS = `
 `;
 
 const HERS = '出自 Lauren Tan 的詞表';
-const USED = '前面的單元用過';
 const OURS = '本課補充';
 
+// me／ai 第一次的對話；stuck 你卡在哪裡；options 三個詞；say 放進這個詞的整句；got AI 這次的回覆
+// miss 放進別的詞：say 整句變成什麼、ai 它怎麼回、why 為什麼還是不對
 export const WORDS = [
   {
-    id: 'progressive', word: '漸進式揭露', en: 'progressive disclosure', from: HERS,
-    plain: '先給最重要的，細節收起來，想看的人再打開。',
-    life: {
-      weak: '幫我介紹東京五天怎麼玩，講清楚一點。',
-      then: '你多半會收到一長篇，重點要自己找。',
-      strong: '用**漸進式揭露**的方式介紹東京五天怎麼玩：先給我五行，一天一行。我說想看哪一天，你再展開那一天。',
+    id: 'done', core: true, word: '完成的樣子', en: 'definition of done',
+    short: '看得到、數得出來的完成條件', plain: '事先講好的完成條件，看得到、數得出來。',
+    me: '幫我把小組的會議紀錄整理好。', ai: '整理好了！（三段很順的文章）',
+    stuck: '誰要做什麼、哪天交，還是看不出來。', options: ['edge', 'done', 'counter'],
+    say: '整理這份小組會議紀錄。**完成的樣子**：每一件待辦都有負責人和期限；紀錄裡沒寫的就標「未定」，不要自己猜。',
+    got: '一共 6 件待辦，4 件有負責人和期限。「封面」和「列印」標了未定，要再問組員。',
+    miss: {
+      edge: { say: '整理這份會議紀錄，想想邊界情況。', ai: '我列了 5 種意外：有人缺席、錄音檔壞掉……', why: '它跑去想少見的意外，待辦還是沒有。' },
+      counter: { say: '整理這份會議紀錄，給我一個反例。', ai: '你想推翻哪一句話？', why: '反例是拿來推翻一個說法的。這裡沒有人在下結論。' },
     },
-    dev: {
-      weak: '設定頁東西太多了，弄簡單一點。',
-      then: '它可能真的把功能刪掉。',
-      strong: '設定頁改成**漸進式揭露**：平常只看到最常用的 3 個選項，其他收進「進階設定」。功能一個都不能少。',
+  },
+  {
+    id: 'edge', core: true, word: '邊界情況', en: 'edge case',
+    short: '少見、一遇到就出錯的情況', plain: '平常很少遇到、一遇到就容易出錯的情況，也叫「刁鑽題」。',
+    me: '幫我看這張團購表單有沒有問題。', ai: '看起來很完整！',
+    stuck: '你擔心有人亂填，它連提都沒提。', options: ['counter', 'done', 'edge'],
+    say: '看這張團購表單，專門想**邊界情況**：有人沒填、填 0 份、同一個人填兩次、截止後才填。每一種會發生什麼事？',
+    got: '填兩次的人會算成兩份。加一句「以最後一次為準」，再多一欄電話就對得出來。',
+    miss: {
+      counter: { say: '看這張表單，給我一個反例。', ai: '有人填了兩次，份數就多算了。', why: '很接近。不過反例找到一個就停了，你要的是把少見的情況一次想完。' },
+      done: { say: '看這張表單。完成的樣子：沒有問題。', ai: '已確認，沒有問題。', why: '「沒有問題」看不到也數不出來，它還是一句話就過關。' },
+    },
+  },
+  {
+    id: 'counter', core: true, word: '反例', en: 'counterexample',
+    short: '推翻一個說法的實際例子', plain: '一個讓說法站不住腳的實際例子。找到一個就夠了。',
+    me: '我們小組說好每個人分數都一樣，這樣公平嗎？', ai: '很公平！大家一起努力，也能培養團隊精神。',
+    stuck: '它順著你說好話，你還是不放心。', options: ['counter', 'edge', 'done'],
+    say: '我們小組說好每個人分數都一樣。不要說公不公平，直接給我**反例**：每個人都照這個規則做，結果卻很不公平的實際情況。',
+    got: '一個人做了八成，一個人只交封面，兩個人都拿 85 分。規則都遵守了，還是不公平。',
+    miss: {
+      edge: { say: '每個人分數都一樣，想想邊界情況。', ai: '有人中途退選，分數要怎麼算？', why: '這也有用，不過它在想少見的意外。你想知道的是：這個規則本身站不站得住。' },
+      done: { say: '幫我們訂評分規則。完成的樣子：公平。', ai: '完成！這是一份公平的規則。', why: '「公平」數不出來，它說有就有。' },
+    },
+  },
+  {
+    id: 'progressive', word: '漸進式揭露', en: 'progressive disclosure', from: HERS,
+    short: '先給重點，細節想看再打開', plain: '先給最重要的，細節收起來，想看的人再打開。',
+    me: '幫我介紹東京五天怎麼玩，講清楚一點。', ai: '第一天 8:00 從飯店出發，8:40 抵達……（下面還有 40 行）',
+    stuck: '太長了，重點要自己找。', options: ['refactor', 'progressive', 'graceful'],
+    say: '用**漸進式揭露**的方式介紹東京五天怎麼玩：先給我五行，一天一行。我說想看哪一天，你再展開那一天。',
+    got: '五天五行排好了。想看哪一天？',
+    miss: {
+      refactor: { say: '把這份介紹重構一次。', ai: '順序排得更好了。（還是 40 行）', why: '重構只換排法，一個字都不會少。' },
+      graceful: { say: '這份介紹要能優雅降級。', ai: '每一站都加了下雨備案。（變成 60 行）', why: '備案很好，可是更長了。' },
     },
   },
   {
     id: 'latency', word: '體感延遲', en: 'perceived latency', from: HERS,
-    plain: '感覺等了多久。它和實際等了多久，是兩回事。',
-    life: {
-      weak: '客人一直抱怨咖啡等太久，怎麼辦？',
-      then: '它多半叫你加快出餐、多請一個人。',
-      strong: '咖啡沒辦法做得更快了。請改善**體感延遲**：實際等的時間不變，怎麼讓客人覺得沒等那麼久？給我 5 個今天就能做的方法。',
-    },
-    dev: {
-      weak: '網頁好慢，弄快一點。',
-      then: '它會去拚查詢速度，但那 3 秒可能真的省不掉。',
-      strong: '查詢本來就要 3 秒，先不用加速。請改善**體感延遲**：一按下去就有反應，版面先出現，資料到了再補上。',
+    short: '感覺等了多久', plain: '感覺等了多久。它和實際等了多久，是兩回事。',
+    me: '園遊會的攤位，大家一直抱怨等太久，怎麼辦？', ai: '多請兩個人，再多買一台機器。',
+    stuck: '人手和機器都不能再加了。', options: ['latency', 'graceful', 'progressive'],
+    say: '人手和機器都不能再加了。請改善**體感延遲**：實際等的時間不變，怎麼讓排隊的人覺得沒等那麼久？給我 5 個今天就能做的方法。',
+    got: '第 1 個：先發號碼牌，寫上「前面還有幾組」。知道要等多久，就沒那麼難等。',
+    miss: {
+      graceful: { say: '攤位要能優雅降級。', ai: '機器壞掉的話，改賣冷飲。', why: '那是東西壞掉的時候用的。現在機器好好的，只是大家覺得久。' },
+      progressive: { say: '菜單改成漸進式揭露。', ai: '先只列 3 樣，其他問了再說。', why: '菜單變短了，排隊的人還是覺得久。' },
     },
   },
   {
     id: 'graceful', word: '優雅降級', en: 'graceful degradation', from: HERS,
-    plain: '壞掉一部分的時候，其他部分照樣能用，不會整個停擺。',
-    life: {
-      weak: '幫我排週六戶外市集的流程。',
-      then: '流程很漂亮，但一下雨就整張作廢。',
-      strong: '幫我排週六戶外市集的流程，而且要能**優雅降級**：下雨、有攤位沒來、麥克風壞掉，各自怎麼改，活動都還走得完。',
-    },
-    dev: {
-      weak: '地圖讀不到的時候網頁會整個空白，修一下。',
-      then: '它修好地圖這一個，換別的東西讀不到，又整頁空白。',
-      strong: '店家頁面要能**優雅降級**：地圖、照片、評論，任何一個讀不到，就改顯示一行文字說明，其他內容照常看得到。',
-    },
-  },
-  {
-    id: 'done', word: '完成的樣子', en: 'definition of done', from: USED,
-    plain: '事先講好的完成條件，看得到、數得出來。',
-    life: {
-      weak: '幫我把這份會議紀錄整理好。',
-      then: '整理到什麼程度算好，變成由它決定。',
-      strong: '整理這份會議紀錄。**完成的樣子**：每一件待辦都有負責人和期限；紀錄裡沒寫的就標「未定」，不要自己猜。',
-    },
-    dev: {
-      weak: '幫我做一個訂位表單。',
-      then: '畫面有了，能不能真的訂到位不知道。',
-      strong: '做一個訂位表單。**完成的樣子**：手機上填得完、送得出去；人數填 0 會被擋下；送出後看得到訂位編號。',
-    },
-  },
-  {
-    id: 'edge', word: '邊界情況', en: 'edge case', from: USED,
-    plain: '平常很少遇到、一遇到就容易出錯的情況。也就是前面說的「刁鑽題」。',
-    life: {
-      weak: '幫我看這張團購表單有沒有問題。',
-      then: '它多半回你「看起來很完整」。',
-      strong: '幫我看這張團購表單，專門想**邊界情況**：有人沒填、填 0 份、同一個人填兩次、截止後才填。每一種會發生什麼事？表單要怎麼改？',
-    },
-    dev: {
-      weak: '測一下這個運費計算。',
-      then: '它挑幾個普通的金額算一算，都對。',
-      strong: '測這個運費計算，專挑**邊界情況**：0 元、剛好滿額、差 1 元滿額、數量是負的。每一種都列出算出來的結果。',
-    },
-  },
-  {
-    id: 'counter', word: '反例', en: 'counterexample', from: USED,
-    plain: '一個讓說法站不住腳的實際例子。找到一個就夠了。',
-    life: {
-      weak: '你覺得我們店的請假規定合理嗎？',
-      then: '它很容易順著你說合理，再補幾句優點。',
-      strong: '這是我們店的請假規定。不要說合不合理，直接給我**反例**：3 個人人都照規定做、結果卻很不公平的實際情況。',
-    },
-    dev: {
-      weak: '這段折扣程式對嗎？',
-      then: '它讀一遍，說「邏輯正確」。',
-      strong: '我認為用了折扣以後，要付的錢永遠不會是負的。請給我一個**反例**；找不到的話，列出你試過哪些組合。',
+    short: '壞掉一部分，其他照樣能用', plain: '壞掉一部分的時候，其他部分照樣能用，不會整個停擺。',
+    me: '幫我排週六戶外市集的流程。', ai: '排好了：14:00 開場，14:30 表演……',
+    stuck: '流程很漂亮，可是一下雨就整張作廢。', options: ['done', 'regression', 'graceful'],
+    say: '幫我排週六戶外市集的流程，而且要能**優雅降級**：下雨、有攤位沒來、麥克風壞掉，各自怎麼改，活動都還走得完。',
+    got: '下雨：表演移到走廊，攤位減成 6 個，15:00 照常抽獎。另外兩種也排好了。',
+    miss: {
+      done: { say: '排市集流程。完成的樣子：從頭到尾都有事做。', ai: '14:00 到 17:00 都排滿了。', why: '晴天的流程是完整的。下雨還是整張作廢。' },
+      regression: { say: '排市集流程，檢查有沒有回歸。', ai: '這是第一版，還沒有改好過的東西可以查。', why: '回歸要有舊的版本才查得到。' },
     },
   },
   {
     id: 'refactor', word: '重構', en: 'refactor', from: OURS,
-    plain: '只整理內部，做出來的結果完全不變。原本講的是程式，借來講文件也通。',
-    life: {
-      weak: '幫我把這份員工手冊改好一點。',
-      then: '句子變順了，但有些規定可能也被順手改掉。',
-      strong: '把這份員工手冊**重構**一次：只調整順序、標題和分段，意思完全不變。日期、數字、規定都不能動；你覺得該改的，另外列給我看。',
-    },
-    dev: {
-      weak: '這段程式好亂，整理一下，不要亂改。',
-      then: '什麼叫「亂改」，它跟你想的可能不一樣。',
-      strong: '這次只做**重構**：程式的行為完全不變，原有的測試一題都不能改，改完要全部通過。',
+    short: '只整理內部，結果不變', plain: '只整理內部，做出來的結果完全不變。原本講的是程式，借來講文件也通。',
+    me: '幫我把這份報告改好一點。', ai: '改好了，句子更順了！',
+    stuck: '句子順了，你的結論也被它順手改掉了。', options: ['progressive', 'refactor', 'counter'],
+    say: '把這份報告**重構**一次：只調整順序、標題和分段，意思完全不變。數字、引文、結論都不能動；你覺得該改的，另外列給我看。',
+    got: '五段變成三段，標題重寫了。結論沒動。另外有 2 個地方建議你改，列在最後。',
+    miss: {
+      progressive: { say: '把報告改成漸進式揭露。', ai: '先給你三句摘要，想看哪段再說。', why: '你拿到一份摘要，報告本身還是沒整理。' },
+      counter: { say: '給我這份報告的反例。', ai: '你的第二個論點，有一個說不通的例子……', why: '它在幫你挑毛病。你這次只想整理排法。' },
     },
   },
   {
     id: 'regression', word: '回歸', en: 'regression', from: OURS,
-    plain: '以前改好的問題，又跑回來了。',
-    life: {
-      weak: '怎麼又錯了？上次不是改過了嗎！',
-      then: '它道歉，改好這一個，另一個又跑回來。',
-      strong: '先列出我前面要求過的所有修改。改完這一版，逐條檢查有沒有**回歸**（改好的又變回去），一條一條告訴我結果。',
+    short: '改好的問題又跑回來', plain: '以前改好的問題，又跑回來了。',
+    me: '怎麼又錯了？上次不是改過了嗎！', ai: '抱歉！已經修正。',
+    stuck: '這個改好了，前面改好的又壞掉一個。', options: ['edge', 'refactor', 'regression'],
+    say: '先列出我前面要求過的所有修改。改完這一版，逐條檢查有沒有**回歸**（改好的又變回去），一條一條告訴我結果。',
+    got: '你要求過 7 處修改。6 處還在，第 3 處變回去了，已經補改。',
+    miss: {
+      edge: { say: '再檢查一次邊界情況。', ai: '我找到 5 種少見的寫法可能出錯。', why: '它去找新的問題了。你要的是：改好的不要再變回去。' },
+      refactor: { say: '把整份重構一次。', ai: '段落重新排好了。', why: '排得更整齊，那個錯還在。' },
     },
-    dev: {
-      weak: '修好這個錯誤。',
-      then: '這次修好了，下次改別的地方又壞掉。',
-      strong: '修好這個錯誤，再加一個**回歸**測試：同樣的情況以後每次都自動檢查，再壞掉馬上就知道。',
-    },
-  },
-];
-
-export const QUIZ = [
-  {
-    id: 'q-menu', answer: 'regression', options: ['refactor', 'regression', 'edge', 'progressive'],
-    sit: '菜單改到第五版。第二版就改掉的錯字，現在又出現了。你要 AI 專門檢查這種事。',
-    why: '改好的又變回去，就叫回歸。有這個詞，你可以要求它「每一版都檢查一次回歸」。',
-  },
-  {
-    id: 'q-card', answer: 'graceful', options: ['done', 'latency', 'graceful', 'counter'],
-    sit: '店裡的刷卡機常常斷線。你希望斷線的時候還能收現金，不要整間店停下來。',
-    why: '壞了一部分，其他照常運作：優雅降級。',
-  },
-  {
-    id: 'q-long', answer: 'progressive', options: ['progressive', 'refactor', 'edge', 'graceful'],
-    sit: '產品說明太長，客人看不完。可是每一段都有人需要，不能刪。',
-    why: '重點先給，細節收起來讓人自己打開：漸進式揭露。一段都不用刪。',
-  },
-  {
-    id: 'q-wait', answer: 'latency', options: ['edge', 'regression', 'done', 'latency'],
-    sit: '匯出報表要 20 秒，沒辦法更快。但大家按下去沒看到反應，都以為當機了。',
-    why: '實際時間省不掉，能改的是體感延遲。例如馬上顯示「正在處理，大約 20 秒」。',
-  },
-  {
-    id: 'q-clash', answer: 'counter', options: ['counter', 'progressive', 'latency', 'regression'],
-    sit: '同事保證：「照這個流程，訂位一定不會撞在一起。」你想讓 AI 找出一個會撞在一起的實際情況。',
-    why: '一個實際例子就能推翻「一定不會」：反例。',
-  },
-  {
-    id: 'q-poster', answer: 'done', options: ['graceful', 'done', 'refactor', 'counter'],
-    sit: '一張海報改了七次還沒完。每次都差一點，因為一開始就沒講好怎樣才算可以。',
-    why: '先講好看得到、數得出來的條件：完成的樣子。',
   },
 ];
 
@@ -287,210 +228,103 @@ function picture(svg, id) {
 export function mount(el, ctx) {
   const { h, svg, inlineMd, inlineText, choiceGroup, note } = ctx.lib;
   ctx.css(CSS);
-  const quoted = (text) => `「${text}」`;
   const byId = Object.fromEntries(WORDS.map((w) => [w.id, w]));
+  const core = WORDS.filter((w) => w.core);
+  const extra = WORDS.filter((w) => !w.core);
 
+  // cur 正在玩哪個詞（null 是必學玩完、還沒挑選學）；done 放對過的詞；miss 每個詞放錯過哪些
   const store = ctx.persist('words', {
-    version: 1,
-    default: { track: 'life', view: 'cards', cur: WORDS[0].id, seen: [], picks: {} },
-    // persist 只把 false 當成不合格，所以轉成布林值
-    validate: (v) => Boolean(v && byId[v.cur] && ['life', 'dev'].includes(v.track) && ['cards', 'quiz'].includes(v.view)
-      && Array.isArray(v.seen) && v.picks && typeof v.picks === 'object'),
+    version: 2,
+    default: { cur: core[0].id, done: [], miss: {} },
+    validate: (v) => Boolean(v && (v.cur === null || byId[v.cur]) && Array.isArray(v.done) && v.done.every((id) => byId[id])
+      && v.miss && typeof v.miss === 'object' && Object.entries(v.miss).every(([id, a]) => byId[id] && Array.isArray(a) && a.every((x) => byId[id].miss[x]))),
   });
-  let st = store.get();
-  const save = () => store.set(st);
-  const seen = (id) => st.seen.includes(id);
-  /** 內容換了之後，開頭如果捲出畫面（手機常見）就捲回來 */
-  const showTop = (node) => { if (node.getBoundingClientRect().top < 64) node.scrollIntoView({ block: 'start', behavior: ctx.reducedMotion ? 'auto' : 'smooth' }); };
-  const fadeIn = (node) => { if (!ctx.reducedMotion) { node.classList.remove('wd-in'); void node.offsetWidth; node.classList.add('wd-in'); } };
+  const st = () => store.get();
+  const isDone = (w) => st().done.includes(w.id);
+  const left = (list) => list.filter((w) => !isDone(w));
 
-  // ---- 外框：檢視切換、內容區、頁尾 ----
-  const viewPick = choiceGroup([{ id: 'cards', label: '詞彙卡' }, { id: 'quiz', label: '考考自己' }], {
-    variant: 'seg', label: '看卡片或考自己', value: st.view, onChange: (id) => showView(id),
-  });
+  const count = h('p', { class: 'wd-count', 'aria-live': 'polite' });
   const body = h('div', { class: 'wd' });
-  const resetBtn = h('button', { type: 'button', class: 'ac-btn ac-btn--sm ac-btn--ghost', onclick: () => {
-    store.reset();
-    st = store.get();
-    viewPick.set(st.view);
-    trackPick.set(st.track);
-    showView('cards');
-    chips.el.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
-  } }, '全部重來');
-  el.append(h('div', { class: 'wd' },
-    h('div', { class: 'wd-top' }, viewPick.el),
-    body,
-    h('div', { class: 'wd-foot' }, h('span', {}, '例子是為了說明寫的，不是實驗紀錄。'), resetBtn)));
+  const reset = h('button', { type: 'button', class: 'ac-btn ac-btn--ghost', onclick: () => { store.reset(); render(); stopAt(body.querySelector('.wd-ask')); } }, '全部重來');
+  el.append(h('div', { class: 'wd' }, count, body,
+    h('div', { class: 'wd-foot' }, h('span', {}, '對話是寫好的示範，不是真的 AI 在回答。'), reset)));
 
-  // ---- 詞彙卡 ----
-  const chips = choiceGroup(WORDS.map((w) => ({ id: w.id, label: w.word })), {
-    label: '選一個詞', value: st.cur, onChange: (id) => openWord(id),
-  });
-  chips.el.classList.add('wd-chips');
-  const trackPick = choiceGroup([{ id: 'life', label: '生活與工作' }, { id: 'dev', label: '做網站、寫程式' }], {
-    variant: 'seg', label: '例子的種類', value: st.track, onChange: (id) => { st.track = id; save(); renderCard(); },
-  });
-  const pic = h('div', { class: 'wd-pic' });
-  const word = h('h4', { class: 'wd-word' });
-  const en = h('p', { class: 'wd-en' });
-  const plain = h('p', { class: 'wd-plain' });
-  const weakSay = h('p', { class: 'wd-say' });
-  const weakThen = h('p', { class: 'wd-then' });
-  const strong = h('div', { class: 'wd-side', 'aria-live': 'polite' });
-  const cols = h('div', { class: 'wd-cols' },
-    h('div', { class: 'wd-side' }, h('h5', {}, '沒有這個詞，你大概會這樣說'), weakSay, weakThen), strong);
-  const prevBtn = h('button', { type: 'button', class: 'ac-btn', onclick: () => {
-    const i = WORDS.findIndex((w) => w.id === st.cur);
-    if (i > 0) { chips.set(WORDS[i - 1].id); openWord(WORDS[i - 1].id); }
-    if (prevBtn.disabled) mainBtn.focus({ preventScroll: true });
-  } }, '← 上一個');
-  const mainBtn = h('button', { type: 'button', class: 'ac-btn ac-btn--primary', onclick: () => {
-    if (!seen(st.cur)) { st.seen = [...st.seen, st.cur]; save(); renderCard(); fadeIn(strong); return; }
-    const nextId = nextWord();
-    if (nextId) { chips.set(nextId); openWord(nextId); return; }
-    viewPick.set('quiz');
-    showView('quiz');
-    focusSoon('.wd-sit, .wd-result');
-  } });
-  const card = h('div', { class: 'wd-card' },
-    h('div', { class: 'wd-head' }, pic, h('div', {}, word, en)),
-    plain,
-    h('div', { class: 'wd-track' }, h('span', {}, '例子：'), trackPick.el),
-    cols);
-  const cardsView = h('div', { class: 'wd' },
-    chips.el,
-    card,
-    h('div', { class: 'wd-nav' }, prevBtn, mainBtn));
+  /** 焦點移到剛出現的那一塊；沒露出來才捲動 */
+  function stopAt(node) {
+    if (!node) return;
+    node.focus({ preventScroll: true });
+    const { top, bottom } = node.getBoundingClientRect();
+    if (top < 64 || bottom > innerHeight) node.scrollIntoView({ block: top < 64 || bottom - top > innerHeight - 160 ? 'start' : 'nearest', behavior: ctx.reducedMotion ? 'auto' : 'smooth' });
+  }
+  const fadeIn = (node) => { if (!ctx.reducedMotion) node.classList.add('wd-in'); return node; };
+  const bubble = (who, html, cls = '') => h('div', { class: `wd-b ${cls}` }, h('small', {}, who === 'me' ? '你' : 'AI'), h('span', { html: inlineMd(html) }));
 
-  /** 目前這張之後第一個還沒看的詞；全部看完回傳 null */
-  function nextWord() {
-    const i = WORDS.findIndex((w) => w.id === st.cur);
-    const order = [...WORDS.slice(i + 1), ...WORDS.slice(0, i)];
-    return order.find((w) => !seen(w.id))?.id ?? null;
+  function pick(w, id) {
+    const s = st();
+    const right = id === w.id;
+    if (right) s.done = [...s.done, id]; else s.miss = { ...s.miss, [w.id]: [...(s.miss[w.id] || []), id] };
+    store.save();
+    render(right ? 'right' : 'miss');
+    stopAt(body.querySelector(right ? '.wd-got' : '.wd-try'));
   }
 
-  function openWord(id) { st.cur = id; save(); renderCard(); fadeIn(cols); showTop(card); }
+  function go(id) {
+    st().cur = id;
+    store.save();
+    render();
+    stopAt(body.querySelector(id ? '.wd-ask' : '.wd-end'));
+  }
 
-  function renderCard() {
-    const w = byId[st.cur];
-    const ex = w[st.track];
-    const open = seen(w.id);
-    pic.replaceChildren(picture(svg, w.id));
-    word.textContent = w.word;
-    en.replaceChildren(h('span', { lang: 'en' }, w.en), h('br'), w.from);
-    plain.innerHTML = `<strong>白話：</strong>${inlineMd(w.plain)}`;
-    weakSay.textContent = quoted(ex.weak);
-    weakThen.textContent = `常見的結果：${ex.then}`;
-    strong.className = `wd-side ${open ? 'is-strong' : 'is-wait'}`;
-    if (open) {
-      strong.replaceChildren(
-        h('h5', {}, `有了「${w.word}」，可以這樣說`),
-        h('p', { class: 'wd-say', html: quoted(inlineMd(ex.strong)) }),
-        copyTextButton(ctx, () => inlineText(ex.strong), '複製這句'));
-    } else {
-      strong.replaceChildren(h('p', {}, '先想一下：換成你，會怎麼把它說清楚？'));
+  function wordCard(w, fresh) {
+    const missed = st().miss[w.id] || [];
+    const card = h('div', { class: 'wd-card' }, h('div', { class: 'wd-chat' }, bubble('me', w.me, 'is-me'), bubble('ai', w.ai)));
+    if (isDone(w)) {
+      const next = w.core ? left(core)[0] : left(extra)[0];
+      const got = h('div', { class: 'wd-got', tabindex: '-1' }, h('div', { class: 'wd-pic' }, picture(svg, w.id)),
+        h('div', {}, h('h5', {}, w.word), h('small', {}, h('span', { lang: 'en' }, w.en), w.from ? `．${w.from}` : ''), h('p', {}, w.plain)));
+      const chat = h('div', { class: 'wd-chat' }, bubble('me', w.say, 'is-me'), bubble('ai', w.got, 'is-new'));
+      if (fresh === 'right') [got, chat].forEach(fadeIn);
+      card.append(got, chat, h('div', { class: 'wd-nav' },
+        copyTextButton(ctx, () => inlineText(w.say), '複製這一句'),
+        h('button', { type: 'button', class: 'ac-btn ac-btn--primary', onclick: () => go(next?.id ?? null) }, next ? '下一句 →' : w.core ? '三個必學的都會了 →' : '五個選學也玩完了 →')));
+      return card;
     }
-    const i = WORDS.findIndex((x) => x.id === w.id);
-    prevBtn.disabled = i === 0;
-    const nextId = nextWord();
-    mainBtn.textContent = !open ? '有了這個詞，可以怎麼說？' : nextId ? `下一個詞：${byId[nextId].word} →` : '8 個都看完了，考考自己 →';
-    [...chips.el.children].forEach((b, k) => {
-      const done = seen(WORDS[k].id);
-      b.classList.toggle('is-seen', done);
-      b.setAttribute('aria-label', done ? `${WORDS[k].word}（看過了）` : WORDS[k].word);
-    });
-    renderTabs();
-  }
-
-  function renderTabs() {
-    const right = QUIZ.filter((q) => st.picks[q.id] === q.answer).length;
-    const answered = QUIZ.filter((q) => st.picks[q.id]).length;
-    viewPick.el.children[0].textContent = `詞彙卡 ${st.seen.length}／${WORDS.length}`;
-    viewPick.el.children[1].textContent = answered ? `考考自己 答對 ${right}／${QUIZ.length}` : '考考自己';
-  }
-
-  // ---- 考考自己 ----
-  const quizView = h('div', { class: 'wd wd-quiz' });
-  let at = 0;
-  const firstOpen = () => QUIZ.findIndex((q) => !st.picks[q.id]);
-
-  function renderQuiz() {
-    renderTabs();
-    if (at >= QUIZ.length) { renderResult(); return; }
-    const q = QUIZ[at];
-    const pick = st.picks[q.id];
-    const opts = q.options.map((id) => {
-      const cls = !pick ? '' : id === q.answer ? 'is-ok' : id === pick ? 'is-bad' : 'is-dim';
-      const mark = !pick ? '' : id === q.answer ? '✓ ' : id === pick ? '✗ ' : '';
-      return h('button', { type: 'button', class: `wd-opt ${cls}`, disabled: !!pick, onclick: () => {
-        st.picks = { ...st.picks, [q.id]: id };
-        save();
-        renderQuiz();
-        quizView.querySelector('.wd-say-why')?.focus({ preventScroll: true });
-      } }, mark + byId[id].word);
-    });
-    const parts = [
-      h('p', { class: 'wd-count' }, `第 ${at + 1}／${QUIZ.length} 題．這時候該用哪個詞？`),
-      h('p', { class: 'wd-sit wd-focus', tabindex: '-1' }, q.sit),
-      h('div', { class: 'wd-opts', role: 'group', 'aria-label': '選一個詞' }, opts),
-    ];
-    if (pick) {
-      const ok = pick === q.answer;
-      const say = note({ tone: ok ? 'ok' : 'warn', live: false, html: ok
-        ? `<strong>對。</strong>${inlineMd(q.why)}`
-        : `<strong>不是這個。</strong>${quoted(byId[pick].word)}是：${inlineMd(byId[pick].plain)}<br>這裡要的是<strong>${quoted(byId[q.answer].word)}</strong>。${inlineMd(q.why)}` });
-      say.classList.add('wd-say-why', 'wd-focus');
-      say.tabIndex = -1;
-      parts.push(say);
+    card.append(
+      h('p', { class: 'wd-ask', tabindex: '-1' }, `${w.stuck}把哪個詞放進去？`),
+      h('div', { class: 'wd-opts', role: 'group', 'aria-label': '選一個詞放進去' }, w.options.map((id) => h('button', { type: 'button', class: 'wd-opt', disabled: missed.includes(id), onclick: () => pick(w, id) },
+        h('b', {}, byId[id].word), h('span', {}, byId[id].short)))));
+    const last = missed.at(-1);
+    if (last) {
+      const m = w.miss[last];
+      const why = note({ tone: 'warn', live: false });
+      why.say(h('span', {}, h('strong', {}, '卡住的地方還在。'), m.why, '換一個詞試試。'));
+      const tried = h('div', { class: 'wd-try', tabindex: '-1' }, bubble('me', m.say, 'is-me'), bubble('ai', m.ai), why);
+      card.append(fresh === 'miss' ? fadeIn(tried) : tried);
     }
-    parts.push(h('div', { class: 'wd-nav' },
-      h('button', { type: 'button', class: 'ac-btn', disabled: at === 0, onclick: () => { at -= 1; renderQuiz(); focusSoon('.wd-sit'); } }, '← 上一題'),
-      pick ? h('button', { type: 'button', class: 'ac-btn ac-btn--primary', onclick: () => { at += 1; renderQuiz(); focusSoon('.wd-sit, .wd-result'); } },
-        at === QUIZ.length - 1 ? '看結果 →' : '下一題 →') : null));
-    quizView.replaceChildren(...parts);
+    return card;
   }
 
-  function renderResult() {
-    const wrong = QUIZ.filter((q) => st.picks[q.id] !== q.answer).map((q) => q.answer);
-    const right = QUIZ.length - wrong.length;
-    quizView.replaceChildren(
-      h('p', { class: 'wd-sit wd-result wd-focus', tabindex: '-1', html: `答對 <strong>${right}／${QUIZ.length}</strong>。${wrong.length ? '再看一次這幾張卡就好：' : '這幾個詞可以拿去用了。'}` }),
-      wrong.length ? h('div', { class: 'wd-review' }, wrong.map((id) => h('button', { type: 'button', class: 'ac-btn', onclick: () => {
-        viewPick.set('cards');
-        chips.set(id);
-        st.cur = id;
-        showView('cards');
-        mainBtn.focus({ preventScroll: true });
-        showTop(card);
-      } }, byId[id].word))) : '',
-      h('div', { class: 'wd-bonus' },
+  /** 必學玩完：可以直接往下讀，也可以再玩選學的 */
+  function ending() {
+    const more = choiceGroup(extra.map((w) => ({ id: w.id, label: `${isDone(w) ? '✓ ' : ''}${w.word}` })), { label: '選學的詞', value: st().cur, onChange: (id) => go(id) });
+    more.el.classList.add('wd-more');
+    const after = el.closest('ac-widget')?.nextElementSibling;
+    return h('div', { class: 'wd-end', tabindex: '-1' },
+      h('p', { html: left(extra).length ? '<strong>必學的三個會了，可以往下讀。</strong>想多學再玩這五個：' : '<strong>八個都玩過了。</strong>想回頭看哪一個？' }), more.el,
+      left(extra).length ? null : h('div', { class: 'wd-bonus' },
         h('p', { html: '<strong>加分卡：變異測試</strong>（mutation testing）' }),
-        h('p', {}, '故意把東西改壞一點，看檢查抓不抓得到。抓不到，代表檢查有漏洞。'),
-        h('p', {}, '不寫程式也能用。先在名單裡偷改 3 個地方，再跟 AI 說：「這份名單有幾個地方被改壞了，用你剛剛的檢查方法全部找出來。」3 個沒有全找到，就先別相信那個檢查。')),
-      h('div', { class: 'wd-nav' }, h('button', { type: 'button', class: 'ac-btn', onclick: () => {
-        st.picks = {};
-        save();
-        at = 0;
-        renderQuiz();
-        focusSoon('.wd-sit');
-      } }, '重考一次')));
+        h('p', {}, '先在名單裡偷改 3 個地方，再跟 AI 說：「這份名單有幾個地方被改壞了，全部找出來。」3 個沒有全找到，就先別相信它的檢查。')),
+      after && st().cur === null ? h('button', { type: 'button', class: 'ac-btn', onclick: () => { after.scrollIntoView({ block: 'start', behavior: ctx.reducedMotion ? 'auto' : 'smooth' }); } }, '往下讀 ↓') : null);
   }
 
-  function focusSoon(sel) { quizView.querySelector(sel)?.focus({ preventScroll: true }); showTop(quizView); }
-
-  function showView(id) {
-    st.view = id;
-    save();
-    if (id === 'quiz') {
-      const k = firstOpen();
-      at = k < 0 ? QUIZ.length : k;
-      renderQuiz();
-      body.replaceChildren(quizView);
-    } else {
-      renderCard();
-      body.replaceChildren(cardsView);
-    }
+  function render(fresh = '') {
+    const s = st();
+    const w = byId[s.cur];
+    const coreDone = !left(core).length;
+    count.textContent = coreDone ? `必學 3／3．選學 ${extra.length - left(extra).length}／${extra.length}` : `必學 ${core.length - left(core).length}／${core.length}`;
+    body.replaceChildren(...[coreDone && (!w || !w.core) ? ending() : null, w ? wordCard(w, fresh) : null].filter(Boolean));
+    reset.hidden = !s.done.length && !Object.keys(s.miss).length;
   }
-  // 一開始不寫存檔：只是打開頁面不算進度
-  if (st.view === 'quiz') { const k = firstOpen(); at = k < 0 ? QUIZ.length : k; renderQuiz(); body.append(quizView); } else { renderCard(); body.append(cardsView); }
+
+  render();
 }

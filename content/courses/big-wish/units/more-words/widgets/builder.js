@@ -1,11 +1,12 @@
 // 願望產生器：一張五格的願望卡（目標／尺度／驗收／界線／回報）。
 // 點一格就打開來寫，可以點現成的句子，也可以自己打；缺什麼、危險在哪裡，當場用白話提醒。
+// 提醒是照字面比對的，不是評分：只有一看就知道不行的才警告，認不出來的改成問一句，不算錯（checkPart）。
 //
 // 保存（讀者瀏覽器的 localStorage，不上傳）：
 //   ctx.persist('card')   最後改過的那一張卡，其他單元可以直接讀 localStorage（所以 <ac-widget> 的 id 不要改名）。
 //     鍵：ac:el:<本單元的網址路徑>:ac-widget:wish-builder:w:p:card　例：路徑是 /c/big-wish/more-words/
 //     值：{v: 1, d: {scene, goal, scale, check, limit, report, complete, text}}；沒寫過就沒有這個鍵。
-//     五格都是字串（可能是空的、可能有換行）；complete 是五格都過關（只有建議的也算過關）；text 是複製出去的整段文字。
+//     五格都是字串（可能是空的、可能有換行）；complete 是五格都寫了、沒有警告（只被問一句的也算）；text 是複製出去的整段文字。
 //   ctx.persist('drafts') 各情境各自的草稿，只給這個 widget 用。
 //   ctx.persist('skips')  各情境按過「略過」的風險提醒，只給這個 widget 用：{情境: ['money:要跟哪家買', …]}。
 // 改了 card 的形狀要把 version 加 1。
@@ -32,7 +33,7 @@ const CSS = `
 .wb-dot { width: 1.35rem; height: 1.35rem; margin-top: .15rem; border-radius: 50%; border: 2px dashed var(--ac-fg-subtle); display: inline-grid; place-items: center; font-size: .8rem; font-weight: 700; line-height: 1; color: var(--ac-fg-subtle); }
 .wb-dot.is-ok { border: 0; background: var(--ac-ok); color: var(--ac-bg-elev); }
 .wb-dot.is-warn { border: 0; background: var(--ac-warn); color: var(--ac-bg-elev); }
-.wb-dot.is-hint { border: 2px solid var(--ac-warn); color: var(--ac-warn); }
+.wb-dot.is-ask { border: 2px solid var(--ac-info); color: var(--ac-info); }
 .wb-name { font-weight: 700; }
 .wb-val { min-width: 0; overflow-wrap: anywhere; white-space: pre-line; font-size: .97rem; }
 .wb-val.is-ask { font-weight: 600; }
@@ -56,11 +57,13 @@ const CSS = `
 .wb-edit .ac-wnote { margin: 0; }
 .wb-tip + .wb-tip { margin-top: .5rem; }
 .wb-fix { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .4rem; }
-.wb-fix .ac-btn { min-height: 38px; white-space: normal; text-align: left; }
-.wb-edit > .ac-btn { justify-self: end; min-height: 42px; }
+.wb-fix .ac-btn { min-height: 44px; white-space: normal; text-align: left; }
+.wb-edit > .ac-btn { justify-self: end; min-height: 44px; }
 .wb-fixed { padding: .65rem .85rem; font-size: .88rem; line-height: 1.65; color: var(--ac-fg-muted); }
+.wb-literal { border-bottom: 1px solid var(--ac-border); padding-top: .5rem; padding-bottom: .5rem; }
 .wb-acts { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .7rem; }
-.wb-acts .ac-btn { min-height: 42px; }
+.wb-acts .ac-btn { min-height: 44px; }
+.wb-scene .ac-choice__btn { min-height: 44px; }
 .wb-saved { font-size: .85rem; color: var(--ac-fg-muted); flex: 1 1 14rem; }
 @container (max-width: 420px) {
   .wb-head { grid-template-columns: 1.5rem 2.4rem minmax(0, 1fr); padding: .65rem .6rem; }
@@ -71,23 +74,24 @@ const CSS = `
 `;
 
 export const PARTS = [
-  { id: 'goal', name: '目標', ask: '最後你想拿到什麼？給誰用？', ok: '有了。再問自己一次：這是我最後想拿到的結果嗎？', miss: '還沒寫。AI 只能猜你要什麼。', hold: '例如：一頁老闆看得懂的上個月總結' },
-  { id: 'scale', name: '尺度', ask: '要做到多大、多完整？放一個數字進去。', ok: '有範圍，量得出來。', miss: '還沒寫。做一點點，也算做到。', hold: '例如：1,240 張訂單全部都要算到' },
-  { id: 'check', name: '驗收', ask: '做完給你看什麼，你才知道對不對？', ok: '看得到，你可以自己對。', miss: '還沒寫。它說「做好了」，你也無從確認。', hold: '例如：把兩邊的總額都寫出來，要一樣' },
-  { id: 'limit', name: '界線', ask: '什麼不能動？哪些事要先問你？', ok: '它知道哪裡要停下來。', miss: '還沒寫。它可能動到你沒要它動的東西。', hold: '例如：寄出之前先問我' },
-  { id: 'report', name: '回報', ask: '你想怎麼看結果？多長、什麼先講？', ok: '它知道你想怎麼看。', miss: '還沒寫。你可能拿到一長篇，或只有一句「完成了」。', hold: '例如：先講三句重點，再附表格' },
+  { id: 'goal', name: '目標', ask: '最後你想拿到什麼？給誰用？', ok: '再問自己一次：這是我最後想拿到的結果嗎？', doubt: '我看不出做完會是什麼樣子。你自己確認：最後你想拿到什麼？給誰用？', miss: '還沒寫。AI 只能猜你要什麼。', hold: '例如：一頁老闆看得懂的上個月總結' },
+  { id: 'scale', name: '尺度', ask: '要做多少、做到多好？', ok: '看得到範圍。再問自己：做到這裡，真的夠了嗎？', doubt: '我看不出是多少。你自己確認：它做到哪裡，才算做完？', miss: '還沒寫。做一點點，也算做到。', hold: '例如：1,240 張訂單全部都要算到' },
+  { id: 'check', name: '驗收', ask: '做完給你看什麼，你才知道對不對？', ok: '有看得到的東西。再問自己：拿到以後，我會真的去對嗎？', doubt: '我看不出證明在哪。你自己確認：做完以後，你眼睛看得到什麼？', miss: '還沒寫。它說「做好了」，你也無從確認。', hold: '例如：把兩邊的總額都寫出來，要一樣' },
+  { id: 'limit', name: '界線', ask: '什麼不能動？哪些事要先問你？', ok: '有說哪裡要停下來。', doubt: '我看不出它該在哪裡停。你自己確認：有沒有什麼不能動，或要先問你？', miss: '還沒寫。它可能動到你沒要它動的東西。', hold: '例如：寄出之前先問我' },
+  { id: 'report', name: '回報', ask: '你想怎麼看結果？多長、什麼先講？', ok: '有說你想怎麼看。', doubt: '我看不出你想怎麼看。你自己確認：要多長？什麼先講？', miss: '還沒寫。你可能拿到一長篇，或只有一句「完成了」。', hold: '例如：先講三句重點，再附表格' },
 ];
 
 // 每個情境：一句小願望當起點，每一格兩句可以直接點的例句（故意用到詞彙卡的詞）
+// id 會存進願望卡，pstack 單元的 make-skill.js 用它找按鈕的名字（CARD_HINTS），也會 import 這份 SCENES；加新的 id 兩邊都要處理
 export const SCENES = [
   {
-    id: 'sales', name: '咖啡店銷售', start: '幫我看一下上個月的銷售。',
+    id: 'essay', name: '改期末報告', start: '幫我改期末報告。',
     ex: {
-      goal: ['從上個月的訂單裡，找出下個月的菜單該留什麼、該停賣什麼，給老闆開會用。', '把上個月的銷售整理成一頁，讓沒看過報表的新同事也看得懂。'],
-      scale: ['上個月 1,240 張訂單全部都要算到，一張都不能漏。', '不要只講最明顯的那一個，找出 10 個我沒注意到的地方。'],
-      check: ['列出每個品項的杯數和金額。加起來要等於我給你的總額，兩個數字都寫出來。', '每個結論後面都寫是從哪幾天看出來的，我會抽 3 個自己查。'],
-      limit: ['看不懂的訂單先列出來問我，不要自己猜。', '不要改我的原始檔，也不要把客人的名字和電話寫進去。'],
-      report: ['用漸進式揭露：先給我三句結論，我問了你再展開。', '一頁以內，你最沒把握的 3 件事放最前面。'],
+      goal: ['把我的期末報告改到老師讀完，說得出我的主張和三個理由。', '找出我的期末報告裡說不通的地方，讓我交出去之前自己改好。'],
+      scale: ['整份 12 頁從頭到尾都要看，一段都不能跳過。', '每個主張都找一個反例，找不到就寫找不到。'],
+      check: ['把改過的地方用紅字標出來，每一處寫一句為什麼改。', '每筆引用都寫出來源和頁數，我會抽 3 筆自己翻書對。'],
+      limit: ['我的主張、數字和引文都不能動，覺得有問題先問我。', '不要替我加新的內容，也不要編參考資料。'],
+      report: ['先用三句話講最該改的地方，細節我問了你再展開。', '照頁數排成一張表：原句、改成什麼、為什麼。'],
     },
   },
   {
@@ -111,6 +115,16 @@ export const SCENES = [
     },
   },
   {
+    id: 'sales', name: '咖啡店銷售', start: '幫我看一下上個月的銷售。',
+    ex: {
+      goal: ['從上個月的訂單裡，找出下個月的菜單該留什麼、該停賣什麼，給老闆開會用。', '把上個月的銷售整理成一頁，讓沒看過報表的新同事也看得懂。'],
+      scale: ['上個月 1,240 張訂單全部都要算到，一張都不能漏。', '不要只講最明顯的那一個，找出 10 個我沒注意到的地方。'],
+      check: ['列出每個品項的杯數和金額。加起來要等於我給你的總額，兩個數字都寫出來。', '每個結論後面都寫是從哪幾天看出來的，我會抽 3 個自己查。'],
+      limit: ['看不懂的訂單先列出來問我，不要自己猜。', '不要改我的原始檔，也不要把客人的名字和電話寫進去。'],
+      report: ['用漸進式揭露：先給我三句結論，我問了你再展開。', '一頁以內，你最沒把握的 3 件事放最前面。'],
+    },
+  },
+  {
     id: 'own', name: '寫我自己的', start: '',
     ex: {
       goal: ['我想要〔最後拿到的東西〕，給〔誰〕用。'],
@@ -127,26 +141,44 @@ export const CLOSING = '有做不到的地方，直接告訴我卡在哪裡，�
 // 先踩煞車的三種情況：不能復原、會花到錢或別人的時間、你自己沒辦法驗收。
 // 只認得字面，所以每個提醒都附一顆「略過」。
 const RISKS = [
-  { id: 'undo', re: /刪除|刪掉|刪光|刪|清掉|清空|丟掉|覆蓋|取消/, why: '做了很難復原，要它先問你。', add: '刪除或覆蓋任何東西之前，先列給我看，我說可以才動手。' },
-  { id: 'send', re: /寄出|寄給|寄|發送|發給|傳給|群發|發布|貼到|上架/, why: '送出去就收不回來，要它先問你。', add: '送出去之前先讓我看過，我說可以才送。' },
-  { id: 'money', re: /付款|付錢|刷卡|匯款|轉帳|下單|購買|買|預約|訂購|訂(?!單|位表|價|閱數)|請人/, why: '會花到錢，或用掉別人的時間，要它先問你。', add: '要付錢、下訂或麻煩別人之前，都先問我。' },
+  { id: 'undo', re: /刪除|刪掉|刪光|刪(?!節)|清掉|清空|丟掉|覆蓋|取消/, why: '做了很難復原，要它先問你。', add: '刪除或覆蓋任何東西之前，先列給我看，我說可以才動手。' },
+  { id: 'send', re: /寄出|寄給|寄(?!不出)|發送|發給|傳給|群發|發布|貼到|上架/, why: '送出去就收不回來，要它先問你。', add: '送出去之前先讓我看過，我說可以才送。' },
+  { id: 'money', re: /付款|付錢|刷卡|匯款|轉帳|下單|購買|買(?!菜)|預約|訂購|訂(?!單|位表|位紀錄|價|閱|正)|請人/, why: '會花到錢，或用掉別人的時間，要它先問你。', add: '要付錢、下訂或麻煩別人之前，都先問我。' },
   { id: 'verify', re: /合約|法律|官司|吃藥|用藥|症狀|診斷|生病|看病|報稅|投資|股票|保險/, why: '對不對，你自己很難確認。要它把依據也交出來。', add: '不要直接下結論。列出依據和出處，我拿去問專業的人。', skip: '這個我自己看得出來，略過' },
 ];
 const SKIP = '這次不會，略過';
 const ASKS_FIRST = /先問|問過我|問我|先讓我|讓我看過|讓我確認|經過我|我同意|我確認|我說可以|等我|不要自己|不要直接(付|寄|送|刪|買|訂)/;
 const HAS_SOURCE = /依據|出處|來源|專業的人|專家|律師|醫師|醫生|藥師|會計師/;
-const HAS_AMOUNT = /[0-9０-９]|[兩二三四五六七八九百千萬]|十(?!分)|一(?:張|個|份|筆|封|頁|句|天|週|月|人|次|件|條|半|倍|樣)|每(?:一|天|張|個|份|位)|全部|所有|整個|整本|幾倍/;
+// ---- 一看就知道不行的說法。整格每一句都是這種話才警告，只要有一句說到具體的東西就不算 ----
+const ANY = '(?:請|麻煩|務必|一定|你|我|幫我|給我|要|得|都|全部|通通|所有|每一?[件個項份張頁段題封次]|盡量|儘量|盡力)*';
+const DO = '(?:做|弄|改|寫|整理|處理|檢查|看|搞)?';
+const TAIL = '(?:一點|一些|些|一聲|一下|一遍|結果|就好|就行|就可以|即可|喔|哦|啦|了)*';
+const TELL = new RegExp(`^${ANY}(?:全部)?${DO}(?:完成|完|好)(?:了|後|之後|以後|的時候)*(?:再|就|請|要)*(?:跟我說|告訴我|通知我|回報我|說|講)${TAIL}$`);
+const PRAISE = new RegExp(`^${ANY}${DO}[到得的]?(?:越多?越|最|很|更|超級?|非常|夠)*(?:好|完美|仔細|認真|用心|漂亮|專業|厲害|棒|多)${TAIL}$`);
+const TRY_HARD = new RegExp(`^${ANY}(?:仔細|認真|好好|用心|小心)[地的]?${DO}${TAIL}$`);
+const NO_CHECK = /^(?:幾乎|應該|大概|基本上|其實|我|都|就|也)*(?:不用|不必|不需要|免|沒必要)(?:再|特別|真的)*(?:檢查|驗收|確認|證明|對)(?:了|也可以|也沒關係|沒關係|就好|啦)*$/;
+const WHATEVER = /隨便|怎樣都|看著辦|自己決定|你決定|自己看|沒有意見|沒意見|無所謂|不知道|都好|都可以|可以|一下+/g;
+const sentences = (v) => v.split(/[，,。；;、！!？?\n]+/).map((s) => s.replace(/\s+/g, '')).filter(Boolean);
+/** 整格都是空話時，是哪一種：tell 做完跟我說、praise 請做到最好、nocheck 不用檢查、whatever 隨便；不是空話回傳 null */
+function emptyTalk(v) {
+  const kinds = sentences(v).map((s) => (TELL.test(s) ? 'tell' : NO_CHECK.test(s) ? 'nocheck' : PRAISE.test(s) || TRY_HARD.test(s) ? 'praise'
+    : /[^你我就了好啦哈的吧喔哦嗯呢啊讓給由它也]/.test(s.replace(WHATEVER, '')) ? null : 'whatever'));
+  return kinds.length && kinds.every(Boolean) ? kinds[0] : null;
+}
+/** 讀不出意思：只有符號，或同一個字一直重複 */
+const noMeaning = (v) => { const t = v.replace(/[^\p{L}\p{N}]/gu, ''); return !t || (t.length > 2 && new Set(t).size === 1 && !/[0-9]/.test(t)); };
 const VAGUE_GOAL = /優化|改善一下|弄好|弄一下|好一點|看一下|處理一下|整理一下|幫我看/;
 // 只說了動作（「幫我整理廠商報價」），沒說做出來是什麼、給誰用
 const ONLY_ACTION = /^(請|麻煩)?你?(幫我|幫忙|替我)?(整理|處理|看|改|弄|分析|檢查|研究|規劃)/;
-const OUTCOME = /[0-9０-９]|成|給|讓|變|出|用|知道|決定|表格|清單|一(張|頁|份|封|篇)/;
-const EVIDENCE = /[0-9０-９]|列出|列給|給我看|貼|附|寫出來|算式|數字|總數|總額|人數|數量|幾|多少|對得上|對照|比對|截圖|連結|清單|逐|每一/;
-const JUST_TELL = /(做完|做好|弄好|好了|完成)(了|後|之後|以後)?(再|就|請)?(跟我說|告訴我|通知我|說一聲|講一聲)(一聲|一下|結果|就好|即可)?[。.！!\s]*$/;
 
+// ---- 認得出來的說法。沒對到不代表不行，只是換成一句問句 ----
+const OUTCOME = /[0-9０-９]|成|懂|給|讓|變|出|用|到|知道|決定|選|表格|清單|一(張|頁|份|封|篇)/;
+const HAS_AMOUNT = /[0-9０-９]|[兩二三四五六七八九百千萬]|十(?!分)|一(?:張|個|份|筆|封|頁|句|段|天|週|月|人|次|件|條|題|半|倍|樣)|每一?[個天張份位筆頁段句題封件條項]|全部|所有|通通|整[個本份篇張段頁批套場組班]|從頭到尾|任何一|一半|幾倍|至少|最多|不超過|以內|只(?:要|做|看|改)/;
+const EVIDENCE = /[0-9０-９]|列出|列成|列給|給我看|貼|附|寫出|算式|數字|總數|總額|人數|數量|幾[個筆人張份頁段行封次天件條題句字元步列]|多少[個筆人張份頁錢元字]|第幾|對得上|對照|比對|並排|逐|一[段句筆頁條]一[段句筆頁條]|標出|標上|標示|標註|標明|紅字|螢光|顏色|截圖|照片|影片|連結|網址|出處|來源|依據|原文|原句|頁數|頁碼|清單|表格|打開|點開|念(給|一遍)|示範|試[跑用做]/;
 // 回報：看得出多長、什麼形式、什麼順序
-const SHAPE = /[0-9０-９一二兩三四五六七八九十幾半]\s*(句|行|頁|張|段|點|個|件|條|項|欄|字|秒|分鐘)|表|清單|條列|列出|圖|重點|結論|摘要|先|最後|最前|順序|排|簡短|展開|白話|中文|英文/;
+const SHAPE = /[0-9０-９一二兩三四五六七八九十幾半]\s*(句|行|頁|張|段|點|個|件|條|項|欄|字|秒|分鐘)|表|清單|條列|列出|圖|重點|結論|摘要|先|最後|最前|順序|排|簡短|簡單|短|展開|白話|中文|英文/;
 // 界線：去掉「不要亂改」「小心一點」這種話之後，還剩下什麼
-const VAGUE_LIMIT = /(請|先)?(不要|不可以|不能|不准|別|勿)?(給我)?亂[改動做寫刪弄猜編講來搞加調買寄花]*(東西)?|小心|注意|謹慎|一點|一下|沒有|都可以|隨便|[好無喔啦吧就\s，。；、！!.]/g;
+const VAGUE_LIMIT = /(請|先)?(不要|不可以|不能|不准|別|勿)?(給我)?亂[改動做寫刪弄猜編講來搞加調買寄花]*(東西)?|小心|注意|謹慎|應該|一點|一下|沒有|沒什麼|都可以|隨便|[好無喔啦吧就\s，。；、！!.]/g;
 const tooVagueLimit = (v) => v.replace(VAGUE_LIMIT, '').length < 2 || (v.length < 4 && !/[不別先問]/.test(v));
 
 /** 界線那一格有沒有直接說「這次不做」，例如「只做表，不下單」「先不要寄出」。「有人臉的不能刪」只講了一部分，不算 */
@@ -169,8 +201,9 @@ export function findRisks(card, skips = []) {
 }
 
 /**
- * 檢查一格：{status: 'empty'|'warn'|'hint'|'ok', tips: [{text, add?, skip?, keys?}]}
- * hint 只是建議，照樣算過關；add 是可以直接加進界線的話，skip 是略過鈕的字，keys 是略過時要記下的東西。
+ * 看一格：{status: 'empty'|'warn'|'ask'|'ok', tips: [{text, add?, skip?, keys?}]}
+ * warn 只給一看就知道不行的（空話、〔〕沒換、讀不出意思、風險沒寫先問我）；ask 是認不出來，問一句請讀者自己確認，不算錯。
+ * add 是可以直接加進界線的話，skip 是略過鈕的字，keys 是略過時要記下的東西。
  */
 export function checkPart(id, card, scene, skips = []) {
   const part = PARTS.find((p) => p.id === id);
@@ -179,19 +212,27 @@ export function checkPart(id, card, scene, skips = []) {
   const riskTips = risks.map((r) => ({ text: `願望裡有「${r.hit}」：${r.why}`, add: r.add, skip: r.skip || SKIP, keys: r.keys }));
   if (!v) return { status: 'empty', tips: riskTips.length ? riskTips : [{ text: part.miss.replace('還沒寫。', '') }] };
   const warn = (text) => ({ status: 'warn', tips: [{ text }] });
-  const hint = (text) => ({ status: 'hint', tips: [{ text }] });
+  const ask = (text = part.doubt) => ({ status: 'ask', tips: [{ text }] });
   if (/〔[^〕]*〕/.test(v)) return warn('〔〕裡面還沒換成你自己的內容。');
   if (riskTips.length) return { status: 'warn', tips: riskTips };
-  if (id === 'goal' && (v === scene?.start || (v.length < 18 && (VAGUE_GOAL.test(v) || (ONLY_ACTION.test(v) && !OUTCOME.test(v)))))) return warn('這還是小願望：看不出你最後要拿到什麼、給誰用。');
-  if (id === 'scale' && !HAS_AMOUNT.test(v)) return warn('看不出要做到多大。放一個數字試試：幾份、幾天、幾倍，或「全部」。');
-  if (id === 'check' && JUST_TELL.test(v) && !EVIDENCE.test(v)) return warn('「做完跟我說」不算驗收，它只要說一句就過關了。換成你看得到的東西。');
-  if (id === 'check' && !EVIDENCE.test(v)) return warn('這還是要靠它的感覺。換成你看得到的東西：數字、清單、前後對照。');
-  if (id === 'limit' && !ASKS_FIRST.test(v) && tooVagueLimit(v)) return hint(`${/亂/.test(v) ? '怎樣算「亂」，它不知道。' : '看不出它該在哪裡停。'}寫一樣不能動的東西，或一件要先問你的事。`);
-  if (id === 'report' && v.length < 12 && !SHAPE.test(v)) return hint('看不出你想怎麼看。說說多長、什麼先講，例如「先用三句話講重點」。');
-  return { status: 'ok', tips: [{ text: part.ok }] };
+  if (noMeaning(v)) return warn('這一格讀不出意思，AI 也會看不懂。');
+  const empty = emptyTalk(v);
+  if (id === 'limit') return ASKS_FIRST.test(v) || !tooVagueLimit(v) ? { status: 'ok', tips: [{ text: part.ok }] } : ask(/亂/.test(v) ? '怎樣算「亂」，它不知道。寫一樣不能動的東西，或一件要先問你的事。' : undefined);
+  if (id === 'report') return SHAPE.test(v) ? { status: 'ok', tips: [{ text: part.ok }] } : ask();
+  // 目標、尺度、驗收：整格都是空話才警告
+  if (/^[0-9０-９\s.,]+$/.test(v)) return warn('只有一個數字，看不出是幾份、幾頁，還是幾天。');
+  if (empty === 'tell') return warn(id === 'check' ? '「做完跟我說」不算驗收，它只要說一句就過關了。換成你看得到的東西。' : '這是叫它做完說一聲，不是你要的結果。');
+  if (empty === 'nocheck') return warn('不檢查的話，它說什麼你都只能相信。寫一樣做完要給你看的東西。');
+  if (empty === 'praise') return warn({ goal: '「好」是你的感覺，它不知道你要什麼。寫你最後想拿到的東西。', scale: '「好」沒有標準。寫多少份、多少頁，或「全部」。', check: '「好」沒有標準，它說有就有。寫一樣你看得到的東西。' }[id]);
+  if (empty === 'whatever') return warn('這樣等於讓它自己決定，它多半會挑最省事的做法。');
+  if (id === 'goal') {
+    if (v === scene?.start || v.length < 3 || (v.length < 18 && VAGUE_GOAL.test(v)) || (v.length < 10 && ONLY_ACTION.test(v) && !OUTCOME.test(v))) return warn('這還是小願望：看不出你最後要拿到什麼、給誰用。');
+    return v.length < 18 && !OUTCOME.test(v) ? ask() : { status: 'ok', tips: [{ text: part.ok }] };
+  }
+  return (id === 'scale' ? HAS_AMOUNT : EVIDENCE).test(v) ? { status: 'ok', tips: [{ text: part.ok }] } : ask();
 }
 
-const passed = (res) => res.status === 'ok' || res.status === 'hint';
+const passed = (res) => res.status === 'ok' || res.status === 'ask';
 
 /** 組成要貼給 AI 的整段文字（沒寫的格子略過；一格有好幾行時列成清單） */
 export function composeText(card) {
@@ -256,6 +297,7 @@ export function mount(el, ctx) {
     h('div', { class: 'wb-scene' }, h('p', { class: 'wb-lab' }, '想請 AI 做什麼？選一個開始：'), pick.el),
     h('div', { class: 'wb-card' },
       h('div', { class: 'wb-top' }, h('strong', {}, '願望卡'), count),
+      h('p', { class: 'wb-fixed wb-literal' }, '下面的提醒只認得字面，不是評分。寫得好不好，你自己決定。'),
       PARTS.map((p) => rows[p.id].el),
       h('p', { class: 'wb-fixed' }, `每張卡最後都會附上這句：${CLOSING}`)),
     h('div', { class: 'wb-acts' }, copyBtn, clearBtn, saved)));
@@ -285,7 +327,7 @@ export function mount(el, ctx) {
     return { el: row, head, dot, state, val, list, ta, say, next, edit, sayKey: '', listKey: '' };
   }
 
-  /** 這一格之後第一個還沒過關的格子（繞一圈）；都過關回傳 null */
+  /** 這一格之後第一個空的或有警告的格子（繞一圈）；都沒有回傳 null */
   function nextTodo(id) {
     const i = PARTS.findIndex((p) => p.id === id);
     return [...PARTS.slice(i + 1), ...PARTS.slice(0, i)].find((p) => !passed(result(p.id)))?.id ?? null;
@@ -336,9 +378,9 @@ export function mount(el, ctx) {
   function render() {
     const all = Object.fromEntries(PARTS.map((p) => [p.id, result(p.id)]));
     const full = PARTS.filter((p) => passed(all[p.id])).length;
-    const hints = PARTS.filter((p) => all[p.id].status === 'hint').length;
-    setText(count, full < PARTS.length ? `過關 ${full}／5 格` : hints ? `五格都有了，還有 ${hints} 個建議` : '五格都有了，可以拿去用');
-    count.classList.toggle('is-full', full === PARTS.length && !hints);
+    const wrote = PARTS.filter((p) => card[p.id].trim()).length;
+    setText(count, wrote < PARTS.length ? `寫了 ${wrote}／5 格` : full < PARTS.length ? `五格都寫了，${PARTS.length - full} 格有提醒` : '五格都寫了');
+    count.classList.toggle('is-full', full === PARTS.length);
     for (const p of PARTS) paintRow(p, rows[p.id], all[p.id]);
     setText(clearBtn, undo ? '復原剛剛清空的' : '清空這張');
     clearBtn.disabled = !undo && !skips().length && PARTS.every((p) => card[p.id] === blank(scene)[p.id]);
@@ -352,8 +394,8 @@ export function mount(el, ctx) {
     r.head.setAttribute('aria-expanded', String(isOpen));
     r.edit.hidden = !isOpen;
     r.dot.className = `wb-dot is-${res.status}`;
-    r.dot.textContent = { ok: '✓', warn: '!', hint: '!', empty: '' }[res.status];
-    setText(r.state, { ok: '（過關）', warn: '（要再改）', hint: '（過關，有一個建議）', empty: '（還沒寫）' }[res.status]);
+    r.dot.textContent = { ok: '✓', warn: '!', ask: '?', empty: '' }[res.status];
+    setText(r.state, { ok: '（有寫）', warn: '（有提醒）', ask: '（有寫，問你一句）', empty: '（還沒寫）' }[res.status]);
     const risky = res.tips.some((t) => t.add);
     r.val.className = `wb-val${isOpen ? ' is-ask' : risky ? ' is-risk' : v ? '' : ' is-miss'}`;
     setText(r.val, isOpen ? p.ask : risky ? `${v ? `${v}\n` : '還沒寫。'}${res.tips[0].text}` : v || p.miss);
@@ -382,10 +424,10 @@ export function mount(el, ctx) {
             changed();
             r.ta.focus({ preventScroll: true });
           } }, `＋ 加上「${t.add}」`),
-          h('button', { type: 'button', class: 'ac-btn', onclick: () => { onSkip(t.keys); r.ta.focus({ preventScroll: true }); } }, t.skip)) : null))), { ok: 'ok', warn: 'warn', hint: 'warn', empty: res.tips.some((t) => t.add) ? 'warn' : 'info' }[res.status]);
+          h('button', { type: 'button', class: 'ac-btn', onclick: () => { onSkip(t.keys); r.ta.focus({ preventScroll: true }); } }, t.skip)) : null))), { ok: 'ok', warn: 'warn', ask: 'info', empty: res.tips.some((t) => t.add) ? 'warn' : 'info' }[res.status]);
     }
     const to = nextTodo(p.id);
-    setText(r.next, to ? `${passed(res) ? '下一格' : '先跳過，去寫'}：${PARTS.find((x) => x.id === to).name} →` : passed(res) ? '五格都有了，看整張 →' : '先看整張 →');
+    setText(r.next, to ? `${passed(res) ? '下一格' : '先跳過，去寫'}：${PARTS.find((x) => x.id === to).name} →` : passed(res) ? '五格都寫了，看整張 →' : '先看整張 →');
   }
 
   function fit(ta) { ta.style.height = 'auto'; ta.style.height = `${ta.scrollHeight + 2}px`; }

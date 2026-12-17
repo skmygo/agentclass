@@ -1,7 +1,7 @@
 // 把每句話放進對的籃子：一段交代切成八句，讀者一句一句判斷是目標、流程、完成的樣子，還是其實不需要。
 // 放錯會說明為什麼，可以再試；全部放完後，把剩下的句子組成一段可以複製的願望。
 // 情境資料在 unit.md 的內嵌 JSON：
-// { "scenarios": [{ "id", "label", "intro", "lesson",
+// { "scenarios": [{ "id", "label", "intro", "lesson", "keep": "不能變的事（八句裡沒有，最後補進願望）",
 //     "cards": [{ "t": "句子", "a": "goal|flow|done|none", "why": "放對時的說明", "no": { "goal": "放錯到這一籃時的說明（選填）" } }] }] }
 // 放錯時，卡片沒有寫 no 就用下面 NO 的通用說明。
 
@@ -38,14 +38,14 @@ const NO = {
 };
 
 const MODES = [
-  { id: 'free', label: '讓它自己想辦法' },
-  { id: 'ref', label: '當參考' },
-  { id: 'strict', label: '一定要照做' },
+  { id: 'free', label: '讓它自己想辦法', when: '你只在乎結果，怎麼做都可以。' },
+  { id: 'ref', label: '當參考', when: '你有習慣的做法，有更好的也可以換。' },
+  { id: 'strict', label: '一定要照做', when: '留給三種時候：有規定、做了就回不去、就是要那個格式。' },
 ];
 
 const CSS = `
 .gs { display: grid; gap: .75rem; }
-.gs .ac-choice__btn { min-height: 40px; }
+.gs .ac-choice__btn { min-height: 44px; }
 .gs-intro { margin: 0; }
 .gs-cols { display: grid; gap: .8rem; }
 @container (min-width: 640px) { .gs-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: start; gap: 1.1rem; } }
@@ -53,7 +53,7 @@ const CSS = `
 .gs-list { margin: 0; padding: 0; list-style: none; border: 1px solid var(--ac-border); border-radius: var(--ac-radius); overflow: hidden; background: var(--ac-surface); }
 .gs-list li { margin: 0; }
 .gs-list li + li { border-top: 1px solid var(--ac-border); }
-.gs-row { display: flex; align-items: center; gap: .5rem; width: 100%; min-height: 42px; padding: .4rem .65rem; border: 0; border-left: 4px solid transparent;
+.gs-row { display: flex; align-items: center; gap: .5rem; width: 100%; min-height: 44px; padding: .4rem .65rem; border: 0; border-left: 4px solid transparent;
   background: transparent; color: var(--ac-fg); font: inherit; font-size: .95rem; line-height: 1.5; text-align: left; cursor: pointer; }
 .gs-row:hover { background: var(--ac-surface-2); }
 .gs-row:focus-visible { outline: 2px solid var(--ac-accent); outline-offset: -2px; }
@@ -73,7 +73,7 @@ const CSS = `
   background: var(--ac-bg); color: var(--ac-fg); font: inherit; line-height: 1.35; text-align: left; cursor: pointer; }
 .gs-b strong { font-size: 1rem; }
 .gs-b span { font-size: .82rem; color: var(--ac-fg-muted); }
-.gs-b:hover { border-color: var(--ac-accent); background: var(--ac-accent-soft); }
+@media (hover: hover) { .gs-b:hover { border-color: var(--ac-accent); background: var(--ac-accent-soft); } }
 .gs-b:focus-visible { outline: none; box-shadow: var(--ac-focus-ring); border-color: var(--ac-accent); }
 .gs-b[aria-disabled="true"] { opacity: .55; cursor: not-allowed; border-style: dashed; background: transparent; }
 .gs-b[aria-disabled="true"] strong { text-decoration: line-through; }
@@ -82,12 +82,14 @@ const CSS = `
 .gs-fb .ac-wnote { margin: 0; }
 .gs-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
 .gs-count { font-size: .9rem; color: var(--ac-fg-muted); }
-.gs .ac-btn { min-height: 40px; }
+.gs .ac-btn { min-height: 44px; }
 .gs-end h4 { margin: 0 0 .35rem; font-size: 1.05rem; color: var(--ac-fg); }
 .gs-end p { margin: 0 0 .6rem; }
 .gs-end__q { font-weight: 600; }
 .gs-wish { margin: .6rem 0; padding: .65rem .8rem; border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm); background: var(--ac-bg);
   color: var(--ac-fg); font: inherit; font-size: .95rem; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.gs-end .gs-when { margin: .4rem 0 .6rem; font-size: .9rem; color: var(--ac-fg-muted); }
+.gs-keep { display: block; margin: .15rem -.35rem; padding: .05rem .35rem; border-left: 3px solid var(--ac-accent); background: var(--ac-accent-soft); }
 .gs-acts { display: flex; flex-wrap: wrap; gap: .5rem; }
 .gs-end:focus, .gs-end h4:focus { outline: none; }
 `;
@@ -224,7 +226,8 @@ export function mount(el, ctx) {
     }
   }
 
-  function wishText(s, mode) {
+  // 分三塊：目標與完成的樣子、不能變的事（畫面上標出來）、流程怎麼交代
+  function wishParts(s, mode) {
     const of = (a) => s.cards.filter((c) => c.a === a).map((c) => c.t);
     const steps = of('flow').map((t) => t.replace(/。$/, ''));
     const tail = {
@@ -232,7 +235,7 @@ export function mount(el, ctx) {
       ref: `我平常是這樣做的，給你參考：${steps.join('；')}。\n如果有更好的方法，先告訴我。`,
       strict: `請完全照這些步驟做，不要自己換方法：\n${steps.map((t, i) => `${i + 1}. ${t}。`).join('\n')}\n每做完一步，就告訴我結果。`,
     }[mode];
-    return `目標：${of('goal').join('')}\n完成的樣子：\n${of('done').map((t) => `・${t}`).join('\n')}\n${tail}`;
+    return [`目標：${of('goal').join('')}\n完成的樣子：\n${of('done').map((t) => `・${t}`).join('\n')}`, `不能變的事是：${s.keep}`, tail];
   }
 
   function renderEnd() {
@@ -240,10 +243,17 @@ export function mount(el, ctx) {
     const p = prog();
     const nFlow = s.cards.filter((c) => c.a === 'flow').length;
     const nKey = s.cards.filter((c) => c.a === 'goal' || c.a === 'done').length;
-    const box = h('div', { class: 'gs-wish', 'aria-live': 'polite' }, wishText(s, p.mode));
-    const mode = choiceGroup(MODES, { label: '流程要怎麼交代', value: p.mode, onChange: (id) => { p.mode = id; store.save(); box.textContent = wishText(s, id); } });
+    const box = h('div', { class: 'gs-wish', 'aria-live': 'polite' });
+    const when = h('p', { class: 'gs-when' });
+    const fill = () => {
+      const [want, keep, how] = wishParts(s, p.mode);
+      box.replaceChildren(want, h('span', { class: 'gs-keep' }, keep), how);
+      when.textContent = MODES.find((m) => m.id === p.mode).when;
+    };
+    fill();
+    const mode = choiceGroup(MODES, { label: '流程要怎麼交代', value: p.mode, onChange: (id) => { p.mode = id; store.save(); fill(); } });
     const copy = h('button', { type: 'button', class: 'ac-btn ac-btn--primary', onclick: async () => {
-      const ok = await copyText(wishText(s, p.mode));
+      const ok = await copyText(wishParts(s, p.mode).join('\n'));
       copy.textContent = ok ? '已複製' : '複製失敗，請手動選取';
       setTimeout(() => { copy.textContent = '複製這段話'; }, 1600);
     } }, '複製這段話');
@@ -252,7 +262,8 @@ export function mount(el, ctx) {
       h('h4', { tabindex: '-1' }, `${s.cards.length} 句裡，只有 ${nKey} 句在說你要什麼`),
       h('p', {}, s.lesson),
       h('p', { class: 'gs-end__q' }, `那 ${nFlow} 句流程，你想怎麼交代？`),
-      mode.el, box,
+      mode.el, when,
+      h('p', {}, '八句裡還少一種：不能變的事。它動到什麼，你會生氣？先講。這裡幫你補上：'), box,
       h('div', { class: 'gs-acts' }, copy, nextS ? h('button', { type: 'button', class: 'ac-btn', onclick: () => {
         store.get().cur = nextS.id; store.save(); pick.set(nextS.id); open(); btns[0].focus({ preventScroll: true });
       } }, `再試一段：${nextS.label}`) : null));
