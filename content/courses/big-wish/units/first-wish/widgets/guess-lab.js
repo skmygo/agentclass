@@ -93,14 +93,14 @@ const CSS = `
 .gl-row + .gl-row { margin-top: .1rem; }
 .gl-row.is-first { margin-top: .45rem; }
 .gl-track { display: flex; align-items: center; gap: .45rem; min-width: 0; }
-.gl-bar { display: block; height: 14px; width: calc((100% - 4.2rem) * var(--gl-w)); border-radius: 0 4px 4px 0; background: var(--gl-c); transition: width .7s var(--ac-ease, ease); }
-.gl-chart.is-zero .gl-bar { width: 0; }
+.gl-bar { display: block; height: 14px; width: calc((100% - 4.2rem) * var(--gl-w)); border-radius: 0 4px 4px 0; background: var(--gl-c); }
 .gl-val { flex: none; font-variant-numeric: tabular-nums; }
 .gl-score { grid-column: 2; font-size: .84rem; color: var(--ac-fg-muted); }
 .gl-score b { color: var(--ac-danger); font-weight: 600; }
 .gl .ac-wnote { margin: 0; line-height: 1.65; }
 .gl .ac-btn { min-height: 40px; }
-@media (prefers-reduced-motion: reduce) { .gl-bar { transition: none; } }
+.gl-more summary { min-height: 40px; padding: .4rem 0; line-height: 1.65; color: var(--ac-accent); cursor: pointer; }
+.gl-more summary:focus-visible { outline: 2px solid var(--ac-accent); outline-offset: 2px; border-radius: 3px; }
 `;
 
 export function mount(el, ctx) {
@@ -157,11 +157,11 @@ export function mount(el, ctx) {
     const a = store.get().a;
     const hit = a.filter((x, i) => x === QUESTIONS[i].right).length;
     const title = h('h4', { tabindex: '-1' }, ['兩題都沒猜中，沒關係', '你猜中一題', '兩題都猜中了'][hit]);
-    const chart = h('figure', { class: 'gl-chart' },
-      h('figcaption', {}, '六份成果，比原本快幾倍', h('span', {}, `大願望又比小願望快了約 ${RATIO} 倍。原本的程式是 1 倍，細到畫不出來。`)),
-      ['small', 'big'].map((g) => S[g].list.map((v, i) => row(g, v, i))));
-    const note1 = note({ live: false, tone: 'ok', html: '<strong>小願望怎麼也這麼好？</strong>我們沒有只給它一句話。兩種說法後面都加了「輸出不能變」，意思是算出來的數字要跟原本一樣。旁邊也都放了一支檢查程式，AI 可以自己跑。' });
-    const note2 = note({ live: false, tone: 'warn', html: `<strong>原本的檢查沒有發現錯誤。</strong>它比對了 ${SAME} 組普通的資料，六份全部過關。有 ${S.big.badCopies} 份大願望的成果抄了捷徑，加考刁鑽題才露餡。<a href="../hard-check/">單元 3</a>換你當裁判。` });
+    const chart = h('details', { class: 'gl-more' }, h('summary', {}, '六份成果，一份一份看'), h('figure', { class: 'gl-chart' },
+      h('figcaption', {}, '比原本快幾倍', h('span', {}, `大願望又比小願望快了約 ${RATIO} 倍。原本的程式是 1 倍，細到畫不出來。`)),
+      ['small', 'big'].map((g) => S[g].list.map((v, i) => row(g, v, i)))));
+    const smallNote = note({ live: false, tone: 'ok', html: '<strong>那說小願望不就好了？</strong>這次真的夠好，很可能有一部分是檢查的功勞。兩種說法後面都加了「輸出不能變」，意思是算出來的數字要跟原本一樣。旁邊也都放了一支檢查程式，AI 可以自己跑。<strong>換成你自己的事呢？往下看。</strong>' });
+    const checkNote = note({ live: false, tone: 'warn', html: `<strong>原本的檢查沒有發現錯誤。</strong>它比對了 ${SAME} 組普通的資料，六份全部過關。有 ${S.big.badCopies} 份大願望的成果抄了捷徑：日期照抄，沒有真的換算。加考刁鑽題才露餡。〈<a href="../hard-check/">驗收要硬</a>〉換你當裁判。` });
     const tiles = h('div', { class: 'gl-tiles' }, tile('small'), tile('big'));
     root.replaceChildren(h('div', { class: 'gl-end' },
       title,
@@ -169,7 +169,7 @@ export function mount(el, ctx) {
         h('span', {}, `${it.told}，你${a[i] === it.right ? '猜中了' : `猜${PICK[a[i]]}`}。`)))),
       tiles,
       h('p', { class: 'gl-hint' }, `每份都考 ${CASES.length} 題「刁鑽題」：平常很少遇到、一遇到就容易出錯的狀況。跟原本的程式算得不一樣，就算錯。`),
-      note1, chart, note2,
+      chart, checkNote, smallNote,
       h('div', {}, h('button', { type: 'button', class: 'ac-btn', onclick: () => { store.reset(); render(true); } }, '重來，再猜一次'))));
     if (moved) {
       title.focus({ preventScroll: true });
@@ -177,10 +177,6 @@ export function mount(el, ctx) {
       const room = title.getBoundingClientRect().top - 80;
       if (room < 0) title.scrollIntoView({ block: 'start' });
       else if (need > 0) scrollBy({ top: Math.min(need, room), behavior: ctx.reducedMotion ? 'auto' : 'smooth' });
-      if (!ctx.reducedMotion) {
-        chart.classList.add('is-zero');
-        requestAnimationFrame(() => requestAnimationFrame(() => chart.classList.remove('is-zero')));
-      }
     }
   }
 

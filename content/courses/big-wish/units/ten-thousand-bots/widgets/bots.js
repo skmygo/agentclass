@@ -46,7 +46,13 @@ const CSS = `
 .bt-t { display: inline-flex; align-items: center; gap: .2rem; color: var(--ac-fg); white-space: nowrap; }
 .bt-t svg { width: 14px; height: 14px; color: var(--ac-ok); }
 .bt-t.is-bad svg { color: var(--ac-danger); }
-.bt-ask { font-weight: 600; line-height: 1.6; }
+.bt-head { display: grid; align-content: end; line-height: 1.6; }
+.bt-ask { font-weight: 600; }
+.bt-verdict { --c: var(--ac-danger); display: flex; gap: .35rem; }
+.bt-verdict.is-ok { --c: var(--ac-ok); }
+.bt-verdict strong { color: var(--c); }
+.bt-verdict svg { display: block; width: 1.15rem; height: 1.6em; color: var(--c); stroke-width: 2.6; }
+@container (max-width: 480px) { .bt-head { min-height: 3.2em; } }
 .bt-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; }
 @container (min-width: 600px) { .bt-cols { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; gap: .8rem 1.1rem; } .bt-side { grid-area: 1 / 2 / 3 / 3; } }
 
@@ -57,6 +63,7 @@ const CSS = `
 .bt-rule__t { position: relative; flex: 1; min-width: 0; line-height: 1.45; }
 .bt-rule__t strong { display: block; font-size: 1rem; }
 .bt-rule__t span { font-size: .86rem; color: var(--ac-fg-muted); }
+@container (max-width: 290px) { .bt-rule__t span { display: block; min-height: 2.9em; } }
 .bt-rule__t b { color: var(--c); font-variant-numeric: tabular-nums; }
 .bt-rule .ac-btn { position: relative; flex: none; }
 .bt-crack { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; }
@@ -78,7 +85,7 @@ const CSS = `
 .bt-ctl__row > span { font-size: .88rem; color: var(--ac-fg-muted); }
 .bt .ac-choice__btn { min-height: 40px; }
 .bt .bt-go { width: 100%; min-height: 48px; font-size: 1.02rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.bt .bt-go.is-again { min-height: 40px; font-size: .92rem; font-weight: 500; }
+.bt .bt-go.is-again { font-size: .92rem; font-weight: 500; }
 .bt-yard { position: relative; margin-top: .6rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm); background: var(--ac-bg); overflow: hidden; line-height: 0; }
 .bt-yard canvas { display: block; touch-action: manipulation; }
 .bt-yard.is-ready canvas { cursor: pointer; }
@@ -168,7 +175,11 @@ export function mount(el, ctx) {
 
   // ---- 畫面 ----
   const till = h('div', { class: 'bt-till' });
+  // 問題和結果輪流放在規則牌上面的同一個位置：手機上規則牌和方格圖就占滿一個畫面，結果寫在下面要再捲才看得到。
+  // 窄的時候固定留兩行高，放完換成結果時版面不會跳。
   const ask = h('p', { class: 'bt-ask' });
+  const verdict = h('p', { class: 'bt-verdict', role: 'status' });
+  const head = h('div', { class: 'bt-head' }, ask, verdict);
   const cards = SHOWN.map((i, k) => {
     const name = RULES[i];
     const sub = h('span', {});
@@ -200,7 +211,7 @@ export function mount(el, ctx) {
   const rep = h('section', { class: 'bt-rep', hidden: true, 'aria-label': '重播一個機器人' });
   const resetBtn = h('button', { type: 'button', class: 'ac-btn', onclick: () => { job++; running = false; store.reset(); closeReplay(); changed(); goBtn.focus({ preventScroll: true }); } }, '全部重來');
   const rulesEl = h('ul', { class: 'bt-rules', 'aria-label': '四條規則' }, cards.map((c) => c.li));
-  el.append(h('div', { class: 'bt' }, till, ask,
+  el.append(h('div', { class: 'bt' }, till, head,
     h('div', { class: 'bt-cols' }, rulesEl,
       h('div', { class: 'bt-side' }, h('div', { class: 'bt-ctl' }, verRow, h('div', { class: 'bt-ctl__row' }, h('span', {}, '放幾個'), nPick.el), goBtn), yard, cap, pick),
       sumBox), rep, h('div', { class: 'bt-foot' }, resetBtn)));
@@ -229,7 +240,7 @@ export function mount(el, ctx) {
     closeReplay();
     goBtn.focus({ preventScroll: true });
     run(!calm);
-    keepInView(rulesEl, yard);
+    keepInView(head, yard);
   }
 
   // ---- 放機器人 ----
@@ -383,8 +394,10 @@ export function mount(el, ctx) {
     const shop = SHOPS[s.ver];
     const results = TESTS.map(([t, f]) => [t, f(shop)]);
     const pass = results.filter((x) => x[1]).length;
-    till.replaceChildren(h('strong', {}, `${VER_NAME[s.ver]}，5 個測試${pass === 5 ? '全部通過' : `通過 ${pass} 個`}`),
+    till.replaceChildren(h('strong', {}, `${VER_NAME[s.ver]}，5 個測試${pass === 5 ? '全部通過' : `通過 ${pass} 個`}：`),
       ...results.map(([t, good]) => h('span', { class: `bt-t${good ? '' : ' is-bad'}`, html: good ? icons.check : icons.x }, t)));
+    ask.hidden = ran && !running;
+    if (!ask.hidden) verdict.replaceChildren();
     ask.textContent = ran || s.ran.length ? '四條沒寫在程式裡的規則：' : '這四條規則，程式裡一條都沒寫。你猜哪幾條會被機器人弄壞？';
     renderCards();
     verRow.hidden = !s.ran.length;
@@ -403,16 +416,22 @@ export function mount(el, ctx) {
     if (redraw) fit(); else placeRing();
   }
 
-  // 放完之後的一段話，加上下一步
+  // 放完之後：結果寫在規則牌上面，補充的話和下一步寫在下面
   const btn = (text, fn, main) => h('button', { type: 'button', class: `ac-btn${main ? ' ac-btn--primary' : ''}`, onclick: fn }, text);
+  function conclude(good, strong, rest = '') {
+    verdict.classList.toggle('is-ok', good);
+    verdict.replaceChildren(h('span', { html: good ? icons.check : icons.x, 'aria-hidden': 'true' }), h('span', {}, h('strong', {}, strong), rest));
+  }
   function say(work) {
     const s = S();
     if (s.ver === 'buggy') {
       const hit = s.guess.filter((i) => found(i)).length;
       const g = !s.guess.length ? '' : hit === broken.length ? '你全部猜中。' : `你猜了 ${s.guess.length} 條，另外 ${broken.length - hit} 條也壞了。`;
-      sum.say(`<strong>四條規則都被弄壞了。</strong>${g}原本的 5 個測試一條都沒抓到。${work ? `電腦真正在算的時間${work < 10 ? '不到 0.01 秒' : `大約 ${(work / 1000).toFixed(2)} 秒`}，其他時間是放慢給你看的。` : ''}`, 'bad');
+      conclude(false, '四條規則都被弄壞了。', g);
+      sum.say(`原本的 5 個測試一條都沒抓到。${work ? `電腦真正在算的時間${work < 10 ? '不到 0.01 秒' : `大約 ${(work / 1000).toFixed(2)} 秒`}，其他時間是放慢給你看的。` : ''}`);
     } else {
-      sum.say(`<strong>同一批 ${num(s.n)} 個機器人，這次沒有人弄壞規則。</strong>不過，這只說明這四條規則、這種機器人沒出事。還有哪些沒試到，課文最後會講。`, 'ok');
+      conclude(true, `同一批 ${num(s.n)} 個機器人，這次沒有人弄壞規則。`);
+      sum.say('這只說明這四條規則、這種機器人沒出事。還有哪些沒試到，課文後面會講。');
     }
     sayNext();
   }

@@ -12,6 +12,8 @@ objectives:
 
 週五晚上客人來了，那張桌子卻坐著別人。AI 沒有偷懶，只是沒有人告訴它，你要的是**客人有位子坐**。
 
+你在〈[第一個大願望](../first-wish/)〉補過三句，這裡接著用：尺度是目標的一部分，證明就是完成的樣子，不能變的事照舊。
+
 下面這段交代有八句話。一句一句看：它說的是你要什麼，還是怎麼做？
 
 <ac-widget src="./widgets/sort.js" title="把每句話放進對的籃子" height="560">
@@ -91,7 +93,7 @@ objectives:
 
 拿做菜來說，端出一個蘋果派是目標。買材料、把派組起來、送進烤箱、放涼，是流程。
 
-這個分法和蘋果派的例子，來自 Lauren Tan（X 帳號 @poteto）寫的一篇教學文。她在文章裡提醒：
+這個分法和蘋果派的例子，來自 Lauren Tan 寫的一篇教學文。她在文章裡提醒：
 
 > “One mistake I often see is that people confuse the process for the goal”
 >
@@ -99,7 +101,7 @@ objectives:
 >
 > —— Lauren Tan，2026-11-18，[X 長文](https://x.com/poteto/status/2123159537016533493)
 
-用白話說：填完一張表、寄出一封信，都只是其中一步。你會去填、去寄，是為了後面的某件事。
+填完一張表、寄出一封信，都只是其中一步。你會去填、去寄，是為了後面的某件事。
 
 怎麼找到那件事？對自己多問一句「**這是為了什麼？**」
 
@@ -158,7 +160,7 @@ objectives:
 ```text title="說清楚你要什麼（聊天視窗可用）"
 我的目標是：〔最後要得到的結果〕。
 完成的樣子是：〔做完時看得到、數得出來的東西〕。
-做法由你決定，但這幾件事不能做：〔不能碰的東西〕。
+做法由你決定。不能變的事是：〔不能碰的東西〕。
 ```
 
 </ac-code>
@@ -228,7 +230,7 @@ objectives:
 
 </ac-code>
 
-「先說一遍」這招，Lauren Tan 也在用。2026 年 9 月底她在[一則貼文](https://x.com/poteto/status/2104744961904394699)裡說，這是她最近最常用的<ac-term def="你交給 AI 的那段要求。這門課也叫它「願望」。">提示詞</ac-term>之一。她請 AI 說兩件事：你認為我的目標是什麼？我想解決的問題是什麼？
+「先說一遍」這招，Lauren Tan 也在用。她在 2026 年 9 月底的[一則貼文](https://x.com/poteto/status/2104744961904394699)裡說，這是她最近最常用的<ac-term def="你交給 AI 的那段要求。這門課也叫它「願望」。">提示詞</ac-term>之一。
 
 ### 它說的你看不懂，就叫它說人話
 
@@ -242,11 +244,11 @@ AI 說了一大段，裡面都是你不認得的詞，這時候你沒辦法判�
 
 </ac-code>
 
-這句翻譯自 Lauren Tan 公開的工具包 <ac-term def="Lauren Tan 公開分享的工具包，把常用的提示詞存起來，打一個短短的指令就能叫出來用。">pstack</ac-term>。裡面有一個指令叫 `/bro`，全部的內容就是[三句話](https://github.com/cursor/plugins/tree/main/pstack/skills/bro)，前兩句是「Restate your last message. Stop using jargon and speak coherently.」最後一個單元會再介紹它。
+這句翻譯自 Lauren Tan 公開的工具包 <ac-term def="Lauren Tan 公開分享的工具包，把常用的提示詞存起來，打一個短短的指令就能叫出來用。">pstack</ac-term>。裡面有一個指令叫 `/bro`，全部的內容就是[這三句話](https://github.com/cursor/plugins/tree/main/pstack/skills/bro)。〈[把願望存成按鈕](../pstack/)〉會再介紹它。
 
 ## 什麼時候要它照步驟做
 
-看到這裡，你可能會以為：那以後都不要講步驟了？不是。同一篇文章裡，她寫得很清楚：
+那以後都不要講步驟了嗎？不是。同一篇文章裡，她寫得很清楚：
 
 > “If you'd rather it do a task exactly following your process, you can tell it that too”
 >
