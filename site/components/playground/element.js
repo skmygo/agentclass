@@ -341,7 +341,7 @@ class AcPlayground extends AcElement {
       fig.setAttribute('data-ac-enhanced', '');
       fig.querySelectorAll(':scope > .ac-copy').forEach((b) => b.remove());
       this.marks = markPlaceholders(fig, params.map((p) => p.name));
-      fig.append(copyButton(() => codeTextOf(fig), { label: '複製程式碼' }));
+      fig.append(copyButton(() => codeTextOf(fig), { label: '複製程式碼', text: true }));
       frame.append(fig);
     }
     this.result = h('div', { class: 'ac-pg__result', 'aria-live': 'polite' });

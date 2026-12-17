@@ -132,7 +132,7 @@ class AcCode extends AcElement {
     });
     setWrap(getWrapPref('code') ?? boolAttr(this, 'wrap'));
     this.onDispose(onWrapPref('code', setWrap, this));
-    const copy = copyButton(() => codeTextOf(figs[current]), { label: '複製程式碼', className: 'ac-btn--sm' });
+    const copy = copyButton(() => codeTextOf(figs[current]), { label: '複製程式碼', className: 'ac-btn--sm', text: true });
     bar.append(h('div', { class: 'ac-code__actions' }, wrapBtn, copy));
 
     figs[0].before(frame);

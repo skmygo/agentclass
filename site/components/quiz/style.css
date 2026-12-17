@@ -100,6 +100,11 @@ ac-quiz { margin: 2rem 0; container-type: inline-size; }
 .ac-quiz__frame .ac-quiz__item.is-correct { border-color: var(--ac-ok); background: var(--ac-ok-soft); }
 .ac-quiz__frame .ac-quiz__item.is-wrong { border-color: var(--ac-danger); background: var(--ac-danger-soft); }
 .ac-quiz__frame .ac-quiz__grip { color: var(--ac-fg-subtle); letter-spacing: -.25em; font-size: .8rem; user-select: none; }
+/* 拖曳只有滑鼠能用：觸控裝置不顯示把手，用右邊的上下箭頭 */
+@media not all and (hover: hover) and (pointer: fine) {
+  .ac-quiz__frame .ac-quiz__grip { display: none; }
+  .ac-quiz__frame .ac-quiz__item { grid-template-columns: auto minmax(0, 1fr) auto; }
+}
 .ac-quiz__frame .ac-quiz__itemno { font-family: var(--ac-font-mono); font-size: .8125rem; font-weight: 700; color: var(--ac-fg-subtle); min-width: 1ch; }
 .ac-quiz__frame .ac-quiz__itemtext { min-width: 0; overflow-wrap: anywhere; }
 .ac-quiz__frame .ac-quiz__mvs { display: flex; gap: .15rem; }

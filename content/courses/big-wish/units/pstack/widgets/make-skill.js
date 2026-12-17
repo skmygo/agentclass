@@ -63,7 +63,7 @@ export function checkName(v, place = 'claude', spare = '') {
   const fix = fixName(v);
   const bad = (text) => ({ level: 'err', text, fix: fix && fix !== v ? fix : null });
   if (!v) return { level: 'err', text: '還沒取名字。用英文小寫，例如 closing-report。' };
-  if (/[㐀-鿿぀-ヿ]/.test(v)) return { ...bad(`放進 ${PLACES[place].label}，名字不能用中文。換成英文小寫、數字和 -，中文寫在下一格。`), fix: (/[a-z]{3}/.test(fix) ? fix : spare) || null };
+  if (/[㐀-鿿぀-ヿ]/.test(v)) return { ...bad(`放進 ${PLACES[place].label}，名字用英文小寫、數字和 - 最保險。中文寫在下一格。`), fix: (/[a-z]{3}/.test(fix) ? fix : spare) || null };
   if (/[A-Z]/.test(v)) return bad('要全部小寫。');
   if (/[\s_]/.test(v)) return bad('不能有空白或底線，用 - 連起來。');
   if (/[^a-z0-9-]/.test(v)) return bad('只能用英文小寫、數字和 -。');

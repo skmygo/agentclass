@@ -75,6 +75,16 @@ export function blanksOf(q) {
   return [];
 }
 
+/**
+ * 填空格的手機鍵盤（inputmode）：可接受的答案全是數字時用數字鍵盤（有小數點用 decimal），其他回傳 null。
+ * 只要有一個答案打不出來（負號、逗號、單位、文字）就不換，免得讀者打不了。
+ */
+export function inputModeOf(accepted) {
+  const all = (accepted || []).map((a) => String(a).normalize('NFKC').trim());
+  if (!all.length || !all.every((a) => /^\d+(\.\d+)?$/.test(a))) return null;
+  return all.some((a) => a.includes('.')) ? 'decimal' : 'numeric';
+}
+
 export function normalizeAnswer(s, q) {
   let v = String(s ?? '').normalize('NFKC').trim().replace(/\s+/g, ' ');
   if (!q?.case_sensitive) v = v.toLowerCase();

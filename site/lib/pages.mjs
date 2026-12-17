@@ -350,6 +350,9 @@ function legacyLabBlock(ctx, lab, srcAttr) {
       </aside>`;
 }
 
+// 讀者在 ac.js 載入之前就自己捲動或操作過：client/resume.js 看到這個記號就不還原位置，免得把畫面搶走（事件與 resume.js 的 INTENT 相同）
+const MOVED_FLAG = "<script>['wheel','touchmove','mousedown','keydown'].forEach(function(t){addEventListener(t,function(){window.acMoved=true},{capture:true,once:true,passive:true})})</script>";
+
 export function unitPage(ctx, { course, unit, prev, next }) {
   const fm = unit.fm;
   // 預覽建置：frontmatter 來的元素也帶 data-src（指到 frontmatter 的行）
@@ -427,7 +430,7 @@ ${unit.rendered.html}
   return layout(ctx, {
     title: `${unit.title}｜${course.data.title}`, description: fm.summary || course.data.summary,
     path: `c/${course.id}/${unit.id}/`, bodyClass: 'page-unit', main, header: headerExtra, ogType: 'article',
-    head: assetHead ? `${assetHead}\n` : '',
+    head: `${MOVED_FLAG}\n${assetHead ? `${assetHead}\n` : ''}`,
   });
 }
 

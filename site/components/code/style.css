@@ -37,7 +37,7 @@ ac-code { margin: 1.6rem 0; container-type: inline-size; }
 
 .ac-code__frame .ac-code__label {
   display: flex; align-items: center; gap: .5rem; min-width: 0; padding: .4rem .85rem;
-  font-family: var(--ac-font-mono); font-size: .8125rem; color: var(--ac-fg-muted);
+  font-family: var(--ac-font-mono); font-size: .8125rem; line-height: 1.5; color: var(--ac-fg-muted);
 }
 .ac-code__frame .ac-code__fileicon { color: var(--ac-fg-subtle); }
 .ac-code__frame .ac-code__name { color: var(--ac-fg); font-weight: 500; overflow-wrap: anywhere; }
@@ -45,14 +45,23 @@ ac-code { margin: 1.6rem 0; container-type: inline-size; }
   flex: none; padding: 0 .5em; border: 1px solid var(--ac-border-strong); border-radius: 999px;
   font-family: var(--ac-font-sans); font-size: .6875rem; line-height: 1.6; color: var(--ac-fg-subtle);
 }
-.ac-code__frame .ac-code__actions { display: flex; align-items: center; gap: .1rem; flex: none; }
-.ac-code__frame .ac-code__actions .ac-btn {
+.ac-code__frame .ac-code__actions { display: flex; align-items: center; gap: .25rem; flex: none; }
+.ac-code__frame .ac-code__wrap {
   width: 2.25rem; min-width: 2.25rem; min-height: 2.25rem;
   background: transparent; border-color: transparent; color: var(--ac-fg-muted);
 }
-.ac-code__frame .ac-code__actions .ac-btn:hover { background: var(--ac-surface-2); color: var(--ac-fg); }
-.ac-code__frame .ac-code__actions .ac-btn.is-done { color: var(--ac-ok); }
+.ac-code__frame .ac-code__wrap:hover { background: var(--ac-surface-2); color: var(--ac-fg); }
 .ac-code__frame .ac-code__wrap[aria-pressed="true"] { color: var(--ac-accent); background: var(--ac-accent-soft); }
+/* 寬度留給「已複製 ✓」，按下去時標題不會重新折行 */
+.ac-code__frame .ac-copy { min-width: 5.4rem; min-height: 2rem; }
+/* 窄螢幕：複製最顯眼；語言標籤收起來，換行鈕開著時只有一條底線 */
+@container (max-width: 30rem) {
+  .ac-code__frame .ac-code__lang, .ac-code__frame .ac-code__fileicon { display: none; }
+  .ac-code__frame .ac-code__wrap { color: var(--ac-fg-subtle); }
+  .ac-code__frame .ac-code__wrap[aria-pressed="true"] { color: var(--ac-fg-muted); background: transparent; }
+  .ac-code__frame .ac-code__wrap[aria-pressed="true"]:not(:focus-visible) { box-shadow: inset 0 -2px 0 var(--ac-border-strong); }
+  .ac-code__frame .ac-copy { min-height: 2.25rem; }
+}
 
 /* 程式碼區塊在框裡：去掉自己的框線與標題（標題已在分頁／標頭列） */
 .ac-code__frame .ac-codeblock {

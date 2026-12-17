@@ -4,6 +4,7 @@ import { enhanceTables } from './tables.js';
 import { initTheme } from './theme.js';
 import { initDrawer } from './drawer.js';
 import { initCourseProgress, initUnitProgress } from './progress.js';
+import { initResume } from './resume.js';
 import { initToc, initUnitFab } from './toc.js';
 import { initVideo } from './video.js';
 import { initSearchPage, initSearchShortcut } from './search-ui.js';
@@ -19,6 +20,7 @@ function init() {
   safe(initDrawer);
   safe(initCourseProgress);
   safe(initUnitProgress);
+  safe(initResume);
   safe(initToc);
   safe(initUnitFab);
   safe(initVideo);
