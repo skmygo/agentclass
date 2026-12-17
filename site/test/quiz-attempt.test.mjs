@@ -1,7 +1,9 @@
 // ac-quiz 的作答流程：第一次答錯先保留答案、舊紀錄照原樣顯示、補充說明不洩漏答案
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { canHold, heldHint, isCorrect, isHeld, isPartCorrect, recordCheck, recordRetry } from '../components/quiz/shared.js';
+import {
+  authorHint, canHold, hashStr, heldHint, hintLeaks, isCorrect, isHeld, isPartCorrect, quizSig, recordCheck, recordRetry, validateQuiz,
+} from '../components/quiz/shared.js';
 
 const single = { type: 'single', q: 'q', options: ['a', 'b', 'c'], answer: 1 };
 const multi = { type: 'multi', q: 'q', options: ['a', 'b', 'c', 'd'], answer: [0, 2] };
@@ -93,4 +95,40 @@ test('isPartCorrect：逐格判分和整題判分一致', () => {
   assert.equal(isPartCorrect(fill3, undefined, 0), false);
   assert.equal(isPartCorrect(fill3, ['126'], 5), false);
   assert.deepEqual([0, 1, 2].map((k) => isPartCorrect(match, [0, 2, 1], k)), [true, false, false]);
+});
+
+test('hint：只在保留答案時才有意義；沒寫、空白或不是字串就沒有', () => {
+  assert.equal(authorHint(single), '');
+  assert.equal(authorHint({ ...single, hint: '  想一想：哪一件做錯了救不回來？ ' }), '想一想：哪一件做錯了救不回來？');
+  assert.equal(authorHint({ ...single, hint: '   ' }), '');
+  assert.equal(authorHint({ ...single, hint: 3 }), '');
+  // 什麼時候顯示由 isHeld 決定：第一次答錯才是 true；答對、看答案（held=false）、第二次答錯都不是
+  const q = { ...single, hint: '提示' };
+  const first = recordCheck(q, undefined, 0);
+  assert.equal(isHeld(q, first), true);
+  assert.equal(isHeld(q, { ...first, held: false }), false);
+  assert.equal(isHeld(q, recordCheck(q, recordRetry(first, false), 0)), false);
+  assert.equal(isHeld(q, recordCheck(q, recordRetry(first, false), 1)), false);
+});
+
+test('quizSig：補上 hint 不會讓讀者的作答作廢；沒有 hint 的題目簽章和原本一樣', () => {
+  const qs = [single, multi, fill3, order, match];
+  assert.equal(quizSig(qs), hashStr(JSON.stringify(qs)), '沒有 hint：和加入這個欄位之前的算法相同');
+  assert.equal(quizSig(qs.map((q) => ({ ...q, hint: '想一想' }))), quizSig(qs));
+  assert.notEqual(quizSig([{ ...single, answer: 2 }]), quizSig([single]), '改答案還是會作廢');
+});
+
+test('validateQuiz：hint 要是字串；寫出正確選項原文、放在兩個選項的題目上會警告', () => {
+  const msgs = (q) => validateQuiz({ questions: [q] }).map((m) => `${m.level}:${m.message}`);
+  assert.deepEqual(msgs({ ...single, hint: '想一想：哪一個比較穩？' }), []);
+  assert.deepEqual(msgs(single), []);
+  assert.match(msgs({ ...single, hint: 1 }).join(), /^error:.*hint 必須是字串/);
+  assert.match(msgs({ ...single, hint: '答案不是 a，是 b' }).join(), /warning:.*hint 裡出現正確答案的原文「b」/);
+  assert.match(msgs({ ...multi, hint: '別忘了 `c`' }).join(), /warning:.*原文「c」/);
+  assert.deepEqual(msgs({ ...multi, hint: '別忘了 d' }), [], '錯的選項出現在提示裡不算洩漏');
+  assert.match(msgs({ ...fill3, hint: '分支叫 Main' }).join(), /warning:.*原文「Main」/);
+  assert.deepEqual(msgs({ ...fill1, hint: '三個數字' }), []);
+  assert.match(msgs({ type: 'single', q: 'q', options: ['a', 'b'], answer: 0, hint: '想一想' }).join(), /warning:.*hint 不會顯示/);
+  assert.match(msgs({ ...single, hint: '第一行\n第二行' }).join(), /warning:.*hint 只能一行/);
+  assert.deepEqual(hintLeaks({ ...single, hint: '' }), []);
 });

@@ -1,7 +1,7 @@
 // <ac-quiz id="…" src="./quiz.json">：測驗（single／multi／fill／order／match），即時回饋、計分、記住作答。
 import { AcElement, define, h, uid, inlineMd, inlineText, escapeHtml, icons } from '../lib/index.js';
 import {
-  blanksOf, clozeSegments, inputModeOf, isCorrect, isPartCorrect, isHeld, heldHint, recordCheck, recordRetry, seededOrder, TYPE_LABEL, hashStr,
+  authorHint, blanksOf, clozeSegments, inputModeOf, isCorrect, isPartCorrect, isHeld, heldHint, quizSig, recordCheck, recordRetry, seededOrder, TYPE_LABEL,
 } from './shared.js';
 import './style.css';
 
@@ -15,7 +15,7 @@ class AcQuiz extends AcElement {
     if (!qs || !qs.length) throw new Error('測驗資料需要 questions 陣列');
     this.data = data;
     this.qs = qs;
-    this.sig = hashStr(JSON.stringify(qs));
+    this.sig = quizSig(qs);
     const saved = this.store.get('state');
     this.state = saved && saved.sig === this.sig && saved.a ? saved : { sig: this.sig, a: {} };
     const t = this.getAttribute('title');
@@ -262,6 +262,9 @@ class AcQuiz extends AcElement {
       if (held) {
         const hint = heldHint(q, v);
         if (hint) feedback.append(h('div', { class: 'ac-quiz__hint' }, hint));
+        // 作者寫的提示（選填）：指回該想的那一點，不給答案
+        const tip = authorHint(q);
+        if (tip) feedback.append(h('div', { class: 'ac-quiz__hint ac-quiz__tip', ...md(tip) }));
         return;
       }
       if (!ok) {

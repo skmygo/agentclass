@@ -5,6 +5,7 @@
 //     "parts": [三組選項，順序是尺度、界線、驗收；每個選項 { "t": "補的句子", "ai", "gap", "no": true（說了等於沒說的句子）, "v": { "代號": "值" } }] }] }
 // 第一組選項的 v 會代進後面的 {代號}，例如 { "v": { "n": "500" } } 搭配「加起來 {n} 張」。
 // 情境的 "own": true 表示由讀者自己打原本那句話；"kinds" 是幾個現成的題目，每一題有自己的 weak、ai、gap、parts，讀者自己打的就用情境那一份。
+// 讀者自己打的句子什麼都可能是，那一份的選項寫成帶〔〕的填空句；成品裡有〔〕時，說明改成「把〔〕換成你的數字和內容」。
 
 const PARTS = [
   { name: '尺度', ask: '做到什麼程度才算好？' },
@@ -131,7 +132,7 @@ export function mount(el, ctx) {
   }
 
   function ownForm(s) {
-    const box = h('textarea', { rows: '2', maxlength: '150', id: `am-own-${Math.random().toString(36).slice(2, 7)}`, placeholder: '例如：幫我排小組報告的分工' });
+    const box = h('textarea', { rows: '2', maxlength: '150', id: `am-own-${Math.random().toString(36).slice(2, 7)}`, placeholder: '例如：幫我改這封要寄給教授的信' });
     const msg = h('p', { class: 'am-said', role: 'status' });
     const go = (t, kind = null) => {
       const v = t.trim().replace(/\s+/g, ' ');
@@ -160,7 +161,7 @@ export function mount(el, ctx) {
     return h('div', { class: 'am-out' },
       h('h4', { tabindex: '-1' }, '你的願望做好了'), area,
       h('div', { class: 'am-acts' }, copy, said),
-      h('p', { class: 'am-said' }, `框裡的字可以直接改。${s.use}`));
+      h('p', { class: 'am-said' }, `${area.value.includes('〔') ? '把〔〕換成你的數字和內容，框裡的字都可以直接改。' : '框裡的字可以直接改。'}${s.use}`));
   }
 
   function renderParts(s) {

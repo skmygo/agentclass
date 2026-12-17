@@ -1,7 +1,7 @@
 // 把每句話放進對的籃子：一段交代切成八句，讀者一句一句判斷是目標、流程、驗收，還是其實不需要。
 // 放錯會說明為什麼，可以再試；全部放完後，把剩下的句子組成一段可以複製的願望。
 // 情境資料在 unit.md 的內嵌 JSON：
-// { "scenarios": [{ "id", "label", "intro", "lesson", "keep": "界線（八句裡沒有，最後補進願望）",
+// { "scenarios": [{ "id", "label", "intro", "lesson", "scale": "尺度（八句裡沒有，最後補進願望，選填）", "keep": "界線（同上）",
 //     "cards": [{ "t": "句子", "a": "goal|flow|done|none", "why": "放對時的說明", "no": { "goal": "放錯到這一籃時的說明（選填）" } }] }] }
 // 放錯時，卡片沒有寫 no 就用下面 NO 的通用說明。
 
@@ -226,7 +226,7 @@ export function mount(el, ctx) {
     }
   }
 
-  // 四塊，順序和課文的填空卡一樣：目標、界線（畫面上標出來）、驗收、流程怎麼交代
+  // 順序和課文的填空卡一樣：目標、尺度、界線（這兩格畫面上標出來）、驗收＋流程怎麼交代
   function wishParts(s, mode) {
     const of = (a) => s.cards.filter((c) => c.a === a).map((c) => c.t);
     const steps = of('flow').map((t) => t.replace(/。$/, ''));
@@ -235,7 +235,7 @@ export function mount(el, ctx) {
       ref: `我平常是這樣做的，給你參考：${steps.join('；')}。\n如果有更好的方法，先告訴我。`,
       strict: `請完全照這些步驟做，不要自己換方法：\n${steps.map((t, i) => `${i + 1}. ${t}。`).join('\n')}\n每做完一步，就告訴我結果。`,
     }[mode];
-    return [`目標：${of('goal').join('')}`, `界線：${s.keep}`, `驗收：\n${of('done').map((t) => `・${t}`).join('\n')}\n${tail}`];
+    return [`目標：${of('goal').join('')}`, s.scale ? `尺度：${s.scale}` : '', `界線：${s.keep}`, `驗收：\n${of('done').map((t) => `・${t}`).join('\n')}\n${tail}`].filter(Boolean);
   }
 
   function renderEnd() {
@@ -246,8 +246,9 @@ export function mount(el, ctx) {
     const box = h('div', { class: 'gs-wish', 'aria-live': 'polite' });
     const when = h('p', { class: 'gs-when' });
     const fill = () => {
-      const [goal, keep, rest] = wishParts(s, p.mode);
-      box.replaceChildren(goal, h('span', { class: 'gs-keep' }, keep), rest);
+      const parts = wishParts(s, p.mode);
+      const rest = parts.pop();
+      box.replaceChildren(parts.shift(), ...parts.map((t) => h('span', { class: 'gs-keep' }, t)), rest);
       when.textContent = MODES.find((m) => m.id === p.mode).when;
     };
     fill();
@@ -263,7 +264,7 @@ export function mount(el, ctx) {
       h('p', {}, s.lesson),
       h('p', { class: 'gs-end__q' }, `那 ${nFlow} 句流程，你想怎麼交代？`),
       mode.el, when,
-      h('p', {}, '八句裡沒有一句是界線。它動到什麼，你會生氣？先講。這裡幫你補上：'), box,
+      h('p', {}, s.scale ? '八句裡沒有尺度，也沒有界線。要做到多全、動到什麼你會生氣，都要先講。這裡幫你補上：' : '八句裡沒有一句是界線。它動到什麼，你會生氣？先講。這裡幫你補上：'), box,
       h('div', { class: 'gs-acts' }, copy, nextS ? h('button', { type: 'button', class: 'ac-btn', onclick: () => {
         store.get().cur = nextS.id; store.save(); pick.set(nextS.id); open(); btns[0].focus({ preventScroll: true });
       } }, `再試一段：${nextS.label}`) : null));

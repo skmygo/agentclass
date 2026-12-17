@@ -114,6 +114,7 @@ export function mount(el, ctx) {
     root.replaceChildren(h('div', { class: 'sc-hunt' }, from, h('div', { class: 'sc-task' },
       h('p', { class: 'sc-kick' }, 'AI 交回來的：'),
       h('p', { class: 'sc-q' }, `有 ${hits.length} 處，學生沒這樣說過。找到就按它。`),
+      h('p', { class: 'sc-kick' }, '按一句，就會看到學生原本怎麼寫。'),
       h('div', { class: 'sc-rows' }, list),
       h('div', { class: 'sc-foot' }, count, next))));
   }
