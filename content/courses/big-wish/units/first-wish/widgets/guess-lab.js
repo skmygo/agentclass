@@ -21,7 +21,7 @@ const stat = (group) => {
     list,
     speed: avg(x),
     about: lo === hi ? `${lo}` : `${lo}–${hi}`,
-    wait: (600 / avg(x)).toFixed(1),                                   // 原本要 10 分鐘的事，剩幾秒
+    ms: avg(list.map((v) => v.ms)),                                    // 跑一次要幾毫秒
     total: list.length * CASES.length,
     wrong: list.reduce((n, v) => n + v.hard.failed.length, 0),
     badCopies: list.filter((v) => v.hard.failed.length).length,
@@ -29,6 +29,8 @@ const stat = (group) => {
 };
 const S = { small: stat('small'), big: stat('big') };
 const RATIO = Math.round(S.big.speed / S.small.speed);
+const BEFORE = (RECORDED.originalMs / 1000).toFixed(1);                // 原本的程式跑一次要幾秒
+const SAVED = Math.round(S.small.ms - S.big.ms);                       // 大願望比小願望再省幾毫秒
 const TOP = Math.max(...S.small.list.concat(S.big.list).map((v) => v.speedup));
 const SAME = S.small.list[0].same.split('/')[1];                       // 原本的檢查有幾組資料
 const caseName = (id) => CASES.find((c) => c.id === id).label.replace(/（.*?）|，.*$/g, '').replace('24:00:00', '24 點');
@@ -65,8 +67,8 @@ const CSS = `
 .gl-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--gl-c); }
 .gl [data-g="small"] { --gl-c: var(--gl-small); }
 .gl [data-g="big"] { --gl-c: var(--gl-big); }
-.gl-same { width: 100%; min-height: 40px; padding: .35rem .7rem; border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm); background: transparent; color: var(--ac-fg); font: inherit; font-size: .95rem; cursor: pointer; }
-.gl-back { justify-self: start; min-height: 36px; padding: .2rem 0; border: 0; background: none; color: var(--ac-accent); font: inherit; font-size: .9rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.gl-same { width: 100%; min-height: 44px; padding: .35rem .7rem; border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm); background: transparent; color: var(--ac-fg); font: inherit; font-size: .95rem; cursor: pointer; }
+.gl-back { justify-self: start; min-height: 44px; padding: .2rem 0; border: 0; background: none; color: var(--ac-accent); font: inherit; font-size: .9rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .gl-back:focus-visible { outline: 2px solid var(--ac-accent); outline-offset: 2px; border-radius: 3px; }
 .gl-end { display: grid; gap: .85rem; }
 .gl .gl-end h4 { margin: 0; font-size: 1.15rem; color: var(--ac-fg); scroll-margin: 5rem 0 1rem; }
@@ -98,8 +100,8 @@ const CSS = `
 .gl-score { grid-column: 2; font-size: .84rem; color: var(--ac-fg-muted); }
 .gl-score b { color: var(--ac-danger); font-weight: 600; }
 .gl .ac-wnote { margin: 0; line-height: 1.65; }
-.gl .ac-btn { min-height: 40px; }
-.gl-more summary { min-height: 40px; padding: .4rem 0; line-height: 1.65; color: var(--ac-accent); cursor: pointer; }
+.gl .ac-btn { min-height: 44px; }
+.gl-more summary { min-height: 44px; padding: .5rem 0; line-height: 1.65; color: var(--ac-accent); cursor: pointer; }
 .gl-more summary:focus-visible { outline: 2px solid var(--ac-accent); outline-offset: 2px; border-radius: 3px; }
 `;
 
@@ -143,7 +145,7 @@ export function mount(el, ctx) {
     return h('div', { class: 'gl-tile', 'data-g': g },
       who(g, `，試 ${s.list.length} 次`),
       h('p', { class: 'gl-tile__n' }, h('small', {}, '比原本快約'), s.about, h('span', {}, ' 倍')),
-      h('p', { class: 'gl-tile__w' }, `要等 10 分鐘的事，剩約 ${s.wait} 秒`),
+      h('p', { class: 'gl-tile__w' }, `跑一次約 ${s.ms.toFixed(1)} 毫秒`),
       h('p', { class: 'gl-tile__k' }, '考刁鑽題'),
       h('p', { class: 'gl-tile__h' }, mark(!s.wrong), s.wrong ? `${s.total} 題錯 ${s.wrong} 題` : `${s.total} 題全對`));
   };
@@ -151,7 +153,7 @@ export function mount(el, ctx) {
   const row = (g, v, i) => h('div', { class: `gl-row${i === 0 ? ' is-first' : ''}`, 'data-g': g },
     h('span', {}, `${WISH[g].name} ${i + 1}`),
     h('span', { class: 'gl-track' }, h('i', { class: 'gl-bar', style: { '--gl-w': (v.speedup / TOP).toFixed(4) }, 'aria-hidden': 'true' }), h('span', { class: 'gl-val' }, `${v.speedup} 倍`)),
-    h('span', { class: 'gl-score' }, `刁鑽題對 ${v.hard.pass} 題`, v.hard.failed.length ? h('b', {}, `，錯在 ${v.hard.failed.map(caseName).join('、')}`) : null));
+    h('span', { class: 'gl-score' }, `${v.ms} 毫秒，刁鑽題對 ${v.hard.pass} 題`, v.hard.failed.length ? h('b', {}, `，錯在 ${v.hard.failed.map(caseName).join('、')}`) : null));
 
   function renderEnd(moved) {
     const a = store.get().a;
@@ -160,16 +162,16 @@ export function mount(el, ctx) {
     const chart = h('details', { class: 'gl-more' }, h('summary', {}, '六份成果，一份一份看'), h('figure', { class: 'gl-chart' },
       h('figcaption', {}, '比原本快幾倍', h('span', {}, `大願望又比小願望快了約 ${RATIO} 倍。原本的程式是 1 倍，細到畫不出來。`)),
       ['small', 'big'].map((g) => S[g].list.map((v, i) => row(g, v, i)))));
-    const smallNote = note({ live: false, tone: 'ok', html: '<strong>那說小願望不就好了？</strong>這次真的夠好，很可能有一部分是檢查的功勞。兩種說法後面都加了「輸出不能變」，意思是算出來的數字要跟原本一樣。旁邊也都放了一支檢查程式，AI 可以自己跑。<strong>換成你自己的事呢？往下看。</strong>' });
-    const checkNote = note({ live: false, tone: 'warn', html: `<strong>原本的檢查沒有發現錯誤。</strong>它比對了 ${SAME} 組普通的資料，六份全部過關。有 ${S.big.badCopies} 份大願望的成果抄了捷徑：日期照抄，沒有真的換算。加考刁鑽題才露餡。〈<a href="../hard-check/">驗收要硬</a>〉換你當裁判。` });
+    const smallNote = note({ live: false, tone: 'ok', html: `<strong>那說小願望不就好了？</strong>這次真的夠好。這支程式是我們故意寫慢的，隨便說也能快很多。大願望多出來的，是再省約 ${SAVED} 毫秒（一毫秒是千分之一秒），換來 ${S.big.list.length} 份裡 ${S.big.badCopies} 份在刁鑽題算錯。` });
+    const checkNote = note({ live: false, tone: 'warn', html: `<strong>原本的檢查沒有發現錯誤。</strong>它比對了 ${SAME} 組普通的資料，六份全部過關，加考刁鑽題才露餡。兩種說法都加了「輸出不能變」，旁邊也都放了這支檢查程式，AI 可以自己跑。小願望做得好，很可能有一部分是檢查的功勞。〈<a href="../hard-check/">驗收要硬</a>〉換你當裁判。` });
     const tiles = h('div', { class: 'gl-tiles' }, tile('small'), tile('big'));
     root.replaceChildren(h('div', { class: 'gl-end' },
       title,
       h('ul', { class: 'gl-told' }, QUESTIONS.map((it, i) => h('li', {}, mark(a[i] === it.right),
         h('span', {}, `${it.told}，你${a[i] === it.right ? '猜中了' : `猜${PICK[a[i]]}`}。`)))),
       tiles,
-      h('p', { class: 'gl-hint' }, `每份都考 ${CASES.length} 題「刁鑽題」：平常很少遇到、一遇到就容易出錯的狀況。跟原本的程式算得不一樣，就算錯。`),
-      chart, checkNote, smallNote,
+      h('p', { class: 'gl-hint' }, `原本的程式跑一次要 ${BEFORE} 秒。每份都考 ${CASES.length} 題「刁鑽題」：平常很少遇到、一遇到就容易出錯的狀況。跟原本的程式算得不一樣，就算錯。`),
+      smallNote, chart, checkNote,
       h('div', {}, h('button', { type: 'button', class: 'ac-btn', onclick: () => { store.reset(); render(true); } }, '重來，再猜一次'))));
     if (moved) {
       title.focus({ preventScroll: true });

@@ -4,10 +4,10 @@
 // { "scenarios": [{ "id", "label", "weak": "原本那句話", "ai": "只有這句時的回覆", "gap": "這個回覆少了什麼", "use": "做好之後怎麼用",
 //     "parts": [三組選項，順序是尺度、不能變的事、證明；每個選項 { "t": "補的句子", "ai", "gap", "no": true（說了等於沒說的句子）, "v": { "代號": "值" } }] }] }
 // 第一組選項的 v 會代進後面的 {代號}，例如 { "v": { "n": "500" } } 搭配「加起來 {n} 張」。
-// 情境的 "own": true 表示由讀者自己打原本那句話，"tries" 是幾個現成的例子。
+// 情境的 "own": true 表示由讀者自己打原本那句話；"kinds" 是幾個現成的題目，每一題有自己的 weak、ai、gap、parts，讀者自己打的就用情境那一份。
 
 const PARTS = [
-  { name: '尺度', ask: '要多大、多快、多少？' },
+  { name: '尺度', ask: '做到什麼程度才算好？' },
   { name: '不能變的事', ask: '什麼不能動到？' },
   { name: '證明', ask: '做完要給你看什麼？' },
 ];
@@ -15,7 +15,7 @@ const PARTS = [
 const CSS = `
 .am { display: grid; gap: .8rem; }
 .am p { margin: 0; }
-.am .ac-choice__btn, .am .ac-btn { min-height: 40px; }
+.am .ac-choice__btn, .am .ac-btn { min-height: 44px; }
 .am-cols { display: grid; gap: .9rem; }
 @container (min-width: 640px) { .am-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 1.1rem; } .am-cols.is-solo { grid-template-columns: minmax(0, 1fr); } }
 .am-chat { display: grid; gap: .5rem; align-content: start; scroll-margin: 4.5rem 0 1rem; }
@@ -42,7 +42,7 @@ const CSS = `
 .am-no { flex: none; display: grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 50%; background: var(--ac-surface-2); color: var(--ac-fg); font-size: .82rem; font-style: normal; font-weight: 700; }
 .is-open .am-no { background: var(--ac-accent); color: var(--ac-accent-fg); }
 .is-done .am-no { background: var(--ac-ok-soft); color: var(--ac-ok); }
-.am-change { flex: none; min-height: 36px; margin: -.3rem 0 -.3rem auto; padding: 0 .3rem; border: 0; background: none; color: var(--ac-accent); font: inherit; font-size: .9rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.am-change { flex: none; min-height: 44px; margin: -.6rem 0 -.6rem auto; padding: 0 .5rem; border: 0; background: none; color: var(--ac-accent); font: inherit; font-size: .9rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .am-change:focus-visible { outline: 2px solid var(--ac-accent); outline-offset: 1px; border-radius: 3px; }
 .am-opts { display: grid; gap: .4rem; margin-top: .5rem; }
 .am-opt { min-height: 44px; padding: .45rem .7rem; border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm); background: var(--ac-bg); color: var(--ac-fg); font: inherit; font-size: .97rem; line-height: 1.5; text-align: left; cursor: pointer; }
@@ -66,15 +66,17 @@ export function mount(el, ctx) {
   const list = ctx.data?.scenarios || [];
   if (!list.length) throw new Error('願望放大器沒有資料（內嵌 JSON 的 scenarios）');
 
-  // 存檔：每個情境選了哪三句（picks）、自己打的那句（weak）、自己改過的成品（text）
-  const sig = list.map((s) => `${s.id}:${s.parts.map((p) => p.length).join('')}`).join('|');
-  const fresh = () => ({ picks: [null, null, null], weak: '', text: null });
+  // 存檔：每個情境選了哪三句（picks）、自己打的那句（weak）、選了哪個現成題目（kind）、自己改過的成品（text）
+  const sigOf = (s) => [s, ...(s.kinds || [])].map((x) => `${x.id}:${x.parts.map((p) => p.length).join('')}`).join('|');
+  const sig = list.map(sigOf).join('|');
+  const fresh = () => ({ picks: [null, null, null], weak: '', kind: null, text: null });
   const store = ctx.persist('amplify', {
     default: { sig, cur: list[0].id, s: {} },
     validate: (v) => v?.sig === sig && list.some((x) => x.id === v.cur) && typeof v.s === 'object',
   });
-  const scen = () => list.find((x) => x.id === store.get().cur);
   const prog = () => { const st = store.get(); return (st.s[st.cur] ||= fresh()); };
+  // 現在這件事；選了現成題目的話，就換成那一題的回覆和選項
+  const scen = () => { const s = list.find((x) => x.id === store.get().cur); return { ...s, ...s.kinds?.find((k) => k.id === prog().kind), own: s.own }; };
   const weakOf = (s) => (s.own ? prog().weak : s.weak);
   const picked = (s, i) => (prog().picks[i] == null ? null : s.parts[i][prog().picks[i]]);
   const fill = (s, t) => Object.entries(picked(s, 0)?.v || {}).reduce((x, [k, v]) => x.replaceAll(`{${k}}`, v), t);
@@ -87,6 +89,7 @@ export function mount(el, ctx) {
   let bad = null;          // 剛按到「說了等於沒說」的句子：{ part, opt }
   let tried = new Set();   // 這個零件已經試過、沒用的句子
   let fresh3 = null;       // 剛補上的是第幾個零件（加粗）
+  let kept = '';           // 換一句時，找不到原本那句（讀者改過了）的零件名稱
 
   const pick = choiceGroup(list.map((s) => ({ id: s.id, label: s.label })), { label: '選一件事', value: store.get().cur, onChange: (id) => { store.get().cur = id; store.save(); settle(); render(); } });
   const chat = h('div', { class: 'am-chat', 'aria-live': 'polite' });
@@ -95,7 +98,7 @@ export function mount(el, ctx) {
   const cols = h('div', { class: 'am-cols' }, chat, parts);
   el.append(h('div', { class: 'am' }, pick.el, cols, h('div', { class: 'am-foot' }, reset)));
 
-  function settle() { change = null; bad = null; tried = new Set(); fresh3 = null; }
+  function settle() { change = null; bad = null; tried = new Set(); fresh3 = null; kept = ''; }
   const openPart = (s) => (change != null ? change : weakOf(s) ? prog().picks.findIndex((x) => x == null) : -1);
 
   // 現在這個願望，AI 會怎麼回
@@ -128,28 +131,29 @@ export function mount(el, ctx) {
   }
 
   function ownForm(s) {
-    const box = h('textarea', { rows: '2', maxlength: '150', id: `am-own-${Math.random().toString(36).slice(2, 7)}`, placeholder: '例如：幫我把這封信改好一點' });
+    const box = h('textarea', { rows: '2', maxlength: '150', id: `am-own-${Math.random().toString(36).slice(2, 7)}`, placeholder: '例如：幫我排小組報告的分工' });
     const msg = h('p', { class: 'am-said', role: 'status' });
-    const go = (t) => {
+    const go = (t, kind = null) => {
       const v = t.trim().replace(/\s+/g, ' ');
-      if (!v) { msg.textContent = '先打一句你平常會說的話，或點一個例子。'; box.focus(); return; }
-      prog().weak = v; store.save(); settle(); render(); focusNext();
+      if (!v) { msg.textContent = '先打一句你平常會說的話，或點一個現成的。'; box.focus(); return; }
+      Object.assign(prog(), { weak: v, kind }); store.save(); settle(); render(); focusNext();
     };
     box.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); go(box.value); } });
     return h('div', { class: 'am-own' },
-      h('label', { for: box.id }, '你今天想請 AI 做什麼？照平常的說法打一句。'), box,
-      h('div', { class: 'am-acts' }, h('button', { type: 'button', class: 'ac-btn ac-btn--primary', onclick: () => go(box.value) }, '用這一句'), msg),
-      h('p', { class: 'am-kick' }, '想不到的話，點一個：'),
-      h('div', { class: 'am-tries' }, (s.tries || []).map((t) => h('button', { type: 'button', class: 'ac-btn', onclick: () => go(t) }, t))));
+      h('p', { class: 'am-kick' }, '點一個現成的，選項會跟著換：'),
+      h('div', { class: 'am-tries' }, (s.kinds || []).map((k) => h('button', { type: 'button', class: 'ac-btn', onclick: () => go(k.weak, k.id) }, k.label))),
+      h('label', { for: box.id }, '或自己打一句，今天想請 AI 做的事：'), box,
+      h('div', { class: 'am-acts' }, h('button', { type: 'button', class: 'ac-btn ac-btn--primary', onclick: () => go(box.value) }, '用這一句'), msg));
   }
 
   let area = null;
   const grow = () => { if (area?.isConnected) { area.style.height = 'auto'; area.style.height = `${area.scrollHeight + 2}px`; } };
   function output(s) {
     area = h('textarea', { 'aria-label': '做好的願望，可以直接改字', rows: '5', oninput: () => { prog().text = area.value; store.save(); grow(); } });
-    area.value = prog().text ?? compose(s);
-    const said = h('p', { class: 'am-said', role: 'status' });
+    area.value = prog().text?.trim() ? prog().text : compose(s);
+    const said = h('p', { class: 'am-said', role: 'status' }, kept ? `你改過「${kept}」那一句，我沒有動它。新的一句加在最後一行，兩句留一句就好。` : '');
     const copy = h('button', { type: 'button', class: 'ac-btn ac-btn--primary', onclick: async () => {
+      if (!area.value.trim()) { said.textContent = '框裡是空的，沒有東西可以複製。按「這一張重來」，或自己打一句。'; return; }
       const ok = await copyText(area.value);
       said.textContent = ok ? '複製好了，去貼給你的 AI。' : '沒辦法自動複製，請選取上面的字再複製。';
     } }, '複製這張願望');
@@ -188,17 +192,20 @@ export function mount(el, ctx) {
       return;
     }
     const p = prog();
-    const before = p.text != null ? linesOf(s) : null;
+    const before = p.text?.trim() ? linesOf(s) : null;
     p.picks[i] = k;
-    if (before) {   // 讀者改過字：只換掉變動的那幾句，其他照他改的留著；找不到原句就重新組一張
+    let missed = '';
+    if (before) {   // 讀者改過字：只換掉變動的那幾句。要換的那一句也被他改過（找不到原句）的話，不刪他的字，把新的一句加在最後
       linesOf(s).forEach((t, n) => {
-        if (p.text == null || t === before[n]) return;
-        p.text = before[n] && p.text.includes(before[n]) ? p.text.replace(before[n], () => t) : null;
+        if (t === before[n]) return;
+        if (p.text.includes(before[n])) p.text = p.text.replace(before[n], () => t);
+        else if (n === i + 1 && !p.text.includes(t)) { p.text = `${p.text.trimEnd()}\n${t}`; missed = PARTS[i].name; }
       });
-    }
+    } else p.text = null;
     store.save();
     settle();
     fresh3 = i;
+    kept = missed;
     render();
     focusNext();
   }

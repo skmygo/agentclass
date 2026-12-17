@@ -2,6 +2,7 @@
 // 一、AI 一次問一題（共三題），讀者選答案，願望卡跟著一格一格填滿。
 // 二、AI 把願望說一遍，前三次各偏一句（把流程當成目標、完成的樣子變鬆、自己加了沒說的事），讀者點出那一句；第四次全對。
 // 讀者選的答案會接著用在第二段與最後可以複製的願望裡。
+// 窄的畫面上，第二段的願望卡會縮小，並且停在頁首下面：對照的時候，兩邊要同時看得到。
 
 // 第一題的答案決定後面的內容：
 // goal 願望卡寫的目標；goalOk AI 換句話說；goalBad AI 把流程當成目標；goalWhy 照錯的做會怎樣；
@@ -52,13 +53,13 @@ const LIMITS = [
 const EXTRA = '我會請每一位客人先付 200 元訂金。';
 
 const CSS = `
-.rs { display: grid; gap: .75rem; }
+.rs { display: grid; gap: .75rem; overflow-anchor: none; }
 .rs-top { display: flex; flex-wrap: wrap; gap: .1rem 0; margin: 0; padding: 0; list-style: none; font-size: .85rem; color: var(--ac-fg-muted); }
 .rs-top li { margin: 0; padding: 0; }
 .rs-top li + li::before { content: "›"; margin: 0 .5rem; color: var(--ac-fg-muted); font-weight: 400; }
 .rs-top li[aria-current="step"] { color: var(--ac-accent); font-weight: 700; }
-.rs-cols { display: grid; gap: .8rem; }
-@container (min-width: 640px) { .rs-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); align-items: start; } }
+.rs-cols { display: flex; flex-direction: column; gap: .8rem; }
+@container (min-width: 640px) { .rs-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); align-items: start; } }
 .rs-card { border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius); background: var(--ac-surface); padding: .65rem .8rem .75rem; }
 .rs-card h4 { margin: 0 0 .3rem; font-size: 1rem; color: var(--ac-fg); }
 .rs-card dl { margin: 0; display: grid; gap: .4rem; }
@@ -66,6 +67,19 @@ const CSS = `
 .rs-card dd { margin: .1rem 0 0; padding: .2rem .5rem; border-radius: var(--ac-radius-sm); background: var(--ac-bg-elev); border: 1px solid var(--ac-border); line-height: 1.55; font-size: .95rem; }
 .rs-card dd.is-empty { background: transparent; border-style: dashed; color: var(--ac-fg-muted); }
 .rs-card dd.is-new { border-color: var(--ac-accent); box-shadow: inset 3px 0 0 var(--ac-accent); }
+@container (max-width: 639.9px) {
+  .rs-card.is-compact { padding: .45rem .7rem .5rem; }
+  .rs-card.is-stuck { position: sticky; top: 62px; z-index: 2; box-shadow: var(--ac-shadow-1); }
+  .is-stuck + .rs-talk .rs-opt { scroll-margin-top: 17rem; }
+  .rs-card.is-compact h4 { margin: 0 0 .1rem; font-size: .84rem; }
+  .rs-card.is-compact dl { gap: .1rem; }
+  .rs-card.is-compact dl > div { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); gap: .4rem; align-items: baseline; }
+  .is-compact + .rs-talk > .rs-ai { padding: .4rem .7rem; }
+  .is-compact + .rs-talk .rs-who { display: inline; margin-right: .5rem; }
+  .is-compact + .rs-talk .rs-ai p { display: inline; }
+  .is-compact + .rs-talk .rs-tip { margin: .45rem 0 .35rem; }
+  .rs-card.is-compact dd { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; font-size: .92rem; line-height: 1.45; }
+}
 .rs-who { display: block; margin: 0 0 .15rem; font-size: .8rem; font-weight: 600; color: var(--ac-fg-muted); }
 .rs-ai { border: 1px solid var(--ac-border); border-radius: 4px var(--ac-radius) var(--ac-radius) var(--ac-radius); background: var(--ac-surface); padding: .6rem .8rem; line-height: 1.65; }
 .rs-ai p { margin: 0; }
@@ -79,14 +93,14 @@ const CSS = `
 .rs-opts { display: grid; gap: .45rem; }
 .rs-opt { display: block; width: 100%; min-height: 44px; padding: .5rem .75rem; border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm);
   background: var(--ac-bg); color: var(--ac-fg); font: inherit; line-height: 1.55; text-align: left; cursor: pointer; }
-.rs-opt:hover { border-color: var(--ac-accent); background: var(--ac-accent-soft); }
+@media (hover: hover) { .rs-opt:hover { border-color: var(--ac-accent); background: var(--ac-accent-soft); } }
 .rs-opt:focus-visible { outline: none; border-color: var(--ac-accent); box-shadow: var(--ac-focus-ring); }
 .rs-opt b { display: block; font-size: .8rem; font-weight: 600; color: var(--ac-fg-muted); }
 .rs-opt.is-off { border-color: var(--ac-danger); background: var(--ac-danger-soft); cursor: default; }
 .rs-opt.is-fine { border-style: dashed; }
 .rs-opt[disabled] { color: var(--ac-fg); cursor: default; }
 .rs-allok { margin-top: .6rem; }
-.rs .ac-btn { min-height: 42px; white-space: normal; text-align: left; }
+.rs .ac-btn { min-height: 44px; white-space: normal; text-align: left; }
 .rs .ac-wnote { margin: .6rem 0; }
 .rs-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
 .rs-foot small { font-size: .82rem; color: var(--ac-fg-muted); flex: 1 1 12rem; }
@@ -108,6 +122,8 @@ export function mount(el, ctx) {
     validate: (v) => idx(v.a, CASES.length) && idx(v.b, 2) && idx(v.c, LIMITS.length) && Number.isInteger(v.round) && v.round >= 0 && v.round <= LAST,
   });
   const st = () => store.get();
+  // 外框預設是 overflow: hidden，裡面的 sticky 會失效；clip 一樣會裁切，但不會變成捲動容器
+  el.closest('.ac-widget__root')?.style.setProperty('overflow', 'clip');
   let fresh = null; // 剛填上的那一格，加上記號
   let said = null;  // 點錯時的說明
   let tried = new Set();
@@ -115,6 +131,7 @@ export function mount(el, ctx) {
   const steps = ['1. 它問你三題', '2. 你來抓錯', '3. 可以動手'].map((t) => h('li', {}, t));
   const card = h('div', { class: 'rs-card' });
   const talk = h('div', { class: 'rs-talk' });
+  const cols = h('div', { class: 'rs-cols' }, card, talk);
   const back = h('button', { type: 'button', class: 'ac-btn', onclick: () => {
     const s = st();
     if (s.b !== null) s.b = null; else s.a = null;
@@ -123,7 +140,7 @@ export function mount(el, ctx) {
   const reset = h('button', { type: 'button', class: 'ac-btn', onclick: () => { store.reset(); fresh = null; said = null; tried = new Set(); render(true); } }, '重來');
   el.append(h('div', { class: 'rs' },
     h('ol', { class: 'rs-top', 'aria-label': '三個階段' }, steps),
-    h('div', { class: 'rs-cols' }, card, talk),
+    cols,
     h('div', { class: 'rs-foot' }, h('small', {}, '這是寫好的示範，不是真的 AI 在回答。'), h('div', { class: 'rs-acts' }, back, reset))));
 
   const wish = () => {
@@ -138,18 +155,26 @@ export function mount(el, ctx) {
     steps.forEach((li, i) => { if (i === stage) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
     back.hidden = stage !== 0 || s.a === null;
     reset.disabled = s.a === null;
-    renderCard();
+    renderCard(stage);
     const main = stage === 0 ? askView() : stage === 1 ? checkView() : endView();
     talk.replaceChildren(...main.filter(Boolean));
     if (focus) {
       const t = talk.querySelector('[data-focus]');
       t?.focus({ preventScroll: true });
-      t?.scrollIntoView({ block: 'nearest' });
+      if (stage === 1 && !s.caught) fit(); else t?.scrollIntoView({ block: 'nearest' });
     }
   }
 
-  function renderCard() {
+  // 開始對照時，把願望卡和它說的話一起捲進畫面
+  function fit() {
+    const { top } = cols.getBoundingClientRect();
+    if (top < 60 || talk.getBoundingClientRect().bottom > window.innerHeight) window.scrollBy({ top: top - 66 });
+  }
+
+  function renderCard(stage) {
     const w = wish();
+    card.classList.toggle('is-compact', stage === 1);
+    card.classList.toggle('is-stuck', stage === 1 && !st().caught);    // 抓到以後對照就結束了，不要擋住後面的回覆
     const slot = (key, name, text) => h('div', {}, h('dt', {}, name), h('dd', { class: text ? (fresh === key ? 'is-new' : '') : 'is-empty' }, text || '還沒說清楚'));
     card.replaceChildren(h('h4', {}, '你的願望'), h('dl', {},
       slot('a', '目標', w.goal), slot('b', '完成的樣子', w.done?.t), slot('c', '先問過我', w.limit?.t)));
@@ -202,7 +227,7 @@ export function mount(el, ctx) {
     const s = st();
     const list = lines();
     const lead = ['我用自己的話說一遍，你看對不對：', '抱歉，我改一下，再說一遍：', '懂了。我再說一遍：', '好，拿掉了。最後確認一次：'][s.round];
-    const tip = s.caught ? null : h('p', { class: 'rs-tip' }, '跟「你的願望」比一比。哪一句不對，就點那一句；都對，就按最下面的按鈕。');
+    const tip = s.caught ? null : h('p', { class: 'rs-tip' }, '哪一句不對就點它；都對，按下面的按鈕。');
     const opts = h('div', { class: 'rs-opts' }, list.map((l, i) => h('button', {
       type: 'button', disabled: s.caught, class: `rs-opt${s.caught && l.off ? ' is-off' : tried.has(i) ? ' is-fine' : ''}`, onclick: () => hit(l, i),
     }, h('b', {}, `${l.k}${s.caught && l.off ? '（這句偏了）' : tried.has(i) ? '（這句沒問題）' : ''}`), l.t)));

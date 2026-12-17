@@ -39,7 +39,7 @@ const frame = () => new Promise((r) => requestAnimationFrame(r));
 const CSS = `
 .bt { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; }
 .bt p { margin: 0; }
-.bt .ac-btn { min-height: 40px; }
+.bt .ac-btn { min-height: 44px; }
 .bt-till { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .55rem; padding: .5rem .7rem; border-radius: var(--ac-radius-sm); background: var(--ac-ok-soft); font-size: .9rem; line-height: 1.5; }
 .bt-till strong { color: var(--ac-fg); }
 @container (max-width: 420px) { .bt-till { gap: .2rem .45rem; } .bt-till strong { flex-basis: 100%; } .bt-t { font-size: .84rem; } }
@@ -83,7 +83,7 @@ const CSS = `
 .bt-ctl { display: grid; gap: .5rem; }
 .bt-ctl__row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; }
 .bt-ctl__row > span { font-size: .88rem; color: var(--ac-fg-muted); }
-.bt .ac-choice__btn { min-height: 40px; }
+.bt .ac-choice__btn { min-height: 44px; }
 .bt .bt-go { width: 100%; min-height: 48px; font-size: 1.02rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .bt .bt-go.is-again { font-size: .92rem; font-weight: 500; }
 .bt-yard { position: relative; margin-top: .6rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm); background: var(--ac-bg); overflow: hidden; line-height: 0; }
@@ -92,7 +92,7 @@ const CSS = `
 .bt-ring { position: absolute; border: 2px solid var(--ac-fg); border-radius: 4px; box-shadow: 0 0 0 2px var(--ac-bg); pointer-events: none; }
 .bt-cap { min-height: 2.9em; margin-top: .4rem !important; font-size: .88rem; line-height: 1.45; color: var(--ac-fg-muted); }
 .bt-pick { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; font-size: .92rem; }
-.bt-pick input { width: 5.4em; min-height: 40px; padding: .2rem .5rem; border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm); background: var(--ac-bg); color: var(--ac-fg); font: inherit; font-size: 1rem; text-align: center; }
+.bt-pick input { width: 5.4em; min-height: 44px; padding: .2rem .5rem; border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm); background: var(--ac-bg); color: var(--ac-fg); font: inherit; font-size: 1rem; text-align: center; }
 .bt-pick input:focus-visible { outline: none; border-color: var(--ac-accent); box-shadow: var(--ac-focus-ring); }
 .bt-err { flex-basis: 100%; color: var(--ac-danger); }
 .bt-sum .ac-wnote { margin: 0; }
@@ -106,7 +106,7 @@ const CSS = `
 .bt-rep__cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; }
 @container (min-width: 600px) { .bt-rep__cols { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; gap: .4rem 1.1rem; } .bt-rep__slip { grid-area: 1 / 2 / 3 / 3; } }
 .bt-rep .ac-stepper { margin: 0; }
-.bt-rep .ac-stepper .ac-btn { min-height: 40px; }
+.bt-rep .ac-stepper .ac-btn { min-width: 44px; min-height: 44px; }
 .bt-say { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: .6rem; align-items: start; margin-top: .6rem; min-height: 5.6rem; }
 .bt-bot { width: 46px; height: 46px; color: var(--ac-accent); }
 .bt-bot.is-bad { color: var(--ac-danger); }
@@ -331,11 +331,14 @@ export function mount(el, ctx) {
     g.fillRect(x + 5.9 * u, y + 4 * u, 1.3 * u, 1.6 * u);
     if (bad) g.fillRect(x + 3 * u, y + 7 * u, 4 * u, 0.9 * u);
   }
+  // 取最近的一格：手指按在格線上、邊緣，或最後一排後面的空白，也算按到旁邊那一個
   function seedAt(e) {
     const r = canvas.getBoundingClientRect();
-    const col = Math.floor(((e.clientX - r.left) * geo.dpr - geo.ox) / geo.cell);
-    const k = Math.floor(((e.clientY - r.top) * geo.dpr - geo.oy) / geo.cell) * geo.cols + col;
-    return col >= 0 && col < geo.cols && k >= 0 && k < S().n ? k + 1 : null;
+    const near = (px, o, max) => Math.min(max, Math.max(0, Math.floor((px * geo.dpr - o) / geo.cell)));
+    const n = S().n;
+    const col = near(e.clientX - r.left, geo.ox, geo.cols - 1);
+    const k = near(e.clientY - r.top, geo.oy, Math.ceil(n / geo.cols) - 1) * geo.cols + col;
+    return (k < n ? k : k - geo.cols) + 1;
   }
   // 一格只有幾個像素：用滑鼠時以「滑過時說的那一號」為準，按下去才會是同一個
   let hover = null;
@@ -366,7 +369,7 @@ export function mount(el, ctx) {
     const n = num(S().n);
     if (running) return '每一格是一個機器人。';
     if (!hasRun()) return `一格是一個機器人，${n} 個都在門口等。`;
-    return `一格是一個機器人。${broken.length ? '顏色鮮豔的弄壞了規則（只記第一條），淡色的沒有。' : '這次全部都是淡色。'}按任何一格，看它做了什麼。`;
+    return `一格是一個機器人。${broken.length ? '顏色鮮豔的弄壞了規則（只記第一條），淡色的沒有。' : '這次全部都是淡色。'}隨便按一格，看它做了什麼。`;
   };
   function renderCards(shake = false) {
     const ran = hasRun();

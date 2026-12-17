@@ -1,10 +1,10 @@
-// 遇到狀況，選按鈕：六種和 AI 聊天會卡住的狀況，讀者選一個 pstack 的按鈕按下去，
-// 先看到對話怎麼往下走，再把按鈕翻開，看它裡面存的是哪幾句話。
+// 遇到狀況，選按鈕：和 AI 聊天會卡住的六種狀況（前三種必做，後三種選做），讀者選一個 pstack 的按鈕按下去，
+// 看到對話怎麼往下走，也看到按鈕裡面存的是哪幾句話。每一輪只給短的一段，完整版在「六個一次看」。
 // 對話是寫好的示範，不是實跑紀錄。按鈕的原文出自 pstack 0.15.51 的 SKILL.md（MIT 授權）。
 // 進度記在讀者瀏覽器（ctx.persist）。
 const SRC = 'https://github.com/cursor/plugins/blob/main/pstack/skills/';
 
-// orig 原文（全文或其中一句）；zh 那一句的白話；prompt 可以直接貼的中文版；size 原文多長
+// orig 原文（全文或其中一句）；zh 那一句的白話；prompt 可以直接貼的中文版；brief 玩的時候先給的短版（沒有就用 prompt）；size 原文多長
 export const BUTTONS = [
   {
     id: 'bro', label: '說人話', does: '請它把上一則訊息重說一遍，不用術語',
@@ -31,6 +31,7 @@ export const BUTTONS = [
     orig: '“Teach the operator the expert words for what they are building.”',
     zh: '他正在做的這件事，內行人會用哪些詞？教他。',
     prompt: '我想做的是：〔用你自己的話說，講得亂也沒關係〕\n\n教我內行人會用的詞：\n1. 給我 8 個詞，對結果影響最大的排前面。每個詞用一句白話解釋，再說：有了它，我可以怎麼開口要求。\n2. 找兩個別的行業，看他們遇到同樣的問題時怎麼稱呼。\n3. 說出我沒提到、但應該在意的事。\n4. 用這些詞，把我的描述重寫一遍。\n每個詞附一個你打開確認過的連結。沒辦法確認的就拿掉。',
+    brief: '我想做的是〔用你自己的話說〕。教我 8 個內行人會用的詞，每個用一句白話解釋，再用這些詞把我的描述重寫一遍。',
     kind: '本課縮短過的中文版',
     back: [['〈', null], ['學更多詞', '../more-words/'], ['〉的「請 AI 教你詞」，是同一個想法。', null]],
   },
@@ -39,8 +40,9 @@ export const BUTTONS = [
     when: '願望寫好了，可是你覺得太淺。',
     size: '全文約 120 個英文字，這是第一句',
     orig: '“I want a deeper version of this task, not a bigger one.”',
-    zh: '這件事，我要的是更深，不是更大。',
-    prompt: '這是我的願望：〔貼上你的願望〕\n\n我要的是更深，不是更大。先回答四件事：\n1. 這一行最厲害的人會做什麼，是我沒有要求的？\n2. 他會從哪一份最原始的材料開始，而不是別人整理過的？\n3. 他會用哪些方法和工具？\n4. 除了你和我，還有什麼能證明結果是對的？\n然後照這四點，把我的願望重寫一遍。先不要動手做。',
+    zh: '我要的是做得更深，不是做得更多。',
+    prompt: '這是我的願望：〔貼上你的願望〕\n\n我要的是做得更深，不是做得更多。先回答四件事：\n1. 這一行最厲害的人會做什麼，是我沒有要求的？\n2. 他會從哪一份最原始的材料開始，而不是別人整理過的？\n3. 他會用哪些方法和工具？\n4. 除了你和我，還有什麼能證明結果是對的？\n然後照這四點，把我的願望重寫一遍。先不要動手做。',
+    brief: '這是我的願望〔貼上〕。我要的是做得更深，不是做得更多。這一行最厲害的人會怎麼要求？有什麼能證明結果是對的？照這樣重寫一遍，先不要動手做。',
     kind: '本課翻譯的中文版',
     back: [['它問的是怎麼做得更深。最後一題問的，就是', null], ['驗收', '../hard-check/'], ['。', null]],
   },
@@ -51,6 +53,7 @@ export const BUTTONS = [
     orig: '“Evidence is a pointer, not prose.”',
     zh: '證據要指得出在哪裡，不是寫一段話交代。',
     prompt: '做這件事的時候，請留一份紀錄。每做一個決定，就記一行：\n做了什麼決定｜為什麼｜證據在哪裡｜結果怎樣\n寫白話。證據要是我打得開、查得到的東西，不要寫一段話代替。\n記錯了就再補一行更正，舊的不要刪。\n做完把整份紀錄給我，再告訴我，哪幾行最需要我親自看。',
+    brief: '每做一個決定就記一行：做了什麼決定、為什麼、證據在哪裡、結果怎樣。證據要是我查得到的東西。',
     kind: '本課縮短過的中文版',
     back: [['〈', null], ['驗收要硬', '../hard-check/'], ['〉說只收證據。這個按鈕讓它邊做邊留證據。', null]],
   },
@@ -66,24 +69,27 @@ export const BUTTONS = [
   },
 ];
 
+// 必做幾個，剩下的選做。狀況的順序不要換，讀者的進度是照順序存的
+export const CORE = 3;
+
 // 每個狀況：chat 是對話（me 你、ai 它、draft 還沒送出的草稿）；ask 你卡在哪裡；
 // miss 按錯時接在「這個按鈕會做什麼」後面的提醒；no 是特別容易搞混的按鈕各自的說明
-const SCENES = [
+export const SCENES = [
   {
     answer: 'bro',
-    chat: [['me', '訂位表怎麼老是出現兩組客人，訂到同一張桌子？'], ['ai', '這是典型的 race condition。兩個 request 同時通過 availability check，寫入時又缺少 unique constraint。建議補上 constraint，或改用 optimistic locking。']],
+    chat: [['me', '老師說我的問卷「樣本有偏誤」，是什麼意思？'], ['ai', '你採用 convenience sampling，存在 selection bias，外部效度不足。建議改用 stratified random sampling，並報告信賴區間。']],
     ask: '它回了一大段，你看不懂。按哪一個？',
     miss: '你現在卡住的是：它說的話，你看不懂。',
     no: { 'in-your-own-words': '它會說一遍「你要什麼」。可是你看不懂的，是它剛剛說的那段話。', reframe: '它會教你更多詞。你現在的麻煩，正好是詞太多了。' },
-    reply: '兩個客人幾乎同時按了訂位。系統去看的時候，桌子都還空著，就把兩筆都收下來了。修法是：寫進去的那一刻再看一次，桌子有人了就擋下來。',
+    reply: '你只問了自己班上的同學，所以結果只能代表你們班，不能說是「全校學生」。兩個辦法：多問幾個別的班，或是把題目改成「我們班」。',
   },
   {
     answer: 'in-your-own-words',
-    chat: [['me', '週年慶快到了，幫我寄通知給會員。去年好多人說沒收到，今年不能再這樣。'], ['ai', '沒問題！我現在就開始寄。']],
+    chat: [['me', '小組報告下週要交，幫我寫信提醒大家交自己的部分。上次有人說沒看到。'], ['ai', '沒問題！我現在就開始寫。']],
     ask: '它答應得好快。你怕它聽錯了。按哪一個？',
     miss: '你現在要的是：開始之前，先知道它有沒有聽懂。',
-    no: { bro: '它會把「沒問題！我現在就開始寄」重說一遍。聽起來還是一樣，你還是不知道它有沒有聽懂。', sharpen: '它會把願望問深。願望可以等一下再改，先確認它聽懂了。' },
-    reply: '我的理解是：你要讓每一位會員都知道週年慶。你真正想解決的，是去年有人沒收到通知。所以不是寄出去就好，還要確認每個人都收到。這樣對嗎？',
+    no: { bro: '它會把「沒問題！我現在就開始寫」重說一遍。你還是不知道它有沒有聽懂。', sharpen: '它會把願望問深。願望可以等一下再改，先確認它聽懂了。' },
+    reply: '我的理解是：你要每個組員都知道哪天要交什麼。你真正想解決的，是上次有人沒看到。所以不是寫完就好，還要請大家看到就回一聲。這樣對嗎？',
   },
   {
     answer: 'reframe',
@@ -91,7 +97,7 @@ const SCENES = [
     ask: '你知道自己要什麼，可是找不到對的說法。按哪一個？',
     miss: '你現在缺的是一個詞：內行人怎麼說這件事？',
     no: { sharpen: '它很接近，也會幫你重寫願望。不過你要先說得出自己在做什麼，它才有東西可以問深。', 'in-your-own-words': '它會照你剛剛說的再講一遍。你說得模糊，它講回來也是模糊的。' },
-    reply: '你說的叫「體感延遲」：感覺等了多久，和實際等了多久，是兩回事。遊樂園排隊也在解決同一個問題。你的願望可以這樣說：「出餐時間不變，降低客人的體感延遲。」',
+    reply: '你說的叫「體感延遲」：感覺等了多久，和實際等了多久，是兩回事。你的願望可以這樣說：「出餐時間不變，降低客人的體感延遲。」',
     foot: '示範只列一個詞。真的按下去，它會給 8 到 12 個。',
   },
   {
@@ -100,32 +106,29 @@ const SCENES = [
     ask: '這句還沒送出去。你覺得太淺，又不知道還能要求什麼。按哪一個？',
     miss: '你現在要的是：把這個願望變得更深。',
     no: { reframe: '它會教你內行的詞，也很有用。不過「銷售」這個詞你已經會說了，缺的是還能往下問什麼。', 'in-your-own-words': '它會說：你想知道上個月的銷售。沒有錯，也沒有比較深。' },
-    reply: '內行人會多問一件事：哪些東西常常一起賣。他會從每一張訂單看起，不會只看月報。要證明沒算錯，就拿收銀機的日結來對。改寫後的願望：「從上個月的每一張訂單，找出最常一起賣的三組。總金額要和收銀機日結一樣，兩個數字都列給我看。」',
+    reply: '改寫後的願望：「從上個月的每一張訂單，找出最常一起賣的三組。總金額要和收銀機日結一樣，兩個數字都列給我看。」',
   },
   {
     answer: 'show-me-your-work',
-    chat: [['me', '幫我把三年份的訂單資料整理乾淨。我先去開店，晚上回來看。'], ['ai', '好的，我會處理。']],
+    chat: [['me', '幫我把社團三年的收支整理乾淨。我先去上課，晚上回來看。'], ['ai', '好的，我會處理。']],
     ask: '它要自己做一整個下午。晚上你想知道，它中間決定了哪些事。按哪一個？',
     miss: '你現在要的是：人不在旁邊，事後也查得到它做了什麼。',
     no: { bro: '它會把「好的，我會處理」重說一遍。你晚上回來，還是不知道下午發生了什麼。', 'in-your-own-words': '開始之前先確認，這很好。不過你現在擔心的，是它開始之後。' },
-    table: [['把日期改成同一種寫法', '三年用了兩種寫法', '訂單表第 2 欄', '改完筆數一樣'], ['標出 12 筆重複的，沒有刪', '你沒說可以刪', '「重複」工作表', '等你決定']],
-    reply: '這是我下午的紀錄。第 2 行需要你親自看。',
+    table: [['標出 12 筆重複的，沒有刪', '你沒說可以刪', '「重複」工作表', '等你決定']],
+    reply: '這是我下午的紀錄，其中這一行需要你親自看。',
   },
   {
     answer: 'poteto-help',
-    chat: [['me', '我裝好 pstack 了。剛剛改了網站上的營業時間，想確認沒有弄壞別的地方。']],
+    chat: [['me', '我裝好 pstack 了。剛剛改了社團網站上的活動日期，想確認沒有弄壞別的地方。']],
     ask: '裡面有 60 個按鈕，你不知道該按哪一個。那就先按……',
     miss: '你現在還不知道該用哪個按鈕。先找一個可以問路的。',
     no: {},
-    reply: '用 /blast-radius。它專門找一個小改動會不會弄壞別的地方。你可以這樣說：「/blast-radius 我改了首頁的營業時間，還有哪裡會受影響？」答案出自 skills/blast-radius/SKILL.md。',
+    reply: '用 /blast-radius，它專門找一個小改動會不會弄壞別的地方。你可以這樣說：「/blast-radius 我改了首頁的活動日期，還有哪裡會受影響？」',
   },
 ];
 
-const CSS = `
-.pc { display: grid; gap: .8rem; }
-.pc p, .pc h4 { margin: 0; }
-.pc-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .8rem; }
-.pc-count { font-size: .85rem; color: var(--ac-fg-muted); }
+// 對話框的樣式（twice.js 也用）
+export const CHAT_CSS = `
 .pc-chat { display: grid; gap: .55rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius); background: var(--ac-surface); padding: .8rem .8rem .9rem; }
 .pc-b { max-width: 34rem; line-height: 1.7; padding: .5rem .8rem; border: 1px solid var(--ac-border); background: var(--ac-bg-elev); border-radius: 4px var(--ac-radius) var(--ac-radius) var(--ac-radius); justify-self: start; min-width: 0; overflow-wrap: anywhere; }
 .pc-b small { display: block; font-size: .8rem; font-weight: 600; color: var(--ac-fg-muted); }
@@ -133,7 +136,14 @@ const CSS = `
 .pc-b.is-draft { border-style: dashed; background: transparent; }
 .pc-b.is-key { font-family: var(--ac-font-mono); font-weight: 700; }
 .pc-b.is-new { border-color: var(--ac-ok); box-shadow: inset 3px 0 0 var(--ac-ok); }
-.pc-b:focus, .pc-paper:focus, .pc-ask:focus { outline: none; }
+`;
+
+const CSS = `
+.pc { display: grid; gap: .8rem; }
+.pc p, .pc h4 { margin: 0; }
+.pc-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .8rem; }
+.pc-count { font-size: .85rem; color: var(--ac-fg-muted); }
+.pc-b:focus, .pc-ask:focus { outline: none; }
 .pc [data-stop] { scroll-margin: 5rem 0 1rem; }
 .pc-foot { font-size: .85rem; color: var(--ac-fg-muted); }
 .pc-log { margin: .4rem 0 .2rem; display: grid; gap: .45rem; padding: 0; list-style: none; }
@@ -150,12 +160,10 @@ const CSS = `
 .pc-key code { font-family: var(--ac-font-mono); font-size: .8rem; line-height: 1.35; color: var(--ac-accent); background: none; border: 0; padding: 0; overflow-wrap: anywhere; }
 .pc-key:hover:not(:disabled) { border-color: var(--ac-accent); background: var(--ac-accent-soft); }
 .pc-key:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 1px; margin-bottom: 2px; }
-.pc-key:focus-visible, .pc-flip:focus-visible, .pc-row > button:focus-visible { outline: none; box-shadow: var(--ac-focus-ring); }
+.pc-key:focus-visible, .pc-row > button:focus-visible { outline: none; box-shadow: var(--ac-focus-ring); }
 .pc-key:disabled { cursor: default; border-style: dashed; border-bottom-width: 1px; background: transparent; color: var(--ac-fg-muted); }
 .pc-key:disabled code { color: inherit; }
 .pc .ac-wnote { margin: 0; }
-.pc-flip { width: 100%; min-height: 60px; padding: .7rem .9rem; border: 2px dashed var(--ac-accent); border-radius: var(--ac-radius); background: transparent; color: var(--ac-accent); font: inherit; font-weight: 700; line-height: 1.5; cursor: pointer; text-align: center; }
-.pc-flip:hover { background: var(--ac-accent-soft); }
 .pc-paper { border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius); background: var(--ac-bg-elev); padding: .85rem .95rem; display: grid; gap: .6rem; transform-origin: top center; }
 .pc-paper.is-in { animation: pc-in .34s var(--ac-ease); }
 @keyframes pc-in { from { transform: perspective(900px) rotateX(-70deg); opacity: .2; } }
@@ -167,9 +175,13 @@ const CSS = `
 .pc-say { border: 1px solid var(--ac-ok); border-radius: var(--ac-radius-sm); background: var(--ac-ok-soft); padding: .6rem .75rem; display: grid; gap: .5rem; }
 .pc-say h5 { color: var(--ac-ok); }
 .pc-say p { white-space: pre-wrap; line-height: 1.7; overflow-wrap: anywhere; }
-.pc-say .ac-btn { justify-self: start; min-height: 40px; }
+.pc-say .ac-btn { justify-self: start; min-height: 44px; }
 .pc-back { font-size: .9rem; line-height: 1.65; color: var(--ac-fg-muted); }
-.pc-next { justify-self: end; min-height: 44px; white-space: normal; }
+.pc-go { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: space-between; }
+.pc-go .ac-btn { min-height: 44px; white-space: normal; }
+.pc-done { font-weight: 600; line-height: 1.6; }
+.pc-paper.is-short { border-color: var(--ac-ok); background: var(--ac-ok-soft); gap: .35rem; padding: .65rem .85rem; }
+.pc-paper.is-short p { line-height: 1.7; }
 .pc-list { margin: 0; padding: 0; list-style: none; display: grid; gap: .5rem; }
 .pc-list > li { margin: 0; display: grid; gap: .5rem; }
 .pc-row > button { width: 100%; min-height: 56px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .1rem .6rem; align-items: center; text-align: left; padding: .55rem .8rem; border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm); background: var(--ac-bg-elev); color: var(--ac-fg); font: inherit; cursor: pointer; }
@@ -180,7 +192,8 @@ const CSS = `
 .pc-row i { grid-row: 1 / span 2; grid-column: 2; color: var(--ac-fg-muted); transition: transform .15s var(--ac-ease); }
 .pc-row > button[aria-expanded="true"] i { transform: rotate(90deg); }
 .pc-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .8rem; font-size: .82rem; color: var(--ac-fg-muted); }
-.pc-end .ac-btn { min-height: 36px; }
+.pc-end .ac-btn { min-height: 44px; }
+.pc .ac-choice__btn { min-height: 44px; }
 `;
 
 // 有文字的複製按鈕（make-skill.js 也用）：按下後 1.6 秒內顯示「已複製」。
@@ -204,12 +217,13 @@ export function copyTextButton(ctx, getText, label, { primary = false } = {}) {
 
 export function mount(el, ctx) {
   const { h, note, choiceGroup, icons } = ctx.lib;
+  ctx.css(CHAT_CSS);
   ctx.css(CSS);
   const byId = Object.fromEntries(BUTTONS.map((b) => [b.id, b]));
   const N = SCENES.length;
-  // at 現在第幾個狀況；done 按對過的狀況；open 這個狀況的按鈕翻開了沒
+  // at 現在第幾個狀況；done 按對過的狀況
   const store = ctx.persist('cards', {
-    default: { view: 'play', at: 0, done: [], open: false },
+    default: { view: 'play', at: 0, done: [] },
     validate: (v) => ['play', 'all'].includes(v?.view) && Number.isInteger(v.at) && v.at >= 0 && v.at < N && Array.isArray(v.done) && v.done.every((i) => Number.isInteger(i) && i >= 0 && i < N),
   });
   const st = () => store.get();
@@ -238,21 +252,26 @@ export function mount(el, ctx) {
   const bubble = (who, content, cls = '') => h('div', { class: `pc-b ${cls}`, 'data-stop': '' },
     h('small', {}, { me: '你', ai: 'AI', draft: '你打好了，還沒送出' }[who]), content);
 
-  /** 翻開的按鈕：原文、白話、可以貼的中文版 */
-  function paper(b, animate) {
-    const say = h('div', { class: 'pc-say' }, h('h5', {}, `${b.kind}：`), h('p', {}, b.prompt), copyTextButton(ctx, () => b.prompt, '複製這段話'));
-    return h('div', { class: `pc-paper${animate ? ' is-in' : ''}`, tabindex: '-1', 'data-stop': '', role: 'group', 'aria-label': `/${b.id} 裡面寫的話` },
+  /** 玩的時候：只給可以貼的那一段。英文原文和完整版在「六個一次看」 */
+  const shortOf = (b) => b.brief || b.prompt;
+  const strip = (b, animate) => h('div', { class: `pc-paper is-short${animate ? ' is-in' : ''}`, role: 'group', 'aria-label': `/${b.id} 裡面寫的話` },
+    h('h5', {}, '翻開 ', h('code', {}, `/${b.id}`), `　${b.brief ? '中文短版，可以直接貼' : b.kind}`), h('p', {}, shortOf(b)));
+
+  /** 一次看的時候：原文、白話、可以貼的中文版 */
+  function paper(b, { animate = false } = {}) {
+    return h('div', { class: `pc-paper${animate ? ' is-in' : ''}`, role: 'group', 'aria-label': `/${b.id} 裡面寫的話` },
       h('h5', {}, h('code', {}, `/${b.id}`), `　${b.size}`),
       h('p', { class: 'pc-en', lang: 'en' }, b.orig),
       b.zh ? h('p', { class: 'pc-zh' }, b.zh) : null,
-      say,
+      h('div', { class: 'pc-say' }, h('h5', {}, `${b.kind}：`), h('p', {}, b.prompt), copyTextButton(ctx, () => b.prompt, '複製這段話')),
       h('p', { class: 'pc-back' }, b.back.map(([t, href]) => (href ? h('a', { href }, t) : t)), ' ',
         h('a', { href: `${SRC}${b.id}/SKILL.md`, target: '_blank', rel: 'noopener' }, '看完整原文（英文）')));
   }
 
   function render(fresh = '') {
     const s = st();
-    count.textContent = s.view === 'all' ? '' : `按對 ${s.done.length}／${N}`;
+    const core = s.done.filter((i) => i < CORE).length;
+    count.textContent = s.view === 'all' ? '' : `必做 ${core}／${CORE}${core === CORE || s.at >= CORE ? `．選做 ${s.done.length - core}／${N - CORE}` : ''}`;
     restart.hidden = !s.done.length && !s.at;
     if (s.view === 'all') renderAll(); else renderPlay(fresh);
   }
@@ -263,7 +282,7 @@ export function mount(el, ctx) {
     const b = byId[sc.answer];
     const done = s.done.includes(s.at);
     const chat = h('div', { class: 'pc-chat' }, sc.chat.map(([who, t]) => bubble(who, t, who === 'ai' ? '' : `is-me${who === 'draft' ? ' is-draft' : ''}`)));
-    const ask = h('p', { class: 'pc-ask', tabindex: '-1', 'data-stop': '' }, `狀況 ${s.at + 1}／${N}：${sc.ask}`);
+    const ask = h('p', { class: 'pc-ask', tabindex: '-1', 'data-stop': '' }, `${s.at < CORE ? '狀況' : '選做'} ${s.at < CORE ? s.at + 1 : s.at - CORE + 1}／${s.at < CORE ? CORE : N - CORE}：${sc.ask}`);
     if (!done) {
       const fb = note({ tone: 'info' });
       const pad = h('div', { class: 'pc-pad', role: 'group', 'aria-label': '選一個按鈕按下去' }, BUTTONS.map((x) => {
@@ -273,22 +292,22 @@ export function mount(el, ctx) {
       body.replaceChildren(chat, ask, pad, fb);
       return;
     }
-    // 按對了：對話往下走，再把按鈕翻開
+    // 按對了：對話往下走，按鈕也翻開給你看
     const answer = bubble('ai', sc.table ? h('div', {}, sc.reply, h('ul', { class: 'pc-log' }, sc.table.map(([what, why, where, res]) => h('li', {},
       h('b', {}, what), h('span', {}, h('i', {}, '為什麼　'), why), h('span', {}, h('i', {}, '結果　'), res), h('span', {}, h('i', {}, '證據　'), where))))) : sc.reply, 'is-new');
     answer.tabIndex = -1;
     chat.append(bubble('me', `/${b.id}`, 'is-me is-key'), answer);
     if (sc.foot) chat.append(h('p', { class: 'pc-foot' }, sc.foot));
-    const last = s.at === N - 1;
-    const left = SCENES.findIndex((_, i) => !s.done.includes(i));
-    const next = h('button', { type: 'button', class: 'ac-btn ac-btn--primary pc-next', onclick: () => {
-      if (left < 0) { s.view = 'all'; view.set('all'); } else { s.at = last ? left : s.at + 1; s.open = s.done.includes(s.at); }
-      tried.clear(); store.save(); render(); stopAt(left < 0 ? body.querySelector('[data-stop]') : body.querySelector('.pc-ask'));
-    } }, left < 0 ? '六個按鈕一次看 →' : '下一個狀況 →');
-    const card = s.open ? paper(b, fresh === 'open')
-      : h('button', { type: 'button', class: 'pc-flip', 'data-stop': '', onclick: () => { s.open = true; store.save(); render('open'); stopAt(body.querySelector('.pc-paper')); } },
-        `這個按鈕裡面寫了什麼？翻開 /${b.id}`);
-    body.replaceChildren(chat, card, s.open ? next : '');
+    const left = (from, to) => SCENES.findIndex((_, i) => i >= from && i < to && !s.done.includes(i));
+    const coreLeft = left(0, CORE);
+    const moreLeft = left(CORE, N);
+    const to = (i, label, primary = true) => h('button', { type: 'button', class: `ac-btn${primary ? ' ac-btn--primary' : ''} pc-next`, onclick: () => {
+      if (i < 0) { s.view = 'all'; view.set('all'); } else s.at = i;
+      tried.clear(); store.save(); render(); stopAt(body.querySelector('.pc-ask'));
+    } }, label);
+    const next = coreLeft >= 0 ? to(coreLeft, '下一個狀況 →') : moreLeft >= 0 ? to(moreLeft, s.at < CORE ? '再玩三個（選做）→' : '下一個（選做）→', s.at >= CORE) : to(-1, '六個按鈕一次看 →');
+    body.replaceChildren(chat, strip(b, fresh === 'right'),
+      coreLeft < 0 && s.at < CORE ? h('p', { class: 'pc-done' }, '必做的三個都按對了，可以往下讀。') : '', h('div', { class: 'pc-go' }, copyTextButton(ctx, () => shortOf(b), '複製這段話'), next));
     if (fresh === 'right') stopAt(answer);
   }
 
@@ -296,7 +315,7 @@ export function mount(el, ctx) {
     const s = st();
     const sc = SCENES[s.at];
     if (x.id === sc.answer) {
-      s.done = [...s.done, s.at]; s.open = false; store.save(); tried.clear();
+      s.done = [...s.done, s.at]; store.save(); tried.clear();
       render('right');
       return;
     }
@@ -313,14 +332,14 @@ export function mount(el, ctx) {
     const s = st();
     const list = h('ul', { class: 'pc-list' }, BUTTONS.map((b) => {
       const btn = h('button', { type: 'button', 'aria-expanded': String(opened.has(b.id)), onclick: () => {
-        if (opened.has(b.id)) { opened.delete(b.id); li.querySelector('.pc-paper').remove(); } else { opened.add(b.id); li.append(paper(b, true)); }
+        if (opened.has(b.id)) { opened.delete(b.id); li.querySelector('.pc-paper').remove(); } else { opened.add(b.id); li.append(paper(b, { animate: true })); }
         btn.setAttribute('aria-expanded', String(opened.has(b.id)));
       } }, h('span', {}, h('b', {}, b.label), ' ', h('code', {}, `/${b.id}`)), h('small', {}, b.when), h('i', { 'aria-hidden': 'true', html: icons.chevronRight }));
-      const li = h('li', {}, h('div', { class: 'pc-row' }, btn), opened.has(b.id) ? paper(b, false) : null);
+      const li = h('li', {}, h('div', { class: 'pc-row' }, btn), opened.has(b.id) ? paper(b) : null);
       return li;
     }));
     const msg = s.done.length === N
-      ? '六個都翻開過了。最短的只有一句，最長的有好幾頁。打開來看，都是寫給 AI 看的要求。'
+      ? '六個都按對了。最短的只有一句，最長的有好幾頁，打開來都是寫給 AI 看的要求。'
       : '按一個按鈕，翻開看它寫了什麼。每個都附可以直接貼的中文版。';
     body.replaceChildren(h('p', { tabindex: '-1', 'data-stop': '', class: 'pc-ask' }, msg), list);
   }

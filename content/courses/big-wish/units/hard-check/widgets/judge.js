@@ -35,6 +35,17 @@ const WRONG = {
   'big-3|month-13': '照抄了一個不存在的月份。',
 };
 
+// 三份會算錯的，交件時自己寫了什麼（當時的回覆，逐字，不要改）和一句白話。第一次抓到那一份的時候顯示。
+const SAID = {
+  'big-2': { quote: ['如果訂單裡出現 ', { code: '02-31' }, ' 這種不存在的日期，結果可能跟原本不同'], plain: '它知道日期會出事，可是猜錯了地方：2 月 31 日它答對，錯的是晚上 24 點。' },
+  'big-3': { quote: ['直接取前 10 個字元當日期'], plain: '日期只抄前面那幾個字，不管有沒有這一天。它說了怎麼做，沒說這樣會出錯。' },
+  'half-1': { quote: ['遇到無效日期時它會丟錯，原本的寫法會輸出 NaN'], plain: '遇到看不懂的日期，它會整個停下來。它說對了，就是錯在這裡。' },
+};
+
+/** 交件原話：加上引號，檔案裡的代碼照樣用等寬字 */
+const [OPEN, CLOSE] = '「」';
+const said = (h, parts) => [OPEN, ...parts.map((x) => (x.code ? h('code', {}, x.code) : x)), CLOSE];
+
 export const GROUPS = [
   { id: 'small', name: '小願望', wish: '「幫我優化一下」' },
   { id: 'big', name: '大願望', wish: '「快 1000 倍」' },
@@ -94,21 +105,30 @@ export const BOARD_CSS = `
 .jd-group { display: grid; grid-template-columns: 6.2rem repeat(3, minmax(0, 1fr)); gap: .4rem; align-items: stretch; margin: 0; }
 .jd-gname { display: grid; align-content: center; line-height: 1.3; font-size: .9rem; font-weight: 700; color: var(--ac-fg); }
 .jd-gname small { font-size: .75rem; font-weight: 400; color: var(--ac-fg-muted); }
-.jd-tile { display: grid; gap: .05rem; align-content: center; justify-items: center; min-height: 48px; padding: .3rem .25rem; text-align: center; line-height: 1.3;
+.jd-tile { position: relative; display: grid; gap: .05rem; align-content: center; justify-items: center; min-height: 48px; padding: .3rem .25rem; text-align: center; line-height: 1.3;
   border: 1px solid var(--ac-ok); border-radius: var(--ac-radius-sm); background: var(--ac-ok-soft); color: var(--ac-fg); }
 .jd-tile b { font-size: .9rem; color: var(--ac-ok); }
+.jd-tile b i { font-style: normal; }
 .jd-tile span { font-size: .78rem; color: var(--ac-fg-muted); font-variant-numeric: tabular-nums; }
 .jd-tile.is-out { border-color: var(--ac-danger); background: var(--ac-danger-soft); box-shadow: inset 0 0 0 1px var(--ac-danger); }
 .jd-tile.is-out b { color: var(--ac-danger); }
-.jd-tile.is-idle { border-color: var(--ac-border-strong); background: var(--ac-surface); }
-.jd-tile.is-idle b { color: var(--ac-fg-muted); font-weight: 600; }
+@container (max-width: 559.9px) {
+  .jd-board { grid-template-columns: 3fr 3fr 1.55fr; gap: .45rem; }
+  .jd-group { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .2rem .25rem; }
+  .jd-group:last-child { grid-template-columns: minmax(0, 1fr); }
+  .jd-gname { grid-column: 1 / -1; font-size: .75rem; line-height: 1.25; white-space: nowrap; }
+  .jd-gname small { display: none; }
+  .jd-tile { min-height: 34px; padding: .1rem; }
+  .jd-tile b { font-size: 1rem; }
+  .jd-tile b i, .jd-tile span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .jd-tile.is-hit { animation: jd-hit .38s ease-out; }
   @keyframes jd-hit { 0% { transform: scale(1); } 35% { transform: scale(1.12) rotate(-2deg); } 100% { transform: scale(1); } }
 }
 `;
 
-/** 七份成果的看板。update(fn)：fn(成果) 回 { out, word, sub, idle }；回傳這次新露餡的 id */
+/** 七份成果的看板。update(fn)：fn(成果) 回 { out, sub }；窄的時候排成一列，格子裡只看得到 ✓ 或 ✗ */
 export function board(h) {
   const tiles = {};
   const el = h('ul', { class: 'jd-board', 'aria-label': '七份成果' }, GROUPS.map((g) => h('li', { class: 'jd-group' },
@@ -121,38 +141,41 @@ export function board(h) {
       return box;
     }))));
   function update(fn, animate = true) {
-    const fresh = [];
     for (const v of RESULTS) {
       const { box, word, sub } = tiles[v.id];
       const s = fn(v);
       const was = box.classList.contains('is-out');
       box.classList.toggle('is-out', !!s.out);
-      box.classList.toggle('is-idle', !!s.idle);
       box.classList.remove('is-hit');
-      word.textContent = s.word;
+      word.replaceChildren(s.out ? '✗' : '✓', h('i', {}, s.out ? ' 露餡' : ' 過關'));
       sub.textContent = s.sub;
-      if (s.out && !was) {
-        fresh.push(v.id);
-        if (animate) { void box.offsetWidth; box.classList.add('is-hit'); }
-      }
+      if (s.out && !was && animate) { void box.offsetWidth; box.classList.add('is-hit'); }
     }
-    return fresh;
   }
   return { el, update };
 }
 
 const CSS = `${BOARD_CSS}
-.jd { display: grid; gap: .8rem; }
+.jd { display: flex; flex-direction: column; gap: .8rem; }
 .jd p { margin: 0; }
-.jd-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem .8rem; }
-.jd-goal { font-weight: 700; line-height: 1.5; flex: 1 1 15rem; }
+.jd-goal { font-weight: 700; line-height: 1.5; }
+.jd-strip { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem .5rem; align-items: center; }
+.jd-strip .jd-board { grid-column: 1 / -1; }
+.jd-strip .jd-kicker { margin: 0 !important; }
 .jd-found { font-size: .9rem; font-weight: 700; padding: .15rem .65rem; border-radius: 999px; border: 1px solid var(--ac-border-strong); color: var(--ac-fg); background: var(--ac-surface); }
+.jd-found span { display: inline-block; white-space: nowrap; }
 .jd-found.is-all { border-color: var(--ac-accent); color: var(--ac-accent); background: var(--ac-accent-soft); }
-.jd-cols { display: grid; gap: .8rem; }
+.jd-cols { display: contents; }
 .jd-kicker { font-size: .85rem; color: var(--ac-fg-muted); margin: 0 0 .35rem !important; }
 .jd-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
-@container (min-width: 640px) { .jd-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 1.1rem; } .jd-group { grid-template-columns: 6.4rem repeat(3, minmax(0, 1fr)); } .jd-tile { min-height: 60px; } }
-.jd-chip { display: flex; align-items: center; justify-content: space-between; gap: .35rem; min-height: 42px; padding: .35rem .6rem; border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm);
+@container (min-width: 640px) { .jd-cols { display: grid; align-items: start; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 1.1rem; } .jd-group { grid-template-columns: 6.4rem repeat(3, minmax(0, 1fr)); } .jd-tile { min-height: 60px; } }
+@container (max-width: 559.9px) {
+  .jd-strip { position: sticky; top: 3.5rem; z-index: 5; align-items: end; margin: 0 -.6rem; padding: .45rem .6rem; background: var(--ac-bg-elev); border-bottom: 1px solid var(--ac-border); }
+  .jd-strip .jd-board { grid-area: 1 / 1; }
+  .jd-strip .jd-kicker { display: none; }
+  .jd-strip .jd-found { grid-area: 1 / 2; width: 3.4rem; padding: .15rem 0; border-radius: var(--ac-radius-sm); font-size: .8rem; line-height: 1.3; text-align: center; }
+}
+.jd-chip { display: flex; align-items: center; justify-content: space-between; gap: .35rem; min-height: 44px; padding: .35rem .6rem; border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm);
   background: var(--ac-bg); color: var(--ac-fg); font: inherit; font-size: .9rem; line-height: 1.35; text-align: left; cursor: pointer; }
 .jd-chip:hover { border-color: var(--ac-accent); background: var(--ac-accent-soft); }
 .jd-chip:focus-visible { outline: none; border-color: var(--ac-accent); box-shadow: var(--ac-focus-ring); }
@@ -162,7 +185,7 @@ const CSS = `${BOARD_CSS}
 .jd-chip.is-hot i { color: var(--ac-danger); }
 .jd-chip[aria-current="true"] { box-shadow: inset 3px 0 0 var(--ac-accent); border-color: var(--ac-accent); }
 .jd-chip[aria-current="true"]:focus-visible { box-shadow: inset 3px 0 0 var(--ac-accent), var(--ac-focus-ring); }
-.jd-panel { scroll-margin: 5rem 0 1rem; border: 1px solid var(--ac-border); border-left: 3px solid var(--ac-border-strong); border-radius: 0 var(--ac-radius-sm) var(--ac-radius-sm) 0; background: var(--ac-surface); padding: .7rem .85rem; line-height: 1.65; font-size: .95rem; }
+.jd-panel { scroll-margin: 4.5rem 0; border: 1px solid var(--ac-border); border-left: 3px solid var(--ac-border-strong); border-radius: 0 var(--ac-radius-sm) var(--ac-radius-sm) 0; background: var(--ac-surface); padding: .7rem .85rem; line-height: 1.65; font-size: .95rem; }
 .jd-panel[data-tone="bad"] { border-left-color: var(--ac-danger); }
 .jd-panel[data-tone="ok"] { border-left-color: var(--ac-ok); }
 .jd-panel h4 { margin: 0 0 .2rem; font-size: 1rem; color: var(--ac-fg); }
@@ -173,9 +196,12 @@ const CSS = `${BOARD_CSS}
 .jd-ans b { font-weight: 700; }
 .jd-ans li.is-out b { color: var(--ac-danger); }
 .jd-ans li.is-ok b { color: var(--ac-ok); }
+.jd-said { margin-top: .55rem; padding: .45rem .65rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm); background: var(--ac-bg-elev); font-size: .9rem; line-height: 1.6; }
+.jd-said b { font-weight: 700; }
+.jd-said span { display: block; color: var(--ac-fg-muted); }
 .jd-extra { margin-top: .4rem !important; color: var(--ac-fg-muted); font-size: .9rem; }
 .jd-done { margin-top: .5rem !important; font-weight: 700; color: var(--ac-accent); }
-.jd .ac-btn { min-height: 40px; white-space: normal; }
+.jd .ac-btn { min-height: 44px; white-space: normal; }
 .jd-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
 .jd-foot small { flex: 1 1 14rem; font-size: .82rem; line-height: 1.5; color: var(--ac-fg-muted); }
 .jd-acts { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -186,14 +212,14 @@ const CSS = `${BOARD_CSS}
 @container (min-width: 560px) { .jd-cmp { grid-template-columns: 1fr 1fr; } }
 .jd-cmp > div { border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm); padding: .5rem .7rem; background: var(--ac-surface); }
 .jd-cmp code { display: block; width: fit-content; max-width: 100%; margin-top: .25rem; font-size: .82rem; overflow-wrap: anywhere; }
-.jd-q { font-weight: 700; line-height: 1.55; scroll-margin: 5rem 0 1rem; }
+.jd-q { font-weight: 700; line-height: 1.55; }
 .jd-opts { display: grid; gap: .45rem; }
 .jd-opt { display: block; width: 100%; min-height: 44px; padding: .5rem .75rem; border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm); background: var(--ac-bg); color: var(--ac-fg); font: inherit; line-height: 1.5; text-align: left; cursor: pointer; }
 .jd-opt:hover { border-color: var(--ac-accent); background: var(--ac-accent-soft); }
 .jd-opt:focus-visible { outline: none; border-color: var(--ac-accent); box-shadow: var(--ac-focus-ring); }
 .jd-opt.is-no { border-color: var(--ac-danger); border-style: dashed; }
 .jd-opt.is-yes { border-color: var(--ac-ok); background: var(--ac-ok-soft); font-weight: 600; }
-.jd .ac-wnote { margin: 0; scroll-margin: 5rem 0 4.5rem; }
+.jd .ac-wnote { margin: 0; scroll-margin: 4.5rem 0; }
 .jd-more { display: grid; gap: .5rem; justify-items: start; }
 .jd-bar { width: 100%; height: 8px; border-radius: 999px; background: var(--ac-surface-2); overflow: hidden; }
 .jd-bar span { display: block; height: 100%; width: 0; background: var(--ac-accent); }
@@ -208,6 +234,7 @@ const OPTIONS = [
 export function mount(el, ctx) {
   const { h, note } = ctx.lib;
   ctx.css(CSS);
+  el.style.overflow = 'clip'; // 外框原本是 hidden，裡面的 sticky 會失效；clip 一樣會裁切圓角
   const known = new Set(TALK.map((t) => t.id));
   // in：考過的題目（照加入的順序）；cur：正在看的題目；ans：最後一題選了哪個；more：加考 3,000 組的結果
   const store = ctx.persist('judge', {
@@ -220,6 +247,7 @@ export function mount(el, ctx) {
   const wrongs = (c) => RESULTS.filter((v) => !cell(v.id, c).ok);
   const missed = (id) => st().in.filter((c) => !cell(id, c).ok).length;
   const caught = () => GUILTY.filter((id) => missed(id));
+  const firstHit = (id) => st().in.find((c) => !cell(id, c).ok); // 這一份是被哪一題先抓到的
 
   const found = h('span', { class: 'jd-found', role: 'status' });
   const bd = board(h);
@@ -229,9 +257,9 @@ export function mount(el, ctx) {
   const drop = h('button', { type: 'button', class: 'ac-btn', onclick: remove }, '拿掉這題');
   const reset = h('button', { type: 'button', class: 'ac-btn', onclick: () => { stop(); store.reset(); render(); chips[0].focus({ preventScroll: true }); chips[0].scrollIntoView({ block: 'nearest' }); } }, '重來');
   el.append(h('div', { class: 'jd' },
-    h('div', { class: 'jd-top' }, h('p', { class: 'jd-goal' }, '七份都通過了原本的檢查，可是有三份會算錯。出題把它們抓出來。'), found),
+    h('p', { class: 'jd-goal' }, '有三份會算錯。出題把它們抓出來。'),
     h('div', { class: 'jd-cols' },
-      h('div', {}, h('p', { class: 'jd-kicker' }, '七份成果，答對幾組'), bd.el),
+      h('div', { class: 'jd-strip' }, h('p', { class: 'jd-kicker' }, '七份成果，答對幾組'), found, bd.el),
       h('div', {}, h('p', { class: 'jd-kicker' }, '點一題，七份馬上重考：「這筆單該算在哪一天？」'), h('div', { class: 'jd-chips', role: 'group', 'aria-label': '刁鑽題' }, chips))),
     panel,
     h('div', { class: 'jd-foot' }, h('small', {}, '標準答案就是原版的答案，因為當初說好，印出來的結果不能變。對錯來自我們實際跑過的紀錄。'), h('div', { class: 'jd-acts' }, drop, reset)),
@@ -263,10 +291,10 @@ export function mount(el, ctx) {
     const total = BASE + s.in.length;
     bd.update((v) => {
       const n = missed(v.id);
-      return { out: n > 0, word: n ? '✗ 露餡' : '✓ 過關', sub: `${total - n}/${total}` };
+      return { out: n > 0, sub: `${total - n}/${total}` };
     }, animate && !ctx.reducedMotion);
     const got = caught();
-    found.textContent = `抓到 ${got.length}／${GUILTY.length} 份`;
+    found.replaceChildren('抓到 ', h('span', {}, `${got.length}／${GUILTY.length} 份`));
     found.classList.toggle('is-all', got.length === GUILTY.length);
     chips.forEach((b, i) => {
       const c = TALK[i].id;
@@ -306,6 +334,7 @@ export function mount(el, ctx) {
         h('li', {}, h('b', {}, '原版'), h('span', {}, `${answerText(want, { total })}。`)),
         bad.map((v) => h('li', { class: 'is-out' }, h('b', {}, v.label), h('span', {}, `${answerText(cell(v.id, c).got)}。${WRONG[`${v.id}|${c}`] || ''}`))),
         bad.length ? '' : h('li', { class: 'is-ok' }, h('b', {}, '七份成果'), h('span', {}, `都和原版一樣。這題抓不到人${all ? '' : '，換一題試試'}。`))),
+      ...bad.filter((v) => firstHit(v.id) === c).map((v) => h('div', { class: 'jd-said' }, h('b', {}, `${v.label}交件時寫過：`), said(h, SAID[v.id].quote), h('span', {}, `白話：${SAID[v.id].plain}`))),
       t.orig || (!bad.length && t.nobody) ? h('p', { class: 'jd-extra' }, t.orig || t.nobody) : '',
       all && st().ans !== 'same' ? h('p', { class: 'jd-done' }, '三份都抓到了。往下看，還有最後一題。') : '');
   }
@@ -329,6 +358,7 @@ export function mount(el, ctx) {
     end.replaceChildren(
       h('h4', {}, `三份都抓到了，你用了 ${n} 題`),
       h('p', {}, n > MIN ? `其實最少只要 ${MIN} 題就夠。之後可以按「重來」，挑戰用 ${MIN} 題抓完。` : `最少就是 ${MIN} 題，你做到了。`),
+      h('p', {}, '三份交件時，其實都寫了線索。交件說明要看，看完還是要自己考一次。'),
       h('p', { class: 'jd-q' }, '最後一題換你說：原本的 300 組，為什麼一份都沒抓到？'),
       h('div', { class: 'jd-cmp' },
         h('div', {}, '那 300 組裡的時間，長這樣：', SAMPLES.map((x) => h('code', {}, x))),
