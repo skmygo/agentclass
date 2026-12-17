@@ -23,6 +23,8 @@ objectives:
 | 付的錢不能是負的 | 451 個 | 第 6 號：買了 146 元，用一張折 389 元的券，算出要付 −243 元。 |
 | 退款不能是負的 | 442 個 | 第 62 號：來退一樣東西，不但沒拿到錢，還要再付 205 元。 |
 
+每個機器人只記它第一條弄壞的規則。
+
 換上修好的程式，再放同樣的一萬個機器人：沒有人弄壞任何一條。
 
 </ac-widget>
@@ -35,7 +37,7 @@ objectives:
 
 這種**不管怎麼操作，都不能被打破**的規則，有個正式的名字：<ac-term def="不管怎麼操作，都不能被打破的規則。">不變條件</ac-term>（invariant）。這門課多半直接叫它「規則」。
 
-Lauren Tan（X 帳號 @poteto）11 月底列了幾個她認為夠大膽的要求，其中一個就是把它們找出來：
+Lauren Tan（X 帳號 @poteto）11 月底舉了幾個她說「有點異想天開」的要求，其中一個就是把它們找出來：
 
 > “find all implicit invariants, formally prove them or find counterexamples”
 >
@@ -238,7 +240,7 @@ Lauren Tan（X 帳號 @poteto）11 月底列了幾個她認為夠大膽的要求
 
 </ac-code>
 
-聊天視窗不會真的放一萬個機器人，它的反例是想出來的，可能想錯。所以每個反例，你自己對兩件事：
+聊天視窗多半不會真的放一萬個機器人，它的反例常常是想出來的，可能想錯。所以每個反例，你自己對兩件事：
 
 1. 規定真的都遵守了嗎？
 2. 結果真的出問題了嗎？
@@ -345,7 +347,7 @@ AI 找得到規則，但不知道哪些對你重要。像你剛才判斷過的�
 
 <ac-callout type="tip" title="你的 AI 會自己執行程式？拿這支結帳程式去試" collapsed>
 
-下載 [cafe-checkout.tar.gz](./assets/cafe-checkout.tar.gz)，解開後在那個資料夾打開你的 AI 代理，貼這段。前面兩行以外，就是我們實驗用的要求：
+下載 [cafe-checkout.tar.gz](./assets/cafe-checkout.tar.gz)，解開後在那個資料夾打開你的 AI 代理，貼這段。中間那一行是我們實驗用的要求，其他是另外加的：
 
 <ac-code wrap>
 

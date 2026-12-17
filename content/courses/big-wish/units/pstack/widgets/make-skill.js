@@ -1,7 +1,7 @@
 // 做自己的按鈕：三格（願望、名字、什麼時候按）即時變成一個 SKILL.md。
 // 讀得到上一個單元「願望產生器」存在瀏覽器裡的願望卡就帶進來；讀不到也能從範例或空白開始。
 // 存放位置與欄位規則依 Claude Code 與 Cursor 的官方文件（2026-12-18 查閱）：
-//   https://code.claude.com/docs/en/skills 、 https://cursor.com/docs/skills 、 https://agentskills.io/specification
+//   https://code.claude.com/docs/en/skills 、 https://docs.grok.com/build/agents-window/skills （Cursor 改名後的文件） 、 https://agentskills.io/specification
 // 狀態存在讀者瀏覽器（ctx.persist），不上傳。
 import { copyTextButton } from './cards.js';
 
@@ -33,7 +33,7 @@ const MY_DATA = '我這次給你的資料';
 export const PLACES = {
   chat: { label: '聊天視窗' },
   claude: { label: 'Claude Code', dir: '~/.claude/skills', doc: 'https://code.claude.com/docs/en/skills' },
-  cursor: { label: 'Cursor', dir: '~/.cursor/skills', doc: 'https://cursor.com/docs/skills' },
+  cursor: { label: 'Cursor（Grok Build）', dir: '~/.cursor/skills', doc: 'https://docs.grok.com/build/agents-window/skills' },
 };
 
 // ---- 檢查。err 一定要改才能存；warn 建議改；ok 沒問題 ----

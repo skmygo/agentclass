@@ -355,7 +355,7 @@ export function mount(el, ctx) {
     const n = num(S().n);
     if (running) return '每一格是一個機器人。';
     if (!hasRun()) return `一格是一個機器人，${n} 個都在門口等。`;
-    return `一格是一個機器人。${broken.length ? '顏色鮮豔的弄壞了規則，淡色的沒有。' : '這次全部都是淡色。'}按任何一格，看它做了什麼。`;
+    return `一格是一個機器人。${broken.length ? '顏色鮮豔的弄壞了規則（只記第一條），淡色的沒有。' : '這次全部都是淡色。'}按任何一格，看它做了什麼。`;
   };
   function renderCards(shake = false) {
     const ran = hasRun();

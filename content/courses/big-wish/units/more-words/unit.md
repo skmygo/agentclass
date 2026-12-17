@@ -199,7 +199,7 @@ objectives:
         "這句找不到出處，是網路上編的"
       ],
       "answer": 1,
-      "explain": "兩個人同一天發文，很容易搞混。Lauren Tan 那天貼的是詞表，這句出自 Addy Osmani 的長文。轉貼之前點開出處看一眼，也是一種驗收。"
+      "explain": "兩篇前後只差半天，很容易搞混。Lauren Tan 那天貼的是詞表，這句出自 Addy Osmani 的長文。轉貼之前點開出處看一眼，也是一種驗收。"
     },
     {
       "type": "single",

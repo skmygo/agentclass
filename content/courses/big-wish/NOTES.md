@@ -187,7 +187,7 @@ node bots.mjs --file checkout.fixed.mjs
 
 - 工具，就是把一句好願望存起來。同一段話貼了第二次再存；存之前拿掉只有這一次才對的東西。
 - `disable-model-invocation: true` 寫成「你按了，它才會動」。
-- 存放位置 `~/.claude/skills/<名字>/SKILL.md`、`~/.cursor/skills/<名字>/SKILL.md`，依 2026-12-18 查的官方文件；在 Claude Code 裡要打 `/pstack:bro`。
+- 存放位置 `~/.claude/skills/<名字>/SKILL.md`、`~/.cursor/skills/<名字>/SKILL.md`，依 2026-12-18 查的官方文件（Cursor 已改名 Grok Build，文件搬到 docs.grok.com，路徑沒變；課文寫「Cursor（Grok Build）」）；在 Claude Code 裡要打 `/pstack:bro`。
 - 內容依 2026-12-16 的快照：0.15.51 版、60 個 skill、MIT 授權。
 - `pstack-cards`、`pstack-make` 兩個 id 不要改，改了讀者的進度會不見。
 

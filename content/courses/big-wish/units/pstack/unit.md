@@ -81,7 +81,7 @@ Restate your last message. Stop using jargon and speak coherently. State it more
 >
 > 第一天不需要一大堆 skill，連 pstack 這一整包都不一定需要。先用平常的話提出要求，看 AI 在哪裡出錯。同一種錯出現第二次，再加一個 skill 或一個檢查。
 >
-> —— Lauren Tan，[pstack 指南：Make it yours](https://github.com/cursor/plugins/blob/main/pstack/docs/guide/09-make-it-yours.md)
+> —— [pstack 指南：Make it yours](https://github.com/cursor/plugins/blob/main/pstack/docs/guide/09-make-it-yours.md)（Lauren Tan 的 pstack）
 
 **用白話說：** 先別忙著存。等你發現自己在貼同一段話，而且是第二次了，那段話就值得存。
 
@@ -128,9 +128,9 @@ disable-model-invocation: true
 - 名字只能用英文小寫、數字和 `-`，而且要跟資料夾的名字一樣。
 - 不裝任何工具：把最下面四行存進備忘錄，要用的時候貼進 ChatGPT。
 - 用 Claude Code：放在 `~/.claude/skills/closing-report/SKILL.md`。
-- 用 Cursor：放在 `~/.cursor/skills/closing-report/SKILL.md`。
+- 用 Cursor（現在改名叫 Grok Build）：放在 `~/.cursor/skills/closing-report/SKILL.md`。
 
-路徑開頭的 `~` 是你電腦裡自己的資料夾。位置出自 [Claude Code](https://code.claude.com/docs/en/skills) 與 [Cursor](https://cursor.com/docs/skills) 的官方文件。
+路徑開頭的 `~` 是你電腦裡自己的資料夾。位置出自 [Claude Code](https://code.claude.com/docs/en/skills) 與 [Grok Build（原本的 Cursor）](https://docs.grok.com/build/agents-window/skills) 的官方文件。
 
 </ac-widget>
 
@@ -139,12 +139,12 @@ disable-model-invocation: true
 真正有用的是那段話，軟體只是幫你少打幾個字。下面三個地方都能存：
 
 1. **備忘錄。** 標題寫 `/closing-report`，內容貼整段願望。要用的時候搜尋這個名字，複製，貼上。
-2. **iPhone 的「替代文字」。** 打開「設定」，依序點「一般」「鍵盤」「替代文字」。把整段話貼進「詞句」，在「輸入碼」填 `bro`。以後打 `bro`，它就會換成那段話。步驟出自 [Apple 的使用手冊](https://support.apple.com/zh-tw/guide/iphone/iph6d01d862/ios)，適合像 `/bro` 這種短的。Android 各家鍵盤的做法不同，用鍵盤的名字加「個人字典」去搜尋。
+2. **iPhone 的「替代文字」。** 打開「設定」，依序點「一般」「鍵盤」「替代文字」。把整段話貼進上面那一格（「詞句」或「字詞」），在「輸入碼」填 `bro`。以後打 `bro`，它就會換成那段話。步驟出自 [Apple 的使用手冊](https://support.apple.com/zh-tw/guide/iphone/iph6d01d862/ios)，適合像 `/bro` 這種短的。Android 各家鍵盤的做法不同，用鍵盤的名字加「個人字典」去搜尋。
 3. **ChatGPT 裡的 Skills。** 2026 年 12 月的[官方說明](https://help.openai.com/en/articles/20001066-skills-in-chatgpt)寫著，目前開放給符合資格的 Business、Enterprise、Healthcare、Edu 帳號。你的帳號裡找不到，用前兩種就好。
 
 ## 想裝 pstack 的話（選修）
 
-pstack 是一個<ac-term def="裝進 AI 工具裡，讓它多出新功能的一包東西。">外掛</ac-term>，要裝進 Claude Code 或 Cursor 才能用。這兩個都是 <ac-term def="會自己動手做事的 AI，例如能讀檔案、改檔案、執行程式。">AI 代理</ac-term>，會自己讀檔案、改檔案。你的電腦上沒有它們的話，直接跳到下一節，前面那些話照樣能用。
+pstack 是一個<ac-term def="裝進 AI 工具裡，讓它多出新功能的一包東西。">外掛</ac-term>，要裝進 Claude Code 或 Cursor（現在改名叫 Grok Build）才能用。這兩個都是 <ac-term def="會自己動手做事的 AI，例如能讀檔案、改檔案、執行程式。">AI 代理</ac-term>，會自己讀檔案、改檔案。你的電腦上沒有它們的話，直接跳到下一節，前面那些話照樣能用。
 
 <ac-tabs label="你用的是哪一個">
 <ac-tab label="Claude Code">
@@ -163,15 +163,15 @@ pstack 是一個<ac-term def="裝進 AI 工具裡，讓它多出新功能的一�
 在 Claude Code 裡，名字前面要多打 `pstack:`。例如 `/bro` 要打成 `/pstack:bro`。
 
 </ac-tab>
-<ac-tab label="Cursor">
+<ac-tab label="Cursor（Grok Build）">
 
 在對話框輸入這一行：
 
-```text title="在 Cursor 的對話框輸入"
+```text title="在 Cursor（Grok Build）的對話框輸入"
 /add-plugin pstack
 ```
 
-裝好之後直接打 `/bro`。這一行要登入 Cursor 才能試，我們沒有跑過，是照官方說明抄下來的。
+裝好之後直接打 `/bro`。這一行要登入才能試，我們沒有跑過，是照 pstack 的說明頁抄下來的。
 
 </ac-tab>
 </ac-tabs>
