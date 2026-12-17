@@ -137,7 +137,7 @@ AI 的回報是摘要，有時會寫得比實際樂觀（例如把「只剩一�
 | 子目標（step） | 別人把大題拆出來的小假設 | 主要題源，但簡單的很快被搶光 |
 | 更短證明 | 已解的題，寫出短 5% 以上的證明 | 競爭少，適合練習 |
 
-選題是整個流程最花時間、也最需要你判斷的地方，[單元 3](../pick-problem/) 會用實作紀錄裡的七個真實情境練習。現在只要記得：**看起來簡單的題，通常早就有人在做。**
+選題是整個流程最花時間、也最需要你判斷的地方，〈[選題](../pick-problem/)〉會用實作紀錄裡的七個真實情境練習。現在只要記得：**看起來簡單的題，通常早就有人在做。**
 
 ## 誰來做？
 
@@ -170,7 +170,7 @@ AI 的回報是摘要，有時會寫得比實際樂觀（例如把「只剩一�
       "title": "勾選「Keep my email addresses private」",
       "situation": "送 PR 時，commit 會記下作者的信箱，而且永久公開。",
       "options": [
-        { "text": "你自己做：到 GitHub → Settings → Emails 勾選", "ok": true, "why": "這是你帳號的網頁設定，AI 碰不到，也不該碰。勾選後 GitHub 會給你一個 noreply 信箱，單元 2 會用到。" },
+        { "text": "你自己做：到 GitHub → Settings → Emails 勾選", "ok": true, "why": "這是你帳號的網頁設定，AI 碰不到，也不該碰。勾選後 GitHub 會給你一個 noreply 信箱，〈[準備與安裝](../setup/)〉會用到。" },
         { "text": "交給 AI", "ok": false, "why": "AI 在你的終端機裡操作，不會、也不應該去改你帳號的隱私設定。" },
         { "text": "不用管，信箱公開沒關係", "ok": false, "why": "commit 歷史一旦公開就收不回來，私人信箱會被任何人看到、收集。" }
       ],
@@ -185,7 +185,7 @@ AI 的回報是摘要，有時會寫得比實際樂觀（例如把「只剩一�
         { "text": "你自己一行一行打", "ok": false, "why": "可以，但這門課的分工就是把操作交給 AI；你的時間花在判斷上。" },
         { "text": "交給 Lean 檢查器", "ok": false, "why": "檢查器不管安裝。" }
       ],
-      "lesson": "操作交給 AI，驗收結果是你的事（單元 2 會教要看哪幾個數字）。"
+      "lesson": "操作交給 AI，驗收結果是你的事（〈[準備與安裝](../setup/)〉會教要看哪幾個數字）。"
     },
     {
       "id": "dup",
@@ -196,7 +196,7 @@ AI 的回報是摘要，有時會寫得比實際樂觀（例如把「只剩一�
         { "text": "不用查，送了再說", "ok": false, "why": "紀錄裡一題簡單的題目有 11 個開放 PR。重複送件沒有分數，還增加維護者的負擔。" },
         { "text": "交給 Lean 檢查器", "ok": false, "why": "檢查器只看證明對不對，不會告訴你有沒有人送過。" }
       ],
-      "lesson": "AI 查、你看數字、你決定。單元 3 有一個專門練習這件事的工具。"
+      "lesson": "AI 查、你看數字、你決定。〈[選題](../pick-problem/)〉有一個專門練習這件事的工具。"
     },
     {
       "id": "write",
@@ -207,7 +207,7 @@ AI 的回報是摘要，有時會寫得比實際樂觀（例如把「只剩一�
         { "text": "你自己學 Lean 來修", "ok": false, "why": "這門課的前提是你不用學 Lean 語法。" },
         { "text": "叫 AI 改用 `sorry` 先過關", "ok": false, "why": "一定被拒：`sorry` 會留下 `sorryAx`，上面第 2 份已經示範過。" }
       ],
-      "lesson": "單元 4 會帶你讀一段真實的錯誤訊息：哪裡錯、為什麼、怎麼修。"
+      "lesson": "〈[解題與檢查](../solve-and-check/)〉會帶你讀一段真實的錯誤訊息：哪裡錯、為什麼、怎麼修。"
     },
     {
       "id": "judge",
@@ -229,7 +229,7 @@ AI 的回報是摘要，有時會寫得比實際樂觀（例如把「只剩一�
         { "text": "交給 AI，檢查過了就自動送", "ok": false, "why": "檢查器只保證證明對，不保證這題沒人送過、PR 只改了該改的檔、用的是 noreply 信箱。這些要你看。" },
         { "text": "交給 Lean 檢查器", "ok": false, "why": "檢查器不會替你決定要不要公開。" }
       ],
-      "lesson": "單元 5 會列出送出前要看的七件事。"
+      "lesson": "〈[上傳與追蹤](../submit-and-track/)〉會列出送出前要看的七件事。"
     },
     {
       "id": "release",
@@ -252,14 +252,14 @@ AI 的回報是摘要，有時會寫得比實際樂觀（例如把「只剩一�
 
 剩下四個概念，懂「是什麼」就夠了，後面的單元會再用到：
 
-- **<ac-term>租約</ac-term>（lease）**：「領題」就是向網站的 desk 宣告「我在做這題」。做不出來要誠實<ac-term>歸還</ac-term>（release），不會扣分。要小心的是，有些動作看起來只是「看看」，其實就領了題（[單元 3](../pick-problem/) 有真實例子）。
-- **<ac-term>fork</ac-term> 與 PR**：上傳等於在 GitHub 開一個 Pull Request。你的 GitHub 帳號名稱會公開，證明以 Apache 2.0 授權發布；commit 要用 GitHub 的 <ac-term>noreply 信箱</ac-term>，避免露出私人 email（[單元 2](../setup/) 會設定）。
+- **<ac-term>租約</ac-term>（lease）**：「領題」就是向網站的 desk 宣告「我在做這題」。做不出來要誠實<ac-term>歸還</ac-term>（release），不會扣分。要小心的是，有些動作看起來只是「看看」，其實就領了題（〈[選題](../pick-problem/)〉有真實例子）。
+- **<ac-term>fork</ac-term> 與 PR**：上傳等於在 GitHub 開一個 Pull Request。你的 GitHub 帳號名稱會公開，證明以 Apache 2.0 授權發布；commit 要用 GitHub 的 <ac-term>noreply 信箱</ac-term>，避免露出私人 email（〈[準備與安裝](../setup/)〉會設定）。
 - **重複送件沒有分數**：同一題已經有人送了 PR，你再送只會得 0 分，還會增加維護者的負擔。**送之前一定要查。**
 - **成本**：硬碟約 20 GB（官方說 10 GB，實作紀錄實測 repo 加快取 17 GB、Lean 工具鏈 2.9 GB）。網站本身免費，花的是你自己的 AI 用量。
 
 <ac-reveal prompt="2026-12-14 的實作紀錄裡，10 階正交拉丁方那一題（mo-191593）已經有 7 個開放的 PR。AI 也解出來了，本機檢查 ACCEPTED。送第 8 個會得幾分？">
 
-0 分，而且多一個 PR 要維護者處理。紀錄裡 AI 解出這題後**沒有上傳**，只當成本機練習——[單元 4](../solve-and-check/) 會完整走一次它的解法。證明對不對由檢查器決定；值不值得送，由你決定。
+0 分，而且多一個 PR 要維護者處理。紀錄裡 AI 解出這題後**沒有上傳**，只當成本機練習——〈[解題與檢查](../solve-and-check/)〉會完整走一次它的解法。證明對不對由檢查器決定；值不值得送，由你決定。
 
 </ac-reveal>
 
@@ -318,7 +318,7 @@ AI 的回報是摘要，有時會寫得比實際樂觀（例如把「只剩一�
 
 <ac-checklist id="concepts-hands-on" title="在自己的電腦上看一次">
 
-- [ ] 打開 [https://lefttosolve.com/p/mo-191593/agent.txt](https://lefttosolve.com/p/mo-191593/agent.txt)——單元 4 會解的那一題寫給 AI 的說明（brief）。找到標題含 `THE EXACT LEAN TARGET` 的那一節，應該看到一行以 `theorem main` 開頭、裡面有 `IsLatin` 和 `Orthogonal` 的 Lean 陳述（2026-12 時的版本）
+- [ ] 打開 [https://lefttosolve.com/p/mo-191593/agent.txt](https://lefttosolve.com/p/mo-191593/agent.txt)——〈[解題與檢查](../solve-and-check/)〉會解的那一題寫給 AI 的說明（brief）。找到標題含 `THE EXACT LEAN TARGET` 的那一節，應該看到一行以 `theorem main` 開頭、裡面有 `IsLatin` 和 `Orthogonal` 的 Lean 陳述（2026-12 時的版本）
 - [ ] 在同一份 brief 的最前面找到 `STEP 0: CHECK THAT IT IS NOT ALREADY SOLVED`：網站自己也要求先確認題目沒被解過——這正是「你負責判斷」的第一步
 - [ ] 下載本單元的 [`minicheck.sh`](./assets/minicheck.sh)、[`good.lean`](./assets/good.lean)、[`sorry.lean`](./assets/sorry.lean)，用文字編輯器打開 `sorry.lean`，找到最後的 `sorry`——你應該能指出「這就是第 2 份被拒的原因」
 - [ ] 回到上面的「AI 交卷」，把四份都猜過一次，判決總表四列都填滿，猜對至少 3 份

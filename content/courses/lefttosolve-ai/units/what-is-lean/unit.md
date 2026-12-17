@@ -311,6 +311,7 @@ theorem main : ∀ n : ℕ, 15 < n → 0 ∈ Nat.digits 3 (2 ^ n) := by
 
 Lean 是程式語言，也是證明助理。它能像 Python 一樣算，但真正的差別在第三層：`theorem` 對所有 n 一次說完，而且被檢查器確認。
 說錯了，Lean 會回報 error 擋下；`sorry` 只得到 warning，所以網站另外禁止它，並只收三個標準公理。
+Lean 不只拿來解數學題：下一個單元〈[大公司怎麼用 Lean：讓重要程式不出錯](../lean-in-industry/)〉會看到，AWS 的權限語言、Windows 用的加密程式庫，也都用它證明程式不出錯。
 下一章再看兩件事：題目裡的 `Nat.digits` 從哪裡來（[Mathlib：大家一起蓋的數學定理庫](../mathlib/)），以及 `omega` 這類工具各會做什麼（[omega 與常用 tactic](../tactics/)）。
 想直接進入這門課的分工（AI 寫 Lean，你負責判斷），可以跳到〈[你負責判斷，AI 負責操作](../concepts/)〉。
 

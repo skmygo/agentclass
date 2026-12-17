@@ -42,6 +42,15 @@
   時間軸裡唯一不是從 git 讀出的說法是「LTE 是把 Peter Scholze 和 Dustin Clausen 的定理寫成 Lean」與「Lean 4 不能直接讀 Lean 3 的檔案」（公開、廣為人知的背景）。
   2026 年的人數、commit 數只算到 12 月 16 日；之後重錄會變，正文（時間軸、`ac-reveal`、圖表、小結的「520 人」）要一起改。
 
+- **2026-12-18（願望 w261218002929de9f）的兩個新單元各有自己的附件**，只用附件裡的事實，附件沒寫的公司、數字、年份都不寫；不寫任何人的帳號名稱、PR 編號、本機路徑或 IP：
+  - `lean-in-industry`：`lean-industry-facts.md`（AWS Cedar／SampCert、Microsoft SymCrypt／Lean 出自 Microsoft Research、Google DeepMind AlphaProof／formal-conjectures、Lean FRO；
+    每條附出處與原文短引，2026-12-18 查證）與 `eng-example-facts.md`＋`Eng.lean`／`Eng.out`／`eng.py`／`eng.py.out`。公司數字一律用「據 X 公布」的口吻。
+    唯一不是附件給的數字是本課沙盒實跑的 `boundary.py`（同一個種子的十萬組裡 i = n 有 0 組），以及讀者在瀏覽器自己跑的抽查結果（`spotcheck.js`，不寫進正文）。
+    術語的一句白話（差分隱私、後量子加密、雜湊演算法、規格、差分測試、差一錯誤）是本課加的解釋，不是附件的事實。
+  - `earn-points`：`earn-points-facts.md`（2026-12-17～18 的實戰紀錄）。到 2026-12-18 例外申請還在等核准、**還沒拿到分**：
+    之後核准、合併或被拒時，要改 `earn-points/unit.md` 的開頭 key 提示框、`trees.js` 的 `status`、`route.js` 內嵌 JSON 的 `state`（now／done）與 `risk`、小結。
+    分數快照（約 6.4 萬筆、known 約 9 千／中位數 35、open 約 3.5 千／45、step 約 2.7 萬／1）是 2026-12-14 的資料，圖表與正文都標日期。
+
 ## 實跑環境（sbx 沙盒）
 
 | 紀錄 | 映像 | 工具 | 內容 |
@@ -73,6 +82,9 @@
 | `mathlib/runs/decode.json` | 同上 | 同上 | 九個名字的 `#check`（換你拆 8 個＋測驗用的 `abs_nonneg`）。**`add_pos` 在 v4.36.0 的敘述是 `b < c → 0 < a → b < c + a`**，不是「正＋正＝正」：測驗不要再用它考「正數相加」 |
 | `what-is-lean/runs/swap.json` | 同上（Lean 4.36.0＋Mathlib） | 同上 | 原題 sorry；AI 改弱成 `15 < n ∧ n < 20`、`interval_cases` 證完、`#print axioms` 只有三個標準公理（收下）；同一份證明用在原題，`interval_cases failed` |
 | `what-is-lean/runs/python-fix.json` | python:3.12-slim | Python 3.12.16 | `intro.py` 最後一行 `== 7` 改 `== 6` 再跑：不再有 AssertionError |
+| `lean-in-industry/runs/eng-lean.json`（2026-12-18） | python:3.12-slim（ubuntu:24.04 拉不到映像，registry 憑證錯誤） | Lean 4.33.1（elan，只有核心） | `lean --version`；`head -n 24 Eng.lean > v1.lean && lean v1.lean`（上線版，只有 true/false，結束碼 0）；`head -n 33 … v2.lean`（改版，`case member`）；整份 `lean Eng.lean`（和附件 `Eng.out` 一字不差，已用 diff 確認） |
+| `lean-in-industry/runs/del.json` | 同上 | 同上 | `cat -n del-YNN.lean`（樣板）＋8 種刪除權限組合 `grep -n 'delete =>' del-XYZ.lean && lean del-XYZ.lean`（X、Y、Z＝管理員、會員、訪客能不能刪除）；檔案由 `assets/gen.sh` 產生 |
+| `lean-in-industry/runs/eng-py.json` | 同上 | Python 3.12.16 | `python3 eng.py`（附件原檔，輸出和 `eng.py.out` 相同）；本課另加的 `boundary.py`（同一個種子重抽十萬組，i = n 的有 0 組） |
 
 - Lean 檔是**本課自寫的簡化陳述**（`namespace Demo`，`IsLatin`／`Orthogonal` 用 `Fin 10 → Fin 10 → Nat`），和題庫原檔
   （值是 `Fin 10`、名稱在 `OMA.S_mo_191593`）不同，頁面上都有說明。沙盒的錯誤訊息用反引號（Lean 4.36.0），紀錄原文用單引號，兩者都呈現。
@@ -168,6 +180,28 @@
     `layers.js` 第 2 層 Lean 註解與總表改成「一次只驗一個例子」；測驗第 1 題換成應用題、第 4 題配對改成「輸出 ↔ 判決」、新增第 5 題（拿掉 15 < n，n = 4 是反例）；
     動手清單在**最後**加兩項（不插在中間，避免讀者已勾的項目錯位）。duration 10 → 13。
 
+第 1 章新增 `lean-in-industry`（2026-12-18 加深，願望 w261218002929de9f；放在 `what-is-lean` 之後）：
+- 目的：讓新手知道 Lean 不只是數學玩具（擁有者：「吸引新手想學」），再用兩個新手版工程範例親眼看 Lean 擋下錯誤。不教 Lean 語法，只認得「規則／安全規則／被擋下」。
+- **`cards.js` 公司卡片**（開場）：每張先猜一題（答案位置 2／0／1）→ 選了就翻面（rotateY 動畫，減少動態時直接切換）；背面三列「做了什麼／Lean 證明了什麼／為什麼重要」
+  ＋英文原文短引＋出處連結；三張都翻開出現「共同點」。卡片文字全在內嵌 JSON（`cards[].did/proved/why/quote/extra/sources`），改事實只改 unit.md。
+- `ac-timeline` 7 筆（年份全部來自附件）；`ac-diagram` 規格 → 證明 → 測試補強 → 發新版（4 步）。
+- **`perm.js` 權限規則**：上線版／改版 V2 的程式碼從 `assets/Eng.lean` 依行號切出（第 10–23、25–33 行），輸出來自 `eng-lean.json` 的 head 步驟；
+  「自己改刪除權限」用 `del.json` 的 8 種組合，掛載時檢查每種組合的 `case member`／`case guest` 與結束碼和規則推得的一致（不一致就丟錯）。
+  「誰都不能刪除」也收下：用來說「規格沒寫的，Lean 不替你檢查」。狀態在 `ctx.persist('perm')`。
+- **`spotcheck.js` 抽查機**：先猜（答案位置 1）才出現抽查面板與沙盒輸出；瀏覽器用 `Math.random` 照 eng.py 的範圍跑 10 萬次（可縮到 n ≤ 1000、n ≤ 10），
+  顯示第一次抓到的位置與這一輪 i = n 的組數，累計各範圍的輪數。說明文字刻意不寫機率數字（附件沒有），只說「多半抓不到、偶爾會抽中」。
+- 測驗 `lean-in-industry-quiz` 3 題（答案 1／0／2）、動手 `lean-in-industry-hands-on` 6 項。
+- 其他單元只改一處：`what-is-lean` 小結加一句預告連到本單元。
+
+第 5 章新增 `earn-points`（2026-12-18 加深，同一個願望；放在 `open-attempt` 之後，現在是全課最後一個單元）：
+- **`scorecard.js`「這樣做有沒有分？」**：8 種做法猜「有分／0 分」（有分 3、0 分 5，順序打散），揭曉理由、原文（step 那張）、依據；全部答完出現兩欄整理＋共同點。
+- `ac-reveal` 包 `ac-chart`（猜 step 的分數中位數，再看三種的中位數）；試過的路用表格＋`ac-reveal`（wiki 誤判的原因）＋tip（先偵察、設停止線）。
+- **`trees.js` 一片關三棵樹**：先猜幾棵（答案位置 1）才能按「證完共用的第一片」，三棵依序關閉、分數加總 86，並標明「題目頁標的分數，還沒拿到」。
+- **`route.js` 路線圖**：9 站，`state` done／now／todo；容器 ≥ 600px 橫排（「目前在這裡」標在節點上方），更窄直排；`ctx.stepper` 逐站播放；
+  「申請例外」那一站先問（答案位置 1）才顯示細節；「等核准」那站附風險；非目前站有「跳到目前在這裡」。
+- 拿分前的檢查清單 `earn-points-checklist`（附件第五節 8 點）、測驗 `earn-points-quiz` 4 題（答案 1／2／0／1）。沒有沙盒實跑（都是網站與 GitHub 的操作）。
+- `open-attempt` 的「整門課的最後一句話」標題沒有改（擁有者要求不動其他內容）；`earn-points` 開頭用「上一單元說……」接上。
+
 第 3 章（2026-12-15 加深）：
 6. `system-map`：`ac-diagram` 只畫五站主線（題庫 → 派題台 → AI → Lean 檢查器 → PR），不畫 Wiki 回流（第 1 輪審稿：加了 wiki 邊後靜態圖的「送 PR」標籤被蓋掉）；
    派題台的 detail 連回單元 3。**`kinds.js`「known 還是 open？」分類**：六句官方／網站說法（內嵌 JSON），按 known／open 立刻揭曉並附原文，全部分完顯示兩欄整理（取代原本的 `ac-compare`）。
@@ -186,9 +220,8 @@
 
 ## 已知限制
 
-- **單元編號**：網站依章節顯示「單元 章.序」。加了第 1 章「先認識 Lean」之後，`concepts` 顯示為 2.1、`pick-problem` 為 3.1……；
-  但前面各單元正文裡的「單元 1」「單元 3」是從 `concepts` 起算的流水號（加章節前就和網站編號不同）。連結都正確；
-  擁有者這次要求不改其他單元內容，所以沒有動。`what-is-lean` 正文一律用單元標題連結，不寫編號。之後若要統一，改成「〈標題〉」連結最不怕再變。
+- **單元編號**（2026-12-18 已整理）：網站依章節顯示「單元 章.序」，章節一多就會變。各單元正文裡寫死的「單元 1～5」已全部改成〈標題〉連結；
+  `system-map` 的「前五個單元」、`open-attempt` 的「七個單元走下來」也改掉了。**之後新增單元時，正文一律用〈標題〉連結，不要寫編號或單元總數。**
 
 - 手機（390px）上頁首的單元目標框較高，第一個互動落在第一個畫面下方（頁面範本的版面，不是課程內容）。
 - `prooflen.js` 與 `prooflen.py` 的計算是本課依紀錄規則（不算註解與空白、短 5% 且短 20 字元）做的示意；官方以 `tools/oma.sh check` 的 `shorter <新> <舊>` 為準。
@@ -196,9 +229,12 @@
 - `lifecycle.js` 的狀態圖是概念模型；「退件後租約是否還在」紀錄沒寫，圖上只畫「修正後重送」與「歸還」兩條路。
 
 - 第 2 章的定理數是 grep 以 `theorem`／`lemma` 開頭的行數（192,772），不是 Lean 環境裡的精確常數數；頁面都寫「粗略」。
-- 第 2 章的「單元 2.x」編號：加了這一章之後，`concepts` 在網站上顯示成 3.1；前面各單元正文裡的流水號沒有改（見上一條）。
+- 第 2 章的「單元 2.x」編號：同上一條，2026-12-18 已改成標題連結。
 
 ## 還能加深的方向
+
+- `earn-points`：例外申請核准（或被拒）、三片送出、合併發分之後，補上真實的後續（路線圖往後推、分數是否真的進個人頁）；如果檢查程式對「片」套用例外的修改合併了，也要更新「卡關的地方」。
+- `lean-in-industry`：等擁有者提供更多事實後，可以加「Cedar 的差分測試」縮小版（同一組隨機輸入餵給兩份實作比對），或 SymCrypt「Rust 轉 Lean」的極簡示範（需要 Aeneas，沙盒要另外裝）。
 
 - `what-is-lean`：等擁有者提供 Mathlib 版的紀錄後，實跑 oeis-a004642 的敘述本身（`Nat.digits` 在 Mathlib，本課沙盒只有 Lean 核心，所以沒跑）；
   或補一個「AI 改了題目敘述」的對照（敘述被偷偷改弱，檢查器照樣收），讓「你要看懂敘述」這件事更具體——需要擁有者的事實來源。

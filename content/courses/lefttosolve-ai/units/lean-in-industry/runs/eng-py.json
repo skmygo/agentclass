@@ -1,0 +1,74 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "eng-py",
+ "title": "Python 3.12：十萬次隨機測試，抓不到差一錯誤",
+ "recorded_at": "2026-12-18T00:36:21+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "python:3.12-slim",
+  "image_digest": "sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "kernel": "7.0",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {
+   "python": "3.12.16"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "python3 --version",
+   "cwd": "/work/eng",
+   "exit_code": 0,
+   "duration_ms": 77,
+   "output": "Python 3.12.16\n",
+   "chunks": [
+    [
+     75,
+     "Python 3.12.16\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "Python 的版本"
+  },
+  {
+   "cmd": "python3 eng.py",
+   "cwd": "/work/eng",
+   "exit_code": 0,
+   "duration_ms": 133,
+   "output": "有錯的版本，十萬次隨機測試都通過： True\nbuggy_index(5, 5) = 5 （長度 5 的陣列，最大索引只有 4）\n",
+   "chunks": [
+    [
+     129,
+     "有錯的版本，十萬次隨機測試都通過： True\nbuggy_index(5, 5) = 5 （長度 5 的陣列，最大索引只有 4）\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "eng.py：固定亂數種子 2026，對有錯的 buggy_index 隨機測 10 萬次，全部通過；直接試 buggy_index(5, 5)，才看到 5 越界"
+  },
+  {
+   "cmd": "python3 boundary.py",
+   "cwd": "/work/eng",
+   "exit_code": 0,
+   "duration_ms": 126,
+   "output": "十萬組 (i, n) 裡，i 剛好等於 n 的有： 0 組\n",
+   "chunks": [
+    [
+     123,
+     "十萬組 (i, n) 裡，i 剛好等於 n 的有： 0 組\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "本課另外加的 boundary.py：用同一個種子重抽那十萬組 (i, n)，數一數有幾組剛好 i = n——只有這種情況會越界"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w261218002929de9f",
+  "signed_at": "2026-12-18T00:36:21+08:00",
+  "sig": "hmac-sha256:77e2db6f6ac2a84b97c82ca7ef28137a22d286e055d5b7a5639d0a53ce989270"
+ }
+}
