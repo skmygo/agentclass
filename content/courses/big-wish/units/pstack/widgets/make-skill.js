@@ -5,32 +5,35 @@
 // 狀態存在讀者瀏覽器（ctx.persist），不上傳。
 import { copyTextButton } from './cards.js';
 
+// name 是放進工具用的英文名字，zh 是聊天視窗（備忘錄標題）用的中文名字
 export const SAMPLES = [
   {
-    id: 'notes', label: '整理上課筆記', name: 'class-notes', when: '下課後，把筆記變成複習重點。',
+    id: 'notes', label: '整理上課筆記', name: 'class-notes', zh: '整理上課筆記', when: '下課後，把筆記變成複習重點。',
     body: '目標：把我這次貼給你的上課筆記，整理成考前十分鐘看得完的重點。\n驗收：每一條重點後面，附上我筆記裡的原句，我要自己對。\n界線：我筆記裡沒寫的不要加進來。看不懂的地方先列出來問我。\n回報：最多十條，老師說會考的排最前面。',
   },
   {
-    id: 'closing', label: '打烊日報', name: 'closing-report', when: '每天打烊後，把當天的訂單整理成日報。',
+    id: 'closing', label: '打烊日報', name: 'closing-report', zh: '打烊日報', when: '每天打烊後，把當天的訂單整理成日報。',
     body: '目標：把我這次給你的訂單，整理成店長三十秒看得完的日報。\n驗收：列出總杯數和總金額，寫出你是怎麼加的，我要拿來對收銀機。\n界線：看不懂的訂單先列出來問我，不要自己猜。\n回報：最多五行。最後一行寫明天要注意什麼。',
   },
   {
-    id: 'reply', label: '回客人的信', name: 'reply-guest', when: '客人寫信來問事情或抱怨，要擬回信的時候。',
+    id: 'reply', label: '回客人的信', name: 'reply-guest', zh: '回客人的信', when: '客人寫信來問事情或抱怨，要擬回信的時候。',
     body: '目標：幫我回覆我貼上的這封信，讓客人知道我們看懂了，也知道接下來會怎麼做。\n驗收：把客人提到的每一件事列成清單，旁邊寫出回信的哪一句回答了它。\n界線：不要答應退款或賠償，需要的話先問我。只寫草稿，不要寄出。\n回報：先給我回信，再給我那張清單。',
   },
   {
-    id: 'plain', label: '說人話', name: 'plain-words', when: 'AI 說的話看不懂，要它重說一遍的時候。', noCheck: true,
+    id: 'plain', label: '說人話', name: 'plain-words', zh: '說人話', when: 'AI 說的話看不懂，要它重說一遍的時候。', noCheck: true,
     body: '把你上一則訊息重說一遍。不要用術語，話要講得清楚。說簡單一點、短一點，像一個人在跟另一個人講話。',
   },
   { id: 'own', label: '寫我自己的', name: '', when: '', body: '' },
 ];
-// 願望產生器的情境 → 名字與時機的建議。只有目標還是那個情境的現成句子時才用；沒列在這裡的情境就留空
+// 願望產生器的情境 → 英文名字、時機、中文名字的建議。只有目標還是那個情境的現成句子時才用；沒列在這裡的情境就留空
 const CARD_HINTS = {
-  essay: ['essay-review', '交報告之前，要它幫我看一遍。'],
-  sales: ['sales-review', '要看一段時間賣得怎麼樣的時候。'],
-  mail: ['member-mail', '要寄通知給會員的時候。'],
-  trip: ['trip-plan', '要排一趟旅行的時候。'],
+  essay: ['essay-review', '交報告之前，要它幫我看一遍。', '改期末報告'],
+  sales: ['sales-review', '要看一段時間賣得怎麼樣的時候。', '咖啡店銷售'],
+  mail: ['member-mail', '要寄通知給會員的時候。', '寄活動通知'],
+  trip: ['trip-plan', '要排一趟旅行的時候。', '排一趟旅行'],
 };
+/** 現成的名字要跟著放的地方換：聊天視窗用中文，放進工具用英文。讀者自己取的名字原樣回傳 */
+export const placeName = (name, source, place) => (source.zh && [source.name, source.zh].includes(name) ? (place === 'chat' ? source.zh : source.name) : name);
 /** 開頭那一句（目標）還在講同一件事嗎？算兩個字兩個字重疊多少，改幾個字算同一件，整句換掉就不算 */
 export function sameTopic(text, original) {
   const first = (t) => t.split('\n').map((l) => l.replace(/^\s*目標[：:]/, '').replace(/[-\s，。、；：「」！？]/g, '')).find(Boolean) || '';
@@ -132,8 +135,8 @@ export function readWishCard(getJSON, scenes = []) {
   const filled = d ? ['goal', 'scale', 'check', 'limit', 'report'].filter((k) => typeof d[k] === 'string' && d[k].trim()) : [];
   if (filled.length < 2 || !filled.includes('goal') || typeof d.text !== 'string' || !d.text.trim()) return null;
   const preset = scenes.find((s) => s.id === d.scene)?.ex.goal || [];
-  const [name, when] = (preset.some((g) => sameTopic(d.goal, g)) && CARD_HINTS[d.scene]) || ['', ''];
-  return { id: 'card', label: '我的願望卡', name, when, body: d.text.trim() };
+  const [name, when, zh = ''] = (preset.some((g) => sameTopic(d.goal, g)) && CARD_HINTS[d.scene]) || ['', ''];
+  return { id: 'card', label: '我的願望卡', name, zh, when, body: d.text.trim() };
 }
 
 const CSS = `
@@ -191,7 +194,7 @@ export async function mount(el, ctx) {
   const card = readWishCard(getJSON, SCENES);
   const sources = card ? [card, ...SAMPLES] : SAMPLES;
   const sourceOf = (id) => sources.find((s) => s.id === id);
-  const fresh = (s) => ({ name: s.name, when: s.when, body: s.body, noCheck: !!s.noCheck, noOnce: false, base: s.body });
+  const fresh = (s) => ({ name: placeName(s.name, s, st.place), when: s.when, body: s.body, noCheck: !!s.noCheck, noOnce: false, base: s.body });
   const isDraft = (d) => !!d && ['name', 'when', 'body'].every((k) => typeof d[k] === 'string');
 
   // from 從哪一句開始；place 要放在哪裡；drafts 每個起點各自改到哪裡
@@ -209,13 +212,15 @@ export async function mount(el, ctx) {
     const d = st.drafts[from];
     // 願望卡在上一頁改過、這裡還沒動過：換成最新的
     if (!d || (from === 'card' && d.body === d.base && d.base !== s.body)) return fresh(s);
+    // 以前存的現成名字都是英文，打開時也照現在放的地方換
+    d.name = placeName(d.name, s, st.place);
     return d;
   }
   /** 內容換成別的事了：現成的名字和說明對不上，清掉（讀者自己改過的不動） */
   function dropName() {
     const s = sourceOf(from);
     if (!draft.body.trim() || sameTopic(draft.body, s.body)) return;
-    if (draft.name === s.name) draft.name = name.value = '';
+    if ([s.name, s.zh].includes(draft.name)) draft.name = name.value = '';
     if (draft.when === s.when) draft.when = when.value = '';
   }
   function changed() { undo = null; st.from = from; st.drafts[from] = draft; store.save(); render(); }
@@ -238,7 +243,11 @@ export async function mount(el, ctx) {
   const key = h('span', { class: 'mk-key' });
   const status = h('span', { class: 'mk-st', 'aria-live': 'polite' });
   const place = choiceGroup(Object.entries(PLACES).map(([id, p]) => ({ id, label: p.label })), {
-    label: '要放在哪裡', value: st.place, variant: 'seg', onChange: (id) => { st.place = id; store.save(); render(); },
+    label: '要放在哪裡', value: st.place, variant: 'seg', onChange: (id) => {
+      st.place = id;
+      draft.name = name.value = placeName(draft.name, sourceOf(from), id);
+      store.save(); render();
+    },
   });
   // 換地方之後名字不能用了：在切換鈕旁邊就說，讀者打的字不動
   const nameNote = note({ tone: 'bad' });
@@ -254,12 +263,12 @@ export async function mount(el, ctx) {
   } }, '下載 SKILL.md，自己放');
   const out = h('div', { class: 'mk-out' },
     h('h4', {}, '你的按鈕'), h('div', { class: 'mk-cap' }, key, status),
-    h('p', { class: 'mk-lab' }, '要放在哪裡用？'), place.el, nameNote,
+    h('p', { class: 'mk-lab' }, '要放在哪裡用？只用 ChatGPT 的話，不用改。'), place.el, nameNote,
     h('div', { class: 'mk-file' }, pathEl, code),
     h('div', { class: 'mk-acts' }, copy, save), how);
 
   const reset = h('button', { type: 'button', class: 'ac-btn', onclick: () => {
-    if (undo) { draft = undo; undo = null; } else { undo = draft; draft = fresh(sourceOf(from)); }
+    if (undo) { draft = undo; draft.name = placeName(draft.name, sourceOf(from), st.place); undo = null; } else { undo = draft; draft = fresh(sourceOf(from)); }
     if (undo) delete st.drafts[from]; else st.drafts[from] = draft;
     store.save(); fill(); render();
   } });
@@ -327,7 +336,7 @@ export async function mount(el, ctx) {
     if (copy.dataset.label !== label) copy.setLabel(label);
     renderHow(named);
     setText(reset, undo ? '復原我剛剛寫的' : '重來');
-    reset.disabled = !undo && ['name', 'when', 'body'].every((k) => draft[k] === sourceOf(from)[k]) && draft.noCheck === !!sourceOf(from).noCheck && !draft.noOnce;
+    reset.disabled = !undo && ['name', 'when', 'body'].every((k) => draft[k] === fresh(sourceOf(from))[k]) && draft.noCheck === !!sourceOf(from).noCheck && !draft.noOnce;
     setText(saved, undo ? '已經清掉你改的內容。按錯了可以復原。' : '寫的東西只存在這個瀏覽器裡，重新整理也還在，不會上傳。');
   }
 

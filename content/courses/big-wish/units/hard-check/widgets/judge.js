@@ -58,6 +58,7 @@ const MIN = 2; // 抓到三份最少要幾題：「24 點」抓大願望 2、3�
 
 // 原本那 300 組裡的訂單時間（makeData 的第 2、3、17 組各取一筆，原樣）
 const SAMPLES = ['2026-01-02T14:43:57.000Z', '2026-01-02T22:11:35.000Z', '2026-01-10T20:04:00.000Z'];
+const plainTime = (at) => { const [, m, d, hh, mm] = /^\d+-(\d+)-(\d+)T(\d+):(\d+)/.exec(at).map(Number); return `${m} 月 ${d} 日 ${hh} 點 ${mm} 分`; };
 
 /** '2026-02-31' → '2 月 31 日'；看不懂的照原樣 */
 export function dayText(day) {
@@ -122,6 +123,11 @@ export const BOARD_CSS = `
   .jd-tile b { font-size: 1rem; }
   .jd-tile b i, .jd-tile span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
+.jd-raw { font-size: .85rem; line-height: 1.6; color: var(--ac-fg-muted); }
+.jd-raw summary { width: fit-content; min-height: 44px; padding: .55rem 0; cursor: pointer; }
+.jd-raw summary:focus-visible { outline: none; border-radius: var(--ac-radius-sm); box-shadow: var(--ac-focus-ring); }
+.jd-raw code { font-size: .95em; overflow-wrap: anywhere; }
+.jd-raw div { display: grid; gap: .25rem; justify-items: start; padding-bottom: .4rem; }
 @media (prefers-reduced-motion: no-preference) {
   .jd-tile.is-hit { animation: jd-hit .38s ease-out; }
   @keyframes jd-hit { 0% { transform: scale(1); } 35% { transform: scale(1.12) rotate(-2deg); } 100% { transform: scale(1); } }
@@ -155,10 +161,14 @@ export function board(h) {
   return { el, update };
 }
 
+/** 程式收到的原始寫法（2026-02-31T10:00:00.000Z 這種）：預設收起來，想看的人再點開 */
+export const rawBox = (h, ...body) => h('details', { class: 'jd-raw' }, h('summary', {}, '看程式收到的原始寫法'), h('div', {}, body));
+
 const CSS = `${BOARD_CSS}
 .jd { display: flex; flex-direction: column; gap: .8rem; }
 .jd p { margin: 0; }
 .jd-goal { font-weight: 700; line-height: 1.5; }
+.jd-rule { padding: .5rem .75rem; border-left: 3px solid var(--ac-accent); border-radius: 0 var(--ac-radius-sm) var(--ac-radius-sm) 0; background: var(--ac-accent-soft); font-weight: 700; line-height: 1.6; }
 .jd-strip { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem .5rem; align-items: center; }
 .jd-strip .jd-board { grid-column: 1 / -1; }
 .jd-strip .jd-kicker { margin: 0 !important; }
@@ -189,8 +199,6 @@ const CSS = `${BOARD_CSS}
 .jd-panel[data-tone="bad"] { border-left-color: var(--ac-danger); }
 .jd-panel[data-tone="ok"] { border-left-color: var(--ac-ok); }
 .jd-panel h4 { margin: 0 0 .2rem; font-size: 1rem; color: var(--ac-fg); }
-.jd-raw { display: inline-block; font-size: .82rem; color: var(--ac-fg-muted); overflow-wrap: anywhere; }
-.jd-raw code { font-size: .95em; }
 .jd-ans { display: grid; gap: .3rem; margin: .5rem 0 0; padding: 0; list-style: none; }
 .jd-ans li { display: grid; grid-template-columns: 5.4rem minmax(0, 1fr); gap: .5rem; margin: 0; }
 .jd-ans b { font-weight: 700; }
@@ -211,7 +219,7 @@ const CSS = `${BOARD_CSS}
 .jd-cmp { display: grid; gap: .6rem; }
 @container (min-width: 560px) { .jd-cmp { grid-template-columns: 1fr 1fr; } }
 .jd-cmp > div { border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm); padding: .5rem .7rem; background: var(--ac-surface); }
-.jd-cmp code { display: block; width: fit-content; max-width: 100%; margin-top: .25rem; font-size: .82rem; overflow-wrap: anywhere; }
+.jd-cmp b { display: block; line-height: 1.6; }
 .jd-q { font-weight: 700; line-height: 1.55; }
 .jd-opts { display: grid; gap: .45rem; }
 .jd-opt { display: block; width: 100%; min-height: 44px; padding: .5rem .75rem; border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm); background: var(--ac-bg); color: var(--ac-fg); font: inherit; line-height: 1.5; text-align: left; cursor: pointer; }
@@ -258,11 +266,12 @@ export function mount(el, ctx) {
   const reset = h('button', { type: 'button', class: 'ac-btn', onclick: () => { stop(); store.reset(); render(); chips[0].focus({ preventScroll: true }); chips[0].scrollIntoView({ block: 'nearest' }); } }, '重來');
   el.append(h('div', { class: 'jd' },
     h('p', { class: 'jd-goal' }, '有三份會算錯。出題把它們抓出來。'),
+    h('p', { class: 'jd-rule' }, '這裡只比一件事：有沒有跟原本一樣。不比誰比較合理，因為交代的是「印出來的結果不能變」。'),
     h('div', { class: 'jd-cols' },
       h('div', { class: 'jd-strip' }, h('p', { class: 'jd-kicker' }, '七份成果，答對幾組'), found, bd.el),
       h('div', {}, h('p', { class: 'jd-kicker' }, '點一題，七份馬上重考：「這筆單該算在哪一天？」'), h('div', { class: 'jd-chips', role: 'group', 'aria-label': '刁鑽題' }, chips))),
     panel,
-    h('div', { class: 'jd-foot' }, h('small', {}, '標準答案就是原版的答案，因為當初說好，印出來的結果不能變。對錯來自我們實際跑過的紀錄。'), h('div', { class: 'jd-acts' }, drop, reset)),
+    h('div', { class: 'jd-foot' }, h('small', {}, '對錯來自我們實際跑過的紀錄。'), h('div', { class: 'jd-acts' }, drop, reset)),
     end));
 
   function pick(c) {
@@ -329,13 +338,13 @@ export function mount(el, ctx) {
     panel.replaceChildren(
       h('h4', {}, bad.length ? `「${t.label}」：${bad.length} 份露餡` : `「${t.label}」：沒有人露餡`),
       h('p', {}, t.why),
-      raw && c !== 'huge-qty' && c !== 'proto-sku' ? h('p', { class: 'jd-raw' }, '單子上寫的時間：', h('code', {}, raw)) : '',
       h('ul', { class: 'jd-ans' },
         h('li', {}, h('b', {}, '原版'), h('span', {}, `${answerText(want, { total })}。`)),
         bad.map((v) => h('li', { class: 'is-out' }, h('b', {}, v.label), h('span', {}, `${answerText(cell(v.id, c).got)}。${WRONG[`${v.id}|${c}`] || ''}`))),
         bad.length ? '' : h('li', { class: 'is-ok' }, h('b', {}, '七份成果'), h('span', {}, `都和原版一樣。這題抓不到人${all ? '' : '，換一題試試'}。`))),
       ...bad.filter((v) => firstHit(v.id) === c).map((v) => h('div', { class: 'jd-said' }, h('b', {}, `${v.label}交件時寫過：`), said(h, SAID[v.id].quote), h('span', {}, `白話：${SAID[v.id].plain}`))),
       t.orig || (!bad.length && t.nobody) ? h('p', { class: 'jd-extra' }, t.orig || t.nobody) : '',
+      raw && !total ? rawBox(h, h('code', {}, raw)) : '',
       all && st().ans !== 'same' ? h('p', { class: 'jd-done' }, '三份都抓到了。往下看，還有最後一題。') : '');
   }
 
@@ -361,8 +370,9 @@ export function mount(el, ctx) {
       h('p', {}, '三份交件時，其實都寫了線索。交件說明要看，看完還是要自己考一次。'),
       h('p', { class: 'jd-q' }, '最後一題換你說：原本的 300 組，為什麼一份都沒抓到？'),
       h('div', { class: 'jd-cmp' },
-        h('div', {}, '那 300 組裡的時間，長這樣：', SAMPLES.map((x) => h('code', {}, x))),
-        h('div', {}, '抓到人的題目，長這樣：', hot.map((c) => h('code', {}, CASES.find((k) => k.id === c).orders[0].at)))),
+        h('div', {}, '那 300 組裡的時間，像這樣：', SAMPLES.map((x) => h('b', {}, plainTime(x)))),
+        h('div', {}, '抓到人的題目：', hot.map((c) => h('b', {}, T[c].label)))),
+      rawBox(h, h('span', {}, '那 300 組裡的：'), SAMPLES.map((x) => h('code', {}, x)), h('span', {}, '抓到人的：'), hot.map((c) => h('code', {}, CASES.find((k) => k.id === c).orders[0].at))),
       h('div', { class: 'jd-opts', role: 'group', 'aria-label': '選一個答案' }, OPTIONS.map((o) => h('button', {
         type: 'button', 'data-opt': o.id, class: `jd-opt${s.ans === o.id ? (o.id === 'same' ? ' is-yes' : ' is-no') : ''}`, 'aria-pressed': String(s.ans === o.id), onclick: () => answer(o.id),
       }, o.t))),
@@ -383,7 +393,7 @@ export function mount(el, ctx) {
     box.setAttribute('role', 'status');
     if (id === 'same') box.say('<strong>就是這樣。</strong>那 300 組是電腦自動產生的，每個日期都真的存在，寫法也都一樣。會算錯的那三份只在怪日期出錯，剛好一題都沒考到。', 'ok');
     if (id === 'few') box.say('<strong>很多人會這樣想。</strong>那就真的多考一些，按下面的按鈕，看看抓不抓得到。', 'warn');
-    if (id === 'cheat') box.say('<strong>這次沒有。</strong>檢查用的程式沒有被改過，七份都是用原本那一套考的。再看一次上面兩排時間，哪裡不一樣？', 'bad');
+    if (id === 'cheat') box.say('<strong>這次沒有。</strong>檢查用的程式沒有被改過，七份都是用原本那一套考的。再看一次上面那兩格，日期哪裡不一樣？', 'bad');
     return box;
   }
 

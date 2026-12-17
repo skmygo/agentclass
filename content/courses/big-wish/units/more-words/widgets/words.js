@@ -1,5 +1,5 @@
 // 換一個詞試試：看一句卡住的話，從三個詞裡挑一個放進去，看整句變成什麼、AI 又怎麼回。
-// 三個必學（完成的樣子、邊界情況、反例），五個選學；全部玩完有一張加分卡（變異測試）。
+// 三個必學（完成的樣子、邊界情況、反例）。五個選學收在「想多學五個詞」裡，按了才出現；全部玩完有一張加分卡（變異測試）。
 // 對話是寫好的示範，不是實跑紀錄。進度記在讀者瀏覽器（ctx.persist）。
 
 const CSS = `
@@ -35,7 +35,12 @@ const CSS = `
 .wd-nav .ac-btn { min-height: 44px; white-space: normal; }
 .wd-nav .ac-btn--primary { flex: 1 1 12rem; }
 .wd-end { border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius); background: var(--ac-surface); padding: .8rem .9rem; display: grid; gap: .6rem; scroll-margin-top: 4.5rem; line-height: 1.7; }
-.wd-more .ac-choice__btn, .wd-end > .ac-btn { min-height: 44px; }
+.wd-ok { margin: 0; padding: 0; list-style: none; display: grid; gap: .35rem; }
+.wd-ok li { margin: 0; display: grid; grid-template-columns: 1.2rem minmax(0, 1fr); gap: .1rem .4rem; line-height: 1.55; }
+.wd-ok li > span { grid-column: 2; font-size: .9rem; color: var(--ac-fg-muted); }
+.wd-ok i { font-style: normal; font-weight: 700; color: var(--ac-ok); }
+@container (min-width: 600px) { .wd-ok li { grid-template-columns: 1.2rem 6rem minmax(0, 1fr); align-items: baseline; } .wd-ok li > span { grid-column: 3; } }
+.wd-opts[hidden] { display: none; }
 .wd-bonus { border: 1px solid var(--ac-accent); border-radius: var(--ac-radius-sm); background: var(--ac-accent-soft); padding: .7rem .8rem; display: grid; gap: .4rem; line-height: 1.7; }
 .wd-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .8rem; font-size: .82rem; color: var(--ac-fg-muted); }
 .wd-foot .ac-btn { min-height: 44px; }
@@ -60,7 +65,7 @@ const OURS = '本課補充';
 export const WORDS = [
   {
     id: 'done', core: true, word: '完成的樣子', en: 'definition of done',
-    short: '看得到、數得出來的完成條件', plain: '事先講好的完成條件，看得到、數得出來。',
+    short: '看得到、數得出來的完成條件', plain: '寫驗收那一格的寫法：做完時看得到、數得出來的結果。',
     me: '幫我把小組的會議紀錄整理好。', ai: '整理好了！（三段很順的文章）',
     stuck: '誰要做什麼、哪天交，還是看不出來。', options: ['edge', 'done', 'counter'],
     say: '整理這份小組會議紀錄。**完成的樣子**：每一件待辦都有負責人和期限；紀錄裡沒寫的就標「未定」，不要自己猜。',
@@ -72,7 +77,7 @@ export const WORDS = [
   },
   {
     id: 'edge', core: true, word: '邊界情況', en: 'edge case',
-    short: '少見、一遇到就出錯的情況', plain: '平常很少遇到、一遇到就容易出錯的情況，也叫「刁鑽題」。',
+    short: '少見、一遇到就出錯的情況', plain: '平常很少遇到、一遇到就容易出錯的情況。就是前面說的「刁鑽題」，這是它的正式名稱。',
     me: '幫我看這張團購表單有沒有問題。', ai: '看起來很完整！',
     stuck: '你擔心有人亂填，它連提都沒提。', options: ['counter', 'done', 'edge'],
     say: '看這張團購表單，專門想**邊界情況**：有人沒填、填 0 份、同一個人填兩次、截止後才填。每一種會發生什麼事？',
@@ -226,7 +231,7 @@ function picture(svg, id) {
 }
 
 export function mount(el, ctx) {
-  const { h, svg, inlineMd, inlineText, choiceGroup, note } = ctx.lib;
+  const { h, svg, inlineMd, inlineText, note } = ctx.lib;
   ctx.css(CSS);
   const byId = Object.fromEntries(WORDS.map((w) => [w.id, w]));
   const core = WORDS.filter((w) => w.core);
@@ -242,10 +247,11 @@ export function mount(el, ctx) {
   const st = () => store.get();
   const isDone = (w) => st().done.includes(w.id);
   const left = (list) => list.filter((w) => !isDone(w));
+  let more = extra.some(isDone);   // 選學的詞有沒有攤開；玩過任何一個，回來就直接攤開
 
   const count = h('p', { class: 'wd-count', 'aria-live': 'polite' });
   const body = h('div', { class: 'wd' });
-  const reset = h('button', { type: 'button', class: 'ac-btn ac-btn--ghost', onclick: () => { store.reset(); render(); stopAt(body.querySelector('.wd-ask')); } }, '全部重來');
+  const reset = h('button', { type: 'button', class: 'ac-btn ac-btn--ghost', onclick: () => { store.reset(); more = false; render(); stopAt(body.querySelector('.wd-ask')); } }, '全部重來');
   el.append(h('div', { class: 'wd' }, count, body,
     h('div', { class: 'wd-foot' }, h('span', {}, '對話是寫好的示範，不是真的 AI 在回答。'), reset)));
 
@@ -304,25 +310,34 @@ export function mount(el, ctx) {
     return card;
   }
 
-  /** 必學玩完：可以直接往下讀，也可以再玩選學的 */
+  /** 必學玩完：先說可以往下讀。選學的詞按了才列出來，每個詞都帶一句白話 */
   function ending() {
-    const more = choiceGroup(extra.map((w) => ({ id: w.id, label: `${isDone(w) ? '✓ ' : ''}${w.word}` })), { label: '選學的詞', value: st().cur, onChange: (id) => go(id) });
-    more.el.classList.add('wd-more');
+    const all = !left(extra).length;
     const after = el.closest('ac-widget')?.nextElementSibling;
+    const down = after ? h('button', { type: 'button', class: 'ac-btn ac-btn--primary', onclick: () => { after.scrollIntoView({ block: 'start', behavior: ctx.reducedMotion ? 'auto' : 'smooth' }); } }, '往下讀 ↓') : null;
+    const list = h('div', { class: 'wd-opts wd-more', id: ctx.lib.uid('wd'), role: 'group', 'aria-label': '選學的詞', hidden: !more },
+      extra.map((w) => h('button', { type: 'button', class: 'wd-opt', onclick: () => go(w.id) },
+        h('b', {}, `${isDone(w) ? '✓ ' : ''}${w.word}`), h('span', {}, w.short))));
+    const toggle = h('button', { type: 'button', class: 'ac-btn ac-btn--ghost wd-toggle', 'aria-expanded': String(more), 'aria-controls': list.id, onclick: () => { more = !more; render(); body.querySelector('.wd-toggle').focus({ preventScroll: true }); } }, '想多學五個詞');
     return h('div', { class: 'wd-end', tabindex: '-1' },
-      h('p', { html: left(extra).length ? '<strong>必學的三個會了，可以往下讀。</strong>想多學再玩這五個：' : '<strong>八個都玩過了。</strong>想回頭看哪一個？' }), more.el,
-      left(extra).length ? null : h('div', { class: 'wd-bonus' },
+      h('p', { html: all ? '<strong>八個都玩過了。</strong>想回頭看哪一個？' : '<strong>必學的三個會了，可以往下讀。</strong>' }),
+      all ? null : h('ul', { class: 'wd-ok' }, core.map((w) => h('li', {}, h('i', { 'aria-hidden': 'true' }, '✓'), h('b', {}, w.word), h('span', {}, w.short)))),
+      all ? null : h('div', { class: 'wd-nav' }, down, toggle),
+      list,
+      all ? h('div', { class: 'wd-bonus' },
         h('p', { html: '<strong>加分卡：變異測試</strong>（mutation testing）' }),
-        h('p', {}, '先在名單裡偷改 3 個地方，再跟 AI 說：「這份名單有幾個地方被改壞了，全部找出來。」3 個沒有全找到，就先別相信它的檢查。')),
-      after && st().cur === null ? h('button', { type: 'button', class: 'ac-btn', onclick: () => { after.scrollIntoView({ block: 'start', behavior: ctx.reducedMotion ? 'auto' : 'smooth' }); } }, '往下讀 ↓') : null);
+        h('p', {}, '先在名單裡偷改 3 個地方，再跟 AI 說：「這份名單有幾個地方被改壞了，全部找出來。」3 個沒有全找到，就先別相信它的檢查。')) : null,
+      all ? h('div', { class: 'wd-nav' }, down) : null);
   }
 
   function render(fresh = '') {
     const s = st();
     const w = byId[s.cur];
     const coreDone = !left(core).length;
-    count.textContent = coreDone ? `必學 3／3．選學 ${extra.length - left(extra).length}／${extra.length}` : `必學 ${core.length - left(core).length}／${core.length}`;
-    body.replaceChildren(...[coreDone && (!w || !w.core) ? ending() : null, w ? wordCard(w, fresh) : null].filter(Boolean));
+    if (w && !w.core) more = true;
+    count.textContent = `必學 ${core.length - left(core).length}／${core.length}${coreDone && more ? `．選學 ${extra.length - left(extra).length}／${extra.length}` : ''}`;
+    body.replaceChildren(...[w ? wordCard(w, fresh) : ending(),
+      w && !w.core ? h('div', { class: 'wd-nav' }, h('button', { type: 'button', class: 'ac-btn ac-btn--ghost', onclick: () => go(null) }, '← 回到選學的詞')) : null].filter(Boolean));
     reset.hidden = !s.done.length && !Object.keys(s.miss).length;
   }
 

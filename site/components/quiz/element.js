@@ -1,6 +1,8 @@
 // <ac-quiz id="…" src="./quiz.json">：測驗（single／multi／fill／order／match），即時回饋、計分、記住作答。
 import { AcElement, define, h, uid, inlineMd, inlineText, escapeHtml, icons } from '../lib/index.js';
-import { blanksOf, clozeSegments, inputModeOf, isCorrect, seededOrder, TYPE_LABEL, normalizeAnswer, hashStr } from './shared.js';
+import {
+  blanksOf, clozeSegments, inputModeOf, isCorrect, isPartCorrect, isHeld, heldHint, recordCheck, recordRetry, seededOrder, TYPE_LABEL, hashStr,
+} from './shared.js';
 import './style.css';
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -70,7 +72,8 @@ class AcQuiz extends AcElement {
     const checkBtn = h('button', { type: 'button', class: 'ac-btn ac-btn--sm ac-btn--primary ac-quiz__check' }, '檢查答案');
     const retryBtn = h('button', { type: 'button', class: 'ac-btn ac-btn--sm ac-quiz__retry', hidden: true },
       h('span', { html: icons.restart }), '再試一次');
-    const actions = h('div', { class: 'ac-quiz__actions' }, checkBtn, retryBtn);
+    const revealBtn = h('button', { type: 'button', class: 'ac-btn ac-btn--sm ac-btn--ghost ac-quiz__reveal', hidden: true }, '看答案');
+    const actions = h('div', { class: 'ac-quiz__actions' }, checkBtn, retryBtn, revealBtn);
     const qhead = h('div', { class: 'ac-quiz__qhead' },
       h('span', { class: 'ac-quiz__qno', 'aria-hidden': 'true' }, String(i + 1)),
       h('div', { class: 'ac-quiz__qtext', id: qid }),
@@ -83,7 +86,7 @@ class AcQuiz extends AcElement {
     let body;
     let getV;
     let setV;
-    let lock;
+    let lock; // lock(鎖定, 作答, 保留答案)：保留答案時不標出哪些是對的
 
     if (type === 'single' || type === 'multi') {
       qtext.innerHTML = inlineMd(q.q);
@@ -100,20 +103,28 @@ class AcQuiz extends AcElement {
       });
       getV = () => (type === 'single' ? inputs.findIndex((x) => x.checked) : inputs.map((x, k) => (x.checked ? k : -1)).filter((k) => k >= 0));
       setV = (v) => inputs.forEach((x, k) => { x.checked = type === 'single' ? v === k : Array.isArray(v) && v.includes(k); });
-      lock = (on, v) => {
+      lock = (on, v, held) => {
         const ans = type === 'single' ? [q.answer] : (q.answer || []);
         inputs.forEach((x, k) => {
           x.disabled = on;
           const lab = x.closest('label');
           const chosen = type === 'single' ? v === k : (v || []).includes(k);
-          lab.classList.toggle('is-correct', on && ans.includes(k));
-          lab.classList.toggle('is-wrong', on && chosen && !ans.includes(k));
-          lab.classList.toggle('is-missed', on && !chosen && ans.includes(k) && type === 'multi');
+          lab.classList.toggle('is-correct', on && !held && ans.includes(k));
+          lab.classList.toggle('is-wrong', on && chosen && !ans.includes(k) && (!held || type === 'single'));
+          lab.classList.toggle('is-missed', on && !held && !chosen && ans.includes(k) && type === 'multi');
         });
       };
       if (type === 'single') {
         checkBtn.hidden = true;
         inputs.forEach((x) => x.addEventListener('change', () => check()));
+        // 單選是選了就送出。瀏覽器預設的方向鍵會「移到下一個並選取」，鍵盤讀者一按就送出、也選不到中間的選項；
+        // 改成方向鍵只移動焦點，按空白鍵才選取
+        inputs.forEach((x, k) => x.addEventListener('keydown', (e) => {
+          const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+          if (!d || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+          e.preventDefault();
+          inputs[(k + d + inputs.length) % inputs.length].focus();
+        }));
       }
       inputs.forEach((x) => x.addEventListener('change', () => { checkBtn.disabled = type === 'multi' && !getV().length; }));
     } else if (type === 'fill') {
@@ -142,21 +153,19 @@ class AcQuiz extends AcElement {
       }
       getV = () => inputs.map((x) => x.value);
       setV = (v) => inputs.forEach((x, k) => { x.value = Array.isArray(v) ? (v[k] ?? '') : ''; });
-      lock = (on, v) => {
-        const blanks = blanksOf(q);
-        inputs.forEach((x, k) => {
-          x.readOnly = on;
-          const good = on && blanks[k]?.some((a) => normalizeAnswer(a, q) === normalizeAnswer(v?.[k], q));
-          x.classList.toggle('is-correct', on && good);
-          x.classList.toggle('is-wrong', on && !good);
-        });
-      };
+      lock = (on, v, held) => inputs.forEach((x, k) => {
+        x.readOnly = on;
+        const good = on && isPartCorrect(q, v, k);
+        x.classList.toggle('is-correct', on && good && !held);
+        x.classList.toggle('is-wrong', on && !good && (!held || inputs.length === 1));
+      });
     } else if (type === 'order') {
       qtext.innerHTML = inlineMd(q.q);
       const items = q.items || [];
       body = h('ol', { class: 'ac-quiz__order', 'aria-labelledby': qid });
       let order = seededOrder(items.length, `${i}:${q.q}`);
       let locked = false;
+      let marked = false;
       const draw = (focusIdx, focusDir) => {
         body.textContent = '';
         order.forEach((orig, pos) => {
@@ -170,7 +179,7 @@ class AcQuiz extends AcElement {
             h('span', { class: 'ac-quiz__itemno', 'aria-hidden': 'true' }, String(pos + 1)),
             h('span', { class: 'ac-quiz__itemtext', ...md(items[orig]) }),
             h('span', { class: 'ac-quiz__mvs' }, up, down));
-          if (locked) row.classList.add(orig === pos ? 'is-correct' : 'is-wrong');
+          if (marked) row.classList.add(orig === pos ? 'is-correct' : 'is-wrong');
           row.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/plain', String(pos)); e.dataTransfer.effectAllowed = 'move'; row.classList.add('is-dragging'); });
           row.addEventListener('dragend', () => row.classList.remove('is-dragging'));
           row.addEventListener('dragover', (e) => { if (!locked) { e.preventDefault(); row.classList.add('is-over'); } });
@@ -200,7 +209,7 @@ class AcQuiz extends AcElement {
       const changed = () => { const s = st(); s.v = order.slice(); this.save(); };
       getV = () => order.slice();
       setV = (v) => { if (Array.isArray(v) && v.length === items.length) order = v.slice(); draw(); };
-      lock = (on) => { locked = on; draw(); };
+      lock = (on, v, held) => { locked = on; marked = on && !held; draw(); };
       draw();
     } else if (type === 'match') {
       qtext.innerHTML = inlineMd(q.q);
@@ -221,11 +230,11 @@ class AcQuiz extends AcElement {
       });
       getV = () => selects.map((s) => (s.value === '' ? null : Number(s.value)));
       setV = (v) => selects.forEach((s, k) => { s.value = Array.isArray(v) && v[k] != null ? String(v[k]) : ''; });
-      lock = (on, v) => selects.forEach((s, k) => {
+      lock = (on, v, held) => selects.forEach((s, k) => {
         s.disabled = on;
         const row = s.closest('.ac-quiz__pair');
-        row.classList.toggle('is-correct', on && v?.[k] === k);
-        row.classList.toggle('is-wrong', on && v?.[k] !== k);
+        row.classList.toggle('is-correct', on && !held && isPartCorrect(q, v, k));
+        row.classList.toggle('is-wrong', on && !held && !isPartCorrect(q, v, k));
       });
     } else {
       qtext.innerHTML = inlineMd(q.q);
@@ -236,45 +245,72 @@ class AcQuiz extends AcElement {
     if (body) li.append(body);
     li.append(actions, feedback);
 
-    const showFeedback = (v) => {
+    /** 照紀錄畫出作答結果：第一次答錯先不給答案與解說，其他情況完整顯示 */
+    const showResult = (rec) => {
+      const { v } = rec;
       const ok = isCorrect(q, v);
+      const held = isHeld(q, rec);
+      lock(true, v, held);
+      checkBtn.hidden = true;
+      retryBtn.hidden = false;
+      revealBtn.hidden = !held;
       li.classList.toggle('is-right', ok);
       li.classList.toggle('is-wrongans', !ok);
       feedback.className = `ac-quiz__feedback ${ok ? 'is-ok' : 'is-bad'}`;
       feedback.innerHTML = '';
       feedback.append(h('div', { class: 'ac-quiz__verdict' }, h('span', { html: ok ? icons.check : icons.x }), ok ? '答對了' : '還不對'));
+      if (held) {
+        const hint = heldHint(q, v);
+        if (hint) feedback.append(h('div', { class: 'ac-quiz__hint' }, hint));
+        return;
+      }
       if (!ok) {
         const ans = this.answerHtml(q);
         if (ans) feedback.append(h('div', { class: 'ac-quiz__answer' }, h('span', {}, '正確答案：'), h('span', { html: ans })));
       }
       if (q.explain) feedback.append(h('div', { class: 'ac-quiz__explain', ...md(q.explain) }));
     };
+    /**
+     * 剛才操作的控制項被停用或藏起來時，把焦點接到「再試一次」，鍵盤與螢幕閱讀器才不會掉回頁首。
+     * 滑鼠與觸控不搬：焦點停在按鈕上時，按空白鍵會變成按下按鈕，而不是捲動頁面。
+     */
+    let byPointer = false;
+    li.addEventListener('pointerdown', () => { byPointer = true; });
+    li.addEventListener('keydown', () => { byPointer = false; });
+    const keepFocus = () => {
+      const el = document.activeElement;
+      if (!byPointer && (!el || el === document.body || el.disabled || el.hidden)) retryBtn.focus({ preventScroll: true });
+    };
     const check = () => {
       const v = getV();
       if (type === 'single' && v < 0) return;
       if (type === 'fill' && v.every((x) => !String(x).trim())) { feedback.className = 'ac-quiz__feedback is-hint'; feedback.textContent = '先填入答案再檢查。'; return; }
       if (type === 'match' && v.some((x) => x == null)) { feedback.className = 'ac-quiz__feedback is-hint'; feedback.textContent = '每一項都選好再檢查。'; return; }
-      const s = st();
-      s.v = v; s.checked = true;
+      const rec = recordCheck(q, this.state.a[i], v);
+      this.state.a[i] = rec;
       this.save();
-      lock(true, v);
-      checkBtn.hidden = true;
-      retryBtn.hidden = false;
-      showFeedback(v);
+      showResult(rec);
       this.updateScore();
+      keepFocus();
+    };
+    const reveal = () => {
+      const s = st();
+      s.held = false;
+      this.save();
+      showResult(s);
+      keepFocus();
     };
     const retry = () => {
-      const s = st();
-      s.checked = false;
-      if (type === 'single' || type === 'multi') s.v = null;
+      const choice = type === 'single' || type === 'multi';
+      this.state.a[i] = recordRetry(st(), !choice);
       this.save();
       lock(false, null);
-      if (type === 'single' || type === 'multi') setV(null);
-      if (type === 'fill') li.querySelectorAll('.ac-quiz__blank').forEach((x) => x.classList.remove('is-correct', 'is-wrong'));
+      if (choice) setV(null);
       li.classList.remove('is-right', 'is-wrongans');
       feedback.className = 'ac-quiz__feedback';
       feedback.textContent = '';
       retryBtn.hidden = true;
+      revealBtn.hidden = true;
       checkBtn.hidden = type === 'single';
       checkBtn.disabled = type === 'multi';
       this.updateScore();
@@ -282,6 +318,9 @@ class AcQuiz extends AcElement {
     };
     checkBtn.addEventListener('click', check);
     retryBtn.addEventListener('click', retry);
+    revealBtn.addEventListener('click', reveal);
+    // 按住 Enter 檢查答案時焦點會接到這顆按鈕，長按的重複輸入不能把剛出現的結果清掉
+    retryBtn.addEventListener('keydown', (e) => { if (e.repeat) e.preventDefault(); });
     if (type === 'multi') checkBtn.disabled = true;
 
     // 還原狀態
@@ -289,7 +328,7 @@ class AcQuiz extends AcElement {
     if (s && s.v != null) {
       setV(s.v);
       if (type === 'multi') checkBtn.disabled = !getV().length;
-      if (s.checked) { lock(true, s.v); checkBtn.hidden = true; retryBtn.hidden = false; showFeedback(s.v); }
+      if (s.checked) showResult(s);
     }
     return { el: li };
   }

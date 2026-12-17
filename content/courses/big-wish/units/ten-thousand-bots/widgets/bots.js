@@ -2,6 +2,7 @@
 // 全部在讀者的瀏覽器裡真的執行（_shared/lab2）。機器人的動作只由編號決定，所以數字和 runs/lab2.json 一樣，
 // 存檔也只要記編號，不用記結果。
 // 三個部分：規則牌（rules）、一格一個機器人的方格圖（canvas）、收據重播（replay）。
+// 重播區可以指定編號；同一號叫第二次時，拿兩次算出來的步驟比對。課文裡的 #bot-編號 連結會直接打開重播區。
 import { buggy, fixed } from '../../_shared/lab2/shop.js';
 import { RULES, play, sweepInBatches } from '../../_shared/lab2/bots.js';
 
@@ -10,6 +11,7 @@ const VER_NAME = { buggy: '原本的程式', fixed: '修好的程式' };
 const COUNTS = [100, 1000, 10000];
 const RATIO = 0.64;                           // 方格圖大約的高／寬
 const MAX_SEED = 10000;
+const SEEDS = [1, 6, 15, 62];                  // 現成的編號：四條規則各一個，和 runs/lab2.json 重播的是同四個
 const GOODS = ['拿鐵', '蛋糕', '貝果', '紅茶'];  // 機器人買的東西只有價格和數量，品名是顯示用的
 
 // 順序照 RULES；cat 是分類色的編號（--ac-cat-N）
@@ -91,9 +93,14 @@ const CSS = `
 .bt-yard.is-ready canvas { cursor: pointer; }
 .bt-ring { position: absolute; border: 2px solid var(--ac-fg); border-radius: 4px; box-shadow: 0 0 0 2px var(--ac-bg); pointer-events: none; }
 .bt-cap { min-height: 2.9em; margin-top: .4rem !important; font-size: .88rem; line-height: 1.45; color: var(--ac-fg-muted); }
-.bt-pick { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; font-size: .92rem; }
+.bt-pick { padding-top: .7rem; border-top: 1px dashed var(--ac-border-strong); display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; font-size: .92rem; }
 .bt-pick input { width: 5.4em; min-height: 44px; padding: .2rem .5rem; border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm); background: var(--ac-bg); color: var(--ac-fg); font: inherit; font-size: 1rem; text-align: center; }
 .bt-pick input:focus-visible { outline: none; border-color: var(--ac-accent); box-shadow: var(--ac-focus-ring); }
+.bt-pick .ac-btn { min-width: 44px; }
+.bt-pick__own { display: inline-flex; align-items: center; gap: .4rem; }
+.bt-seed[aria-pressed="true"] { border-color: var(--ac-accent); background: var(--ac-accent-soft); color: var(--ac-accent); font-weight: 700; }
+.bt-same { margin-top: .6rem !important; padding: .4rem .7rem; border-left: 3px solid var(--ac-ok); background: var(--ac-ok-soft); line-height: 1.6; }
+.bt-same.is-off { border-color: var(--ac-danger); background: var(--ac-danger-soft); }
 .bt-err { flex-basis: 100%; color: var(--ac-danger); }
 .bt-sum .ac-wnote { margin: 0; }
 .bt-next { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -199,12 +206,13 @@ export function mount(el, ctx) {
   const cap = h('p', { class: 'bt-cap' });
   const seedIn = h('input', { type: 'number', inputmode: 'numeric', min: 1, max: MAX_SEED, step: 1, 'aria-label': '機器人的編號，1 到 10,000' });
   const seedErr = h('span', { class: 'bt-err', role: 'alert', hidden: true }, '請輸入 1 到 10,000 的整數。');
+  const seedBtns = SEEDS.map((n) => h('button', { type: 'button', class: 'ac-btn bt-seed', 'aria-label': `第 ${n} 號`, onclick: () => callBot(n) }, String(n)));
   const pick = h('form', { class: 'bt-pick', novalidate: true, onsubmit: (e) => {
     e.preventDefault();
     const n = Number(seedIn.value);
     seedErr.hidden = Number.isInteger(n) && n >= 1 && n <= MAX_SEED;
-    if (seedErr.hidden) openReplay({ ver: S().ver, seed: n });
-  } }, h('span', {}, '或輸入編號：第'), seedIn, h('span', {}, '號'), h('button', { type: 'submit', class: 'ac-btn' }, '重播'), seedErr);
+    if (seedErr.hidden) callBot(n);
+  } }, h('span', {}, '叫哪一號來：'), seedBtns, h('span', { class: 'bt-pick__own' }, '第', seedIn, '號', h('button', { type: 'submit', class: 'ac-btn' }, '重播')), seedErr);
   const sum = note({ tone: 'info' });
   const sumNext = h('div', { class: 'bt-next' });
   const sumBox = h('div', { class: 'bt-sum' }, sum, sumNext);
@@ -213,7 +221,7 @@ export function mount(el, ctx) {
   const rulesEl = h('ul', { class: 'bt-rules', 'aria-label': '四條規則' }, cards.map((c) => c.li));
   el.append(h('div', { class: 'bt' }, till, head,
     h('div', { class: 'bt-cols' }, rulesEl,
-      h('div', { class: 'bt-side' }, h('div', { class: 'bt-ctl' }, verRow, h('div', { class: 'bt-ctl__row' }, h('span', {}, '放幾個'), nPick.el), goBtn), yard, cap, pick),
+      h('div', { class: 'bt-side' }, h('div', { class: 'bt-ctl' }, verRow, h('div', { class: 'bt-ctl__row' }, h('span', {}, '放幾個'), nPick.el), goBtn), yard, cap),
       sumBox), rep, h('div', { class: 'bt-foot' }, resetBtn)));
 
   const found = (i) => broken.find((b) => b.rule === RULES[i]);
@@ -413,9 +421,8 @@ export function mount(el, ctx) {
     canvas.setAttribute('aria-label', !ran ? `${num(s.n)} 個機器人在等著結帳` : running ? '機器人結帳中'
       : `${num(s.n)} 個機器人的結果：${broken.length ? broken.map((b) => `${num(b.count)} 個弄壞「${b.rule}」`).join('，') : '沒有人弄壞規則'}`);
     cap.textContent = capText();
-    pick.hidden = !ran || running;
     sumBox.hidden = !ran || running;
-    resetBtn.disabled = !s.ran.length && !s.guess.length;
+    resetBtn.disabled = !s.ran.length && !s.guess.length && !s.rep;
     if (redraw) fit(); else placeRing();
   }
 
@@ -459,10 +466,21 @@ export function mount(el, ctx) {
   let cur = null;       // 正在重播的 { ver, seed, rule, events }
   let player = null;
   let parts = null;     // 重播區裡要更新的元素
+  let from = null;      // 從課文的連結過來時，記得是哪個連結
+  const calls = new Map();   // 叫過誰："版本:編號" → { times, log }，log 是上一次每一步的資料
   const good = (k) => GOODS[k] ?? `第 ${k + 1} 樣`;
+
+  /** 照目前重播用的那一版，叫指定編號的機器人來 */
+  const callBot = (seed) => openReplay({ ver: cur.ver, seed });
 
   function openReplay({ ver, seed, step = 0 }, { quiet = false } = {}) {
     cur = { ver, seed, ...play(SHOPS[ver], seed) };
+    // 每次都重新算一遍，再和上一次比
+    const prev = calls.get(`${ver}:${seed}`);
+    const log = JSON.stringify([cur.events, cur.rule]);
+    cur.times = (prev?.times ?? 0) + 1;
+    cur.same = prev?.log === log;
+    calls.set(`${ver}:${seed}`, { times: cur.times, log });
     S().rep = { ver, seed, step };
     store.save();
     if (!parts) buildReplay();
@@ -472,6 +490,10 @@ export function mount(el, ctx) {
     if (step) player.go(step, 'reset');
     placeRing();
     seedIn.value = seed;
+    seedErr.hidden = true;
+    seedBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(SEEDS[i] === seed)));
+    parts.back.hidden = !from;
+    resetBtn.disabled = false;
     if (quiet) return;
     if (hasRun() && !running) sayNext();
     parts.title.focus({ preventScroll: true });
@@ -481,6 +503,8 @@ export function mount(el, ctx) {
   function closeReplay() {
     player?.pause();
     rep.hidden = true;
+    from = null;
+    calls.clear();
     S().rep = null;
     store.save();
     ring.hidden = true;
@@ -490,16 +514,18 @@ export function mount(el, ctx) {
     const bot = h('span', { class: 'bt-bot', html: BOT });
     const text = note({ tone: 'info' });
     const why = h('p', { class: 'bt-why' });
+    const same = h('p', { class: 'bt-same', role: 'status' });
+    const back = h('button', { type: 'button', class: 'ac-btn', hidden: true, style: { justifySelf: 'start' }, onclick: () => { player.pause(); from.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); from.focus({ preventScroll: true }); } }, '回到剛才讀的地方 ↓');
     const next = h('div', { class: 'bt-next' });
     const slip = h('div', { class: 'bt-slip', role: 'group', 'aria-label': '這個機器人的收據' });
-    parts = { title, bot, text, why, next, slip };
+    parts = { title, bot, text, why, same, next, slip, back };
     const stage = h('div', {});
     rep.append(title, h('div', { class: 'bt-rep__cols' }, stage,
-      h('div', { class: 'bt-rep__slip' }, slip, h('p', { class: 'bt-small', style: { marginTop: '.5rem' } }, '價格、數量、折價券都是隨機決定的，所以會有 1 元的拿鐵。品名是我們幫它取的。')), next));
+      h('div', { class: 'bt-rep__slip' }, slip, h('p', { class: 'bt-small', style: { marginTop: '.5rem' } }, '價格、數量、折價券都是隨機決定的，所以會有 1 元的拿鐵。品名是我們幫它取的。')), next), pick, back);
     player = ctx.stepper({ count: 1, render: renderStep, interval: 3000, keys: rep, showReset: false });
     // 自己按上一步、下一步的時候，停止自動播放
     player.el.addEventListener('click', (e) => { if (e.target.closest('.ac-stepper__next, .ac-stepper__prev')) player.pause(); }, { capture: true, signal: ctx.signal });
-    stage.append(player.el, h('div', { class: 'bt-say' }, bot, h('div', {}, text, why)));
+    stage.append(player.el, h('div', { class: 'bt-say' }, bot, h('div', {}, text, why, same)));
   }
 
   function renderStep(i, { animate, via }) {
@@ -512,7 +538,11 @@ export function mount(el, ctx) {
     parts.bot.classList.toggle('is-bad', bad);
     parts.why.hidden = !last;
     if (bad) parts.why.replaceChildren(h('strong', {}, '為什麼？'), reason());
-    else parts.why.textContent = last ? `${events.length} 步都走完了，沒有弄壞任何規則。` : '';
+    else parts.why.textContent = last ? `${events.length} 步都走完了，沒有弄壞任何規則。${fixedOf()}` : '';
+    const { times, same } = cur;
+    parts.same.hidden = !last || times < 2;
+    parts.same.classList.toggle('is-off', !same);
+    parts.same.textContent = parts.same.hidden ? '' : same ? `這是第 ${times} 次叫第 ${num(seed)} 號來。和上一次比，${events.length} 步的每個數字都一樣。` : `這是第 ${times} 次叫第 ${num(seed)} 號來，和上一次不一樣。`;
     parts.slip.replaceChildren(
       h('div', { class: 'bt-slip__h' }, h('span', {}, '小咖啡店'), h('span', {}, `第 ${num(seed)} 號`)),
       ...events.map((e, k) => h('div', { class: `bt-g${k > i ? ' is-later' : ''}${k === i ? ' is-now' : ''}${k === i && bad ? ' is-bad' : ''}${k === i && animate ? ' is-in' : ''}` }, lines(e, k))),
@@ -520,8 +550,13 @@ export function mount(el, ctx) {
       ...(bad ? [h('div', { class: `bt-stamp${animate ? ' is-in' : ''}` }, '規則破了')] : []));
     parts.next.hidden = !last;
     parts.next.replaceChildren(...(!last ? [] : ver === 'buggy' && rule
-      ? [btn('用修好的程式，重播同一號', () => openReplay({ ver: 'fixed', seed }), true), btn('再看一個弄壞這條的', () => openReplay({ ver, seed: another(ver, seed, rule) }))]
+      ? [btn('用修好的程式，重播同一號', () => openReplay({ ver: 'fixed', seed }), true), btn('同一號再來一次', () => callBot(seed)), btn('再看一個弄壞這條的', () => openReplay({ ver, seed: another(ver, seed, rule) }))]
       : [btn(ver === 'fixed' ? '用原本的程式，重播同一號' : '看下一個機器人', () => openReplay(ver === 'fixed' ? { ver: 'buggy', seed } : { ver, seed: seed % MAX_SEED + 1 }))]));
+  }
+  /** 修好的程式沒出事時，補一句同一號在原本的程式弄壞過什麼 */
+  function fixedOf() {
+    const was = cur.ver === 'fixed' && play(buggy, cur.seed).rule;
+    return was ? `同一號在原本的程式，弄壞過「${was}」。` : '';
   }
   function another(ver, seed, rule) {
     for (let k = 1; k <= MAX_SEED; k++) {
@@ -592,6 +627,16 @@ export function mount(el, ctx) {
       ? '每樣東西分開打折、分開四捨五入，每一樣多出一點點，加起來就超過了。'
       : '同一樣東西退了兩次，程式沒有檢查它退過了沒。';
   }
+
+  // 課文裡的「叫第 15 號來」：連到這裡，直接開始重播。沒有 JavaScript 時，同一個連結會跳到替代內容的表格
+  ctx.on(document, 'click', (e) => {
+    const a = e.target.closest?.('a[href^="#bot-"]');
+    const seed = Number(a?.hash.slice(5));
+    if (running || !(Number.isInteger(seed) && seed >= 1 && seed <= MAX_SEED)) return;
+    e.preventDefault();
+    from = a;
+    openReplay({ ver: 'buggy', seed });
+  });
 
   // ---- 開始 ----
   const offTheme = ctx.onThemeChange(() => paint(0, S().n));
