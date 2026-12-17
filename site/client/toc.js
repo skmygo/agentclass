@@ -33,11 +33,12 @@ export function trackScroll(prev, y, slack = 8) {
 }
 
 /**
- * 手機上浮動按鈕現在該不該出現（純函式）：往上捲、或停在頁首頁尾附近，而且底下沒有要按的東西。
+ * 手機上浮動按鈕現在該不該出現（純函式）：往上捲（頁首附近除外：那裡有「本頁目錄」，按鈕只會蓋住正文）、
+ * 或停在頁尾附近，而且底下沒有要按的東西。
  * 目錄開著（open）或鍵盤焦點在按鈕上（focused）時一律出現。covering() 要量版面，需要時才呼叫。
  */
 export function fabWanted({ y, max, vh, up, open, focused, covering }) {
-  return open || focused || ((up || y < vh / 2 || max - y < vh / 2) && !covering());
+  return open || focused || (((up && y >= vh / 2) || max - y < vh / 2) && !covering());
 }
 
 // 長單元：右下角的「目錄」（側欄目錄看不到時）與「回到頂端」。

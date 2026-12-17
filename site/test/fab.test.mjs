@@ -4,10 +4,11 @@ import { fabWanted, trackScroll } from '../client/toc.js';
 
 const base = { y: 5000, max: 12000, vh: 660, up: false, open: false, focused: false, covering: () => false };
 
-test('fabWanted：往下捲收起，往上捲或在頁首頁尾附近才出現', () => {
+test('fabWanted：往下捲收起，往上捲或在頁尾附近才出現；頁首附近不出現', () => {
   assert.equal(fabWanted(base), false);
   assert.equal(fabWanted({ ...base, up: true }), true);
-  assert.equal(fabWanted({ ...base, y: 0 }), true);
+  assert.equal(fabWanted({ ...base, y: 0 }), false);
+  assert.equal(fabWanted({ ...base, y: 0, up: true }), false);
   assert.equal(fabWanted({ ...base, y: 11900 }), true);
 });
 
