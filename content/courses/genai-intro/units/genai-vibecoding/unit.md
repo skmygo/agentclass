@@ -202,7 +202,7 @@ LLM_URL=http://localhost:11434/v1 LLM_MODEL=qwen3.5:2b RUNS=2 \
 
 ## 08 · 情境測驗
 
-離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上看得到解釋。
+離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 
 <ac-quiz id="quiz" title="情境測驗">
 <script type="application/json">

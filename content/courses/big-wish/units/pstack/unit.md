@@ -1,18 +1,17 @@
 ---
 title: 把願望存成按鈕：常說的那段話，不用每次重打
-summary: 打開 Lauren Tan 的工具包 pstack，會發現好用的工具常常只是一句存起來的好願望。最後替自己做一個，不用安裝任何東西。
+summary: 按鈕就是備忘錄裡的一段話：存一次，下次搜尋就能貼。最後自己做一個，不用裝東西。
 duration: 20
 objectives:
-  - 說得出 skill 是什麼：存起來、下次叫得出來的一段願望
-  - 看不懂、怕它聽錯、說不清楚的時候，知道該按哪個按鈕
-  - 分得出什麼時候該存成按鈕，什麼時候該多要一項證明
-  - 把自己的願望存成按鈕，不安裝任何東西也能用
-  - 帶走一份從明天開始的五天小計畫
+  - 知道按鈕就是存起來、下次叫得出來的一段願望
+  - 看不懂、怕它聽錯的時候，知道按哪一個
+  - 替自己做一個按鈕，不用安裝任何東西
+  - 同一個錯出現第二次，知道要多加一條驗收
 ---
 
 你手上有一張願望卡了。可是每次要用，都得找出來重貼一遍。
 
-Lauren Tan 的做法，是把常對 AI 說的話存成按鈕，放進一個公開的工具包，叫做 <ac-term def="Lauren Tan 公開分享的工具包，裡面是她常用的提示詞和工作方法。">pstack</ac-term>。〈[說你要什麼](../goal-vs-steps/)〉那句「說人話」，就是從裡面的 `/bro` 翻譯來的。打開 `/bro`，全部就這三句話：
+Lauren Tan 把常對 AI 說的話存成按鈕，放進公開的工具包 <ac-term def="Lauren Tan 公開分享的工具包，裡面是她常用的提示詞和工作方法。">pstack</ac-term>。〈[說你要什麼](../goal-vs-steps/)〉那句「說人話」，就是從裡面的 `/bro` 翻譯來的。打開來，全部就這三句：
 
 > “Restate your last message. Stop using jargon and speak coherently. State it more simply and concisely, like one human talking to another.”
 >
@@ -22,87 +21,58 @@ Lauren Tan 的做法，是把常對 AI 說的話存成按鈕，放進一個公�
 
 就這樣，沒有別的了。**工具，就是把一句好願望存起來。**
 
-下面有幾種你遲早會碰到的狀況。選一個按鈕按下去，看對話會怎麼變，裡面又寫了什麼。
+用 ChatGPT 的話，按鈕就是備忘錄裡的一段話：要用的時候搜尋、複製、貼上。下面出現的 `/bro` 這種名字，都當成那段話的標題來看就好。
+
+先玩幾種你遲早會碰到的狀況，選一個按鈕按下去：
 
 <ac-widget id="pstack-cards" src="./widgets/cards.js" title="遇到這種狀況，按哪個按鈕？" height="620">
 
-（沒有 JavaScript 時的替代內容）六種狀況，各有一段話可以貼。〔〕裡換成你自己的：
+（沒有 JavaScript 時的替代內容）六種狀況，各貼一段話：
 
-1. **它說了一大段，你看不懂。** 按 `/bro`（說人話）：「把你上一則訊息重說一遍。不要用術語，話要講得清楚。說簡單一點、短一點，像一個人在跟另一個人講話。」
-2. **還沒開始做，你怕它聽錯。** 按 `/in-your-own-words`（先說一遍給我聽）：「用你自己的話說一遍：你認為我的目標是什麼？我想解決的是什麼問題？」
-3. **知道自己要什麼，可是說不出來。** 按 `/reframe`（教我內行的詞）：「我想做的是〔用你自己的話說〕。教我 8 個內行人會用的詞，每個用一句白話解釋，再用這些詞把我的描述重寫一遍。」
-4. **願望寫好了，可是你覺得太淺。** 按 `/sharpen`（把願望問深）：「這是我的願望〔貼上〕。我要的是做得更深，不是做得更多。這一行最厲害的人會怎麼要求？有什麼能證明結果是對的？照這樣重寫一遍，先不要動手做。」
-5. **它要做很久，你不會在旁邊看。** 按 `/show-me-your-work`（留下紀錄）：「每做一個決定就記一行：做了什麼決定、為什麼、證據在哪裡、結果怎樣。證據要是我查得到的東西。」
-6. **裝了 pstack，不知道按哪一個。** 按 `/poteto-help`（不知道按哪個）：「我卡在這裡〔說說你的狀況〕。先不要動手做。告訴我，我應該對你說哪一段話。」
+```text title="遇到這種狀況，就貼這段話"
+它說了一大段，你看不懂
+說人話 /bro
+→ 把你上一則訊息重說一遍。
+  不要用術語，話要講得清楚。
+  說簡單一點、短一點，
+  像一個人在跟另一個人講話。
 
-</ac-widget>
+還沒開始做，你怕它聽錯
+先說一遍給我聽 /in-your-own-words
+→ 用你自己的話說一遍：
+  你認為我的目標是什麼？
+  我想解決的是什麼問題？
 
-## 一個按鈕，就是一個文字檔
+知道自己要什麼，可是說不出來
+教我內行的詞 /reframe
+→ 我想做的是〔用你自己的話說〕。
+  教我 8 個內行人會用的詞，
+  每個用一句白話解釋，
+  再用這些詞把我的描述重寫一遍。
 
-這種按鈕的正式名稱叫 <ac-term def="存起來、下次叫得出來的一段願望。它是一個叫 SKILL.md 的純文字檔。">skill</ac-term>。說是「按」，其實是在對話框打一個斜線，再打它的名字。每個 skill 都是一個文字檔，用記事本就打得開。這是 `/bro` 的檔案，從頭到尾就這麼長：
+願望寫好了，可是你覺得太淺
+把願望問深 /sharpen
+→ 這是我的願望〔貼上〕。
+  我要的是做得更深，不是做得更多。
+  這一行最厲害的人會怎麼要求？
+  拿什麼來對，確認結果是對的？
+  照這樣重寫一遍，先不要動手做。
 
-<ac-code wrap>
+它要做很久，你不會在旁邊看
+留下紀錄 /show-me-your-work
+→ 每做一個決定就記一行：
+  做了什麼決定、為什麼、
+  證據在哪裡、結果怎樣。
+  證據要是我查得到的東西。
 
-```yaml title="bro/SKILL.md"
----
-name: bro
-description: Restate the last message in plain human language, with no jargon.
-disable-model-invocation: true
----
-
-Restate your last message. Stop using jargon and speak coherently. State it more simply and concisely, like one human talking to another.
+不知道該說哪一句
+不知道按哪個 /poteto-help
+→ 我卡在這裡：〔說說你的狀況〕
+  先不要動手做。告訴我，
+  我應該對你說哪一段話。
 ```
 
-</ac-code>
-
-從上往下看：
-
-- `name` 是按鈕的名字。打 `/bro` 就是在叫它。
-- `description` 用一句話說它是做什麼的。
-- `disable-model-invocation: true` 的意思是：你按了，它才會動。AI 不會自己跑去用它。
-- 最下面那三句，就是你按下去的時候，交給 AI 的話。**這就是願望。**
-
-有的按鈕長得多，`/show-me-your-work` 大約有 1,000 個英文字，打開來大部分還是寫給 AI 看的話。
-
-<ac-reveal prompt="網路上別人做好的按鈕，可以直接拿來用嗎？">
-
-先翻開再用。按鈕裡寫什麼，AI 就會照著做：它會不會刪東西、寄東西、花錢？看不懂英文，就貼給 AI，請它用白話說給你聽。
-
-</ac-reveal>
-
-## 第二次了，就換個做法
-
-Lauren Tan [9 月 29 日發文說](https://x.com/poteto/status/2104744961904394699)，「先說一遍給我聽」成了她最近最常用的<ac-term def="你交給 AI 的那段要求。這門課也叫它「願望」。">提示詞</ac-term>之一。兩個星期後，她才[把它做成按鈕](https://x.com/poteto/status/2110047236369547621)。pstack 的新手指南這樣建議：
-
-> “You don't need many skills on day one, or even this whole plugin. Prompt plainly, watch where agents fail, and add a skill or a check when the same failure shows up twice.”
->
-> 第一天不需要一大堆 skill，連 pstack 這一整包都不一定需要。先用平常的話提出要求，看 AI 在哪裡出錯。同一種錯出現第二次，再加一個 skill 或一個檢查。
->
-> —— Lauren Tan 的 [pstack 指南：Make it yours](https://github.com/cursor/plugins/blob/main/pstack/docs/guide/09-make-it-yours.md)
-
-**用白話說：** 她說的是同一種**錯**出現第二次，可以加的有兩種：一個按鈕，或一個檢查。本課把它收成兩句：
-
-- **同一段話貼了第二次**，存成按鈕。
-- **同一個錯糾正了第二次**，就不要再提醒它，把那個錯變成每次交件都要附的一項證明。
-
-玩玩看差在哪裡：
-
-<ac-widget id="pstack-twice" src="./widgets/twice.js" title="第二次了，你要怎麼回？" height="480">
-
-（沒有 JavaScript 時的替代內容）AI 打名單，第二次漏了兩筆：
-
-- 只提醒：「上次漏了兩筆，這次仔細一點。」它回「好的」，有沒有漏，你還是看不出來。
-- 變成證明：「做完寫出一共幾筆。我這邊是 48 筆，不一樣就先告訴我差在哪。」漏了，看一個數字就知道。
-
 </ac-widget>
-
-為什麼不再提醒一次就好？同一份指南教人處理一犯再犯的錯，把「寫成規則」排在最後一名：
-
-> “Nothing fails when an agent skips a rule, so this comes last.”
->
-> AI 跳過一條規則，也不會有任何東西因此失敗，所以這個做法排最後。
->
-> —— Lauren Tan 的 [pstack 指南](https://github.com/cursor/plugins/blob/main/pstack/docs/guide/09-make-it-yours.md)，同一頁
 
 ## 換你做一個
 
@@ -112,35 +82,28 @@ Lauren Tan [9 月 29 日發文說](https://x.com/poteto/status/21047449619043946
 
 <ac-widget id="pstack-make" src="./widgets/make-skill.js" title="做自己的按鈕" height="900">
 
-（沒有 JavaScript 時的替代內容）照著下面這個樣子，換成你自己的名字、說明和願望：
+（沒有 JavaScript 時的替代內容）換成你自己的事，存進備忘錄：
 
-```yaml title="closing-report/SKILL.md"
----
-name: closing-report
-description: "每天打烊後，把當天的訂單整理成日報。"
-disable-model-invocation: true
----
+```text title="標題：/打烊日報"
+每天打烊後，把當天的訂單整理成日報。
 
-目標：把我這次給你的訂單，整理成店長三十秒看得完的日報。
-驗收：列出總杯數和總金額，寫出你是怎麼加的，我要拿來對收銀機。
-界線：看不懂的訂單先列出來問我，不要自己猜。
-回報：最多五行。最後一行寫明天要注意什麼。
+目標：把我這次給你的訂單，
+整理成店長三十秒看得完的日報。
+驗收：列出總杯數和總金額，
+寫出你是怎麼加的，我要拿來對收銀機。
+界線：看不懂的訂單先列出來問我，
+不要自己猜。
+回報：最多五行。
+最後一行寫明天要注意什麼。
 ```
-
-- 不裝任何工具：把最下面四行存進備忘錄，標題用中文也可以。
-- 要放進下面兩個工具，名字用英文小寫、數字和 `-`，跟資料夾的名字一樣，兩邊都能用。
-- 用 Claude Code：放在 `~/.claude/skills/closing-report/SKILL.md`。
-- 用 Cursor（Grok Build）：放在 `~/.cursor/skills/closing-report/SKILL.md`。
-
-路徑開頭的 `~` 是你電腦裡自己的資料夾。位置出自 [Claude Code](https://code.claude.com/docs/en/skills) 與 [Grok Build（原本的 Cursor）](https://docs.grok.com/build/agents-window/skills) 的官方文件。
 
 </ac-widget>
 
 ## 不裝任何東西，也有按鈕可以按
 
-真正有用的是那段話，軟體只是幫你少打字。你用哪一種裝置？
+有用的是那段話，軟體只是幫你少打字。你用哪一種？
 
-<ac-tabs label="你用哪一種裝置">
+<ac-tabs group="device" label="你用哪一種裝置">
 <ac-tab label="備忘錄">
 
 1. 手機電腦都行。標題寫 `/整理上課筆記`，下面貼整段願望。
@@ -149,10 +112,19 @@ disable-model-invocation: true
 </ac-tab>
 <ac-tab label="iPhone">
 
-1. 打開「設定」，依序點「一般」「鍵盤」「替代文字」，再點「＋」。
-2. 上面那格貼那段話，「輸入碼」填 `bro`。
+像 `/bro` 這種短的，可以設成打 `bro` 就跑出整段話。先在這裡點一次：
 
-以後打 `bro`，它就換成那段話。適合像 `/bro` 這種短的。步驟出自 [Apple 的使用手冊](https://support.apple.com/zh-tw/guide/iphone/iph6d01d862/ios)。
+<ac-widget id="pstack-ios" src="./widgets/ios-text.js" title="把 bro 變成一整段話" height="480">
+
+（沒有 JavaScript 時的替代內容）
+
+1. 打開「設定」，依序點「一般」「鍵盤」「替代文字」「＋」。
+2. 「字詞」貼整段話，「輸入碼」填 `bro`，存起來。
+3. 在可以打字的地方，用英文鍵盤打 `bro`，再按空白鍵。應該看到：它換成整段話。
+
+</ac-widget>
+
+步驟出自 [Apple 的使用手冊](https://support.apple.com/zh-tw/guide/iphone/iph6d01d862/ios)。
 
 </ac-tab>
 <ac-tab label="Android">
@@ -161,71 +133,53 @@ disable-model-invocation: true
 2. 點一下可以打字的地方，再點鍵盤上方的「剪貼簿」圖示。
 3. 按住那段話，點「固定」。
 
-以後打開剪貼簿，它就在「已置頂」。步驟出自 [Gboard 的說明](https://support.google.com/gboard/answer/10742542?hl=zh-Hant)。你的鍵盤不是 Gboard 的話，名稱可能不一樣。
+以後打開剪貼簿，它就在「已置頂」。這是 [Gboard 鍵盤](https://support.google.com/gboard/answer/10742542?hl=zh-Hant)的步驟，別的鍵盤名稱可能不同。
 
 </ac-tab>
 <ac-tab label="電腦">
 
-**Windows**：按「Windows 鍵＋V」，第一次要先選「開啟」。複製那段話，再按一次「Windows 鍵＋V」，把它釘選起來。重新開機，釘選的還在。見 [Microsoft 的說明](https://support.microsoft.com/zh-tw/windows/apps/using-the-clipboard)。
+**Windows**：按「Windows 鍵＋V」，第一次要選「開啟」。複製那段話，再按一次，把它釘選起來，重新開機也還在。見 [Microsoft 的說明](https://support.microsoft.com/zh-tw/windows/apps/using-the-clipboard)。
 
-**Mac**：打開「系統設定」，點「鍵盤」「文字替代」，再點「＋」。填 `bro` 和那段話，按「加入」。見 [Apple 的說明](https://support.apple.com/zh-tw/guide/mac-help/mh35735/mac)。
-
-</ac-tab>
-</ac-tabs>
-
-ChatGPT 也有自己的 Skills。2026 年 12 月的[官方說明](https://help.openai.com/en/articles/20001066-skills-in-chatgpt)寫著，目前開放給符合資格的 Business、Enterprise、Healthcare、Edu 帳號。
-
-## 想裝 pstack 的話（選修）
-
-pstack 是一個<ac-term def="裝進 AI 工具裡，讓它多出新功能的一包東西。">外掛</ac-term>，要裝進 Claude Code 或 Cursor（現在改名叫 Grok Build）這種 <ac-term def="會自己動手做事的 AI，例如能讀檔案、改檔案、執行程式。">AI 代理</ac-term>才能用。你沒有它們的話，直接跳到下一節，前面那些話照樣能用。
-
-<ac-tabs label="你用的是哪一個">
-<ac-tab label="Claude Code">
-
-在對話框輸入這兩行，一次一行：
-
-<ac-code wrap>
-
-```text title="在 Claude Code 的對話框輸入"
-/plugin marketplace add cursor/plugins
-/plugin install pstack@cursor-plugins
-```
-
-</ac-code>
-
-裝好之後，名字前面要多打 `pstack:`，例如 `/pstack:bro`。
-
-</ac-tab>
-<ac-tab label="Cursor（Grok Build）">
-
-輸入這一行：
-
-```text title="在 Cursor（Grok Build）的對話框輸入"
-/add-plugin pstack
-```
-
-裝好直接打 `/bro`。這個要登入，我們沒有跑過。
+**Mac**：打開「系統設定」，點「鍵盤」「文字替代」，再點「＋」。填 `bro` 和那段話，按「加入」「完成」。見 [Apple 的說明](https://support.apple.com/zh-tw/guide/mac-help/mh35735/mac)。
 
 </ac-tab>
 </ac-tabs>
 
-兩種裝法都出自 [pstack 的說明頁](https://github.com/cursor/plugins/blob/main/pstack/README.md)。Claude Code 我們真的裝過一次，用的是<ac-term def="用打字來操作電腦的視窗。">終端機</ac-term>版的指令，和對話框裡的 `/plugin` 做的是同一件事：
+ChatGPT 自己也有 [Skills](https://help.openai.com/en/articles/20001066-skills-in-chatgpt)，目前（2026 年 12 月）只開放給公司和學校方案；個人帳號用上面的備忘錄就好。
 
-<ac-run src="./runs/install-claude-code.json" focus='["Version: 0.15.51", "Restate your last message."]'></ac-run>
+## 第二次了，就換個做法
 
-第 4 步打開 `/bro`，就是前面那三句話。指令最後面的 `| cat` 只是讓紀錄好讀，不用打。自己做的按鈕，我們也放進去試過：
+「先說一遍給我聽」，Lauren Tan 9 月底說是[最近最常用的提示詞之一](https://x.com/poteto/status/2104744961904394699)，兩個星期後才[做成按鈕](https://x.com/poteto/status/2110047236369547621)的。pstack 的新手指南這樣建議（<ac-term def="存起來、下次叫得出來的一段願望。">skill</ac-term> 就是按鈕的正式名稱）：
 
-<ac-reveal prompt="把自己寫的檔案放進資料夾，沒有安裝、也沒有登入，Claude Code 認得這個按鈕嗎？">
+> “You don't need many skills on day one, or even this whole plugin. Prompt plainly, watch where agents fail, and add a skill or a check when the same failure shows up twice.”
+>
+> 第一天不需要一大堆 skill，連 pstack 這一整包都不一定需要。先用平常的話提出要求，看 AI 在哪裡出錯。同一種錯出現第二次，再加一個 skill 或一個檢查。
+>
+> —— Lauren Tan 的 [pstack 指南：Make it yours](https://github.com/cursor/plugins/blob/main/pstack/docs/guide/09-make-it-yours.md)
 
-認得，放對位置就行。我們放進「打烊日報」，請它檢查格式，再列出按鈕名單。
+**用白話說**，本課收成兩句：
 
-<ac-run src="./runs/my-button.json" focus='["Validation passed", "closing-report"]'></ac-run>
+- **同一段話貼了第二次**，存成按鈕。
+- **同一個錯糾正了第二次**，把它變成每次交件都要過的一條驗收。
 
-</ac-reveal>
+再提醒它一次不行嗎？玩玩看：
 
-到這裡都不用登入。真的按下去、看 AI 怎麼回答，才要登入，這一段我們沒有錄。
+<ac-widget id="pstack-twice" src="./widgets/twice.js" title="第二次了，你要怎麼回？" height="480">
 
-裝好之後，先按 `/poteto-help`，說說你的狀況，它會告訴你該用哪一個。`/poteto-mode`、`/arena`、`/swarm` 主要是寫程式的人在用，會一次找好幾個 AI 一起做，用量也比較多。
+（沒有 JavaScript 時的替代內容）AI 打名單，第二次漏了兩筆：
+
+- 只提醒「這次仔細一點」：有沒有漏，你還是看不出來。
+- 變成驗收「做完寫出一共幾筆，我這邊是 48 筆」：漏了，看一個數字就知道。
+
+</ac-widget>
+
+同一份指南處理一犯再犯的錯，也把「寫成規則」排在最後一名：
+
+> “Nothing fails when an agent skips a rule, so this comes last.”
+>
+> AI 跳過一條規則，也不會有任何東西因此失敗，所以這個做法排最後。
+>
+> —— Lauren Tan 的 [pstack 指南](https://github.com/cursor/plugins/blob/main/pstack/docs/guide/09-make-it-yours.md)，同一頁
 
 ## 她說，這個工具會慢慢消失
 
@@ -301,7 +255,7 @@ pstack 是一個<ac-term def="裝進 AI 工具裡，讓它多出新功能的一�
 
 這門課說的「大」，是把「做到什麼程度才算好」講高、講清楚，不是叫它多做幾樣。願望說得大，AI 就不能做一點點交差。驗收夠硬，它說「做好了」，你才查得出是不是真的。
 
-我們跑的小實驗裡，[小願望就做得很好，大願望多榨出約 2 倍](../first-wish/)，也[多抄了捷徑](../hard-check/)。這個實驗沒有證明願望越大越好。它說的是：標準拉多高，驗收就要跟到多硬。
+我們也[跑過一個小實驗](../first-wish/)。這個實驗沒有證明願望越大越好。它說的是：標準拉多高，驗收就要跟到多硬。
 
 > “throughput without quality is not a goal i aspire to. if you want to go fast, go deep first.”
 >
@@ -333,16 +287,96 @@ pstack 是一個<ac-term def="裝進 AI 工具裡，讓它多出新功能的一�
 | 檢查都過了，還是不放心 | 「找出沒寫明的規則，給我反例。」 | [一萬個機器人](../ten-thousand-bots/) |
 | 覺得怪，說不出哪裡怪 | 「內行人怎麼說這件事？」 | [學更多詞](../more-words/) |
 | 同一段話貼了第二次 | 存成按鈕 | 這裡 |
-| 同一個錯糾正了第二次 | 「以後每次都附上〔證明〕。」 | 這裡 |
+| 同一個錯糾正了第二次 | 「以後每次都附上〔證據〕。」 | 這裡 |
+
+課就上到這裡。關掉這一頁之前，先想好明天要許的願望。下面是選讀，只用聊天視窗就不用看。
+
+<ac-callout type="note" title="想看按鈕的檔案長怎樣（選讀）" collapsed>
+
+裝進工具的按鈕是純文字檔。`/bro` 全部就這樣：
+
+<ac-code wrap>
+
+```yaml title="bro/SKILL.md"
+---
+name: bro
+description: Restate the last message in plain human language, with no jargon.
+disable-model-invocation: true
+---
+
+Restate your last message. Stop using jargon and speak coherently. State it more simply and concisely, like one human talking to another.
+```
+
+</ac-code>
+
+- `name`：名字，打 `/bro` 就是在叫它。
+- `description`：它做什麼。
+- `disable-model-invocation: true`：你按了，它才會動。
+- 最下面三句：**這就是願望。**
+
+自己做的也一樣。在「做自己的按鈕」選你用的工具，它會幫你寫好。Claude Code 放在 [`~/.claude/skills/<名字>/SKILL.md`](https://code.claude.com/docs/en/skills)。
+
+<ac-reveal prompt="網路上別人做好的按鈕，可以直接拿來用嗎？">
+
+先翻開再用。按鈕裡寫什麼，AI 就會照著做：它會不會刪東西、寄東西、花錢？看不懂英文，就貼給 AI，請它用白話說給你聽。
+
+</ac-reveal>
+
+</ac-callout>
+
+<ac-callout type="note" title="想裝 pstack 的話（選修，要會用 Claude Code）" collapsed>
+
+pstack 是一個<ac-term def="裝進 AI 工具裡，讓它多出新功能的一包東西。">外掛</ac-term>，要裝進 Claude Code 或 Cursor（現在叫 Grok Build）。
+
+<ac-tabs label="你用的是哪一個">
+<ac-tab label="Claude Code">
+
+在對話框輸入這兩行，一次一行：
+
+<ac-code wrap>
+
+```text title="在對話框輸入"
+/plugin marketplace add cursor/plugins
+/plugin install pstack@cursor-plugins
+```
+
+</ac-code>
+
+裝好之後，名字前面要多打 `pstack:`，例如 `/pstack:bro`。
+
+</ac-tab>
+<ac-tab label="Cursor（Grok Build）">
+
+輸入這一行：
+
+```text title="在對話框輸入"
+/add-plugin pstack
+```
+
+裝好直接打 `/bro`。這個要登入，我們沒有跑過。
+
+</ac-tab>
+</ac-tabs>
+
+裝法出自 [pstack 的說明頁](https://github.com/cursor/plugins/blob/main/pstack/README.md)。Claude Code 我們用<ac-term def="用打字來操作電腦的視窗。">終端機</ac-term>版的指令真的裝過一次：
+
+<ac-run src="./runs/install-claude-code.json" focus='["Version: 0.15.51", "Restate your last message."]'></ac-run>
+
+自己做的按鈕不用安裝，放對資料夾就認得。這是「打烊日報」：
+
+<ac-run src="./runs/my-button.json" focus='["Validation passed", "closing-report"]'></ac-run>
+
+到這裡都不用登入。真的按下去才要，這一段我們沒有錄。
+
+裝好先按 `/poteto-help`，它會告訴你用哪一個。`/poteto-mode`、`/arena`、`/swarm` 會一次用好幾個 AI，用量比較多。
+
+</ac-callout>
 
 <ac-glossary>
 
-- **skill**：存起來、下次叫得出來的一段願望，是一個叫 SKILL.md 的純文字檔。這門課叫它「按鈕」。
-- **pstack**：Lauren Tan 公開分享的工具包，裡面是她常用的提示詞。
-- **AI 代理（agent）**：會自己動手做事的 AI，例如 Claude Code。
+- **skill**：「按鈕」的正式名稱，存起來、下次叫得出來的一段願望。
+- **pstack**：Lauren Tan 公開分享的工具包。
 
 </ac-glossary>
 
-pstack 的內容依 2026 年 12 月 16 日的 0.15.51 版整理，中文是本課翻譯或縮短的。pstack 採 MIT 授權，Copyright (c) 2026 Lauren Tan。
-
-課就上到這裡。關掉這一頁之前，先想好明天要許的願望。
+pstack 的內容依 2026-12-16 的 0.15.51 版，中文由本課翻譯、縮短。MIT 授權，Copyright (c) 2026 Lauren Tan。

@@ -67,7 +67,8 @@ ac-quiz { margin: 2rem 0; container-type: inline-size; }
 .ac-quiz__frame .ac-quiz__opt:has(.ac-quiz__input:disabled) { cursor: default; }
 .ac-quiz__frame .ac-quiz__opt:has(.ac-quiz__input:disabled):not(.is-correct):not(.is-wrong):not(.is-missed) { opacity: .62; }
 .ac-quiz__frame .ac-quiz__opt.is-correct { border-color: var(--ac-ok); background: var(--ac-ok-soft); }
-.ac-quiz__frame .ac-quiz__opt.is-wrong { border-color: var(--ac-danger); background: var(--ac-danger-soft); }
+/* 多一層選擇器：要蓋過上面「已選取」的強調色，否則選錯的那個看起來像選對 */
+.ac-quiz__frame .ac-quiz__q .ac-quiz__opt.is-wrong { border-color: var(--ac-danger); background: var(--ac-danger-soft); }
 .ac-quiz__frame .ac-quiz__opt.is-missed { border-style: dashed; border-color: var(--ac-ok); }
 .ac-quiz__frame .ac-quiz__opt.is-correct .ac-quiz__mark::after { content: "正確"; color: var(--ac-ok); }
 .ac-quiz__frame .ac-quiz__opt.is-wrong .ac-quiz__mark::after { content: "你的選擇"; color: var(--ac-danger); }
@@ -139,18 +140,20 @@ ac-quiz { margin: 2rem 0; container-type: inline-size; }
 .ac-quiz__frame .ac-quiz__actions { display: flex; gap: .5rem; margin: .8rem 0 0 2.35rem; }
 .ac-quiz__frame .ac-quiz__actions:not(:has(button:not([hidden]))) { display: none; }
 .ac-quiz__frame .ac-quiz__actions .ac-btn { min-height: 2.25rem; }
-.ac-quiz__frame .ac-quiz__feedback:empty { display: none; }
 .ac-quiz__frame .ac-quiz__feedback {
   margin: .8rem 0 0 2.35rem; padding: .65rem .9rem;
   border-left: 3px solid var(--ac-border-strong); border-radius: 0 var(--ac-radius-sm) var(--ac-radius-sm) 0;
   background: var(--ac-surface); color: var(--ac-fg); font-size: .875rem;
 }
+/* 空的時候不佔位置，但不能用 display: none：朗讀區要先在畫面上，之後放進去的結果才會被念出來 */
+.ac-quiz__frame .ac-quiz__feedback:empty { margin: 0; padding: 0; border: 0; }
 .ac-quiz__frame .ac-quiz__feedback.is-ok { border-left-color: var(--ac-ok); background: var(--ac-ok-soft); }
 .ac-quiz__frame .ac-quiz__feedback.is-bad { border-left-color: var(--ac-danger); background: var(--ac-danger-soft); }
 .ac-quiz__frame .ac-quiz__feedback.is-hint { border-left-color: var(--ac-warn); background: var(--ac-warn-soft); color: var(--ac-warn); }
 .ac-quiz__frame .ac-quiz__verdict { display: flex; align-items: center; gap: .35rem; font-weight: 700; }
 .ac-quiz__frame .is-ok .ac-quiz__verdict { color: var(--ac-ok); }
 .ac-quiz__frame .is-bad .ac-quiz__verdict { color: var(--ac-danger); }
+.ac-quiz__frame .ac-quiz__hint { margin-top: .2rem; }
 .ac-quiz__frame .ac-quiz__answer { margin-top: .3rem; overflow-wrap: anywhere; }
 .ac-quiz__frame .ac-quiz__answer > span:first-child { font-weight: 600; }
 .ac-quiz__frame .ac-quiz__explain { margin-top: .35rem; color: var(--ac-fg-muted); overflow-wrap: anywhere; }

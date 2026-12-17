@@ -1,0 +1,96 @@
+// ac-quiz 的作答流程：第一次答錯先保留答案、舊紀錄照原樣顯示、補充說明不洩漏答案
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { canHold, heldHint, isCorrect, isHeld, isPartCorrect, recordCheck, recordRetry } from '../components/quiz/shared.js';
+
+const single = { type: 'single', q: 'q', options: ['a', 'b', 'c'], answer: 1 };
+const multi = { type: 'multi', q: 'q', options: ['a', 'b', 'c', 'd'], answer: [0, 2] };
+const fill1 = { type: 'fill', q: '___', answer: ['644', '0644'] };
+const fill3 = { type: 'fill', q: '___ ___ ___', answers: [['126'], ['127'], ['Main', '主分支']] };
+const order = { type: 'order', q: 'q', items: ['a', 'b', 'c', 'd'] };
+const match = { type: 'match', q: 'q', pairs: [['a', '1'], ['b', '2'], ['c', '3']] };
+
+/** 每一題：[題目, 錯的作答, 對的作答, 錯的補充說明, 再試一次會不會保留內容] */
+const CASES = [
+  [single, 0, 1, '', false],
+  [{ q: 'q', options: ['a', 'b', 'c'], answer: 1 }, 2, 1, '', false], // 沒寫 type 就是單選
+  [multi, [0, 1], [2, 0], '有選錯的，或是有漏選的。', false],
+  [fill1, ['755'], ['0644'], '', true],
+  [fill3, ['126', '1', 'main'], ['126', '127', '主分支'], '3 格裡有 1 格不對。', true],
+  [order, [1, 0, 2, 3], [0, 1, 2, 3], '4 項裡有 2 項的位置不對。', true],
+  [match, [0, 2, 1], [0, 1, 2], '3 組裡有 2 組不對。', true],
+];
+const json = (x) => JSON.parse(JSON.stringify(x)); // 存進瀏覽器再讀回來
+
+test('第一次答錯保留答案，重新整理後也一樣；再錯一次才亮出來', () => {
+  for (const [q, bad, good, hint, keep] of CASES) {
+    const first = json(recordCheck(q, undefined, bad));
+    assert.deepEqual(first, { v: bad, checked: true, held: true });
+    assert.equal(isHeld(q, first), true, q.type);
+    assert.equal(heldHint(q, bad), hint);
+
+    const again = json(recordRetry(first, keep));
+    assert.deepEqual(again, { v: keep ? bad : null, checked: false, held: true });
+    assert.equal(isHeld(q, again), false, '還沒作答，不是保留狀態');
+
+    const second = json(recordCheck(q, again, bad));
+    assert.equal(second.held, false);
+    assert.equal(isHeld(q, second), false);
+
+    const right = json(recordCheck(q, again, good));
+    assert.deepEqual(right, { v: good, checked: true, held: false });
+    assert.equal(isCorrect(q, right.v), true);
+  }
+});
+
+test('答案亮過之後再答錯，不會再保留一次', () => {
+  for (const [q, bad, good, , keep] of CASES) {
+    for (const seen of [recordCheck(q, undefined, good), { ...recordCheck(q, undefined, bad), held: false }]) {
+      assert.equal(isHeld(q, recordCheck(q, recordRetry(seen, keep), bad)), false);
+    }
+  }
+});
+
+test('舊紀錄（沒有 held 欄位）：答錯的照完整結果顯示，分數不變', () => {
+  for (const [q, bad, good, , keep] of CASES) {
+    const oldBad = { v: bad, checked: true };
+    assert.equal(isHeld(q, oldBad), false);
+    assert.equal(isCorrect(q, oldBad.v), false);
+    assert.equal(isCorrect(q, { v: good, checked: true }.v), true);
+    // 舊紀錄的答案已經看過了：再試一次又答錯，直接給完整結果
+    assert.equal(isHeld(q, recordCheck(q, recordRetry(oldBad, keep), bad)), false);
+    // 舊紀錄裡還沒檢查的作答（例如排序到一半）：算第一次
+    assert.equal(isHeld(q, recordCheck(q, { v: bad, checked: false }, bad)), true);
+  }
+});
+
+test('canHold：只有兩個選項（項目）的題目答錯就等於知道答案，不保留', () => {
+  const two = [
+    [{ type: 'single', options: ['a', 'b'], answer: 0 }, 1],
+    [{ type: 'multi', options: ['a', 'b'], answer: [0] }, [1]],
+    [{ type: 'order', items: ['a', 'b'] }, [1, 0]],
+    [{ type: 'match', pairs: [['a', '1'], ['b', '2']] }, [1, 0]],
+  ];
+  for (const [q, bad] of two) {
+    assert.equal(canHold(q), false, q.type);
+    assert.deepEqual(recordCheck(q, undefined, bad), { v: bad, checked: true, held: false });
+  }
+  for (const [q] of CASES) assert.equal(canHold(q), true, q.type);
+  assert.equal(canHold({ type: 'unknown' }), false);
+});
+
+test('heldHint：全錯時直接說都不對；多選不透露選對了幾個', () => {
+  assert.equal(heldHint(fill3, ['', '', '']), '3 格都不對。');
+  assert.equal(heldHint(order, [1, 2, 3, 0]), '4 項的位置都不對。');
+  assert.equal(heldHint(match, [1, 2, 0]), '3 組都不對。');
+  // 只是漏選（選的都對）、全部選錯、多選了一個：說法都一樣
+  const said = [[0], [1, 3], [0, 1, 2]].map((v) => heldHint(multi, v));
+  assert.equal(new Set(said).size, 1);
+});
+
+test('isPartCorrect：逐格判分和整題判分一致', () => {
+  assert.deepEqual([0, 1, 2].map((k) => isPartCorrect(fill3, ['１２６', '9', ' main '], k)), [true, false, true]);
+  assert.equal(isPartCorrect(fill3, undefined, 0), false);
+  assert.equal(isPartCorrect(fill3, ['126'], 5), false);
+  assert.deepEqual([0, 1, 2].map((k) => isPartCorrect(match, [0, 2, 1], k)), [true, false, false]);
+});

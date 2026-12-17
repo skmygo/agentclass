@@ -75,7 +75,7 @@ export function mount(el, ctx) {
 
   const cards = PICKS.map((p, i) => {
     const r = RULE[p.id];
-    const what = h('div', { 'aria-live': 'polite', style: { display: 'grid', gap: '.5rem' } });
+    const what = h('div', { 'aria-live': 'polite', style: { display: 'grid', gap: '.5rem', scrollMargin: '4.5rem 0 1.5rem' } });
     const btn = (v, text) => h('button', { type: 'button', class: 'ac-btn', 'aria-label': `${text}：${r.text}`, onclick: () => { S()[p.id] = v; store.save(); draw(i); drawOut(); what.scrollIntoView({ block: 'nearest', behavior: ctx.reducedMotion ? 'auto' : 'smooth' }); } }, text);
     const btns = { keep: btn('keep', '一定要守住'), drop: btn('drop', '我們店不用') };
     const box = h('section', { class: 'rl-card', 'aria-label': `第 ${i + 1} 條規則` },

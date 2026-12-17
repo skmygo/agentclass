@@ -91,6 +91,12 @@ export function normalizeAnswer(s, q) {
   return v;
 }
 
+/** 填空、排序、配對：第 k 格（項、組）對不對 */
+export function isPartCorrect(q, v, k) {
+  if (q?.type === 'fill') return !!blanksOf(q)[k]?.some((a) => normalizeAnswer(a, q) === normalizeAnswer(v?.[k], q));
+  return v?.[k] === k;
+}
+
 export function isCorrect(q, v) {
   const type = q?.type || 'single';
   if (type === 'single') return v === q.answer;
@@ -101,11 +107,57 @@ export function isCorrect(q, v) {
   }
   if (type === 'fill') {
     const blanks = blanksOf(q);
-    return blanks.length > 0 && blanks.every((acc, k) => acc.some((a) => normalizeAnswer(a, q) === normalizeAnswer(v?.[k], q)));
+    return blanks.length > 0 && blanks.every((_, k) => isPartCorrect(q, v, k));
   }
   if (type === 'order') return Array.isArray(v) && v.length === (q.items || []).length && v.every((x, i) => x === i);
   if (type === 'match') return Array.isArray(v) && v.length === (q.pairs || []).length && v.every((x, i) => x === i);
   return false;
+}
+
+/**
+ * 作答紀錄的 held 欄位（存在讀者的瀏覽器）：
+ *   true   第一次答錯，正確答案還沒亮出來
+ *   false  答案已經亮過（答對、第二次又答錯、按了「看答案」，或題目不適用）
+ *   沒有   還沒作答，或是加入這個欄位之前的舊紀錄——舊紀錄一律照「答案已經亮過」顯示
+ * 計分只看 checked 與 v，和 held 無關。
+ */
+
+/** 第一次答錯時要不要先保留答案。只有兩個選項（項目）的題目，答錯就等於知道答案了，不保留 */
+export function canHold(q) {
+  const list = { single: q?.options, multi: q?.options, order: q?.items, match: q?.pairs }[q?.type || 'single'];
+  return q?.type === 'fill' || (Array.isArray(list) && list.length > 2);
+}
+
+/** 作答一次之後的紀錄。prev 是這一題原本的紀錄（可以沒有） */
+export function recordCheck(q, prev, v) {
+  return { v, checked: true, held: prev?.held === undefined && canHold(q) && !isCorrect(q, v) };
+}
+
+/** 按「再試一次」之後的紀錄。keepValue：保留原本的作答內容讓讀者接著改 */
+export function recordRetry(prev, keepValue) {
+  return { v: keepValue ? prev?.v ?? null : null, checked: false, held: prev?.held === true };
+}
+
+/** 這一題現在是不是「答錯了，但答案還沒亮出來」 */
+export function isHeld(q, rec) {
+  return rec?.checked === true && rec.held === true && !isCorrect(q, rec.v);
+}
+
+/**
+ * 保留答案時的補充說明：只說錯了幾個，不說是哪幾個。只有一個答案的題目回傳空字串。
+ * 多選不報數字：「選的都對、只是漏選」也會洩漏哪些是對的。
+ */
+export function heldHint(q, v) {
+  const type = q?.type || 'single';
+  if (type === 'multi') return '有選錯的，或是有漏選的。';
+  const [n, unit, what] = {
+    fill: [blanksOf(q).length, '格', ''],
+    order: [(q?.items || []).length, '項', '的位置'],
+    match: [(q?.pairs || []).length, '組', ''],
+  }[type] || [0];
+  if (!(n > 1)) return '';
+  const bad = Array.from({ length: n }, (_, k) => k).filter((k) => !isPartCorrect(q, v, k)).length;
+  return bad === n ? `${n} ${unit}${what}都不對。` : `${n} ${unit}裡有 ${bad} ${unit}${what}不對。`;
 }
 
 /** 決定性的洗牌（同一題每次順序相同）；保證不是原本的順序（n ≥ 2） */

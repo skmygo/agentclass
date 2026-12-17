@@ -1,4 +1,4 @@
-// 第二次了，你要怎麼回？三個情境：兩個是同一個錯出現第二次（提醒它，或要它附證明），一個是同一段話貼了第二次（存成按鈕）。
+// 第二次了，你要怎麼回？三個情境：兩個是同一個錯出現第二次（提醒它，或多加一條驗收），一個是同一段話貼了第二次（存成按鈕）。
 // 想法出自 pstack 指南 09-make-it-yours：同一種錯出現第二次，就加一個 skill 或一個檢查；寫成規則排最後，因為跳過了也不會有東西失敗。
 // 對話是寫好的示範，不是實跑紀錄。進度記在讀者瀏覽器（ctx.persist）。
 import { CHAT_CSS } from './cards.js';
@@ -15,7 +15,7 @@ export const CASES = [
   {
     me: '幫我的報告找 5 筆參考資料。', ai: '找好了，5 筆！', stuck: '有一本根本查不到。上個月也發生過。你要回它哪一句？', answer: 0,
     options: [
-      { say: '每一筆都附上連結。找不到的就寫「找不到」，不要留在清單裡。', ai: '4 筆有連結。第 5 筆找不到，已經拿掉了。', then: '連結點開就知道真假。這也是一項每次都要附的證明。' },
+      { say: '每一筆都附上連結。找不到的就寫「找不到」，不要留在清單裡。', ai: '4 筆有連結。第 5 筆找不到，已經拿掉了。', then: '連結點開就知道真假。這也是一條每次都要過的驗收。' },
       { say: '不要再編參考資料了。', ai: '了解，以下都是真實的資料。', then: '真的假的，你還是得一本一本查。它沒做到，也不會有任何事發生。' },
     ],
   },
@@ -84,7 +84,7 @@ export function mount(el, ctx) {
       o ? h('div', { class: 'tw-after', tabindex: '-1' },
         o.ai ? [bubble('me', o.say), bubble('ai', o.ai, right ? 'is-new' : '')] : h('p', {}, h('strong', {}, o.say)), say,
         !right ? null : s.at < N - 1 ? h('button', { type: 'button', class: 'ac-btn ac-btn--primary tw-next', onclick: () => { s.at += 1; store.save(); render(); stopAt('.tw-ask'); } }, '下一個 →')
-          : h('p', { class: 'tw-sum' }, h('strong', {}, '同一段話第二次，存成按鈕。同一個錯第二次，變成每次都要附的證明。'))) : '');
+          : h('p', { class: 'tw-sum' }, h('strong', {}, '同一段話第二次，存成按鈕。同一個錯第二次，變成每次都要過的驗收。'))) : '');
     reset.hidden = !s.at && s.picks.every((x) => x === null);
   }
   render();

@@ -125,7 +125,16 @@ async function interactions(page, url) {
     const btn = q.locator('button:has-text("檢查"), button:has-text("送出")').first();
     if (await btn.count() && await btn.isVisible() && await btn.isEnabled().catch(() => false)) await btn.click().catch(() => {});
     await page.waitForTimeout(250);
-    return (await q.innerText()) !== before || 'ac-quiz 作答後畫面沒有變化';
+    if ((await q.innerText()) === before) return 'ac-quiz 作答後畫面沒有變化';
+    // 第一次答錯：先不給答案與解說；按「看答案」之後才有
+    const item = q.locator('.ac-quiz__q').filter({ has: page.locator('input[type="radio"]') }).first();
+    const reveal = item.locator('.ac-quiz__reveal');
+    if (await reveal.isVisible()) {
+      if (await item.locator('.ac-quiz__answer, .ac-quiz__explain, .is-correct').count()) return '第一次答錯就露出正確答案';
+      await reveal.click();
+      if (!(await item.locator('.ac-quiz__answer').isVisible())) return '按「看答案」後沒有顯示正確答案';
+    }
+    return true;
   });
 
   await tryStep('終端機回放單步', async () => {

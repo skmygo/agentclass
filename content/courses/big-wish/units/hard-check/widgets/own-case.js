@@ -2,7 +2,7 @@
 // 這裡不用錄好的結果。不同瀏覽器處理怪日期的方式可能不同，所以結果可能和 judge.js 的紀錄不一樣，畫面上有說明。
 
 import { VERSIONS } from '../../_shared/lab1/versions.js';
-import { BOARD_CSS, RESULTS, answerText, board } from './judge.js';
+import { BOARD_CSS, RESULTS, answerText, board, rawBox } from './judge.js';
 
 // 程式裡的 12000 會印成 120.00
 const MENU = [{ sku: 'latte', name: '拿鐵', price: 12000 }, { sku: 'cake', name: '蛋糕', price: 9000 }];
@@ -15,7 +15,7 @@ const FIRST = { y: 2026, m: 2, d: 28, h: 22, raw: null, sku: 'latte', qty: 1, hi
 const IDEAS = [
   { t: '6 月 31 日', set: { y: 2026, m: 6, d: 31, h: 10 } },
   { t: '晚上 25 點', set: { y: 2026, m: 3, d: 1, h: 25 } },
-  { t: '明天', raw: '明天', why: '人看得懂，程式不知道是哪一天。' },
+  { t: '明天', raw: '明天', why: '日期欄整欄換成「明天」。人看得懂，程式不知道是哪一天。' },
 ];
 const GUILTY = 3; // 這七份裡，會在怪日期出錯的有三份
 
@@ -49,8 +49,6 @@ const CSS = `${BOARD_CSS}
 .oc select { width: 100%; min-width: 0; padding: .35rem .5rem; border-radius: var(--ac-radius-sm); font-size: 1rem; }
 .oc-step button:focus-visible, .oc-step input:focus-visible, .oc select:focus-visible, .oc-idea:focus-visible { position: relative; z-index: 1; outline: none; border-color: var(--ac-accent); box-shadow: var(--ac-focus-ring); }
 .oc.is-raw .oc-date input { color: var(--ac-fg-subtle); font-weight: 400; }
-.oc-str { grid-column: 1 / -1; padding: .3rem .6rem; border: 1px dashed var(--ac-border-strong); border-radius: var(--ac-radius-sm); font-size: .82rem; line-height: 1.6; color: var(--ac-fg-muted); }
-.oc-str code { padding: 0; background: none; color: var(--ac-fg); font-size: .95rem; overflow-wrap: anywhere; }
 .oc-out { display: grid; gap: .5rem; margin-top: .7rem; line-height: 1.6; font-size: .95rem; }
 .oc .ac-wnote { margin: 0; }
 .oc .jd-ans { display: grid; gap: .3rem; margin: 0; padding: 0; list-style: none; }
@@ -98,6 +96,7 @@ export function mount(el, ctx) {
   const qty = stepper('qty', '買幾份', 1, 99);
   const sku = h('select', { onchange: () => change({ sku: sku.value, why: 'buy' }) }, ITEMS.map(([id, t]) => h('option', { value: id }, t)));
   const code = h('code');
+  const raw = rawBox(h, code);
   const ideas = IDEAS.map((x) => h('button', { type: 'button', class: 'oc-idea', onclick: () => change({ ...(x.set || {}), raw: x.raw ?? null, why: null }) }, x.t));
   const ideaRow = h('div', { class: 'oc-ideas', role: 'group', 'aria-label': '現成的怪日期' }, '想不到？', ideas);
   const bd = board(h);
@@ -108,8 +107,8 @@ export function mount(el, ctx) {
   const root = h('div', { class: 'oc' },
     h('p', { class: 'oc-goal' }, '現在是普通的一天，七份都過關。把日期改怪，改到有人露餡。'),
     h('div', { class: 'oc-cols' },
-      h('div', { class: 'oc-form' }, steps.map((x) => x.el), h('label', { class: 'oc-field' }, '買什麼', sku), qty.el, h('div', { class: 'oc-str' }, '程式收到 ', code), tip, ideaRow),
-      h('div', {}, h('p', { class: 'oc-kicker' }, '每改一次，七份馬上重考：和原版一樣嗎？'), bd.el, h('div', { class: 'oc-out', 'aria-live': 'polite' }, say, why, list))),
+      h('div', { class: 'oc-form' }, steps.map((x) => x.el), h('label', { class: 'oc-field' }, '買什麼', sku), qty.el, tip, ideaRow),
+      h('div', {}, h('p', { class: 'oc-kicker' }, '每改一次，七份馬上重考：和原版一樣嗎？'), bd.el, h('div', { class: 'oc-out', 'aria-live': 'polite' }, say, why, list), raw)),
     h('div', { class: 'oc-foot' }, h('small', {}, '你的瀏覽器正在真的執行這 8 支程式。換一個瀏覽器，怪日期的答案可能不同。'), reset));
   el.append(root);
 

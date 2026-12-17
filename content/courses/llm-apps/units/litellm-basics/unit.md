@@ -118,7 +118,7 @@ models = sorted(m.id for m in client.models.list())   # 8 個模型名
 
 ## 06 · 情境測驗
 
-離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上看得到解釋。
+離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 
 <ac-quiz id="quiz" title="情境測驗">
 <script type="application/json">

@@ -1,12 +1,12 @@
 // 它問你，再說一遍給你聽：事先寫好的示範對話，分兩段。
 // 一、AI 一次問一題（共三題），讀者選答案，願望卡跟著一格一格填滿。
-// 二、AI 把願望說一遍，前三次各偏一句（把流程當成目標、完成的樣子變鬆、自己加了沒說的事），讀者點出那一句；第四次全對。
+// 二、AI 把願望說一遍，前三次各偏一句（把流程當成目標、驗收變鬆、自己加了沒說的事），讀者點出那一句；第四次全對。
 // 讀者選的答案會接著用在第二段與最後可以複製的願望裡。
 // 窄的畫面上，第二段的願望卡會縮小，並且停在頁首下面：對照的時候，兩邊要同時看得到。
 
 // 第一題的答案決定後面的內容：
 // goal 願望卡寫的目標；goalOk AI 換句話說；goalBad AI 把流程當成目標；goalWhy 照錯的做會怎樣；
-// done 完成的樣子的選項：t 願望卡、ok 換句話說、bad 變鬆的版本、why 鬆在哪裡
+// done 驗收的選項：t 願望卡、ok 換句話說、bad 變鬆的版本、why 鬆在哪裡
 const CASES = [
   {
     id: 'clash', pick: '上週五晚上，兩組客人訂到同一張桌子。',
@@ -177,7 +177,7 @@ export function mount(el, ctx) {
     card.classList.toggle('is-stuck', stage === 1 && !st().caught);    // 抓到以後對照就結束了，不要擋住後面的回覆
     const slot = (key, name, text) => h('div', {}, h('dt', {}, name), h('dd', { class: text ? (fresh === key ? 'is-new' : '') : 'is-empty' }, text || '還沒說清楚'));
     card.replaceChildren(h('h4', {}, '你的願望'), h('dl', {},
-      slot('a', '目標', w.goal), slot('b', '完成的樣子', w.done?.t), slot('c', '先問過我', w.limit?.t)));
+      slot('a', '目標', w.goal), slot('c', '界線', w.limit?.t), slot('b', '驗收', w.done?.t)));
   }
 
   const ai = (...kids) => h('div', { class: 'rs-ai', tabindex: '-1', 'data-focus': '' }, h('span', { class: 'rs-who' }, 'AI 說'), kids);
@@ -206,8 +206,8 @@ export function mount(el, ctx) {
     const w = wish();
     const out = [
       { k: '目標', t: round === 0 ? w.c.goalBad : w.c.goalOk, off: round === 0 },
-      { k: '完成的樣子', t: round === 1 ? w.done.bad : w.done.ok, off: round === 1 },
-      { k: '先問過你', t: w.limit.ok, off: false },
+      { k: '界線', t: w.limit.ok, off: false },
+      { k: '驗收', t: round === 1 ? w.done.bad : w.done.ok, off: round === 1 },
     ];
     if (round === 2) out.push({ k: '另外', t: EXTRA, off: true });
     return out;
@@ -218,7 +218,7 @@ export function mount(el, ctx) {
     const w = wish();
     return [
       { name: '它把流程當成目標了。', why: w.c.goalWhy, reply: `那是做法，不是我要的結果。我要的是：${w.goal}` },
-      { name: '它把完成的樣子變鬆了。', why: w.done.why, reply: `這樣還不算完成。我要看到的是：${w.done.t}` },
+      { name: '它把驗收變鬆了。', why: w.done.why, reply: `這樣還不算完成。我要看到的是：${w.done.t}` },
       { name: '它自己加了你沒說的事。', why: '聽起來像好意，可是你沒有說要收訂金。', reply: '我沒有要收訂金，這一條拿掉。其他的都對。' },
     ][round];
   }
@@ -271,7 +271,7 @@ export function mount(el, ctx) {
 
   function wishText() {
     const w = wish();
-    return `請幫我處理店裡的訂位。\n目標：${w.goal}\n完成的樣子：${w.done.t}\n還有：${w.limit.t}\n動手之前，先用你自己的話說一遍給我聽。`;
+    return `請幫我處理店裡的訂位。\n目標：${w.goal}\n界線：${w.limit.t}\n驗收：${w.done.t}\n動手之前，先用你自己的話說一遍給我聽。`;
   }
 
   function endView() {
@@ -283,7 +283,7 @@ export function mount(el, ctx) {
     return [
       ai(h('p', { class: 'rs-ask' }, '好，我開始了。')),
       h('p', { class: 'rs-tip' }, '你回答了三題，又抓到三種聽錯：'),
-      h('ol', { class: 'rs-three' }, h('li', {}, '把流程當成目標'), h('li', {}, '把完成的樣子變鬆'), h('li', {}, '自己加了你沒說的事')),
+      h('ol', { class: 'rs-three' }, h('li', {}, '把流程當成目標'), h('li', {}, '把驗收變鬆'), h('li', {}, '自己加了你沒說的事')),
       h('p', { class: 'rs-tip' }, '一開始只有「訂位老是出問題」一句話，現在變成這樣：'),
       h('div', { class: 'rs-wish' }, wishText()),
       copy,

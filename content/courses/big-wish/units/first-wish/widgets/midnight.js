@@ -9,7 +9,7 @@ const SAME = RECORDED.versions[0].same.split('/')[1];                  // 原本
 const TIMES = [['10:00', '2026-03-01T10:00:00.000Z'], ['23:59', '2026-03-01T23:59:00.000Z'], ['24:00', LATE.at]];
 const PROGRAMS = [
   { id: 'original', name: '原本的程式', how: '真的去換算時間' },
-  { id: 'big-3', name: '大願望 3，抄了捷徑', how: '看到「3 月 1 日」就照抄' },
+  { id: 'big-3', name: '第三份大願望，抄了捷徑', how: '看到「3 月 1 日」就照抄' },
 ];
 const zh = (day) => day.replace(/^\d+-0?(\d+)-0?(\d+)$/, '$1 月 $2 日');
 const dayOf = (id, at) => zh(VERSIONS.find((v) => v.id === id).buildReport(MENU, [{ ...LATE, at }]).daily[0].day);
