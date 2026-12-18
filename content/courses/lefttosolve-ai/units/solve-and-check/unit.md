@@ -8,8 +8,8 @@ objectives:
   - 讀懂 `unfold` 錯誤訊息的「哪裡錯、為什麼、怎麼修」
   - 看到 `REJECTED` 時把錯誤訊息原文交回給 AI，而不是叫它用 `sorry`／`native_decide` 繞過
 prereqs:
-  - 認得 `ACCEPTED`／`REJECTED` 與三個標準公理（單元 1）
-  - 知道 mo-191593 在 GitHub 上已有 7 個開放 PR，所以這題只在本機示範（單元 3）
+  - 認得 `ACCEPTED`／`REJECTED` 與三個標準公理（〈[你負責判斷，AI 負責操作](../concepts/)〉）
+  - 知道 mo-191593 在 GitHub 上已有 7 個開放 PR，所以這題只在本機示範（〈[選題](../pick-problem/)〉）
 ---
 
 1782 年，歐拉猜想：不可能做出兩個 10×10 的拉丁方 L、M（每列、每行 0–9 各出現一次），疊起來 100 格的 (L, M) 配對又全部不同。這個猜想撐了一百七十多年，直到 1959 年才被 Parker 等人用一個具體的例子推翻。Left to Solve 的 mo-191593 就是這一題：證明這樣的一對**存在**。
@@ -202,13 +202,13 @@ AI 照錯誤訊息改成每個子目標分開展開，重新檢查就過了。�
 
 <ac-callout type="pitfall" title="叫 AI「先用 sorry 過關」或「改用 native_decide 比較快」">
 
-`unfold` 一直報錯、`decide +kernel` 又要算一陣子時，很容易想叫 AI 走捷徑。單元 1 在沙盒裡真的跑過：用 `sorry` 的證明，公理清單出現 `sorryAx`；用 `native_decide` 的證明，多出 `Demo.main._native.native_decide.ax_1_1` 這類公理，兩份都被迷你檢查器判 `REJECTED`（見[單元 1](../concepts/)）。官方檢查也只接受 `propext`、`Classical.choice`、`Quot.sound` 三個標準公理。正確的做法只有一個：把錯誤訊息原文交給 AI，請它說明原因再修。
+`unfold` 一直報錯、`decide +kernel` 又要算一陣子時，很容易想叫 AI 走捷徑。〈你負責判斷，AI 負責操作〉在沙盒裡真的跑過：用 `sorry` 的證明，公理清單出現 `sorryAx`；用 `native_decide` 的證明，多出 `Demo.main._native.native_decide.ax_1_1` 這類公理，兩份都被迷你檢查器判 `REJECTED`（見〈[你負責判斷，AI 負責操作](../concepts/)〉）。官方檢查也只接受 `propext`、`Classical.choice`、`Quot.sound` 三個標準公理。正確的做法只有一個：把錯誤訊息原文交給 AI，請它說明原因再修。
 
 </ac-callout>
 
 <ac-reveal prompt="這份證明已經 `ACCEPTED`，但 mo-191593 在 GitHub 上已經有 7 個開放 PR。要不要上傳？">
 
-不要。重複送件沒有分數：同一題已經有人送 PR，再送只會得 0 分，還會增加維護者的負擔。紀錄裡 AI 做到本機 `ACCEPTED` 就停下來，**沒有上傳**。這一題的價值是練習「搜尋 → 驗證 → 修正」的流程；真的要上傳，先照[單元 3](../pick-problem/) 的方法確認 GitHub 上沒有 PR。紀錄裡最後上傳的是沒人送過的更短證明 mo-458116.R1.H1，下一個單元會看到。
+不要。重複送件沒有分數：同一題已經有人送 PR，再送只會得 0 分，還會增加維護者的負擔。紀錄裡 AI 做到本機 `ACCEPTED` 就停下來，**沒有上傳**。這一題的價值是練習「搜尋 → 驗證 → 修正」的流程；真的要上傳，先照〈[選題](../pick-problem/)〉的方法確認 GitHub 上沒有 PR。紀錄裡最後上傳的是沒人送過的更短證明 mo-458116.R1.H1，下一個單元會看到。
 
 </ac-reveal>
 
@@ -502,7 +502,7 @@ echo "迷你檢查結果：ACCEPTED（沒有錯誤；公理只在 propext、Clas
    "code": "try1.lean:44:20: error: Tactic `unfold` failed to unfold `IsLatin` in\n  Orthogonal L M",
    "options": ["方陣 L、M 有一格填錯，Lean 算出它們不正交", "這個子目標是 `Orthogonal L M`，裡面沒有 `IsLatin` 可以展開", "Lean 版本太舊，不認得 `unfold`", "第 44 行有打錯字，Lean 讀不懂這一行"],
    "answer": 1,
-   "explain": "`in` 後面的目標只有 `Orthogonal L M`。一行 `unfold IsLatin Orthogonal` 套到三個子目標，每個子目標都缺其中一個定義。如果是方陣錯了，錯誤會是 `decide` 證明命題為假（單元 1 的 wrong.lean）。"},
+   "explain": "`in` 後面的目標只有 `Orthogonal L M`。一行 `unfold IsLatin Orthogonal` 套到三個子目標，每個子目標都缺其中一個定義。如果是方陣錯了，錯誤會是 `decide` 證明命題為假（〈你負責判斷，AI 負責操作〉的 wrong.lean）。"},
   {"type": "single", "q": "AI 回報 `REJECTED`，附上一段 `unfold` 錯誤。你下一步該對 AI 說什麼？",
    "options": ["「改用 `native_decide`，比較快也比較容易過。」", "「這個子目標先用 `sorry` 補起來，其他的先過再說。」", "「說明這個錯誤是哪一行、為什麼錯，再修正並重新檢查，每次都附上錯誤訊息原文。」", "「重新跑搜尋程式，換一對方陣試試。」"],
    "answer": 2,

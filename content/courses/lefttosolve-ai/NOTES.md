@@ -36,6 +36,21 @@
   擁有者要求：附件沒寫的 Lean 歷史、功能、數字都不寫；不教一般語法或 tactic 細節；比喻只用一個（計算機 vs 改考卷的老師）。
   `Intro.lean`、`intro.py` 原樣放在 `what-is-lean/assets/`（widget 從這裡切行顯示，改檔案要一起重錄 runs）。
 
+- **第 2 章「Mathlib 與證明工具」（`mathlib`、`tactics`，2026-12-16 願望 w261216113444081b）沒有附件**：事實全部來自本課沙盒的實跑。
+  歷史日期與人數用 `git log` 從四個公開 repo（leanprover/lean4、leanprover-community/mathlib、mathlib4、lean-liquid）查（`mathlib/runs/history.json`）；
+  規模用 `find`／`grep` 數（`shelf.json`）；tactic 的成敗都是真的交給 Lean 檢查。查不到紀錄的歷史（論文、獎項、軼事、日期以外的評價）**不寫**。
+  時間軸裡唯一不是從 git 讀出的說法是「LTE 是把 Peter Scholze 和 Dustin Clausen 的定理寫成 Lean」與「Lean 4 不能直接讀 Lean 3 的檔案」（公開、廣為人知的背景）。
+  2026 年的人數、commit 數只算到 12 月 16 日；之後重錄會變，正文（時間軸、`ac-reveal`、圖表、小結的「520 人」）要一起改。
+
+- **2026-12-18（願望 w261218002929de9f）的兩個新單元各有自己的附件**，只用附件裡的事實，附件沒寫的公司、數字、年份都不寫；不寫任何人的帳號名稱、PR 編號、本機路徑或 IP：
+  - `lean-in-industry`：`lean-industry-facts.md`（AWS Cedar／SampCert、Microsoft SymCrypt／Lean 出自 Microsoft Research、Google DeepMind AlphaProof／formal-conjectures、Lean FRO；
+    每條附出處與原文短引，2026-12-18 查證）與 `eng-example-facts.md`＋`Eng.lean`／`Eng.out`／`eng.py`／`eng.py.out`。公司數字一律用「據 X 公布」的口吻。
+    唯一不是附件給的數字是本課沙盒實跑的 `boundary.py`（同一個種子的十萬組裡 i = n 有 0 組），以及讀者在瀏覽器自己跑的抽查結果（`spotcheck.js`，不寫進正文）。
+    術語的一句白話（差分隱私、後量子加密、雜湊演算法、規格、差分測試、差一錯誤）是本課加的解釋，不是附件的事實。
+  - `earn-points`：`earn-points-facts.md`（2026-12-17～18 的實戰紀錄）。到 2026-12-18 例外申請還在等核准、**還沒拿到分**：
+    之後核准、合併或被拒時，要改 `earn-points/unit.md` 的開頭 key 提示框、`trees.js` 的 `status`、`route.js` 內嵌 JSON 的 `state`（now／done）與 `risk`、小結。
+    分數快照（約 6.4 萬筆、known 約 9 千／中位數 35、open 約 3.5 千／45、step 約 2.7 萬／1）是 2026-12-14 的資料，圖表與正文都標日期。
+
 ## 實跑環境（sbx 沙盒）
 
 | 紀錄 | 映像 | 工具 | 內容 |
@@ -50,9 +65,26 @@
 | `solve-and-check/runs/lean-check.json` | ubuntu:24.04 | Lean 4.36.0 | `unfold` 錯誤 → diff → ACCEPTED |
 | `submit-and-track/runs/prooflen.json` | python:3.12-slim | Python 3.12.16 | 更短證明長度：105 vs 5016、加註解仍 105、兩個不合格的例子 |
 | `what-is-lean/runs/lean.json` | ubuntu:24.04 | Lean 4.33.1（elan，只有核心） | `lean --version`；`head -n 5／8／13 Intro.lean` 逐段檢查（結束碼 0）；整份 `lean Intro.lean`（和附件 `Intro.out` 一字不差）；只留 `sorry` 的 `owe.lean`（warning、結束碼 0） |
+| `what-is-lean/runs/proof-steps.json` | ubuntu:24.04 | Lean 4.33.1（elan，只有核心） | 2026-12-16 加：`head -n 11／12／13 Intro.lean` 寫到一半就交卷（`unsolved goals` 的 `⊢ double n = 2 * n` → `⊢ n + n = 2 * n` → 結束碼 0）；`sed '12d'` 拿掉 `unfold double`（omega 把 `double n` 當成未知數 b，證不出來） |
 | `what-is-lean/runs/python.json` | python:3.12-slim | Python 3.12.16 | `head -n 5／8／11 intro.py` 逐段；整份 `python3 intro.py`（AssertionError，第 13 行） |
 | `what-is-lean/runs/a004642.json` | python:3.12-slim | Python 3.12.16 | `a004642.py`：2⁴、2¹⁵、2¹⁶ 的三進位；n < 3000 沒有 0 的只有 [0, 1, 2, 3, 4, 15] |
 | `open-attempt/runs/a261307.json` | python:3.12-slim | Python 3.12.16 | `a261307.py terms 25`（前 25 步）、`zeros 100000`（零點 n=2、23、113、899、6973、55633；n>2 的 7n+6 全是質數） |
+| `mathlib/runs/history.json` | ubuntu:24.04 | git 2.43.0 | `git clone --bare --filter=tree:0`（只抓 commit）四個 repo；Lean 第一個 commit、mathlib 開頭、LTE 建立與 DONE、Lean 4 m1／4.0.0 日期、mathlib4 第一個 commit、每月 `feat: port` 數、Lean 3 版最後 commit、每年 commit 數與作者數 |
+| `mathlib/runs/digits.json`（第 1 輪審稿後重錄：不用 echo、各步說明寫在 note） | ubuntu:24.04 | Lean 4.36.0＋Mathlib v4.36.0 | `lakefile.toml`；沒有 Mathlib 時 `Unknown constant Nat.digits`；`import Mathlib` 後算出 `[1, 2, 0, 0, 2, 2, 2, 2, 0, 0, 1]`；`norm_num` 證有 0；oeis-a004642 敘述只剩 sorry warning；8731 個 .olean、6.8G |
+| `mathlib/runs/shelf.json` | 同上 | 同上＋grep 3.11 | 8712 檔、2,368,060 行、192,772 個 theorem／lemma 行；每個第一層資料夾的數量；九個名定理的位置與 `#check`；`Nat.digits` 定義在 Data 櫃 |
+| `mathlib/runs/names.json` | 同上 | 同上 | 六個名字的 `#check`（解碼器用，依 `#check 名字\nEOF` 找步驟） |
+| `mathlib/runs/search.json`（第 1 輪審稿後重錄：不用 echo） | 同上 | 同上 | 三個 `exact?`（Try this）；AI 編的 `square_nonneg` → `Unknown identifier`；換成 `sq_nonneg` 收下 |
+| `tactics/runs/omega.json` | 同上 | 同上 | 六個只用 `omega` 的敘述（3 收下、`n - 5 + 5 = n` 反例 `0 ≤ a ≤ 4`、`0 ≤ x * x` 反例 `a ≤ -1`、實數 No usable constraints） |
+| `tactics/runs/toolbox.json` | 同上 | 同上 | 7 個目標 × 8 個 tactic＝56 步，每步一個 `lake env lean --stdin` heredoc；收下 16 格、不收 40 格 |
+| `tactics/runs/steps.json` | 同上 | 同上 | `Solve.lean`（x+y=10、x−y=2 ⟹ xy=24）每寫一行交一次（`head -n 4…7`）、整份結束碼 0、第 5 行改成 x = 7 的兩個 error、第 6 行換成 omega（No usable constraints）。**第 1 輪審稿後重錄，不再用 `; echo 結束碼`**，步驟的 exit_code 就是 Lean 的結束碼 |
+| `tactics/runs/sees.json` | 同上 | 同上 | 八句「對的」敘述只用 omega：4 收 4 不收（x*y、x^2、ℚ、2^n） |
+| `tactics/runs/hint.json` | 同上 | 同上 | `0 ≤ x^2 + 2x + 1`：positivity／linarith／nlinarith 都不收，`nlinarith [sq_nonneg (x + 1)]` 收下 |
+| `mathlib/runs/decode.json` | 同上 | 同上 | 九個名字的 `#check`（換你拆 8 個＋測驗用的 `abs_nonneg`）。**`add_pos` 在 v4.36.0 的敘述是 `b < c → 0 < a → b < c + a`**，不是「正＋正＝正」：測驗不要再用它考「正數相加」 |
+| `what-is-lean/runs/swap.json` | 同上（Lean 4.36.0＋Mathlib） | 同上 | 原題 sorry；AI 改弱成 `15 < n ∧ n < 20`、`interval_cases` 證完、`#print axioms` 只有三個標準公理（收下）；同一份證明用在原題，`interval_cases failed` |
+| `what-is-lean/runs/python-fix.json` | python:3.12-slim | Python 3.12.16 | `intro.py` 最後一行 `== 7` 改 `== 6` 再跑：不再有 AssertionError |
+| `lean-in-industry/runs/eng-lean.json`（2026-12-18） | python:3.12-slim（ubuntu:24.04 拉不到映像，registry 憑證錯誤） | Lean 4.33.1（elan，只有核心） | `lean --version`；`head -n 24 Eng.lean > v1.lean && lean v1.lean`（上線版，只有 true/false，結束碼 0）；`head -n 33 … v2.lean`（改版，`case member`）；整份 `lean Eng.lean`（和附件 `Eng.out` 一字不差，已用 diff 確認） |
+| `lean-in-industry/runs/del.json` | 同上 | 同上 | `cat -n del-YNN.lean`（樣板）＋8 種刪除權限組合 `grep -n 'delete =>' del-XYZ.lean && lean del-XYZ.lean`（X、Y、Z＝管理員、會員、訪客能不能刪除）；檔案由 `assets/gen.sh` 產生 |
+| `lean-in-industry/runs/eng-py.json` | 同上 | Python 3.12.16 | `python3 eng.py`（附件原檔，輸出和 `eng.py.out` 相同）；本課另加的 `boundary.py`（同一個種子重抽十萬組，i = n 的有 0 組） |
 
 - Lean 檔是**本課自寫的簡化陳述**（`namespace Demo`，`IsLatin`／`Orthogonal` 用 `Fin 10 → Fin 10 → Nat`），和題庫原檔
   （值是 `Fin 10`、名稱在 `OMA.S_mo_191593`）不同，頁面上都有說明。沙盒的錯誤訊息用反引號（Lean 4.36.0），紀錄原文用單引號，兩者都呈現。
@@ -63,6 +95,14 @@
 - `what-is-lean` 用 Lean **4.33.1**（擁有者附件：formal-conjectures 專案用的版本），其他單元用 4.36.0。重錄：
   `sh elan-init.sh -y --default-toolchain leanprover/lean4:v4.33.1`，安裝約半分鐘；把 `assets/Intro.lean` 複製到沙盒的 `/work/lean`。
   `layers.js` 用 `findStep` 依指令（`head -n 5 Intro.lean`、`head -n 11 intro.py`…）找步驟，重錄時指令要一樣。
+- **第 2 章用 Lean 4.36.0＋Mathlib v4.36.0**（Mathlib 的 release tag，配 Lean 4.36.0，和第 3 章以後的 Lean 版本一致）。重錄：
+  `sbx up ml --image ubuntu:24.04 --mem 12g --cpus 8`、裝 curl git、elan（`--default-toolchain none`），在 `/work/mathdemo` 寫 `lean-toolchain`
+  （`leanprover/lean4:v4.36.0`）與 `lakefile.toml`（require mathlib，`rev = "v4.36.0"`），`lake update` 會自動 `cache get`（9117 個檔，約 1.5 分鐘，專案 7.4 GB）。
+  每次 `lake env lean --stdin` 約 2.2 秒（大部分是載入 Mathlib），所以 toolbox 的耗時沒有比較意義，頁面上不顯示。
+  `sbx record-env` 要寫 `/root/.elan/bin/lean +leanprover/lean4:v4.36.0 --version`（record-env 不在專案目錄裡跑）。
+  `mathdemo/` 是容器裡 root 建的，主機寫不進去：檔案先寫到 `/work/explore/` 再在沙盒裡 `cp`。`sbx down` 之後擁有者會改回主機使用者，
+  再開新沙盒時要先 `git config --global --add safe.directory '*'`（否則 lake 碰到 dubious ownership），重裝 elan 後工具鏈約 15 秒下載完，Mathlib 不必重抓。
+  **錄 Lean 的步驟不要用 `; echo "結束碼：$?"`**：步驟的 exit_code 會變成 echo 的 0，`ac-run` 的徽章顯示綠色 0、輸出卻是 error（第 1 輪審稿指出）。
 - 重錄 Lean：`sbx up lean --image ubuntu:24.04`，`apt-get install curl git`，`curl … elan-init.sh` → `sh elan-init.sh -y --default-toolchain stable`；
   `sbx record-env` 要寫完整路徑 `/root/.elan/bin/lean --version`（record-env 不是 login shell）。
 
@@ -94,6 +134,12 @@
    並明說「也只是例子」，不寫附件沒有的 Lean 抽查寫法。
    `ac-terminal` 回放 Lean 逐段檢查（強調「沒有訊息就是通過」）；兩個 `ac-reveal`（decide 判定為假、omega 的反例線索 `a ≥ 1`）；
    `sorry` 用單獨的 `owe.lean` 實跑呈現「只有 warning、結束碼 0」；`#print axioms` 那一行用表格對照三個允許的公理。
+   **2026-12-16（框選修改 w261216101936093c）**：擁有者看不懂第 3 層「為什麼這就是證明」。`layers.js` 第 3 層答完後多出
+   「為什麼這三行就是證明？」：`ctx.stepper` 4 步（寫下主張／照定義換掉／整理加法／結論），每步左邊 Lean 第 11–13 行標亮目前那行、
+   右邊「國中代數會這樣寫」逐行累加，下方是 `runs/proof-steps.json` 的真實輸出（`⊢` 那行標亮）；第 3 步先猜「omega 是試數字還是整理成幾個 n」
+   （猜之前代數那一列先不揭曉）；結論步用「抽查 vs 證明」對照。再下面「拿掉一行試試」：三行都在／拿掉 omega／拿掉 unfold，先猜收不收再看實跑。
+   狀態存在 `ctx.persist('why')`，「重來」一起清掉。說法刻意不用新比喻：國中代數是「同一件事」的對照，不是比喻。
+   沒有 JS 的替代內容多了一張四欄表＋`<ac-run src="./runs/proof-steps.json">`。
    **`readline.js` 讀懂一行 Lean**：oeis-a004642 的敘述拆成 6 段（`:= by` 與 `sorry` 分在兩行但同一段），點片段看中文與符號讀法，
    下方「逐段翻譯」照中文閱讀順序（`Nat.digits…` 在 `0 ∈` 前面，和附件一致）；六段讀完才出現「整句是什麼意思？」三選一。
    **`base3.js` 自己抽查**：n（0–3000）→ 2ⁿ 十進位與三進位（BigInt，0 用朱色框起來）；先猜「16 到 2999 有沒有例外」，
@@ -101,6 +147,62 @@
    測驗 `what-is-lean-quiz` 4 題（答案 1／0／2＋配對）；動手 `what-is-lean-hands-on` 6 項（含 oeis-a004642 的 agent.txt，
    2026-12-15 確認 `THE EXACT LEAN TARGET` 一節就是這行敘述）。
    其他單元只改一處：`concepts` 開頭加一行 tip 連回本單元。
+
+第 2 章「Mathlib 與證明工具」（2026-12-16 加深，願望 w261216113444081b；放在「先認識 Lean」之後）：
+- 擁有者的願望：「簡單介紹 Mathlib 的歷史、Lean 的 omega 是什麼、Mathlib 可以做更多基礎證明的工具，常用 tactic 給範例」。拆成兩個短單元；
+  仍然不教「怎麼寫」，教「看到名字知道在做什麼、看到失敗知道是什麼意思」。
+- 共用 `_shared/leankit.js`（不是 widget）：`heredocCode`（從 `lake env lean --stdin <<'EOF' … EOF` 的指令取出程式碼）、`codeBlock`（Lean 上色＋標亮行）、
+  `outBox`（終端機樣式輸出＋底色標記＋結束碼）、`ask`（先猜再看）。四個新 widget 都用它，畫面上的程式碼一律從實跑指令取出，和紀錄必然一致。
+1b. `mathlib`：開場 `ac-terminal`（digits.json，同一行有沒有 Mathlib）；**`shelf.js` 書架**（先猜定理總數〔答案位置 2〕、最大的櫃〔位置 1〕，
+   再看長條；預設顯示前 12 櫃＋有名定理的櫃，可展開全部 31 櫃；點櫃或名定理 chip 看 `#check` 原文＋grep 位置；全部數字從 shelf.json 解析）；
+   `ac-timeline`（10 筆，全部對到 history.json）＋兩張 `ac-chart`（每月 port、每年作者；數字用程式從 history.json 解析後貼上，**沒有手打**）＋`ac-reveal`（520 人）；
+   **`names.js` 名字解碼器**（6 個名字拆零件、三選一〔答案位置 0／1／2／1／1／2〕、揭曉 `#check` 原文並標亮最後一個冒號後面、零件字典逐步解鎖）；
+   `exact?` 的 `ac-run`＋`ac-reveal`（`square_nonneg` 被擋）。測驗 `mathlib-quiz` 4 題、動手 `mathlib-hands-on` 5 項。
+1c. `tactics`：開場 **`omega.js`**（六張卡：先猜收不收〔以實跑結束碼為準，和卡片設定不一致就丟錯〕→ 不收的再猜「說法錯了／超出能力」→
+   「omega 看到的樣子」〔x * x 框成新字母 a〕→ 第 4、5 張可以把反例代回去自己算；答完出現整理表）；「看得懂／看不懂」表引用 Lean 自己的錯誤訊息；
+   **`toolbox.js` 選對工具**（7 × 8，複選猜測 → 一次揭曉 8 格〔猜中幾格〕→ 點 tactic 看原文；總表隨揭曉填滿，全部揭曉後出現「收下幾題」；窄於 560px 總表列名只顯示題號）；
+   `ac-steps` 四行證明（每一步嵌 `ac-run` 的 `head -n N` 輸出）＋`ac-reveal`（x = 7 的兩個 error，先看第一個）；失敗訊息速查表（全部是實跑原文）。
+   測驗 `tactics-quiz` 5 題（答案 1／0／2／配對／1）、動手 `tactics-hands-on` 5 項。
+- `what-is-lean` 只改小結（連到本章，並保留直接跳到 `concepts` 的連結）與詞彙表兩項（tactic、Mathlib 各加一個連結）。
+- **第 1 輪審稿（84 分）後的修改**（審稿以「兩個互動之間的純文字 ≤ 約 300 字」為目標）：
+  - `mathlib`：開場終端機前加 `ac-reveal`（先猜再播），各步說明搬進 digits.json 的 note，正文只留一句＋縮短的 key 提示框；
+    **`growth.js`**（取代「每年人數」圖表）：先猜哪一年 commit 最多（答案 2025，位置 2），再用年份滑桿看兩版的 commit／作者名字數、那年的事件，
+    2022、2023 年另列每月 port 數；作者一律寫「作者名字」並註明是人數上限估計。**`decode.js`「換你拆」**：8 個沒見過的名字，依 `.`／`_` 自動拆零件查字典，
+    讀者先寫自己的白話（只存在瀏覽器）再看 `#check`，最後自評「一樣／差一點／不一樣」；`add_pos` 故意放最後當「名字只是線索」的例子。
+    測驗第 1、2、3 題改成應用（引用為什麼安全、全部 Unknown constant 是漏了 import、`abs_nonneg`）；動手加「換你拆」與請 Claude Code `#check` 兩項。
+    刪掉沒有紀錄支持的「題目一律 import Mathlib」「AI 大部分時間在找定理」「AI 常先用 exact?」。
+  - `tactics`：「看得懂／看不懂」表換成 **`sees.js`**（8 張卡，答完出現兩欄整理）；8 個 tactic 的表刪掉（toolbox 按鈕已有用途）；
+    新增 **`fix.js`「修一修」**（5 份用錯工具的證明，從 toolbox.json 取結果，失敗時提示訊息代表什麼；「失敗訊息速查表」收在 widget 裡的展開按鈕，替代內容也有同一張表）；
+    新增 `ac-reveal`＋hint.json（三個工具都不收≠說法錯，給 `nlinarith` 提示）；骨架 tactic（have／rw／exact／unfold）用一段話帶過並指出在哪裡看過；
+    測驗第 4 題改成 positivity 失敗的原因（答案位置 0）；動手加「修一修」與「第 6 行換成 omega」兩項。
+  - `what-is-lean`（擁有者指定的單元，上一輪的 5 個 minor）：key 提示框補「確認 AI 證的是題目那一句」；Python 錯誤後加 `ac-reveal`（改成 `== 6` 再跑，python-fix.json）；
+    a004642.py 加下載連結並說明真題敘述需要 Mathlib；**新增「AI 悄悄改了題目」一節與 `swap.js`**（先猜收不收 → 點出被改的片段 `∧ n < 20` → 同一份證明用在原題被擋）；
+    `layers.js` 第 2 層 Lean 註解與總表改成「一次只驗一個例子」；測驗第 1 題換成應用題、第 4 題配對改成「輸出 ↔ 判決」、新增第 5 題（拿掉 15 < n，n = 4 是反例）；
+    動手清單在**最後**加兩項（不插在中間，避免讀者已勾的項目錯位）。duration 10 → 13。
+
+第 1 章新增 `lean-in-industry`（2026-12-18 加深，願望 w261218002929de9f；放在 `what-is-lean` 之後）：
+- 目的：讓新手知道 Lean 不只是數學玩具（擁有者：「吸引新手想學」），再用兩個新手版工程範例親眼看 Lean 擋下錯誤。不教 Lean 語法，只認得「規則／安全規則／被擋下」。
+- **`cards.js` 公司卡片**（開場）：每張先猜一題（答案位置 2／0／1）→ 選了就翻面（rotateY 動畫，減少動態時直接切換）；背面三列「做了什麼／Lean 證明了什麼／為什麼重要」
+  ＋英文原文短引＋出處連結；三張都翻開出現「共同點」。卡片文字全在內嵌 JSON（`cards[].did/proved/why/quote/extra/sources`），改事實只改 unit.md。
+- `ac-timeline` 7 筆（年份全部來自附件）；`ac-diagram` 規格 → 證明 → 測試補強 → 發新版（4 步）。
+- **`perm.js` 權限規則**：上線版／改版 V2 的程式碼從 `assets/Eng.lean` 依行號切出（第 10–23、25–33 行），輸出來自 `eng-lean.json` 的 head 步驟；
+  「自己改刪除權限」用 `del.json` 的 8 種組合，掛載時檢查每種組合的 `case member`／`case guest` 與結束碼和規則推得的一致（不一致就丟錯）。
+  「誰都不能刪除」也收下：用來說「規格沒寫的，Lean 不替你檢查」。狀態在 `ctx.persist('perm')`。
+- **`spotcheck.js` 抽查機**：先猜（答案位置 1）才出現抽查面板與沙盒輸出；瀏覽器用 `Math.random` 照 eng.py 的範圍跑 10 萬次（可縮到 n ≤ 1000、n ≤ 10），
+  顯示第一次抓到的位置與這一輪 i = n 的組數，累計各範圍的輪數。說明文字刻意不寫機率數字（附件沒有），只說「多半抓不到、偶爾會抽中」。
+- 測驗 `lean-in-industry-quiz` 3 題（答案 1／0／2）、動手 `lean-in-industry-hands-on` 6 項。
+- 其他單元只改一處：`what-is-lean` 小結加一句預告連到本單元。
+
+第 5 章新增 `earn-points`（2026-12-18 加深，同一個願望；放在 `open-attempt` 之後，現在是全課最後一個單元）：
+- **`scorecard.js`「這樣做有沒有分？」**：8 種做法猜「有分／0 分」（有分 3、0 分 5，順序打散），揭曉理由、原文（step 那張）、依據；全部答完出現兩欄整理＋共同點。
+- `ac-reveal` 包 `ac-chart`（猜 step 的分數中位數，再看三種的中位數）；試過的路用表格＋`ac-reveal`（wiki 誤判的原因）＋tip（先偵察、設停止線）。
+- **`trees.js` 一片關三棵樹**：先猜幾棵（答案位置 1）才能按「證完共用的第一片」，三棵依序關閉、分數加總 86，並標明「題目頁標的分數，還沒拿到」。
+- **`route.js` 路線圖**：9 站，`state` done／now／todo；容器 ≥ 600px 橫排（「目前在這裡」標在節點上方），更窄直排；`ctx.stepper` 逐站播放；
+  「申請例外」那一站先問（答案位置 1）才顯示細節；「等核准」那站附風險；非目前站有「跳到目前在這裡」。
+- 拿分前的檢查清單 `earn-points-checklist`（附件第五節 8 點）、測驗 `earn-points-quiz` 4 題（答案 1／2／0／1）。沒有沙盒實跑（都是網站與 GitHub 的操作）。
+- `open-attempt` 結尾原本叫「整門課的最後一句話」，2026-12-18 小修改成「帶走這一句」，最後一段連到 `earn-points`；`earn-points` 開頭用「上一單元說……」接上。
+- `earn-points` 測驗（2026-12-18 小修）：四題都避開頁面互動已經問過的情境（計分小遊戲、一片關三棵樹、路線圖的 512 KB 提問），改考「為什麼先派便宜偵察」「挑哪棵樹（整棵關閉才發分）」「例外申請附什麼（複選）」「搬運時哪件事要自己判斷」；答案位置 3、1、複選、2。
+- 中文粗體注意：`**……。**` 後面直接接中文字時，markdown-it 不會把它當粗體（右側不符 flanking 規則），句號要放在 `**` 外面。
 
 第 3 章（2026-12-15 加深）：
 6. `system-map`：`ac-diagram` 只畫五站主線（題庫 → 派題台 → AI → Lean 檢查器 → PR），不畫 Wiki 回流（第 1 輪審稿：加了 wiki 邊後靜態圖的「送 PR」標籤被蓋掉）；
@@ -120,16 +222,21 @@
 
 ## 已知限制
 
-- **單元編號**：網站依章節顯示「單元 章.序」。加了第 1 章「先認識 Lean」之後，`concepts` 顯示為 2.1、`pick-problem` 為 3.1……；
-  但前面各單元正文裡的「單元 1」「單元 3」是從 `concepts` 起算的流水號（加章節前就和網站編號不同）。連結都正確；
-  擁有者這次要求不改其他單元內容，所以沒有動。`what-is-lean` 正文一律用單元標題連結，不寫編號。之後若要統一，改成「〈標題〉」連結最不怕再變。
+- **單元編號**（2026-12-18 已整理）：網站依章節顯示「單元 章.序」，章節一多就會變。各單元正文裡寫死的「單元 1～5」已全部改成〈標題〉連結；
+  `system-map` 的「前五個單元」、`open-attempt` 的「七個單元走下來」也改掉了。**之後新增單元時，正文一律用〈標題〉連結，不要寫編號或單元總數。**
 
 - 手機（390px）上頁首的單元目標框較高，第一個互動落在第一個畫面下方（頁面範本的版面，不是課程內容）。
 - `prooflen.js` 與 `prooflen.py` 的計算是本課依紀錄規則（不算註解與空白、短 5% 且短 20 字元）做的示意；官方以 `tools/oma.sh check` 的 `shorter <新> <舊>` 為準。
   Lean 字串裡的 `--` 會被誤判成註解（證明裡很少見）。
 - `lifecycle.js` 的狀態圖是概念模型；「退件後租約是否還在」紀錄沒寫，圖上只畫「修正後重送」與「歸還」兩條路。
 
+- 第 2 章的定理數是 grep 以 `theorem`／`lemma` 開頭的行數（192,772），不是 Lean 環境裡的精確常數數；頁面都寫「粗略」。
+- 第 2 章的「單元 2.x」編號：同上一條，2026-12-18 已改成標題連結。
+
 ## 還能加深的方向
+
+- `earn-points`：例外申請核准（或被拒）、三片送出、合併發分之後，補上真實的後續（路線圖往後推、分數是否真的進個人頁）；如果檢查程式對「片」套用例外的修改合併了，也要更新「卡關的地方」。
+- `lean-in-industry`：等擁有者提供更多事實後，可以加「Cedar 的差分測試」縮小版（同一組隨機輸入餵給兩份實作比對），或 SymCrypt「Rust 轉 Lean」的極簡示範（需要 Aeneas，沙盒要另外裝）。
 
 - `what-is-lean`：等擁有者提供 Mathlib 版的紀錄後，實跑 oeis-a004642 的敘述本身（`Nat.digits` 在 Mathlib，本課沙盒只有 Lean 核心，所以沒跑）；
   或補一個「AI 改了題目敘述」的對照（敘述被偷偷改弱，檢查器照樣收），讓「你要看懂敘述」這件事更具體——需要擁有者的事實來源。
@@ -141,3 +248,6 @@
 - PR 293031 有結果後，補上真實的合併或退件經過（退件留言的樣子、怎麼判斷能不能修）。
 - 加一個單元：攻一題真正的 step 題（幾小時）的節奏，什麼時候該 release。
 - 用 sbx 錄一份 Mathlib 版的檢查（需要下載 Mathlib 快取，數 GB），讓簡化陳述與題庫原檔一致。
+- 第 2 章：再加一個「讀一份真實的 Left to Solve 證明」單元——拿一份已合併的 Mathlib 版證明，逐行標出用到的 tactic 與 Mathlib 定理（需要擁有者指定題目）。
+- `tactics`：補 `simp?`／`exact?` 的「Try this」如何把長證明縮短、`gcongr`、`field_simp`、`interval_cases`；或做一個「把 `omega` 換成別的工具」的錯誤修正練習（每一步實跑）。
+- `mathlib`：用 Lean 讀進整個 Mathlib 數精確的定理數（`env.constants`），和 grep 的粗略數字對照。

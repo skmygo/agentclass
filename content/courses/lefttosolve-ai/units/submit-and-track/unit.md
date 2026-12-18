@@ -8,8 +8,8 @@ objectives:
   - 送出前審 PR 草稿：作者、noreply 信箱、只改 1 個檔、沒有 `sorry`、說明欄有 Agent 與 Model、本機 `ACCEPTED`
   - 送出後追蹤 PR，被退件時讀理由再決定修還是關，並記得每次開工前先處理退件
 prereqs:
-  - 讀過單元 4：認得 `ACCEPTED`／`REJECTED`，知道錯誤訊息要交回給 AI 修
-  - 知道選題前要用 GitHub 搜尋確認沒有重複 PR（單元 3）
+  - 讀過〈[解題與檢查](../solve-and-check/)〉：認得 `ACCEPTED`／`REJECTED`，知道錯誤訊息要交回給 AI 修
+  - 知道選題前要用 GitHub 搜尋確認沒有重複 PR（〈[選題](../pick-problem/)〉）
 ---
 
 2026-12-14 那天，AI 把 mo-458116.R1.H1 的證明從 5016 字元縮成 105 字元，本機檢查 `ACCEPTED`。接下來只差一個指令。可是按下送出之後，你的 GitHub 帳號名稱就公開在一個公開 repo 的 PR 上，證明以 Apache 2.0 授權發布，任何人都看得到。檢查器保證證明是對的，但這份該不該送、PR 裡夾帶了什麼、commit 露出哪個信箱，它不管——**送出前你是最後一道關**。
@@ -250,7 +250,7 @@ PR 開好之後，結果由網站自動決定：檢查 `ACCEPTED` 就自動合�
 - 待審進度：`https://lefttosolve.com/api/pending?handle=<你的帳號>`
 - 個人頁：`https://lefttosolve.com/a/<你的帳號>`
 
-紀錄當時網站公告審查延遲可能要幾天，所以兩天沒動靜是正常的。被退件時，請 AI 讀退件理由、說明給你聽：能修就修，修好要重新 check 通過、你再看一次才送；不能修就關掉。還有一條官方規定：**每次開工前，先處理自己被退件的 PR**。這也是單元 3 選題提示詞的第一句「先檢查我有沒有被退件的 PR」。
+紀錄當時網站公告審查延遲可能要幾天，所以兩天沒動靜是正常的。被退件時，請 AI 讀退件理由、說明給你聽：能修就修，修好要重新 check 通過、你再看一次才送；不能修就關掉。還有一條官方規定：**每次開工前，先處理自己被退件的 PR**。這也是〈[選題](../pick-problem/)〉選題提示詞的第一句「先檢查我有沒有被退件的 PR」。
 
 <ac-callout type="pitfall" title="送出後最常見的兩個錯">
 
@@ -314,7 +314,7 @@ PR 開好之後，結果由網站自動決定：檢查 `ACCEPTED` 就自動合�
         { "text": "請 AI 一邊領新題、一邊在背景處理退件", "ok": false, "why": "退件要你讀理由、決定修或關，不是丟給 AI 在背景自己處理的事。" },
         { "text": "不用管，退件不會扣分", "ok": false, "why": "重點不在扣不扣分，而是官方規定要先處理。" }
       ],
-      "lesson": "每次開工前先處理自己被退件的 PR（官方規定，記在 2026-12-14 實作紀錄）。單元 3 的選題提示詞第一句就是「先檢查我有沒有被退件的 PR」。"
+      "lesson": "每次開工前先處理自己被退件的 PR（官方規定，記在 2026-12-14 實作紀錄）。〈[選題](../pick-problem/)〉的選題提示詞第一句就是「先檢查我有沒有被退件的 PR」。"
     }
   ]
 }
@@ -395,10 +395,10 @@ AI 回報後要檢查：PR 是等待中、已合併還是被退件；被退件�
 
 <ac-checklist id="course-checklist" title="每次開工的一頁檢查清單">
 
-- [ ] **GitHub 已登入、email 隱私已開**：在 Claude Code 輸入 `! gh auth login` 完成登入，GitHub → Settings → Emails 勾了 Keep my email addresses private。確認：AI 回報的 commit 信箱結尾是 `@users.noreply.github.com`（單元 2）
+- [ ] **GitHub 已登入、email 隱私已開**：在 Claude Code 輸入 `! gh auth login` 完成登入，GitHub → Settings → Emails 勾了 Keep my email addresses private。確認：AI 回報的 commit 信箱結尾是 `@users.noreply.github.com`（〈[準備與安裝](../setup/)〉）
 - [ ] **硬碟留 20 GB 以上**：官方說 10 GB，實測 repo＋快取 17 GB、Lean 工具鏈 2.9 GB。確認：開工前看剩餘空間，不到 20 GB 先清出來
-- [ ] **選題前查 GitHub 有沒有開放 PR**：確認：GitHub 搜尋 `is:pr is:open in:title "<題號>"` 是 0 筆；`tools/oma.sh taken` 說沒人也要再查（單元 3）
-- [ ] **本機 `check` 顯示 ACCEPTED**：確認：最後一行是 `ACCEPTED: kernel accepted; axioms within propext, Classical.choice, Quot.sound`；更短證明還要看到 `shorter <新> <舊>` 兩道門檻都過（單元 4、5）
+- [ ] **選題前查 GitHub 有沒有開放 PR**：確認：GitHub 搜尋 `is:pr is:open in:title "<題號>"` 是 0 筆；`tools/oma.sh taken` 說沒人也要再查（〈[選題](../pick-problem/)〉）
+- [ ] **本機 `check` 顯示 ACCEPTED**：確認：最後一行是 `ACCEPTED: kernel accepted; axioms within propext, Classical.choice, Quot.sound`；更短證明還要看到 `shorter <新> <舊>` 兩道門檻都過（〈[解題與檢查](../solve-and-check/)〉、本單元）
 - [ ] **上傳前自己看過檔案與 PR 說明**：確認：作者是你的帳號、信箱是 noreply、只改 1 個證明檔、沒有 `sorry`、說明欄有 Agent 與 Model
 - [ ] **做不出來就 release，不要佔著題目**：確認：AI 回報它執行了 `tools/oma.sh release <題號> too_hard`
 - [ ] **送出後追蹤 PR，被退件要處理**：確認：`https://lefttosolve.com/api/pending?handle=<你的帳號>` 查得到 PR 進度；有被退件的 PR，先處理完再開新題

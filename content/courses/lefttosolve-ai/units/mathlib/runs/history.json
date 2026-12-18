@@ -1,0 +1,219 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "history",
+ "title": "用 git 查 Lean 與 Mathlib 的歷史",
+ "recorded_at": "2026-12-16T11:47:58+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "ubuntu:24.04",
+  "image_digest": "sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0",
+  "arch": "x86_64",
+  "cpus": 4,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {
+   "git": "2.43.0"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "for r in leanprover/lean4 leanprover-community/mathlib leanprover-community/mathlib4 leanprover-community/lean-liquid; do git clone --bare --filter=tree:0 -q https://github.com/$r.git; done && du -sh *.git",
+   "cwd": "/root/rec",
+   "exit_code": 0,
+   "duration_ms": 7882,
+   "output": "1.5M\tlean-liquid.git\n25M\tlean4.git\n13M\tmathlib.git\n16M\tmathlib4.git\n",
+   "chunks": [
+    [
+     7873,
+     "1.5M\tlean-liquid.git\n"
+    ],
+    [
+     7874,
+     "25M\tlean4.git\n"
+    ],
+    [
+     7874,
+     "13M\tmathlib.git\n"
+    ],
+    [
+     7875,
+     "16M\tmathlib4.git\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "只下載 commit 紀錄（`--filter=tree:0`），不下載檔案內容，所以四個 repo 加起來只有幾十 MB"
+  },
+  {
+   "cmd": "git -C lean4.git log --reverse --format='%ad %an | %s' --date=short | head -1",
+   "cwd": "/root/rec",
+   "exit_code": 0,
+   "duration_ms": 1298,
+   "output": "2013-07-15 Leonardo de Moura | Add support files\n",
+   "chunks": [
+    [
+     1293,
+     "2013-07-15 Leonardo de Moura | Add support files\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "Lean 的第一個 commit：2013 年，Leonardo de Moura"
+  },
+  {
+   "cmd": "git -C mathlib.git log --reverse --format='%ad %an | %s' --date=short | head -2",
+   "cwd": "/root/rec",
+   "exit_code": 0,
+   "duration_ms": 908,
+   "output": "2017-07-21 Leonardo de Moura | Initial commit\n2017-07-23 Mario Carneiro | refactor(*): import content from lean/library/data and library_dev\n",
+   "chunks": [
+    [
+     905,
+     "2017-07-21 Leonardo de Moura | Initial commit\n2017-07-23 Mario Carneiro | refactor(*): import content from lean/library/data and library_dev\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "mathlib（Lean 3 版）的開頭：2017-07-21 建立，兩天後從 Lean 3 內建的函式庫搬進內容"
+  },
+  {
+   "cmd": "git -C lean-liquid.git log --reverse --format='%ad %an | %s' --date=short | head -1; git -C lean-liquid.git log --format='%ad %an | %s' --date=short | grep -m1 '| DONE$'",
+   "cwd": "/root/rec",
+   "exit_code": 0,
+   "duration_ms": 646,
+   "output": "2020-11-30 Johan Commelin | Initial commit, empty project\n2022-07-14 Adam Topaz | DONE\n",
+   "chunks": [
+    [
+     640,
+     "2020-11-30 Johan Commelin | Initial commit, empty project\n"
+    ],
+    [
+     644,
+     "2022-07-14 Adam Topaz | DONE\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "Liquid Tensor Experiment：從建立到寫下 DONE"
+  },
+  {
+   "cmd": "for t in v4.0.0-m1 v4.0.0; do git -C lean4.git log -1 --format=\"$t %ad\" --date=short $t; done",
+   "cwd": "/root/rec",
+   "exit_code": 0,
+   "duration_ms": 82,
+   "output": "v4.0.0-m1 2021-01-04\nv4.0.0 2023-09-08\n",
+   "chunks": [
+    [
+     75,
+     "v4.0.0-m1 2021-01-04\n"
+    ],
+    [
+     77,
+     "v4.0.0 2023-09-08\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "Lean 4：第一個里程碑版本與正式版 4.0.0 的日期"
+  },
+  {
+   "cmd": "git -C mathlib4.git log --reverse --format='%ad %an | %s' --date=short | head -1",
+   "cwd": "/root/rec",
+   "exit_code": 0,
+   "duration_ms": 1309,
+   "output": "2021-05-09 Mario Carneiro | feat(*): initial commit\n",
+   "chunks": [
+    [
+     1304,
+     "2021-05-09 Mario Carneiro | feat(*): initial commit\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "Mathlib（Lean 4 版，mathlib4）的第一個 commit"
+  },
+  {
+   "cmd": "git -C mathlib4.git log --format='%ad|%s' --date=format:%Y-%m | grep '|feat: port ' | cut -d'|' -f1 | sort | uniq -c",
+   "cwd": "/root/rec",
+   "exit_code": 0,
+   "duration_ms": 270,
+   "output": "      2 2022-06\n      1 2022-07\n      3 2022-08\n      1 2022-09\n     22 2022-10\n     89 2022-11\n    171 2022-12\n    303 2023-01\n    270 2023-02\n    367 2023-03\n    319 2023-04\n    514 2023-05\n    654 2023-06\n     77 2023-07\n      1 2023-08\n      1 2023-09\n      1 2023-10\n      2 2023-11\n      1 2023-12\n      1 2024-04\n      2 2024-05\n      1 2024-06\n      1 2025-06\n",
+   "chunks": [
+    [
+     268,
+     "      2 2022-06\n      1 2022-07\n      3 2022-08\n      1 2022-09\n     22 2022-10\n     89 2022-11\n    171 2022-12\n    303 2023-01\n    270 2023-02\n    367 2023-03\n    319 2023-04\n    514 2023-05\n    654 2023-06\n     77 2023-07\n      1 2023-08\n      1 2023-09\n      1 2023-10\n      2 2023-11\n      1 2023-12\n      1 2024-04\n      2 2024-05\n      1 2024-06\n      1 2025-06\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "搬家：每個月有幾個「feat: port …」commit（把 Lean 3 的檔案移植到 Lean 4）"
+  },
+  {
+   "cmd": "git -C mathlib.git log -1 --format='%cd %s' --date=short",
+   "cwd": "/root/rec",
+   "exit_code": 0,
+   "duration_ms": 64,
+   "output": "2023-10-30 feat(data/{list,multiset,finset}/*): `attach` and `filter` lemmas (#18087)\n",
+   "chunks": [
+    [
+     62,
+     "2023-10-30 feat(data/{list,multiset,finset}/*): `attach` and `filter` lemmas (#18087)\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "Lean 3 版 mathlib 的最後一個 commit：搬完之後就停止更新"
+  },
+  {
+   "cmd": "for r in mathlib mathlib4; do echo \"== $r\"; git -C $r.git log --format=%cd --date=format:%Y | sort | uniq -c; done",
+   "cwd": "/root/rec",
+   "exit_code": 0,
+   "duration_ms": 358,
+   "output": "== mathlib\n    247 2017\n    854 2018\n   1296 2019\n   3354 2020\n   5209 2021\n   6140 2022\n   1171 2023\n== mathlib4\n    211 2021\n    937 2022\n   7000 2023\n   8780 2024\n  10251 2025\n   9900 2026\n",
+   "chunks": [
+    [
+     73,
+     "== mathlib\n"
+    ],
+    [
+     169,
+     "    247 2017\n    854 2018\n   1296 2019\n   3354 2020\n   5209 2021\n   6140 2022\n   1171 2023\n== mathlib4\n"
+    ],
+    [
+     355,
+     "    211 2021\n    937 2022\n   7000 2023\n   8780 2024\n  10251 2025\n   9900 2026\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "每年進了幾個 commit（左：數量，右：年份）"
+  },
+  {
+   "cmd": "for r in mathlib mathlib4; do echo \"== $r\"; git -C $r.git log --format=\"%cd %an\" --date=format:%Y | sort -u | cut -c1-4 | uniq -c; done",
+   "cwd": "/root/rec",
+   "exit_code": 0,
+   "duration_ms": 365,
+   "output": "== mathlib\n     13 2017\n     26 2018\n     53 2019\n    112 2020\n    146 2021\n    169 2022\n     97 2023\n== mathlib4\n     18 2021\n     63 2022\n    186 2023\n    307 2024\n    397 2025\n    520 2026\n",
+   "chunks": [
+    [
+     72,
+     "== mathlib\n"
+    ],
+    [
+     165,
+     "     13 2017\n     26 2018\n     53 2019\n    112 2020\n    146 2021\n    169 2022\n     97 2023\n"
+    ],
+    [
+     165,
+     "== mathlib4\n"
+    ],
+    [
+     363,
+     "     18 2021\n     63 2022\n    186 2023\n    307 2024\n    397 2025\n    520 2026\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "每年有幾個人的 commit 進了庫（同一年同一個名字只算一次）"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w261216113444081b",
+  "signed_at": "2026-12-16T11:48:04+08:00",
+  "sig": "hmac-sha256:55580dbafe766e813486a8cf77db7fd4af9eaba812eef8b1a33b45b97fa8c8ce"
+ }
+}

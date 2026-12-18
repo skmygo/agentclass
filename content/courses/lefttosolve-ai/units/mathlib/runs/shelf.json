@@ -1,0 +1,159 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "shelf",
+ "title": "Mathlib 有多大：數檔案、數行、數定理",
+ "recorded_at": "2026-12-16T11:53:54+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "ubuntu:24.04",
+  "image_digest": "sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0",
+  "arch": "x86_64",
+  "cpus": 8,
+  "memory": "12g",
+  "gpu": null,
+  "tools": {
+   "lean": "4.36.0",
+   "mathlib": "4.36.0",
+   "grep": "3.11"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "git describe --tags && git log -1 --format='%h %cd' --date=short",
+   "cwd": "/work/mathdemo/.lake/packages/mathlib",
+   "exit_code": 0,
+   "duration_ms": 73,
+   "output": "v4.36.0\nfc4f59e5 2026-11-16\n",
+   "chunks": [
+    [
+     68,
+     "v4.36.0\n"
+    ],
+    [
+     70,
+     "fc4f59e5 2026-11-16\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "這份 Mathlib 是 v4.36.0（2026-11-16 的版本）"
+  },
+  {
+   "cmd": "find Mathlib -name '*.lean' | wc -l",
+   "cwd": "/work/mathdemo/.lake/packages/mathlib",
+   "exit_code": 0,
+   "duration_ms": 84,
+   "output": "8712\n",
+   "chunks": [
+    [
+     81,
+     "8712\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "有幾個 .lean 檔"
+  },
+  {
+   "cmd": "find Mathlib -name '*.lean' -print0 | xargs -0 cat | wc -l",
+   "cwd": "/work/mathdemo/.lake/packages/mathlib",
+   "exit_code": 0,
+   "duration_ms": 166,
+   "output": "2368060\n",
+   "chunks": [
+    [
+     164,
+     "2368060\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "全部加起來幾行"
+  },
+  {
+   "cmd": "grep -rhE '^\\s*(@\\[[^]]*\\]\\s*)?((private|protected|nonrec)\\s+)*(theorem|lemma)\\s' Mathlib | wc -l",
+   "cwd": "/work/mathdemo/.lake/packages/mathlib",
+   "exit_code": 0,
+   "duration_ms": 172,
+   "output": "192772\n",
+   "chunks": [
+    [
+     169,
+     "192772\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "數以 `theorem` 或 `lemma` 開頭的行（含前面帶 `@[simp]` 這類標籤、`protected` 的寫法）：大約有幾個定理。用 grep 數的，是粗略的數字"
+  },
+  {
+   "cmd": "for d in Mathlib/*/; do printf '%6d  %s\\n' \"$(grep -rhE '^\\s*(@\\[[^]]*\\]\\s*)?((private|protected|nonrec)\\s+)*(theorem|lemma)\\s' \"$d\" | wc -l)\" \"$(basename \"$d\")\"; done | sort -rn",
+   "cwd": "/work/mathdemo/.lake/packages/mathlib",
+   "exit_code": 0,
+   "duration_ms": 450,
+   "output": " 30122  Algebra\n 23751  Analysis\n 17712  Topology\n 17454  Data\n 14605  RingTheory\n 12924  CategoryTheory\n 11803  Order\n 10048  LinearAlgebra\n 10003  MeasureTheory\n  6106  Combinatorics\n  5963  NumberTheory\n  4937  Geometry\n  4323  GroupTheory\n  3508  Probability\n  3229  AlgebraicGeometry\n  2731  SetTheory\n  2215  FieldTheory\n  2161  Basic\n  1878  AlgebraicTopology\n  1477  Tactic\n  1434  Logic\n  1182  Computability\n  1008  ModelTheory\n   991  RepresentationTheory\n   753  Dynamics\n   212  Control\n   138  InformationTheory\n    87  Condensed\n     7  Testing\n     7  Lean\n     3  Util\n     0  Deprecated\n",
+   "chunks": [
+    [
+     446,
+     " 30122  Algebra\n 23751  Analysis\n 17712  Topology\n 17454  Data\n 14605  RingTheory\n 12924  CategoryTheory\n 11803  Order\n 10048  LinearAlgebra\n 10003  MeasureTheory\n  6106  Combinatorics\n  5963  NumberTheory\n  4937  Geometry\n  4323  GroupTheory\n  3508  Probability\n  3229  AlgebraicGeometry\n  2731  SetTheory\n  2215  FieldTheory\n  2161  Basic\n  1878  AlgebraicTopology\n  1477  Tactic\n  1434  Logic\n  1182  Computability\n  1008  ModelTheory\n   991  RepresentationTheory\n   753  Dynamics\n   212  Control\n   138  InformationTheory\n    87  Condensed\n     7  Testing\n     7  Lean\n     3  Util\n     0  Deprecated\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "同樣的數法，分成第一層資料夾（像圖書館的書櫃）：哪一櫃最多"
+  },
+  {
+   "cmd": "grep -rnoE '(theorem|lemma) (two_mul|sum_range_id_mul_two|exists_infinite_primes|irrational_sqrt_two|Prime\\.sq_add_sq|pi_gt_three|exists_root|pow_card_sub_one_eq_one|cantor)\\b' Mathlib | sort",
+   "cwd": "/work/mathdemo/.lake/packages/mathlib",
+   "exit_code": 0,
+   "duration_ms": 222,
+   "output": "Mathlib/Algebra/BigOperators/Intervals.lean:175:theorem sum_range_id_mul_two\nMathlib/Algebra/Ring/Defs.lean:180:theorem two_mul\nMathlib/Analysis/Complex/Polynomial/Basic.lean:37:theorem exists_root\nMathlib/Analysis/Real/Pi/Bounds.lean:151:theorem pi_gt_three\nMathlib/Data/Nat/Prime/Infinite.lean:35:theorem exists_infinite_primes\nMathlib/FieldTheory/Finite/Basic.lean:218:theorem pow_card_sub_one_eq_one\nMathlib/FieldTheory/Finite/Basic.lean:579:theorem pow_card_sub_one_eq_one\nMathlib/FieldTheory/IsAlgClosed/Basic.lean:78:theorem exists_root\nMathlib/FieldTheory/IsSepClosed.lean:93:theorem exists_root\nMathlib/NumberTheory/Real/Irrational.lean:139:theorem irrational_sqrt_two\nMathlib/SetTheory/Cardinal/Basic.lean:308:theorem cantor\nMathlib/SetTheory/Cardinal/Order.lean:332:theorem cantor\n",
+   "chunks": [
+    [
+     219,
+     "Mathlib/Algebra/BigOperators/Intervals.lean:175:theorem sum_range_id_mul_two\nMathlib/Algebra/Ring/Defs.lean:180:theorem two_mul\nMathlib/Analysis/Complex/Polynomial/Basic.lean:37:theorem exists_root\nMathlib/Analysis/Real/Pi/Bounds.lean:151:theorem pi_gt_three\nMathlib/Data/Nat/Prime/Infinite.lean:35:theorem exists_infinite_primes\nMathlib/FieldTheory/Finite/Basic.lean:218:theorem pow_card_sub_one_eq_one\nMathlib/FieldTheory/Finite/Basic.lean:579:theorem pow_card_sub_one_eq_one\nMathlib/FieldTheory/IsAlgClosed/Basic.lean:78:theorem exists_root\nMathlib/FieldTheory/IsSepClosed.lean:93:theorem exists_root\nMathlib/NumberTheory/Real/Irrational.lean:139:theorem irrational_sqrt_two\nMathlib/SetTheory/Cardinal/Basic.lean:308:theorem cantor\nMathlib/SetTheory/Cardinal/Order.lean:332:theorem cantor\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "幾個有名的定理放在哪個檔（路徑的第二段就是書櫃）"
+  },
+  {
+   "cmd": "lake env lean --stdin <<'EOF'; echo \"結束碼：$?\"\nimport Mathlib\n#check two_mul\n#check Finset.sum_range_id_mul_two\n#check Nat.exists_infinite_primes\n#check irrational_sqrt_two\n#check Nat.Prime.sq_add_sq\n#check Real.pi_gt_three\n#check Complex.exists_root\n#check ZMod.pow_card_sub_one_eq_one\n#check Cardinal.cantor\nEOF",
+   "cwd": "/work/mathdemo",
+   "exit_code": 0,
+   "duration_ms": 2148,
+   "output": "two_mul.{u} {α : Type u} [NonAssocSemiring α] (n : α) : 2 * n = n + n\nFinset.sum_range_id_mul_two (n : ℕ) : (∑ i ∈ Finset.range n, i) * 2 = n * (n - 1)\nNat.exists_infinite_primes (n : ℕ) : ∃ p, n ≤ p ∧ Nat.Prime p\nirrational_sqrt_two : Irrational √2\nNat.Prime.sq_add_sq {p : ℕ} [Fact (Nat.Prime p)] (hp : p % 4 ≠ 3) : ∃ a b, a ^ 2 + b ^ 2 = p\nReal.pi_gt_three : 3 < Real.pi\nComplex.exists_root {f : Polynomial ℂ} (hf : 0 < f.degree) : ∃ z, f.IsRoot z\nZMod.pow_card_sub_one_eq_one {p : ℕ} [Fact (Nat.Prime p)] {a : ZMod p} (ha : a ≠ 0) : a ^ (p - 1) = 1\nCardinal.cantor.{u} (a : Cardinal.{u}) : a < 2 ^ a\n結束碼：0\n",
+   "chunks": [
+    [
+     2122,
+     "two_mul.{u} {α : Type u} [NonAssocSemiring α] (n : α) : 2 * n = n + n\nFinset.sum_range_id_mul_two (n : ℕ) : (∑ i ∈ Finset.range n, i) * 2 = n * (n - 1)\nNat.exists_infinite_primes (n : ℕ) : ∃ p, n ≤ p ∧ Nat.Prime p\nirrational_sqrt_two : Irrational √2\nNat.Prime.sq_add_sq {p : ℕ} [Fact (Nat.Prime p)] (hp : p % 4 ≠ 3) : ∃ a b, a ^ 2 + b ^ 2 = p\nReal.pi_gt_three : 3 < Real.pi\nComplex.exists_root {f : Polynomial ℂ} (hf : 0 < f.degree) : ∃ z, f.IsRoot z\nZMod.pow_card_sub_one_eq_one {p : ℕ} [Fact (Nat.Prime p)] {a : ZMod p} (ha : a ≠ 0) : a ^ (p - 1) = 1\nCardinal.cantor.{u} (a : Cardinal.{u}) : a < 2 ^ a\n"
+    ],
+    [
+     2146,
+     "結束碼：0\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "用 `#check` 請 Lean 印出這些定理說了什麼（最後一個冒號後面就是敘述）"
+  },
+  {
+   "cmd": "grep -rnE '^def digits :' Mathlib",
+   "cwd": "/work/mathdemo/.lake/packages/mathlib",
+   "exit_code": 0,
+   "duration_ms": 153,
+   "output": "Mathlib/Data/Nat/Digits/Defs.lean:76:def digits : ℕ → ℕ → List ℕ\n",
+   "chunks": [
+    [
+     151,
+     "Mathlib/Data/Nat/Digits/Defs.lean:76:def digits : ℕ → ℕ → List ℕ\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "〈Lean 是什麼〉真題用到的 `Nat.digits`（把數字拆成各位數）定義在 Data 櫃，不在數論櫃"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w261216113444081b",
+  "signed_at": "2026-12-16T11:55:26+08:00",
+  "sig": "hmac-sha256:2ff552ba818f8f25361ec37366deb94d2a3f1d45c31bc774d5813f0d504750e5"
+ }
+}

@@ -149,3 +149,79 @@
   - `runs/python.json`（python:3.12-slim）：前 5／8／11 行、整份 `intro.py`（AssertionError）。
   - `runs/a004642.json`（python:3.12-slim）：2⁴、2¹⁵、2¹⁶ 的三進位；n < 3000 沒有 0 的只有 [0, 1, 2, 3, 4, 15]。
 - 其他單元只改一處：`concepts` 開頭加一句連回本單元；`course.yaml` 的 description 提一句新章節。
+
+## 新第 2 章　Mathlib 與證明工具（2026-12-16 加深，願望 w261216113444081b；接在「先認識 Lean」後面）
+
+- 擁有者的願望：接著一個小章節，簡單介紹 Mathlib 的歷史、Lean 的 `omega` 是什麼，以及 Mathlib 能做更多基礎證明的工具（常用 tactic，給範例）。
+- 位置：新章節 `lean-tools`，排在 `lean-intro` 之後、`basics` 之前；兩個短單元，各約 12–15 分鐘。受眾同第 1 章（完全不會 Lean 的新手），
+  仍然不教「怎麼寫」，只教「看到這些名字知道在做什麼、看到失敗訊息知道是什麼意思」。
+- **事實來源**：全部是本課沙盒的實跑（2026-12-16）。歷史日期與人數用 `git log` 從四個公開 repo（leanprover/lean4、leanprover-community/mathlib、
+  mathlib4、lean-liquid）查出來；Mathlib 的規模用 `find`／`grep` 數；tactic 的成敗全部真的交給 Lean 4.36.0＋Mathlib v4.36.0 檢查。
+  查不到紀錄的歷史（論文、獎項、人物軼事）不寫。
+
+### 單元 2.1　Mathlib：大家一起蓋的數學定理庫（`mathlib`）
+
+- 學習目標：說出 Mathlib 是什麼、為什麼題目離不開它；用時間軸講出它的來歷；會用名字猜定理在說什麼；知道 `exact?` 會找定理、不存在的名字會被 Lean 擋下。
+- 互動：
+  - 開場 `ac-terminal`（`runs/digits.json`）：同一行 `#eval Nat.digits 3 (2 ^ 16)`，沒有 Mathlib → `Unknown constant`；`import Mathlib` → 算出來；再用 `norm_num` 證「有 0」、讀進 oeis-a004642 的敘述（只有 `sorry` warning）。
+  - **自製 `shelf.js`「Mathlib 書架」**：先猜大約幾個定理、哪一櫃最多，再看實跑數出來的長條；點書櫃看放在那裡的名定理（`#check` 原文＋檔案路徑）。
+  - `ac-timeline` 歷史（每個日期都對到 `runs/history.json` 的 git 輸出）＋ `ac-reveal`（猜 2026 年有幾個人）＋兩張 `ac-chart`（每年貢獻者、每月移植 commit）。
+  - **自製 `names.js`「定理名字解碼器」**：名字拆成零件（`add`、`comm`、`sq`、`nonneg`、`lt`、`of`…），先猜它說什麼，再看 `#check` 的真實輸出（只看最後冒號後面那段）。
+  - `exact?` 實跑（`runs/search.json`）＋ `ac-reveal`：AI 編出不存在的名字 `square_nonneg` → `Unknown identifier`。
+  - 測驗 4 題、動手 5 項。
+- 實跑：`runs/digits.json`、`runs/shelf.json`、`runs/names.json`、`runs/search.json`（ubuntu:24.04＋elan＋Lean 4.36.0＋Mathlib v4.36.0，`lake exe cache get` 下載 9117 個預編譯檔）；
+  `runs/history.json`（ubuntu:24.04＋git 2.43.0，`git clone --bare --filter=tree:0` 只抓 commit 紀錄）。
+
+### 單元 2.2　omega 與常用 tactic：AI 證明裡的工具箱（`tactics`）
+
+- 學習目標：說出 omega 會什麼、不會什麼；讀懂 omega 的反例線索，分辨「說法錯了」與「超出 omega 的能力」；認得 norm_num、simp、ring、linarith、nlinarith、positivity、decide 各管哪一類目標；跟著一份四行證明看懂每一行。
+- 互動：
+  - **自製 `omega.js`「omega 收不收？」**（開場）：六個敘述先猜收不收，再看實跑輸出；揭曉後切換「omega 看到的樣子」（x * x 變成新字母 a），並分類「說法錯了／超出 omega 的能力」。
+  - **自製 `toolbox.js`「選對工具」**：7 個目標 × 8 個 tactic，每格都是實跑。讀者先勾「你猜哪幾個會收下」，再一次揭曉；點任一格看 Lean 的原文與耗時；下方總表隨答題填滿。
+  - `ac-steps`「一份四行的證明」：`Solve.lean`（x + y = 10、x − y = 2 → x · y = 24），每一步嵌入「寫到這一行就交給 Lean」的實跑輸出；`ac-reveal` 把第 5 行寫錯會怎樣。
+  - 速查表（tactic／管什麼／失敗時的訊息開頭，全部引用實跑原文）；測驗 5 題、動手 5 項。
+- 實跑：`runs/omega.json`（6 步）、`runs/toolbox.json`（56 步）、`runs/steps.json`（7 步），環境同上。
+- 第 1 章 `what-is-lean` 只改小結與詞彙表：連到本章。
+- 第 1 輪審稿後（2026-12-16）：`mathlib` 加 `growth.js`（成長滑桿，取代人數圖表）、`decode.js`（換你拆）；`tactics` 加 `sees.js`（omega 看得懂嗎，取代對照表）、
+  `fix.js`（修一修＋速查表）、hint 的 `ac-reveal`；`what-is-lean` 加「AI 悄悄改了題目」`swap.js`（Lean 4.36.0＋Mathlib 實跑）與 Python 改對再跑的 `ac-reveal`。
+
+## 2026-12-18 加深（願望 w261218002929de9f）：兩個新單元＋編號整理
+
+擁有者要求：事實只用附件（`lean-industry-facts.md`、`eng-example-facts.md`＋`Eng.lean`／`Eng.out`／`eng.py`／`eng.py.out`、`earn-points-facts.md`），
+附件沒寫的公司、數字、年份都不寫；不寫任何人的帳號名稱、PR 編號、本機路徑或 IP。繁體中文、短句、先講結論；每個新單元 8～12 分鐘。
+
+### 第 1 章新增　大公司怎麼用 Lean：讓重要程式不出錯（`lean-in-industry`，放在 `what-is-lean` 之後，約 11 分鐘）
+
+- 學習目標：說出 AWS（Cedar、SampCert）、Microsoft（SymCrypt；Lean 出自 Microsoft Research）、Google DeepMind（AlphaProof；formal-conjectures）各用 Lean 做什麼；
+  說出共同做法「規格 → 證明 → 測試補強」；看懂 Lean 指出權限錯在哪一個 case；解釋十萬次隨機測試都通過為什麼還可能有錯。
+- 互動：
+  - **自製 `cards.js` 公司卡片**（開場）：每張先猜一題（Cedar 模型比正式程式小約 10 倍／SymCrypt 用 Rust 寫／IMO 6 題解 4 題，答案位置 2／0／1），選了就翻面；
+    背面三列「做了什麼／Lean 證明了什麼／為什麼重要」＋原文短引＋出處連結，口吻一律「據 X 公布」。三張都翻開後出現「共同點」。
+  - `ac-timeline`「Lean 走進工程界」7 筆（全部來自附件的年份）。
+  - `ac-diagram`（4 步逐步點亮）：寫規格 → Lean 證明 → 測試補強 → 發新版；`key` 提示框回扣第 1 單元的第 2、3 層。
+  - **自製 `perm.js` 權限規則**：上線版／改版 V2／自己改刪除權限。前兩種先猜再看沙盒輸出（`head -n 24`、`head -n 33`）；改版的錯誤逐行翻白話。
+    「自己改」可切換刪除那一欄（8 種組合，全部真的交給 Lean），每種先猜「收下／擋下」再看輸出；「誰都不能刪除」也收下，帶出「規格沒寫的，Lean 不替你檢查」。
+  - **自製 `spotcheck.js` 抽查機**：先猜 eng.py 的範圍抓不抓得到錯 → 讀者在瀏覽器自己跑 10 萬次（可縮小範圍到 n ≤ 10）、看「i = n 的組數」→ 對照沙盒的 eng.py 與 boundary.py。
+  - `ac-run`（整份 Eng.lean）＋`ac-reveal`（omega 的 `a ≥ 1` 線索）＋對照表＋`pitfall` 提示框。
+  - 測驗 3 題（答案位置 1／0／2）、動手 6 項。
+- 實跑（python:3.12-slim＋elan＋Lean v4.33.1；ubuntu:24.04 拉不到映像）：`runs/eng-lean.json`（版本、v1、v2、整份，整份輸出和附件 `Eng.out` 一字不差）、
+  `runs/del.json`（8 種刪除權限組合）、`runs/eng-py.json`（Python 3.12.16：eng.py、boundary.py）。
+
+### 第 5 章新增　怎麼拿分：我們實際跑了一輪（`earn-points`，放在 `open-attempt` 之後，約 11 分鐘）
+
+- 學習目標：分清楚哪些做法有分、哪些是 0 分；看懂分數快照（step 中位數 1 分）；說出試過但拿不到分的路與「先偵察、設停止線」；知道「搬運開源證明」這條路停在哪裡、有什麼風險。
+- 互動：
+  - 開頭 `key` 提示框：分數只給第一個被合併的證明 → 找「沒人做、自己做得到」的那一片；到 2026-12-18 還沒拿到分。
+  - **自製 `scorecard.js`「這樣做有沒有分？」**：8 種做法（更短證明、第一個合併、step 樹沒關、審查、敘述＋證明同批 48 小時、第二個送、只寫敘述、step 樹關閉），猜「有分／0 分」立刻揭曉理由與依據，全部答完出現兩欄整理。
+  - `ac-reveal`（猜 step 的分數中位數）內含 `ac-chart`（2026-12-14 快照：known 35、open 45、step 1）。
+  - 試過的路（表格 5 列）＋`ac-reveal`（wiki 誤判：比對只看前約一千字元）＋「先派便宜偵察、設停止線」提示框。
+  - **自製 `trees.js`「一片關三棵樹」**：先猜證完共用的第一片會關閉幾棵（答案 3），再按按鈕看三棵一起關、題目頁分數合計 86（標明不是已拿到的分）。
+  - **自製 `route.js` 路線圖**：9 站（找到 → 確認沒人做 → 搬運＋出處 → 本機檢查 → 申請例外 → 等核准 → 送出 → 排隊合併 → 發分），「等核准」標「目前在這裡」並附風險；
+    「申請例外」那一站先問「你會怎麼做？」；可逐站播放。
+  - 拿分前的檢查清單（附件第五節 8 點，可勾選）、測驗 4 題（答案位置 1／2／0／1）。
+- 沒有沙盒實跑：內容都是網站與 GitHub 上的操作（要登入、會動到公開 repo），附件也沒有可重跑的指令輸出。
+
+### 編號整理
+
+- 各單元正文（含內嵌 JSON 的說明文字、frontmatter 的 prereqs）裡寫死的「單元 1～5」一律改成〈標題〉連結；`system-map` 的「前五個單元」改成「『先懂分工』『一題從頭到尾』兩章」，
+  `open-attempt` 的「七個單元走下來」改成「整門課走下來」。其他文字不動。

@@ -1,12 +1,13 @@
 ---
 title: Lean 是什麼：會改考卷的程式語言
 summary: 同一個 double(n) = n + n，Python 只能算、只能抽查；Lean 還能證明「所有 n 都對」，說錯了一定被擋下。
-duration: 10
+duration: 13
 objectives:
   - 用一句話說出 Lean 是什麼：程式語言，也是會檢查證明的「證明助理」
   - 分清三層：算一個、抽查很多個、證明全部，知道只有第三層才是證明
   - 看懂 Lean 擋下錯誤的樣子，以及網站為什麼另外禁止 `sorry`、只收三個標準公理
   - 把一行真題的 Lean 敘述翻成白話
+  - 知道檢查器只保證「檔案裡寫的那一句」：AI 改弱了題目，檢查器照樣收下，要自己對回原題
 prereqs:
   - 不需要會寫程式；會一點點 Python 更好，不會也沒關係
 ---
@@ -28,6 +29,18 @@ prereqs:
 | 1 算一個 | `print(double(3))` 印出 `6` | `#eval double 3` 印出 `6` |
 | 2 抽查很多個 | `all(double(n) == 2 * n for n in range(1_000_000))` 印出 `True`：一百萬個都對，但還是抽查 | `example : double 3 = 6 := by decide` 沒有任何訊息＝通過，但也只是一個例子 |
 | 3 證明全部 | 寫不出來：`range` 再大也是有限個 | `theorem double_eq_two_mul (n : Nat) : double n = 2 * n` 沒有任何訊息＝檢查器接受，對所有 n 都成立 |
+
+**第 3 層為什麼就是證明？** `n` 是一個字母，代表「隨便哪一個自然數」。三行各做一件事，而且每一步都不需要知道 n 是幾。這和國中代數寫證明是同一件事：
+
+| Lean 第幾行 | 在做什麼 | 國中代數會這樣寫 | 只寫到這一行就交給 Lean，它說還要證的（`⊢` 後面） |
+|---|---|---|---|
+| 11 `theorem … := by` | 寫下主張 | 設 n 是任何自然數，要證 double(n) = 2 × n | `⊢ double n = 2 * n` |
+| 12 `unfold double` | 照第 2 行的定義，把 `double n` 換成 `n + n` | 由定義，要證的變成 n + n = 2 × n | `⊢ n + n = 2 * n` |
+| 13 `omega` | 自動整理加減：兩邊都是「2 個 n」 | n + n 是 2 個 n，左右相同，證畢 | 沒有了，`結束碼：0` |
+
+沒有一步用到「n 是幾」，所以 n 換成任何數，這三步都走得通。拿掉任何一行，檢查器都不收（第 4 步是拿掉 `unfold double` 的結果）：
+
+<ac-run src="./runs/proof-steps.json" focus='["⊢ double n = 2 * n", "⊢ n + n = 2 * n", "omega could not prove the goal"]'></ac-run>
 
 </ac-widget>
 
@@ -69,6 +82,14 @@ prereqs:
 
 前面幾行都正常印出，最後丟出 `AssertionError`，指向第 13 行。Python 只檢查你寫下的那一個例子。
 
+<ac-reveal prompt="把最後一行的 `== 7` 改成 `== 6` 再跑一次，最後幾行會印出什麼？">
+
+不會再有 `AssertionError`：最後兩行是「`double(3) == 6 檢查通過`」和「`一百萬個都對： True`」，結束碼 0。改對的那一行只是安靜地通過，不會多印任何東西。（行尾的註解 `# 說錯了` 是原檔留下的，沒有影響。）
+
+<ac-run src="./runs/python-fix.json" focus='["一百萬個都對： True", "結束碼：0"]'></ac-run>
+
+</ac-reveal>
+
 Lean 那邊也故意寫錯兩個定理。先猜第一個：
 
 <ac-reveal prompt="AI 寫了 `theorem wrong : double 3 = 7 := by decide`。Lean 會怎麼回？">
@@ -96,7 +117,7 @@ Lean 那邊也故意寫錯兩個定理。先猜第一個：
 
 <ac-callout type="key" title="AI 寫錯，Lean 會擋下">
 
-這就是整門課說的「AI 騙不了人」。AI 寫的定理說錯了、證明的步驟不成立，檢查器都會回報 error，不會收下。你不用看懂證明，只要看檢查器有沒有收下。
+這就是整門課說的「AI 騙不了人」。AI 寫的定理說錯了、證明的步驟不成立，檢查器都會回報 error，不會收下。你不用看懂證明，只要確認 AI 證的就是題目那一句，再看檢查器有沒有收下（本單元後面「AI 悄悄改了題目」會看到為什麼要確認）。
 
 </ac-callout>
 
@@ -185,15 +206,29 @@ theorem main : ∀ n : ℕ, 15 < n → 0 ∈ Nat.digits 3 (2 ^ n) := by
 
 </ac-widget>
 
-同樣的抽查，本課在沙盒裡用 Python 也真的跑了一次：
+同樣的抽查，本課在沙盒裡用 Python 也真的跑了一次（程式是 [`a004642.py`](./assets/a004642.py)，十幾行，可以下載來看）：
 
 <ac-run src="./runs/a004642.json" focus="沒有 0 的 n： [0, 1, 2, 3, 4, 15]"></ac-run>
 
 算到 3000，n 大於 15 的每一個都有 0。可是回想三層比較：**這是第 2 層，抽查。** 第 3000 個之後沒有檢查，也沒有人能證明對所有 n 都成立。要讓這題從「看起來都對」變成「已解」，需要一份被檢查器收下的第 3 層證明。
 
+這題的 Lean 敘述用到 `Nat.digits`，要有 Mathlib（Lean 的數學函式庫）才讀得懂；本單元其他例子的沙盒只有 Lean 核心，所以前面只做翻譯。下面這一段另外用 Lean 4.36.0＋Mathlib 真的跑過。
+
+## AI 悄悄改了題目
+
+假設你請 AI 解 oeis-a004642，它回報「證明完成，沒有 sorry」。檢查器真的收下了。這樣就算解了嗎？
+
+<ac-widget src="./widgets/swap.js" title="AI 悄悄改了題目：檢查器收下了，但證的是哪一句？" height="620">
+
+（沒有 JavaScript 時的替代內容）AI 交來的敘述是 `theorem main : ∀ n : ℕ, 15 < n ∧ n < 20 → 0 ∈ Nat.digits 3 (2 ^ n)`，比原題多了「`∧ n < 20`」，只要證 n = 16 到 19 四個數。本課在沙盒（Lean 4.36.0＋Mathlib v4.36.0）實跑：AI 的版本沒有 error，`#print axioms` 只用到三個標準公理，檢查器收下；同一份證明用在原題上，`interval_cases` 找不到上限，被擋下。檢查器只保證「檔案裡寫的那一句」被證明了，那一句是不是原題，要你自己對。
+
+<ac-run src="./runs/swap.json"></ac-run>
+
+</ac-widget>
+
 <ac-callout type="tip" title="你不用會寫 Lean，但要大致看懂">
 
-整門課的分工不變：**Lean 由 AI 寫，你負責判斷。** 你要能做到三件事：把題目敘述大致翻成白話，確認 AI 要證的就是這一句；看懂檢查器的 error、warning；以及看最後那一行，確認被收下了。
+整門課的分工不變：**Lean 由 AI 寫，你負責判斷。** 你要能做到三件事：把題目敘述大致翻成白話，確認 AI 要證的就是這一句（上面那種改弱的版本，檢查器照樣收下）；看懂檢查器的 error、warning；以及看最後那一行，確認被收下了。
 
 </ac-callout>
 
@@ -205,10 +240,14 @@ theorem main : ∀ n : ℕ, 15 < n → 0 ∈ Nat.digits 3 (2 ^ n) := by
   "questions": [
     {
       "type": "single",
-      "q": "Python 把 n = 0 到 999,999 全部檢查過，`double(n) == 2 * n` 都是 `True`。這算不算證明了「對所有 n 都成立」？",
-      "options": ["算：一百萬個已經夠多了", "不算：這是抽查，第一百萬零一個沒有檢查", "算：Python 沒有報錯，就代表全部都對"],
+      "q": "AI 把第 3 層的主張改成 `theorem t (n : Nat) : double n = n + 1`，證明照樣寫 `unfold double` 和 `omega`。檢查器會收下嗎？",
+      "options": [
+        "會：證明的寫法和第 3 層一模一樣",
+        "不會：n = 0 時 double 0 = 0，不等於 1，說法是錯的，檢查器不會收下錯的說法",
+        "會：Lean 只檢查證明的格式，不管主張對不對"
+      ],
       "answer": 1,
-      "explain": "再多也是有限個。要對所有 n 都成立，需要像 Lean 的 `theorem` 那樣的證明，並且被檢查器接受。"
+      "explain": "檢查器看的是「這幾步能不能推出這個主張」。主張本身是錯的，就推不出來，一定回報 error。這和整份 `Intro.lean` 裡的 `wrong_general` 是同一種情況：omega 會給出反例線索。"
     },
     {
       "type": "single",
@@ -228,14 +267,25 @@ theorem main : ∀ n : ℕ, 15 < n → 0 ∈ Nat.digits 3 (2 ^ n) := by
     },
     {
       "type": "match",
-      "q": "把 Lean 敘述裡的符號配上它的讀法。",
+      "q": "把本單元實跑看過的輸出，配上它代表的判決。",
       "pairs": [
-        ["`∀ n : ℕ,`", "對每一個自然數 n"],
-        ["`15 < n →`", "只要 n 大於 15，就……"],
-        ["`0 ∈ …`", "這串數字裡有 0"],
-        ["`:= by sorry`", "證明還沒有人寫出來"]
+        ["`warning: declaration uses sorry`，結束碼 0", "Lean 沒擋下，但網站不收"],
+        ["`error: … proved that the proposition … is false`", "擋下：說法是錯的"],
+        ["沒有任何訊息，結束碼 0", "收下"],
+        ["`depends on axioms: [propext, Quot.sound]`", "公理合乎網站規定"]
       ],
-      "explain": "接起來就是 oeis-a004642：「n 大於 15 時，2ⁿ 寫成三進位一定有某一位是 0。」這題在網站上還沒解。"
+      "explain": "看輸出時先看有沒有 error，再看有沒有 `sorry` 的 warning，最後看公理清單。三關都過，才算收下。"
+    },
+    {
+      "type": "single",
+      "q": "如果把 oeis-a004642 的「`15 < n`」拿掉，變成「對每一個自然數 n，2ⁿ 寫成三進位一定有 0」，這句話還對嗎？",
+      "options": [
+        "對：反正大的 n 都有 0",
+        "不對：n = 4 時 2⁴ = 16，三進位是 `121`，沒有 0",
+        "不知道：一定要用 Lean 才能判斷"
+      ],
+      "answer": 1,
+      "explain": "本課的 Python 抽查列出了沒有 0 的 n：`[0, 1, 2, 3, 4, 15]`。只要一個反例，「對每一個 n」就不成立。這也是題目要寫「15 < n」的原因：敘述差一個條件，意思就完全不同。"
     }
   ]
 }
@@ -252,6 +302,8 @@ theorem main : ∀ n : ℕ, 15 < n → 0 ∈ Nat.digits 3 (2 ^ n) := by
 - [ ] 在「讀懂一行 Lean」把六段都點開，先不看答案，自己寫出整句白話，再和答案對照
 - [ ] 打開 [https://lefttosolve.com/p/oeis-a004642/agent.txt](https://lefttosolve.com/p/oeis-a004642/agent.txt)，找到 `THE EXACT LEAN TARGET` 那一節，應該看到 `theorem main : ∀ n : ℕ, 15 < n → 0 ∈ Nat.digits 3 (2 ^ n)`，就是你剛剛翻譯的那一行（2026-12-15 時的內容）
 - [ ] 在「自己抽查」輸入 n = 16，確認三進位裡有被框起來的 0；再按「n = 15」，確認沒有 0
+- [ ] 把 `intro.py` 最後一行的 `== 7` 改成 `== 6`，先預測會印出什麼，再執行一次（或請 Claude Code 跑）。應該不再有 `AssertionError`，最後一行是 `一百萬個都對： True`
+- [ ] 在「AI 悄悄改了題目」點出被改掉的那一段，說得出為什麼檢查器收下了、這題卻還沒解
 
 </ac-checklist>
 
@@ -259,15 +311,17 @@ theorem main : ∀ n : ℕ, 15 < n → 0 ∈ Nat.digits 3 (2 ^ n) := by
 
 Lean 是程式語言，也是證明助理。它能像 Python 一樣算，但真正的差別在第三層：`theorem` 對所有 n 一次說完，而且被檢查器確認。
 說錯了，Lean 會回報 error 擋下；`sorry` 只得到 warning，所以網站另外禁止它，並只收三個標準公理。
-接下來看這門課的分工：AI 寫 Lean，你負責判斷——[你負責判斷，AI 負責操作](../concepts/)。
+Lean 不只拿來解數學題：下一個單元〈[大公司怎麼用 Lean：讓重要程式不出錯](../lean-in-industry/)〉會看到，AWS 的權限語言、Windows 用的加密程式庫，也都用它證明程式不出錯。
+下一章再看兩件事：題目裡的 `Nat.digits` 從哪裡來（[Mathlib：大家一起蓋的數學定理庫](../mathlib/)），以及 `omega` 這類工具各會做什麼（[omega 與常用 tactic](../tactics/)）。
+想直接進入這門課的分工（AI 寫 Lean，你負責判斷），可以跳到〈[你負責判斷，AI 負責操作](../concepts/)〉。
 
 <ac-glossary>
 
 - **證明助理（proof assistant）**：會逐步檢查數學證明的程式。Lean 是程式語言，也是證明助理。
 - **定理（theorem）**：一個要證明的命題，加上它的證明。Lean 檢查器確認證明對了才收下。
-- **策略（tactic）**：寫在 `by` 後面，請 Lean 用某種方法自動完成證明的指令，例如 `decide`、`unfold`、`omega`。
+- **策略（tactic）**：寫在 `by` 後面，請 Lean 用某種方法自動完成證明的指令，例如 `decide`、`unfold`、`omega`。常用的 tactic 見〈[omega 與常用 tactic](../tactics/)〉。
 - **`sorry`**：「這裡的證明先欠著」。Lean 只給 warning；Left to Solve 禁止使用。
 - **公理（axiom）**：不用證明、直接相信的前提。`#print axioms` 列出一個定理最終依賴哪些公理；Left to Solve 只允許 `propext`、`Classical.choice`、`Quot.sound`。
-- **Mathlib**：Lean 的數學函式庫。Left to Solve 的題目大多建立在 Mathlib 上。
+- **Mathlib**：Lean 的數學函式庫。Left to Solve 的題目大多建立在 Mathlib 上。它的來歷與規模見〈[Mathlib：大家一起蓋的數學定理庫](../mathlib/)〉。
 
 </ac-glossary>
