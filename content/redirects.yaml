@@ -207,7 +207,7 @@
 - from: /c/git-branching/fast-forward/
   to: /c/git-branching/conflicts/
 - from: /c/git-branching/rebase/
-  to: /c/git-rebase/move-onto-main/
+  to: /c/git-branching/reset-revert/
 - from: /c/git-branching/reflog/
   to: /c/git-branching/reset-revert/
 #

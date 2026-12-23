@@ -51,7 +51,7 @@
 | 拿掉 | 留下的一兩句 | 轉址 |
 |---|---|---|
 | `fast-forward` | 「分支開出去以後，正式版都沒人動過，合併就不會有衝突」（單元 2） | `conflicts` |
-| `rebase` | 「AI 提議整理歷史也是改寫，給過別人的就不要」（單元 3），並連到〈git rebase〉那門課 | `git-rebase` 的 `move-onto-main` |
+| `rebase` | 「AI 提議整理歷史也是改寫，給過別人的就不要」（單元 3） | `reset-revert` |
 | `reflog` | 「塗掉以後才後悔，多半還找得回來，要早點說」（單元 3） | `reset-revert` |
 
 ## 依據
