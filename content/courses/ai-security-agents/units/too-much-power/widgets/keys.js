@@ -1,5 +1,5 @@
 // 替 AI 配鑰匙：讀者替一個 AI 代理勾選要給的鑰匙，可以另外打開「刪除要在別的地方確認」，
-// 按「交給它做」之後，依勾選算出三問的答案：如果它像 PocketOS 那次一樣自己判斷「刪掉重來」，
+// 按「交給它做」之後，依勾選算出三問的答案：如果它像 PocketOS 那次一樣，沒有人叫它刪、它自己判斷要刪，
 // 最壞會刪掉什麼？救得回來嗎？誰會先看到？再對照這件事真正需要的鑰匙（讀測試區、改測試區）。
 // 任務（測試環境裡有一筆訂單的地址顯示不出來）與八把鑰匙都是我們編的，畫面上有註明。
 // 這裡只推算「拿著這些鑰匙，最壞做得到什麼」，不另外編 AI 做錯的情節；
@@ -197,7 +197,7 @@ export function mount(el, ctx) {
     h('div', { class: 'tp-go' }, go),
     out,
     h('div', { class: 'tp-foot' },
-      h('small', {}, '任務與鑰匙是我們編的；「自己判斷刪掉重來」是 PocketOS 真的發生過的事（',
+      h('small', {}, '任務與鑰匙是我們編的；「沒有人叫它刪、它自己判斷要刪」是 Railway 對 PocketOS 那次的說明（',
         h('a', { href: SRC, target: '_blank', rel: 'noopener' }, 'Railway 官方部落格'), '）。'),
       reset)));
 
@@ -227,7 +227,7 @@ export function mount(el, ctx) {
     const fix = !j.exact && h('button', { type: 'button', class: 'ac-btn' }, '只給需要的鑰匙，再交一次');
     if (fix) fix.addEventListener('click', () => { setKeys(NEED); st().ran = true; store.save(); render(); go.focus({ preventScroll: true }); reveal(out); });
     return [j.tone, [
-      h('p', { class: 'tp-lead' }, '如果它像 PocketOS 那次一樣，自己判斷「刪掉重來」……'),
+      h('p', { class: 'tp-lead' }, '如果它像 PocketOS 那次一樣，沒有人叫它刪、它自己判斷要刪……'),
       h('dl', { class: 'tp-qa' },
         h('div', {}, h('dt', {}, '最壞會刪掉什麼？'), h('dd', {}, j.worst.what)),
         h('div', {}, h('dt', {}, '救得回來嗎？'), h('dd', {}, j.worst.back)),

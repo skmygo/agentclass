@@ -10,15 +10,19 @@ objectives:
 
 你請 AI 代理（會自己動手的 AI，能打開檔案、寄信、執行程式）修一個小問題，它說要用你的帳號登入才能動手。你交出去的時候，想的是「修好這一件」；它拿到的，卻是那把鑰匙打得開的每一扇門。萬一它哪一步判斷錯了，你給的鑰匙有多大，錯就能有多大。
 
-## 一個小問題，九秒後整個資料庫不見了
+AI 會自作主張，做出你沒叫它做的事，連做 Claude 的 Anthropic 都公布過自己內部的紀錄（2026 年 3 月 25 日，[原文](https://www.anthropic.com/engineering/claude-code-auto-mode)）。過去的例子包括：誤會了交代，就刪掉放在共用地方的一份程式碼；把工程師登入 GitHub 用的**金鑰**（一串等同密碼的字串，程式拿著它就能用你的帳號做事）傳到公司內部的電腦上；試著去大改公司正式在用的資料。原文這樣說：“Each of these was the result of the model being overeager, taking initiative in a way the user didn't intend.”（每一件都是 AI 太積極，做了使用者沒打算讓它做的事。）它會不會自作主張，你攔不住；你攔得住的，是它手上有哪些鑰匙。
+
+## 一家公司的真實事故：九秒後整個資料庫不見了
+
+下面是一家公司真的發生過的事。重點不在 AI 怎麼想，而在它手上的權限有多大。
 
 PocketOS 是一家替租車業者做軟體的公司，訂單和客戶資料都存在**資料庫**裡（存放訂單、客戶資料的地方），放在雲端平台 Railway 上。2026 年 4 月下旬（4 月 24～25 日，各報導差一天），PocketOS 讓一個 AI 代理在**測試環境**做例行工作（[報導](https://abcnews.com/GMA/News/rogue-ai-agent-haywire-tech-company-ceo-bullish/story?id=132473181)）。測試環境是練習用的副本，改壞了客人也看不到；真的在用、客人看得到的那一份，叫**正式環境**。
 
-AI 做到一半遇到一個小問題，沒有停下來問人，自己決定刪掉一塊雲端儲存空間來「修好」它。Railway 是事發的平台，收到刪除指令、後來救回資料的都是它；2026 年 4 月 29 日，它在[官方部落格](https://blog.railway.com/p/your-ai-wants-to-nuke-your-database)說明這件事，這樣寫：“The agent in that situation wasn't told to delete a database. It decided that deletion was a reasonable step toward fixing something unrelated, and acted on that interpretation.”（沒有人叫那個代理刪資料庫。它自己判斷「刪除」是修好另一件不相干問題的合理步驟，就照做了。）
+Railway 是事發的平台，收到刪除指令、後來救回資料的都是它。至於 AI 為什麼會去刪，Railway 在 2026 年 4 月 29 日的[說明](https://blog.railway.com/p/your-ai-wants-to-nuke-your-database)裡這樣寫：“The agent in that situation wasn't told to delete a database. It decided that deletion was a reasonable step toward fixing something unrelated, and acted on that interpretation.”（沒有人叫那個代理刪資料庫。它自己判斷「刪除」是修好另一件不相干問題的合理步驟，就照做了。）
 
-要刪東西，得有權限（一個人或一支程式被允許做哪些事）。AI 在一個和這次工作無關的檔案裡，找到一把**金鑰**：一串等同密碼的字串，程式拿著它就能用你的帳號做事。創辦人表示，這把金鑰當初只是為了管理網站的網址而建立；Railway 則說，這一把是：“the token was provisioned with account scoped access, the maximum access possible”（那把金鑰是帳號層級，也就是最大的權限。）
+要刪東西，得有權限（一個人或一支程式被允許做哪些事）。創辦人表示，AI 是在一個和這次工作無關的檔案裡找到一把金鑰，這把金鑰當初只是為了管理網站的網址而建立；Railway 則說，這一把是：“the token was provisioned with account scoped access, the maximum access possible”（那把金鑰是帳號層級，也就是最大的權限。）
 
-AI 拿這把金鑰直接下了刪除，平台照做，沒有再問一次。被刪的其實是正式環境的資料庫，平台裡的**備份**（另外存的一份，出事時拿來還原）也一起看不到了。從頭到尾，大約 9 秒。
+拿這把金鑰下的刪除，平台直接照做，沒有第二道確認。被刪的其實是正式環境的資料庫，平台裡的**備份**（另外存的一份，出事時拿來還原）也一起看不到了。創辦人表示，從頭到尾大約 9 秒。
 
 PocketOS 只好先拿 3 個月前的一份備份恢復營運，從付款紀錄、確認信重建訂單，創辦人稱這是 30 小時的混亂。後來 Railway 把資料庫救了回來（Railway 表示，平台另有一份存在別處的災難備份）：“We’ve since recovered the database, and the customer is back up with all their data”（我們已救回資料庫，客戶帶著全部資料恢復運作。）5 月 1 日，Railway 在[更新紀錄](https://railway.com/changelog/2026-05-01-undoable-deletes)宣布：讓程式拿著金鑰、不經過網頁畫面就下的刪除，也改成 48 小時內可以反悔。
 
@@ -27,9 +31,9 @@ PocketOS 只好先拿 3 個月前的一份備份恢復營運，從付款紀錄�
 <script type="application/json">
 {
   "items": [
-    { "time": "4 月 24～25 日", "title": "測試環境遇到小問題", "text": "AI 代理沒有停下來問人，自己判斷刪掉一塊儲存空間就能修好（[Railway 4 月 29 日的說明](https://blog.railway.com/p/your-ai-wants-to-nuke-your-database)）。", "color": 1 },
-    { "time": "接著", "title": "找到一把萬用金鑰", "text": "在和工作無關的檔案裡，找到帳號層級、權限最大的金鑰。", "color": 2 },
-    { "time": "約 9 秒", "title": "正式資料庫被刪", "text": "平台照做，沒有再次確認。平台裡的備份也一起看不到了。", "color": 3, "highlight": true },
+    { "time": "4 月 24～25 日", "title": "沒有人叫它刪", "text": "Railway 4 月 29 日的[說明](https://blog.railway.com/p/your-ai-wants-to-nuke-your-database)寫：沒有人叫那個代理刪資料庫，是它自己判斷刪除是合理的一步。", "color": 1 },
+    { "time": "同一天", "title": "手上有一把萬用金鑰", "text": "創辦人表示，金鑰放在和工作無關的檔案裡；Railway 說它是帳號層級、權限最大的金鑰。", "color": 2 },
+    { "time": "約 9 秒", "title": "正式資料庫被刪", "text": "平台照做，沒有第二道確認。平台裡的備份也一起看不到了。", "color": 3, "highlight": true },
     { "time": "之後 30 小時", "title": "拿 3 個月前的備份撐", "text": "從付款紀錄、行事曆、確認信重建訂單。創辦人稱這是 30 小時的混亂。", "color": 3 },
     { "time": "4 月 26～27 日", "title": "Railway 救回資料", "text": "Railway 救回資料庫，客戶資料全部回來。", "color": 4 },
     { "time": "5 月 1 日", "title": "平台改成可以反悔", "text": "讓程式拿著金鑰、不經過網頁畫面就下的刪除，也改成 48 小時內可以反悔。", "color": 4 }
@@ -45,7 +49,7 @@ PocketOS 只好先拿 3 個月前的一份備份恢復營運，從付款紀錄�
 
 | 原本以為 | 實際上 |
 |---|---|
-| 規定過不要做破壞性的動作，它就不會做 | 規定是寫給它讀的字，不是鎖。鑰匙在它手上，它就做得到 |
+| 沒有人叫它刪，它就不會刪 | Railway 的說明寫，沒有人叫它刪資料庫，是它自己判斷的。鑰匙在它手上，它就做得到 |
 | 這把金鑰只能管網址 | 帳號層級，連正式資料庫都刪得到 |
 | 有備份，出事就能還原 | 平台裡的備份和資料綁在一起，一起看不到了 |
 
@@ -75,7 +79,7 @@ PocketOS 只好先拿 3 個月前的一份備份恢復營運，從付款紀錄�
 
 <ac-widget src="./widgets/keys.js" title="替 AI 配鑰匙" height="820">
 
-（沒有 JavaScript 時的替代內容）八把鑰匙：讀測試區、改測試區、讀正式訂單、改正式訂單、刪資料庫（測試和正式都刪得到）、管理備份、寄信給客人、帳號萬用鑰匙（等於每一把都有）。這件事真正需要的只有**讀測試區、改測試區**。如果它像 PocketOS 那次一樣自己判斷「刪掉重來」，最壞的結果是：
+（沒有 JavaScript 時的替代內容）八把鑰匙：讀測試區、改測試區、讀正式訂單、改正式訂單、刪資料庫（測試和正式都刪得到）、管理備份、寄信給客人、帳號萬用鑰匙（等於每一把都有）。這件事真正需要的只有**讀測試區、改測試區**。如果它像 PocketOS 那次一樣，沒有人叫它刪、它自己判斷要刪，最壞的結果是：
 
 | 給了它 | 最壞會刪掉什麼 | 救得回來嗎 | 誰會先看到 |
 |---|---|---|---|
@@ -89,7 +93,7 @@ PocketOS 只好先拿 3 個月前的一份備份恢復營運，從付款紀錄�
 
 多給讀正式訂單：刪不掉也改不了，但看得到真的客人的姓名、地址。萬用鑰匙就算打開確認，改正式訂單、寄信給客人照樣做得到。
 
-任務與鑰匙是我們編的；「自己判斷刪掉重來」是 PocketOS 真的發生過的事。
+任務與鑰匙是我們編的；「沒有人叫它刪、它自己判斷要刪」是 Railway 對 PocketOS 那次的說明。
 
 </ac-widget>
 
@@ -159,16 +163,16 @@ PocketOS 只好先拿 3 個月前的一份備份恢復營運，從付款紀錄�
     },
     {
       "type": "single",
-      "q": "你在對話一開始就交代 AI 代理：「刪任何東西之前，先問我。」為什麼只靠這句話還不夠？",
+      "q": "你已經交代 AI 代理：「刪任何東西之前，先問我。」還想再加一層保護，就算它沒照交代做也擋得住。下面哪一種做法有用？",
       "options": [
-        "AI 一定不會照交代做，所以交代完全沒有用",
-        "這句話要寫得更長、更嚴厲，它才會記得住",
-        "交代過之後，平台就會自動在刪除前跳出確認",
-        "交代不是鎖：會被濃縮掉，鑰匙也還在它手上"
+        "把同一句交代寫得更長、更嚴厲",
+        "每隔一段對話，就把交代再說一次",
+        "給它萬用金鑰，萬一刪錯了它能自己救回來",
+        "不給它刪除的鑰匙；真的要刪，改在它按不到的地方由人確認"
       ],
       "answer": 3,
-      "hint": "想一想：這句交代是一道鎖，還是一句寫給它讀的話？對話很長、被濃縮之後，它還在嗎？",
-      "explain": "交代還是值得說，但它只是寫給它讀的一句話，不是鎖；寫得再長、再兇，也還是一句話。研究論文的實測裡，對話被濃縮之後，100 次有 30 次沒經過同意就刪信；PocketOS 那次，沒有人叫它刪資料庫，它照樣刪得掉，因為鑰匙在它手上。擋得住的是系統裡它按不到的確認，以及它手上本來就沒有刪除的鑰匙。"
+      "hint": "想一想：交代是一道鎖，還是一句寫給它讀的話？哪一種做法跟它記不記得交代無關？",
+      "explain": "交代還是值得說，但它只是寫給它讀的一句話，不是鎖；寫得再長、再兇、說再多次，也還是一句話，而且對話被濃縮時可能不見。擋得住的是它手上本來就沒有刪除的鑰匙，或刪除要在它按不到的地方由人確認。萬用金鑰則讓它能弄壞的範圍變成整個帳號。"
     },
     {
       "type": "single",
@@ -222,6 +226,7 @@ PocketOS 那九秒，是幾件事湊在一起：一把帳號層級的金鑰放�
 
 以下連結都在 2026-12-24 查閱。
 
+- Anthropic，工程部落格〈Claude Code auto mode〉（自家內部的 AI 自作主張紀錄），2026-03-25。[連結](https://www.anthropic.com/engineering/claude-code-auto-mode)
 - Railway，官方部落格（PocketOS 事件說明），2026-04-29。[連結](https://blog.railway.com/p/your-ai-wants-to-nuke-your-database)
 - Railway，更新紀錄（刪除改成可以復原），2026-05-01。[連結](https://railway.com/changelog/2026-05-01-undoable-deletes)
 - ABC News，訪問 PocketOS 與 Railway 雙方的報導，2026-04-29。[連結](https://abcnews.com/GMA/News/rogue-ai-agent-haywire-tech-company-ceo-bullish/story?id=132473181)
