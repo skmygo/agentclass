@@ -1,173 +1,184 @@
 ---
-title: 為什麼需要分支
-summary: 分支只是一個指向 commit 的 41 位元組小檔案；開分支、切換、各自 commit，彼此互不干擾。
-duration: 15
+title: 分支：半成品放旁邊做，正式版照常營業
+summary: 分支是從正式版另外開的一條線。沒做完、還沒決定的東西放在那裡，你點頭了才收進正式版。
+duration: 7
 objectives:
-  - 說出分支與 HEAD 在 `.git` 裡實際是什麼
-  - 用 `git branch`、`git switch`、`git switch -c` 開分支與切換
-  - 看懂 `git log --oneline --graph --all` 畫出的分岔
-prereqs:
-  - 會用 `git add`、`git commit` 存一個版本
+  - 說得出分支是什麼，哪些東西該另開一條分支做
+  - 交代 AI「另開分支做，先給我看，我說可以再合併」
+  - 自己打開兩邊看一眼，確認正式版沒有被動到
 ---
 
-你在咖啡店的菜單 repo 裡做季節新品「燕麥拿鐵」，做到一半，老闆跑來說：「拿鐵今天起改 85 元，馬上改。」新品還沒定案不能上線，改價卻要立刻生效。如果所有修改都擠在同一條線上，你只能把半成品先藏起來，或冒險一起上線。
+你幫小巷咖啡管網頁菜單，要改什麼，都請 AI 動手。新品燕麥拿鐵才做到一半，老闆跑來說：「拿鐵今天起 85 元，現在就改。」
 
-**分支**（branch）讓兩件事各走各的線：新品在自己的分支慢慢做，`main` 隨時保持乾淨、可以直接修。下面這個模擬器先讓你看整個過程——按「下一步」，每一步都對應本頁後面真的在容器裡跑過的指令，連雜湊值都一樣。
+改價要馬上讓客人看到，燕麥拿鐵還不行。可是菜單只有一份，怎麼辦？
 
-## 先看：一個分支從開出來到分岔
+## 三件事，各放哪裡做？
 
-<ac-widget src="./widgets/gitsim.js" height="620" title="commit 圖模擬器：開分支、切換、各自 commit">
-<script type="application/json">
-{
-  "init": ["git commit -m 建立菜單", "git commit -m \"加入 README\""],
-  "hashes": {
-    "建立菜單": "7005e4da85ef73bd46fde3f744b664bccb864827",
-    "加入 README": "c2c8280166496e6cbdd4fa42b6f78a7c830d95ae",
-    "新增燕麥拿鐵": "e905e8fa013c4a194b28b9e9332fedb7fb2dfa29",
-    "拿鐵調整為 85 元": "15589830165e65629682ccc5598bb520f7301c5e"
-  },
-  "guide": [
-    { "cmd": "git branch oat-latte", "note": "開一個新分支。圖上沒有多任何 commit，只是 `c2c8280` 上多了一個標籤；右邊的 `.git/refs/heads/` 多了一個檔案。" },
-    { "cmd": "git switch oat-latte", "note": "切換分支：改變的是 **HEAD**——它從指向 `main` 改成指向 `oat-latte`。看右邊 `.git/HEAD` 的內容。" },
-    { "cmd": "git commit -m 新增燕麥拿鐵", "note": "在 oat-latte 上 commit：新 commit 的 parent 是 `c2c8280`，HEAD 所在的 `oat-latte` 往前走，`main` 留在原地。" },
-    { "cmd": "git switch main", "note": "切回 main。工作目錄的檔案會換回 main 的版本（菜單上沒有燕麥拿鐵）。" },
-    { "cmd": "git commit -m \"拿鐵調整為 85 元\"", "note": "在 main 上修價格。兩條線從 `c2c8280` 分岔，各自往前，互不影響。" }
-  ],
-  "done": "導覽走完了。自由玩玩看：再開一個分支、在不同分支上 commit，觀察「哪個標籤會動」。規則只有一條：**commit 時，HEAD 指向的那個分支往前走**。",
-  "chips": ["commit", "branch", "switch-c", "switch"],
-  "panels": ["refs"],
-  "intro": "按「下一步」開始。圖上每個圓點是一個 commit，底下是訊息與雜湊值；上方的標籤是指向它的分支，藍底的是 HEAD 所在的分支。"
-}
-</script>
+客人打開網頁看到的那一份，叫**正式版**。你也可以請 AI 從正式版另外開一條線：先照抄一份，在那裡慢慢改，客人看不到。
 
-模擬器載入失敗時的文字版：一開始 `main` 指向 `c2c8280`。`git branch oat-latte` 只是在同一個 commit 上多一個標籤；`git switch oat-latte` 讓 HEAD 改指向它；在 oat-latte 上 commit 後只有 oat-latte 往前；切回 main 再 commit，兩條線就從 `c2c8280` 分岔。
+老闆又多交代了一件，現在手上有三件事。你會怎麼放？
+
+<ac-widget id="branch-lines" src="./widgets/lines.js" title="三件事，各放哪裡做？" height="420">
+
+（沒有 JavaScript 時的替代內容）
+
+| 要做的事 | 放哪裡 | 放錯會怎樣 |
+|---|---|---|
+| 拿鐵改成 85 元，老闆說今天起就是這個價 | 正式版 | 放在旁邊的線，客人看到的還是 80 元 |
+| 加上燕麥拿鐵，介紹沒寫完，要不要賣也還沒決定 | 另開一條線 | 放在正式版，客人會看到寫到一半的新品 |
+| 整頁換成聖誕配色，老闆想先看看 | 另開一條線 | 放在正式版，客人比老闆先看到 |
+
+老闆說燕麥拿鐵可以賣了，就把那一條收進正式版。聖誕配色在自己的線上，不會跟著出去。
 
 </ac-widget>
 
-模擬器只畫「commit 與指標」，不模擬檔案內容；雜湊值和下面的實跑紀錄一致，是因為我們把實跑結果餵給了它。你自己多做的 commit，雜湊值是模擬器產生的。
+## 那條線，就叫分支
 
-## 準備：建立練習用的 repo
+從正式版另外開出來的線，叫**分支**（branch）。剛開出來時，它和正式版一模一樣；之後各改各的，誰也不影響誰。
 
-想在自己的電腦跟著做，先建一個和教材一樣的 repo（第一步的 `git config --global` 每台電腦只要做一次）：
+滿意了，就請 AI 把分支上的改動收進正式版，這個動作叫**合併**（merge）。不滿意，整條丟掉，正式版什麼事都沒有。
 
-<ac-terminal src="./runs/setup.json" rows="12">
-</ac-terminal>
+幫你記住這些線的工具叫 **Git**。每存一次，它就記下這個資料夾改了什麼、是誰改的。AI 做網頁、寫程式時常用它。AI 如果提到 **main**，說的通常就是正式版那條線。
 
-<ac-callout type="note" title="雜湊值會和你的不一樣">
+<ac-reveal prompt="把整個資料夾複製一份，改名叫「菜單－新版」，不也一樣嗎？">
 
-commit 的雜湊值由內容、作者、**時間**一起算出來，你自己跑出來的一定和教材不同。對照時看結構（幾個 commit、標籤在哪）就好。
-
-</ac-callout>
-
-## 分支到底是什麼：一個 41 位元組的檔案
-
-很多人以為開分支會把整個專案複製一份。實際上，Git 只是在 `.git/refs/heads/` 底下寫一個小檔案，內容是一個 commit 的雜湊值。**HEAD** 也是一個檔案，記著「你現在在哪個分支」。
-
-<ac-run src="./runs/branch.json" step="1-5"></ac-run>
-
-注意第 3 步：`git log --oneline --all` 在同一個 commit 旁印出 `(HEAD -> main, oat-latte)`，兩個分支指向同一個 commit。第 5 步的 `41 .git/refs/heads/oat-latte` 就是全部：40 個十六進位字元加一個換行。
-
-<ac-compare>
-<ac-pane label="複製一份資料夾當「分支」" tone="bad">
-
-`cp -r cafe cafe-oat-latte`
-
-- 專案多大就複製多大
-- 兩份各改各的，之後要手動比對、搬修改
-- 不知道兩份是從哪個版本分出去的
-
-</ac-pane>
-<ac-pane label="Git 分支" tone="good">
-
-`git branch oat-latte`
-
-- 只寫一個 41 位元組的檔案，瞬間完成
-- 兩條線共用分岔前的所有 commit
-- Git 記得分岔點，合併時自動找出差異
-
-</ac-pane>
-</ac-compare>
-
-<ac-glossary>
-
-- **分支（branch）**：一個會移動的指標，指向某個 commit。存在 `.git/refs/heads/<名稱>`，內容是 commit 的雜湊值。
-- **HEAD**：「你現在在哪裡」。通常指向一個分支（`.git/HEAD` 的內容是 `ref: refs/heads/main`）。commit 時，HEAD 指向的分支會往前移到新 commit。
-- **parent**：每個 commit 記著它的上一個 commit。commit 圖就是沿著 parent 一路往回連起來的。
-
-</ac-glossary>
-
-## 切換分支：HEAD 換指向，檔案跟著換
-
-`git switch oat-latte` 做兩件事：把 `.git/HEAD` 改成 `ref: refs/heads/oat-latte`，並把工作目錄的檔案換成 oat-latte 那個 commit 的版本。之後的 commit 只會讓 oat-latte 往前。
-
-<ac-callout type="tip" title="switch 和 checkout">
-
-舊教學常寫 `git checkout oat-latte`、`git checkout -b 新分支`。Git 2.23 起多了專門切分支的 `git switch`（`-c` 等於 `checkout -b`），不會和「還原檔案」的用法混在一起。本課都用 `switch`。
-
-</ac-callout>
-
-<ac-reveal prompt="在 oat-latte 加了「燕麥拿鐵 95」並 commit，再 `git switch main`。這時 `cat menu.txt` 會看到燕麥拿鐵嗎？">
-
-不會。切回 main 時，Git 把工作目錄換成 main 指向的 commit 的內容，而那個 commit 裡沒有這一行。燕麥拿鐵安安穩穩待在 oat-latte 上：
-
-<ac-run src="./runs/branch.json" step="10"></ac-run>
+剛開始一樣，差別在收回來的時候。兩個資料夾各改了一星期，AI 找得出哪裡不一樣，卻看不出是哪一邊改的：正式版有摩卡、新版沒有，是新版刪掉了，還是正式版後來加的？用分支的話，Git 記得兩邊是從哪裡分出去的，所以知道誰改了什麼，收回來才不會弄錯。
 
 </ac-reveal>
 
-## 完整走一次：兩條線各自往前
+## 什麼時候要另開一條
 
-下面是模擬器導覽對應的真機實跑，按播放逐步看（每一步下方有說明）。最後兩步的 `--graph` 用 `|/` 畫出分岔：
+符合下面任何一個，就另開分支：
 
-<ac-terminal src="./runs/branch.json" step="6-13" rows="14">
-</ac-terminal>
+- **還沒做完**：讓別人看到一半，會誤會。
+- **還沒決定**：可能會用，也可能整個不要。
+- **怕改壞**：改的地方很多，你沒把握。
 
-讀 `git log --oneline --graph --all` 的方法：最上面是最新的 commit；每個 `*` 是一個 commit；`|/` 表示右邊那條線在這裡從左邊分出去。括號裡是指向這個 commit 的分支，`HEAD ->` 標出你現在在哪。
+已經決定、很小、馬上要讓人看到的事，像改一個價錢，可以直接改正式版。有些公司規定再小的事也要先開分支、有人看過才能合併，那就照公司的規定。
 
-## 常見的坑：改到一半就切分支
+## 怎麼跟 AI 說
 
-工作目錄有還沒 commit 的修改，而且切過去會覆蓋到同一個檔案時，Git 會拒絕切換，保護你的修改不被蓋掉：
+只說「幫我加燕麥拿鐵」，AI 不知道這件事還沒決定，直接改正式版也沒有違反你的交代。所以要多說幾句：
 
-<ac-run src="./runs/dirty-switch.json" step="1-2"></ac-run>
+<ac-code wrap>
 
-<ac-callout type="pitfall" title="Your local changes … would be overwritten by checkout">
+```text title="另開分支做（給能打開你檔案的 AI）"
+請在菜單網頁加上新品「燕麥拿鐵 95 元」。這件事還沒決定要不要上。
+請另開一條分支做，正式版（main）先不要動。
+做好就停下來，打開成品給我看，再列出它跟正式版差在哪裡。
+等我說「可以合併」，你再合併。
+```
 
-兩種解法：修改已經可以存了就先 `git commit`；還沒完成就用 `git stash` 暫時收起來，切過去忙完再回來 `git stash pop`。
+</ac-code>
+
+換成你的事，也是這四句：**做什麼、在哪裡做、做好給我看什麼、等我點頭**。
+
+## 怎麼知道正式版真的沒動
+
+AI 說「做好了，正式版沒有動」。不用只靠相信，自己看三個地方：
+
+1. **正式版**：跟它說「打開正式版（main）給我看」。應該跟原來一樣，找不到燕麥拿鐵。
+2. **分支上的成品**：有燕麥拿鐵。
+3. **它列的差別**：每一條你都知道是為了什麼。有一條沒印象，先問清楚是誰要的，再決定要不要合併。
+
+第一點要請 AI 打開，不要自己去資料夾裡點。同一個資料夾一次只會顯示一條線，你點開的可能剛好是分支。只看客人的網頁也不夠：有些網站的正式版改了，網頁要另外更新才會變。
+
+<ac-callout type="key" title="合併之前，都還來得及">
+
+在分支上怎麼改，客人都看不到。真正要你點頭的，是合併那一刻。合併完再打開客人看的網頁，親眼確認；還是舊的，就問 AI 要不要另外更新上去。
 
 </ac-callout>
 
-<ac-run src="./runs/dirty-switch.json" step="3-5"></ac-run>
-
-如果修改的檔案在兩個分支內容一樣，Git 會讓你直接切過去，修改跟著你走——所以「切了分支發現修改也帶過來了」不是 bug。
-
 ## 小測驗
 
-<ac-quiz id="why-branches-quiz">
+<ac-quiz id="branch-decide">
 <script type="application/json">
-{"questions": [
-  {"type": "single", "q": "`.git/refs/heads/oat-latte` 這個檔案的內容是什麼？", "options": ["oat-latte 分支所有檔案的副本", "一個 commit 的完整雜湊值", "oat-latte 上所有 commit 的清單"], "answer": 1, "explain": "分支只是指標：40 個十六進位字元＋換行，共 41 位元組（實跑第 5 步）。"},
-  {"type": "single", "q": "HEAD 指向 `oat-latte` 時執行 `git commit`，哪些指標會移動？", "options": ["main 和 oat-latte 都往前", "只有 oat-latte 往前到新 commit", "HEAD 改成直接指向新 commit，oat-latte 不動"], "answer": 1, "explain": "HEAD 的內容是 `ref: refs/heads/oat-latte`，commit 讓 HEAD 所指的分支往前；HEAD 本身仍然指向 oat-latte。"},
-  {"type": "fill", "q": "在 main 上執行 `cat .git/HEAD`，會印出 `ref: refs/heads/___`", "answer": ["main"], "explain": "HEAD 記的是「現在在哪個分支」。"},
-  {"type": "multi", "q": "menu.txt 改到一半還沒 commit，而它在另一個分支的內容不同。想切過去，哪些做法可行？", "options": ["先 `git commit` 存起來", "用 `git stash` 暫時收起來，回來再 `git stash pop`", "直接 `git switch`，Git 會自動合併兩邊的修改", "刪掉 `.git` 重來"], "answer": [0, 1], "explain": "直接切會被拒絕（實跑：`Please commit your changes or stash them before you switch branches.`）。"},
-  {"type": "order", "q": "開分支做新品、中途回 main 修價格，正確順序是？", "items": ["`git switch -c oat-latte`", "修改 menu.txt 後 `git commit -am \"新增燕麥拿鐵\"`", "`git switch main`", "修價格後 `git commit -am \"拿鐵調整為 85 元\"`"], "explain": "先開分支再 commit，新品才會在 oat-latte 上；回 main 修的價格不會混進新品分支。"}
-]}
+{
+  "questions": [
+    {
+      "type": "single",
+      "q": "老闆說：「首頁想試試新排版，做出來我看了再決定。」哪一句交代最好？",
+      "options": [
+        "「把首頁改成新排版，改好跟我說。」",
+        "「把首頁改成新排版，舊的先留一份備份，改好跟我說。」",
+        "「另開一條分支做新排版，正式版先不要動，做好打開給我看。」"
+      ],
+      "answer": 2,
+      "hint": "老闆決定要用了嗎？",
+      "explain": "還沒決定的東西，放在分支上做。前兩句都沒說要在哪裡做，AI 直接改正式版也不算錯；就算留了備份，客人還是先看到新排版。"
+    },
+    {
+      "type": "single",
+      "q": "燕麥拿鐵在分支上改了五天，一直沒有合併。這五天，客人打開網頁會看到什麼？",
+      "options": [
+        "一天比一天完整的燕麥拿鐵",
+        "沒有燕麥拿鐵的菜單",
+        "一頁「菜單更新中」"
+      ],
+      "answer": 1,
+      "hint": "客人看到的是哪一條線？",
+      "explain": "客人看到的是正式版。分支上的改動，合併之後才會進到正式版。"
+    },
+    {
+      "type": "single",
+      "q": "AI 說：「分支做好了，正式版沒有動。」哪個做法最能確認這句話？",
+      "options": [
+        "請它打開正式版，自己跟原來的菜單比一比",
+        "再問它一次：「你確定正式版沒有動嗎？」",
+        "請它寫一份詳細的說明，看它做了哪些事"
+      ],
+      "answer": 0,
+      "hint": "哪一個是你親眼看到的東西，不是它說的話？",
+      "explain": "正式版的樣子，是你親眼看到的。再問一次、寫一份說明，得到的都還是它說的話。"
+    },
+    {
+      "type": "single",
+      "q": "老闆看了分支上的燕麥拿鐵，說：「價錢我再想想。」你要怎麼跟 AI 說？",
+      "options": [
+        "「先合併，價錢之後再改。」",
+        "「先不要合併，分支留著。價錢決定了我再跟你說。」",
+        "「把分支丟掉，等價錢決定了再從頭做一次。」"
+      ],
+      "answer": 1,
+      "hint": "現在合併，客人會看到什麼？",
+      "explain": "還沒決定，就先留在分支上。分支放著不會影響正式版，不必丟掉重做，等老闆點頭再合併。"
+    }
+  ]
+}
 </script>
 </ac-quiz>
 
-## 動手練習
+## 換你交代 AI 做一次
 
-<ac-checklist id="why-branches-practice" title="在自己的電腦做一次">
+用一份假的菜單練習，弄壞也沒關係。要找能打開你電腦檔案的 AI，例如 Claude Code 或 Codex。先貼這一段：
 
-- [ ] 照「準備」那段建立 `cafe` repo，`git log --oneline` 應該看到 2 個 commit。
-- [ ] 執行 `git switch -c oat-latte` 後 `cat .git/HEAD`，應該是 `ref: refs/heads/oat-latte`。
-- [ ] 在 oat-latte 加一行並 `git commit -am "新增燕麥拿鐵"`，`git log --oneline --graph --all` 應該看到 oat-latte 比 main 多一個 commit。
-- [ ] `git switch main` 後 `cat menu.txt`，確認沒有燕麥拿鐵。
-- [ ] 在 main 修改並 commit 一次，再看 `git log --oneline --graph --all`，應該出現 `|/` 的分岔。
-- [ ] 執行 `wc -c .git/refs/heads/*`，每個分支檔案都是 41 位元組。
+<ac-code wrap>
+
+```text title="先做一份練習用的菜單"
+請在一個新的資料夾裡，做一頁咖啡店的菜單網頁，在我的電腦上打得開就好。
+內容：小巷咖啡、每天 8:00 到 18:00、美式 60 元、拿鐵 80 元、摩卡 90 元、熱可可 70 元。
+請用 Git 管理，正式版放在 main。做好以後，打開網頁給我看。
+```
+
+</ac-code>
+
+電腦上還沒有 Git 的話，AI 會說要先安裝，請它幫你裝就好。
+
+<ac-checklist id="branch-with-ai" title="讓半成品待在旁邊">
+
+- [ ] 貼上面那一段。應該看到：一頁菜單，拿鐵是 80 元。
+- [ ] 貼前面「另開分支做」那一段。應該看到：一頁有燕麥拿鐵的菜單，還有一份跟正式版的差別。
+- [ ] 跟它說「打開正式版給我看」。應該看到：菜單上沒有燕麥拿鐵。
+- [ ] 跟它說「可以合併」，再看一次正式版。應該看到：燕麥拿鐵出現了。
 
 </ac-checklist>
 
+這份練習菜單先留著，後面兩課還會用到。
+
 ## 小結
 
-- 分支是指向 commit 的指標（41 位元組的檔案），HEAD 記著你在哪個分支；開分支幾乎不花成本。
-- commit 時，只有 HEAD 指向的那個分支往前；`git switch` 換的是 HEAD 與工作目錄的檔案。
-- 兩條線分岔之後要怎麼接回來？下一單元：[fast-forward 與三方合併](../fast-forward/)。
+- 分支是從正式版另外開的一條線，在上面怎麼改，客人都看不到。
+- 還沒做完、還沒決定、怕改壞，就請 AI 另開分支，做好先給你看。
+- 合併要等你點頭；點頭之前，先請 AI 打開正式版，親眼看過。
+
+要是分支還沒合併，正式版的同一個地方也被改了呢？下一課：[衝突，兩邊意見不同，等你決定](../conflicts/)。

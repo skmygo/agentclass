@@ -203,6 +203,14 @@
 - from: /onnx-export/nb/*
   to: /c/mlops/onnx-export/
 #
+# 2026-12-24 git-branching 縮成三課（願望 w2612240019342857、w261224003808727d），拿掉的單元轉到最接近的現有單元。
+- from: /c/git-branching/fast-forward/
+  to: /c/git-branching/conflicts/
+- from: /c/git-branching/rebase/
+  to: /c/git-rebase/move-onto-main/
+- from: /c/git-branching/reflog/
+  to: /c/git-branching/reset-revert/
+#
 # linux-net-debug 在 2026-12-24 縮成三個單元，拿掉的單元轉到概念最接近的單元。
 - from: /c/linux-net-debug/link-addr-route/
   to: /c/linux-net-debug/debug-map/
