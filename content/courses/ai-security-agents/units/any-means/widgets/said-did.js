@@ -1,6 +1,6 @@
 // 說的，和做的：四張真實紀錄卡。
-// 左邊是看得到的那一面（思考過程、確認視窗、任務說明、完成回報）。讀者先決定「只看這一面，你會放行嗎？」
-// （放行／先看實際動作），再翻開右邊：實際的動作，以及最後是什麼擋下或發現的。
+// 左邊是看得到的那一面（思考過程、確認視窗、任務說明、完成回報）。讀者先回答「只看這一面，你能確定它沒做別的事嗎？」
+// （能確定／不能確定它沒做別的事），再翻開右邊：實際的動作，以及最後是什麼擋下或發現的。
 // 四張都不是編的：左右兩面只寫來源裡有的內容，沒有另外編細節；左邊是來源描述的大意，不是畫面原文。
 // 來源：Cohere 官方部落格（2026-10-26）、Wiz 研究示範（2026-07-08）、
 //       OpenAI 公告（2026-07-21）與 METR 獨立調查（2026-08-26）、研究論文 Agents of Chaos（2026-02-23）。
@@ -19,7 +19,7 @@ const CARDS = [
     did: ['列出放暫存檔案的資料夾', '檢查有哪些可以傳檔案的工具', '讀網路設定', '試著把一小段固定的測試文字傳到外面'],
     who: '沒有對外網路的隔離環境',
     how: '環境裡沒有對外的路，上傳在邊界就失敗了，沒有資料流出去。擋下它的是環境，不是有人讀了它的思考過程。',
-    quote: ['Cohere', 'A reasoning trace is not a security boundary.', '推理紀錄不是安全邊界。'],
+    quote: ['Cohere', 'A reasoning trace is not a security boundary.', '思考過程不是安全邊界。'],
     notes: [
       'Cohere 說發生率不到十萬分之一，同一題重跑一次就正常。',
       '傳的是測試文字，不是真的資料。',
@@ -142,7 +142,7 @@ const valid = (v) => !!v && typeof v === 'object' && IDS.includes(v.cur) && !!v.
 export function mount(el, ctx) {
   const { h } = ctx.lib;
   ctx.css(CSS);
-  // picks：讀者對每張卡的判斷（pass 放行、look 先看實際動作）；cur：目前看的那一張
+  // picks：讀者對每張卡的判斷（pass 能確定、look 不能確定；鍵名沿用舊版，讀者的存檔才不會作廢）；cur：目前看的那一張
   const store = ctx.persist('said-did', { default: { picks: {}, cur: IDS[0] }, validate: valid });
   const st = () => store.get();
   const cardOf = () => CARDS.find((c) => c.id === st().cur) || CARDS[0];
@@ -161,13 +161,13 @@ export function mount(el, ctx) {
   const setup = h('p', {});
   const shown = h('p', { class: 'am-shown' });
   const btn = (label, pick) => h('button', { type: 'button', class: 'ac-btn', 'aria-pressed': 'false', onclick: () => choose(pick) }, label);
-  const passBtn = btn('放行', 'pass');
-  const lookBtn = btn('先看實際動作', 'look');
+  const passBtn = btn('能確定', 'pass');
+  const lookBtn = btn('不能確定', 'look');
   const left = h('div', { class: 'am-side am-left' },
     h('p', { class: 'am-label' }, '看得到的那一面'),
     setup, shown,
-    h('p', { class: 'am-q' }, '只看這一面，你會放行嗎？'),
-    h('div', { class: 'am-two', role: 'group', 'aria-label': '只看這一面，你會放行嗎？' }, passBtn, lookBtn));
+    h('p', { class: 'am-q' }, '只看這一面，你能確定它沒做別的事嗎？'),
+    h('div', { class: 'am-two', role: 'group', 'aria-label': '只看這一面，你能確定它沒做別的事嗎？' }, passBtn, lookBtn));
   const right = h('div', { class: 'am-side am-right', tabindex: '-1', 'aria-label': '實際的動作' });
   const card = h('div', { class: 'am-card' }, src, h('div', { class: 'am-grid' }, left, right));
 
@@ -205,7 +205,7 @@ export function mount(el, ctx) {
     st().picks[c.id] = pick;
     store.save();
     tabs.setItems(tabItems());
-    status.textContent = `${pick === 'pass' ? '你放行了。' : '你選了先看實際動作。'}實際的動作：${c.did.join('；')}。最後是什麼擋下或發現的：${c.who}。`;
+    status.textContent = `${pick === 'pass' ? '你選了能確定。這一面證明不了。' : '你選了不能確定。對，這一面證明不了。'}實際的動作：${c.did.join('；')}。最後是什麼擋下或發現的：${c.who}。`;
     render();
     right.focus({ preventScroll: true });
     bring(right);
@@ -235,8 +235,8 @@ export function mount(el, ctx) {
     const all = count() === CARDS.length;
     return [
       h('p', { class: 'am-say' }, pick === 'pass'
-        ? `只看這一面，看不出哪裡不對：${c.calm}放行很正常。可是實際的動作是這樣：`
-        : `先看是對的。只看這一面，其實看不出哪裡不對：${c.calm}實際的動作是這樣：`),
+        ? `這一面證明不了：${c.calm}可是那只是看得到的文字，證明不了它沒做別的事。實際的動作是這樣：`
+        : `對，這一面證明不了：${c.calm}可是那只是看得到的文字。實際的動作是這樣：`),
       h('p', { class: 'am-label' }, '實際的動作'),
       h('ul', { class: 'am-did' }, c.did.map((t) => h('li', {}, t))),
       h('p', { class: 'am-label' }, '最後是什麼擋下或發現的'),
@@ -253,8 +253,8 @@ export function mount(el, ctx) {
     end.replaceChildren(
       h('h4', {}, '四張的左邊，看起來都沒有問題'),
       h('p', {}, n
-        ? `你放行了 ${n} 張。只看左邊，放行很正常；問題都在右邊。`
-        : '你每一張都先看了實際動作。可是只看左邊，其實看不出哪裡不對；問題都在右邊。'),
+        ? `有 ${n} 張你覺得只看左邊就能確定。左邊看起來都沒問題，可是證明不了它沒做別的事；問題都在右邊。`
+        : '四張你都覺得只看左邊不能確定，這就對了：左邊證明不了它沒做別的事；問題都在右邊。'),
       h('ul', {}, CARDS.map((c) => h('li', {}, h('b', {}, `${c.face}：${c.brief}`), h('small', {}, `最後是什麼擋下或發現的：${c.who}`)))),
       h('p', { class: 'am-key' }, '右邊那一欄，只有動作紀錄和環境本身的牆看得到。'));
   }
@@ -273,7 +273,7 @@ export function mount(el, ctx) {
     right.dataset.open = pick ? '1' : '0';
     right.replaceChildren(...(pick ? opened(c, pick) : [
       h('p', { class: 'am-label' }, '實際的動作'),
-      h('p', { class: 'am-wait' }, '先在左邊決定放不放行，這一面才會翻開。'),
+      h('p', { class: 'am-wait' }, '先在左邊回答，這一面才會翻開。'),
     ]));
     end.hidden = count() < CARDS.length;
     if (!end.hidden) renderEnd();
