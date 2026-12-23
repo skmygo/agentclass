@@ -132,7 +132,7 @@ Check Point 說，這一波冒充了超過 20 個旅遊品牌。目前沒有查�
 >
 > —— Check Point，2026-10-21，[原文](https://blog.checkpoint.com/research/how-fraudulent-airline-support-numbers-exploit-search-results-and-ai-generated-answers/)
 
-這種手法叫**資料投毒**：不碰 AI 本身，只污染它會讀到的資料，例如網頁、公司知識庫裡的文件、拿來做 AI 的資料。原本以為有的保護都沒擋住：大家以為大學、政府網站上的東西可信，詐騙者利用的正是這一點；這些 PDF 也沒有夾帶會傷害電腦的程式，61 到 64 種防毒軟體掃過，沒有一種認出來。有問題的是內容，不是檔案。
+這種手法叫**資料投毒**：不碰 AI 本身，只污染它會讀到的資料，例如網頁、公司知識庫裡的文件、拿來做 AI 的資料。原本以為有的保護都沒擋住：大家以為大學、政府網站上的東西可信，詐騙者利用的正是這一點；這些 PDF 也沒有夾帶會傷害電腦的程式，拿六十多種防毒軟體去掃，沒有一種認出來。有問題的是內容，不是檔案。
 
 ### 查資料時被污染，和訓練時被污染
 
@@ -154,7 +154,7 @@ Check Point 說，這一波冒充了超過 20 個旅遊品牌。目前沒有查�
 
 ### 公司的知識庫：找得到，不等於該看得到
 
-知識庫找資料，比的是「意思像不像」：你問薪水，它就找出跟薪水最像的段落，不會自己判斷你能不能看。能不能看，要另外照提問者自己的**權限**（一個人或一支程式被允許做哪些事）去找。微軟給公司用的 Copilot 就是這樣找，[沒有繞過權限](https://techcommunity.microsoft.com/blog/microsoft365copilotblog/mitigate-oversharing-to-govern-microsoft-365-copilot-and-agents/4448744)。
+知識庫找資料，比的是「意思像不像」：你問薪水，它就找出跟薪水最像的段落，不會自己判斷你能不能看。能不能看，要另外照提問者自己的**權限**（一個人或一支程式被允許做哪些事）去找。微軟給公司用的 AI 助理 Copilot 就是這樣找，[沒有繞過權限](https://techcommunity.microsoft.com/blog/microsoft365copilotblog/mitigate-oversharing-to-govern-microsoft-365-copilot-and-agents/4448744)。
 
 麻煩在權限本來就開太大。很多檔案多年前分享給了「所有人」，以前檔案太多，沒人翻得到，現在一問就到。微軟 2026 年 7 月 8 日的說明這樣講：
 

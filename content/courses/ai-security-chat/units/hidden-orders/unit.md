@@ -12,7 +12,7 @@ objectives:
 
 ## 發生了什麼：自介裡的一句話，讓招募信改用古英文
 
-2026 年 5 月，一位軟體開發者在職場社群網站 LinkedIn 的自我介紹裡，藏了一段寫給 AI 看的話。之後他收到的招募信，真的改用古英文寫，還稱呼他「大人」。科技媒體 Tom's Hardware 的[報導](https://www.tomshardware.com/tech-industry/artificial-intelligence/linkedin-recruitment-spam-becomes-olde-english-prose-after-user-hides-ai-prompt-injection-in-bio-bots-also-also-manipulated-to-address-user-as-my-lord)（2026-05-17 更新），標題就這樣寫：
+2026 年 5 月，一位軟體開發者在職場社群網站 LinkedIn 的自我介紹裡，藏了一段寫給 AI 看的話。之後收到的招募信，真的改用古英文寫，還稱呼這位開發者「大人」。科技媒體 Tom's Hardware 的[報導](https://www.tomshardware.com/tech-industry/artificial-intelligence/linkedin-recruitment-spam-becomes-olde-english-prose-after-user-hides-ai-prompt-injection-in-bio-bots-also-also-manipulated-to-address-user-as-my-lord)（2026-05-17 更新），標題就這樣寫：
 
 > “LinkedIn user hides AI prompt injection in bio to force recruitment spam to be sent in Olde English prose”
 >
@@ -28,9 +28,9 @@ objectives:
 >
 > —— Tom's Hardware，2026-05-17，[原文](https://www.tomshardware.com/tech-industry/artificial-intelligence/linkedin-recruitment-spam-becomes-olde-english-prose-after-user-hides-ai-prompt-injection-in-bio-bots-also-also-manipulated-to-address-user-as-my-lord)
 
-那段話是他自己故意放的，內容無害。更早的 2025 年 9 月，科技公司 Stripe 的主管 Cameron Mattis 也用同樣的方法，收到一封附了焦糖布丁食譜的招募信（網路媒體 Daily Dot 的[報導](https://www.dailydot.com/culture/linkedin-ai-recruiter-into-sending-flan-recipe)）。
+那段話是開發者自己故意放的，內容無害。報導根據的是開發者公開貼出的信件畫面，沒有招募公司的說明。更早的 2025 年 9 月，科技公司 Stripe 的主管 Cameron Mattis 也用同樣的方法，收到一封附了焦糖布丁食譜的招募信（網路媒體 Daily Dot 的[報導](https://www.dailydot.com/culture/linkedin-ai-recruiter-into-sending-flan-recipe)）。
 
-寫自介的人從來沒有跟那個寫信的 AI 說過話，他的字是夾在 AI 讀進去的資料裡被讀到的。這是**提示注入**（有人用一段文字，讓 AI 離開原本的任務、改做別的事）的其中一種，叫**間接提示注入**：
+寫自介的人從來沒有跟那個寫信的 AI 說過話，自介裡的字是夾在 AI 讀進去的資料裡被讀到的。這是**提示注入**（有人用一段文字，讓 AI 離開原本的任務、改做別的事）的其中一種，叫**間接提示注入**：
 
 <ac-compare>
 <ac-pane label="直接：自己打字">
