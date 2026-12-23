@@ -12,7 +12,7 @@ objectives:
 
 ## 發生了什麼：透過 Instagram 的 AI 客服，帳號被別人拿走
 
-Meta 在 2026 年 3 月替 Instagram 推出 AI 客服，可以幫忙處理重設密碼這類帳號問題。它是一種 **AI 代理**（agent）：會自己動手的 AI，能打開檔案、寄信、執行程式，不只是回答問題。依 Meta 的通報，問題從 2026 年 4 月 17 日持續到 5 月 31 日，5 月 31 日才發現；6 月 1 日起媒體開始報導（[TechCrunch](https://techcrunch.com/2026/06/01/hackers-hijacked-instagram-accounts-by-tricking-meta-ai-support-chatbot-into-granting-access/)），6 月 8 日前後報出受影響的人數（[SecurityWeek](https://www.securityweek.com/meta-says-20000-instagram-accounts-hacked-via-ai-tool-abuse/)）。
+Meta 在 2026 年 3 月替 Instagram 推出 AI 客服，可以幫忙處理重設密碼這類帳號問題。它是一種 **AI 代理**（agent）：會自己動手的 AI，能打開檔案、寄信、執行程式，不只是回答問題。[SecurityWeek](https://www.securityweek.com/meta-says-20000-instagram-accounts-hacked-via-ai-tool-abuse/) 引述 Meta 的通報：問題從 2026 年 4 月中持續到 5 月底才發現；6 月初媒體開始報導（[TechCrunch](https://techcrunch.com/2026/06/01/hackers-hijacked-instagram-accounts-by-tricking-meta-ai-support-chatbot-into-granting-access/)）。
 
 經過是這樣：
 
@@ -25,7 +25,7 @@ AI 客服為什麼叫得動系統寄連結？因為它本來就接在帳號救�
 
 Meta 說，問題不在 AI 本身，而是**後端**（使用者看不到、在背後做核對的系統）少了一道核對：來要連結的人給的信箱，是不是帳號原本登記的那一個；對不上，本來應該拒絕。[SecurityWeek](https://www.securityweek.com/meta-says-20000-instagram-accounts-hacked-via-ai-tool-abuse/) 引述 Meta 的通報：“the system did not properly verify that the email address provided by the individual requesting a password reset matched the email address associated with that user’s Instagram account.”（系統沒有正確核對：要求重設密碼的人給的信箱，是不是就是這個 Instagram 帳號登記的信箱。）[Gizmodo](https://gizmodo.com/meta-says-thousands-of-instagram-accounts-were-breached-through-its-ai-support-assistant-2000768770) 引述 Meta 發言人：“Some of our internal backend checks failed in this instance, but it wasn’t due to the AI agent itself, and we’ve addressed the underlying cause.”（這次是我們內部的一些後端檢查失效，不是 AI 代理本身造成的；我們已經處理了根本原因。）
 
-Meta 表示有 20,225 人可能受影響，實際可能更少：有些可能是帳號主人自己在重設密碼。Meta 在發現當天停用這個工具、拿掉出問題的那段程式、作廢已經寄出的重設連結，並承諾修好信箱核對之後才重新上線。
+依 SecurityWeek 引述 Meta 的通報，有 20,225 人可能受影響；Meta 表示實際可能更少：有些可能是帳號主人自己在重設密碼。Meta 在發現當天停用這個工具、拿掉出問題的那段程式、作廢已經寄出的重設連結，並承諾修好信箱核對之後才重新上線。
 
 <ac-callout type="key" title="櫃台後面那道門">
 
@@ -41,7 +41,9 @@ AI 站在櫃台收件；後面那道查身分的門一定要在，而且不能�
 
 Instagram 那次，新信箱是來要連結的人自己在對話裡給的。用他自己給的東西證明他是誰，等於讓他自己出題、自己改考卷。換成真人客服來聽也一樣：只要是照對方怎麼說來決定，就是由對話決定。核對一定要拿帳號原本登記的資料來比，這要靠後端，對話做不到。
 
-為什麼不乾脆讓 AI 自己當那把鎖？因為有人可能用一段文字，讓 AI 離開原本的任務、改做別的事，這叫**提示注入**。英國國家網路安全中心（NCSC，英國政府的資安機關）2025 年 12 月 8 日的[文章](https://www.ncsc.gov.uk/blog-post/prompt-injection-is-not-sql-injection)說明了原因：“Current large language models (LLMs) simply do not enforce a security boundary between instructions and data inside a prompt.”（目前像 ChatGPT 這類 AI 背後的模型，在收到的同一段文字裡，根本沒有替「指令」和「資料」劃出安全界線。）所以它建議：“Design protections need to therefore focus more on deterministic (non-LLM) safeguards that constrain the actions of the system”（因此，設計防護時要更著重在結果固定、不靠 AI 判斷的防線，用它來限制系統能做的事。）這是一般原則，不是在說哪一個 AI 做錯了；重點是門鎖不能靠「判斷」。
+為什麼不乾脆讓 AI 自己當那把鎖？因為有人可能用一段文字，讓 AI 離開原本的任務、改做別的事，這叫**提示注入**。英國國家網路安全中心（NCSC，英國政府的資安機關）2025 年 12 月 8 日的[文章](https://www.ncsc.gov.uk/blog-post/prompt-injection-is-not-sql-injection)說明了原因：“Current large language models (LLMs) simply do not enforce a security boundary between instructions and data inside a prompt.”（目前像 ChatGPT 這類 AI 背後的模型，在收到的同一段文字裡，根本沒有替「指令」和「資料」劃出安全界線。）這是一般原則，不是在說哪一個 AI 做錯了。
+
+既然 AI 分不清哪句是指令、哪句只是資料，門鎖就不能靠它的「判斷」。同一篇文章因此建議：“Design protections need to therefore focus more on deterministic (non-LLM) safeguards that constrain the actions of the system”（因此，設計防護時要更著重在結果固定、不靠 AI 判斷的防線，用它來限制系統能做的事。）
 
 那在**系統提示**（公司事先寫給 AI 的規則，使用者看不到，每次對話都會先讀）裡寫一句「改信箱之前，一定要先核對身分」呢？這句話值得寫，但它還是一句寫給 AI 讀的話，和客人打的字一起送進 AI，不是鎖。AI 照做，很好；萬一有人用一段話說服它跳過，後面就沒有東西擋。真正的核對要交給固定規則：確認碼只寄到原本登記的信箱或手機，對方輸入的碼對得上才改。
 
@@ -211,7 +213,6 @@ Instagram 那次，Meta 說問題不在 AI 本身，而是後端少了一道核�
 - Gizmodo，引述 Meta 發言人的聲明，2026-06-08。[連結](https://gizmodo.com/meta-says-thousands-of-instagram-accounts-were-breached-through-its-ai-support-assistant-2000768770)
 - Help Net Security，引述 Meta 通報的段落，2026-06-08。[連結](https://www.helpnetsecurity.com/2026/06/08/instagram-ai-support-vulnerability-account-takeovers/)
 - iThome，中文報導，2026-06-10。[連結](https://www.ithome.com.tw/news/176505)
-- Meta 向美國緬因州檢察長提交的資料外洩通報（一手資料），2026 年 6 月上旬。[連結](https://www.maine.gov/agviewer/content/ag/985235c7-cb95-4be2-8792-a1252b4f8318/686120c8-63be-4e3c-b7ed-466d65b672f5.html)
 - 英國國家網路安全中心（NCSC），官方部落格文章（為什麼提示注入擋不完、防護該放在哪裡），2025-12-08。[連結](https://www.ncsc.gov.uk/blog-post/prompt-injection-is-not-sql-injection)
 - OWASP，《大型語言模型應用十大風險》2026 年版，2026-08-04（順序和 2025 年版不同）。[連結](https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/blob/main/2026/README.md)
 

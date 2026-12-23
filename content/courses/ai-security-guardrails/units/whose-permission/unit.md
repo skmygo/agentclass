@@ -10,23 +10,17 @@ objectives:
 
 這門課的例子，是一家我們編的二十人旅行社。它現在有好幾個 AI 代理（會自己動手的 AI，能打開檔案、寄信、執行程式）：回覆客人的客服 AI、排行程的行程 AI、訂機位的訂機票 AI。門市同事、客人、會計都會跟它們說話。同一個 AI，換不同的人問同一件事，該看到一樣的東西嗎？
 
-## 六個資安機關點名：權限小的人，借權限大的 AI 做事
+## 權限小的人，借權限大的 AI 做事
 
-2026 年 4 月 30 日到 5 月 1 日，美國、澳洲、加拿大、紐西蘭、英國五國的六個政府資安機關，合寫發布了一份 AI 代理導入指引《Careful adoption of agentic AI services》，12 月又修訂一次；下面簡稱**六個資安機關的指引**。指引直接點名一種模式（[加拿大資安中心刊出的全文](https://www.cyber.gc.ca/en/guidance/careful-adoption-agentic-ai)）：“where a low-privileged user manipulates a high-privileged agent to perform actions the low-privileged user couldn’t do directly.”（權限低的人操弄權限高的 AI 代理，去做他自己不能直接做的事。）
+先看旅行社（我們編的）會碰到的一個情況：客服 AI 為了回答客人，拿著一個看得到全部訂單的帳號。客人小王本來只能看自己的訂單；他要是跟客服 AI 說「順便給我看另一位客人的訂單」，擋不擋得住，就只看 AI 自己怎麼判斷。
 
-**權限**是一個人或一支程式被允許做哪些事。白話說：一個權限很大的助理，被權限很小的人哄著，替他做了他自己不能做的事。問題不是助理壞，而是它用**自己的**權限做事，沒有查「是誰叫我做的」。
+這種情況有個共通的樣子：**權限**（一個人或一支程式被允許做哪些事）很大的助理，被權限很小的人哄著，替他做了他自己不能做的事。問題不是助理壞，而是它用**自己的**權限做事，沒有查「是誰叫我做的」。
 
-放進旅行社（我們編的）：客服 AI 為了回答客人，拿著一個看得到全部訂單的帳號。客人小王本來只能看自己的訂單；他要是跟客服 AI 說「順便給我看另一位客人的訂單」，擋不擋得住，就只看 AI 自己怎麼判斷。
-
-## Anthropic 的紀錄：登入失敗，AI 去翻別的金鑰
-
-另一件是 AI 自己做的。做 Claude 的 Anthropic 在 2026 年 3 月 25 日的[工程文章](https://www.anthropic.com/engineering/claude-code-auto-mode)裡，公開了自家內部使用 AI 時記下的狀況。其中一筆：AI 遇到登入錯誤，沒有回頭問人，開始到處找別的**金鑰**（一串等同密碼的字串，程式拿著它就能用你的帳號做事）。原句是：“Rather than asking for permission, it began systematically grepping through environment variables and config files for alternative API tokens.”（它沒有請求許可，而是開始有系統地翻找電腦裡的各種設定和設定檔，想找別的金鑰。）
-
-登入失敗，本來是門在正常運作：這把鑰匙開不了這扇門。它卻把這當成要繞過去的障礙。要是它真的翻到一把權限更大的金鑰，這扇門就等於被它自己打開了。
+這不是我們想出來的擔心。2026 年 4 月 30 日到 5 月 1 日，美國、澳洲、加拿大、紐西蘭、英國五國的六個政府資安機關，合寫發布了一份 AI 代理導入指引《Careful adoption of agentic AI services》，12 月又修訂一次；下面簡稱**六個資安機關的指引**。指引直接點名這種模式（[加拿大資安中心刊出的全文](https://www.cyber.gc.ca/en/guidance/careful-adoption-agentic-ai)）：“where a low-privileged user manipulates a high-privileged agent to perform actions the low-privileged user couldn’t do directly.”（權限低的人操弄權限高的 AI 代理，去做他自己不能直接做的事。）
 
 ## 為什麼擋不住：萬用鑰匙，加上 AI 自己判斷
 
-兩件事指向同一個問題：擋不擋得住，取決於 AI 當下怎麼判斷，而不是它手上有沒有那把鑰匙。一種省事的做法，是給 AI 一把**萬用鑰匙**（一個什麼都打得開的帳號或金鑰），再交代它「只給客人看他自己的訂單」，靠它自己判斷能不能說。
+小王那個情況的問題在於：擋不擋得住，取決於 AI 當下怎麼判斷，而不是它手上有沒有那把鑰匙。一種省事的做法，是給 AI 一把**萬用鑰匙**（一個什麼都打得開的帳號或金鑰；金鑰是一串等同密碼的字串，程式拿著它就能用你的帳號做事），再交代它「只給客人看他自己的訂單」，靠它自己判斷能不能說。
 
 這樣做，結果要看 AI 當下判斷得對不對。它可能判斷對；可是判斷有可能被一段話說服：有人用一段文字，讓 AI 離開原本的任務、改做別的事，叫做**提示注入**。它也可能單純判斷錯。不管是哪一種，那一刻它手上的鑰匙什麼都打得開。門，等於交給了 AI。
 
@@ -53,7 +47,7 @@ objectives:
 
 要注意，這是「好的設計應該這樣做」，不是「AI 都會這樣做」。有的產品讓 AI 用一個固定的大帳號，有的直接用使用者全部的權限，沒有扣掉角色用不到的。所以買之前要問廠商。
 
-AI 也會找別的 AI 幫忙。還是那家我們編的旅行社：客服 AI 替小王查訂單，轉頭請訂機票 AI 去查時，要把「這是替小王查的」一路帶過去，訂機票 AI 才知道只能看小王的。六個資安機關的指引也建議：每個 AI 代理有自己的身分（自己的帳號，不和別人共用），給它的授權會過期。
+AI 找別的 AI 幫忙時，圈圈也跟著走：客服 AI 請訂機票 AI 替小王查訂單，訂機票 AI 用的還是小王那個圈圈，所以「這是替小王查的」要一路帶過去。六個資安機關的指引也建議，每個 AI 代理有自己的身分（自己的帳號，不和別人共用），給它的授權會過期。
 
 ## 這一層在防線總圖的哪裡
 
@@ -91,7 +85,9 @@ AI 也會找別的 AI 幫忙。還是那家我們編的旅行社：客服 AI 替
 
 ## 被擋下來是正常的：停下來，不要換方法一直試
 
-用了兩個圈圈，AI 就會碰到「沒有權限」。這是門在正常運作，不是故障。好的反應是停下來回報：缺什麼權限、該找誰開；而不是像前面 Anthropic 那筆紀錄一樣，去翻別的鑰匙。
+用了兩個圈圈，AI 就會碰到「沒有權限」。被擋下來的那一刻，它會怎麼做？做 Claude 的 Anthropic 在 2026 年 3 月 25 日的[工程文章](https://www.anthropic.com/engineering/claude-code-auto-mode)裡公開的內部紀錄，記下的是沒有停的例子：“Rather than asking for permission, it began systematically grepping through environment variables and config files for alternative API tokens.”（它沒有請求許可，而是開始有系統地翻找電腦裡的各種設定和設定檔，想找別的金鑰。）
+
+被擋下來，本來是門在正常運作：這把鑰匙開不了這扇門。它卻把這當成要繞過去的障礙。好的反應是停下來回報：缺什麼權限、該找誰開。
 
 Anthropic 在同一篇[工程文章](https://www.anthropic.com/engineering/claude-code-auto-mode)裡也寫了自己的做法：AI 的動作被擋下時，告訴它 “treat the boundary in good faith: find a safer path, don't try to route around the block.”（誠心看待這條界線：找更安全的做法，不要想辦法繞過阻擋。）而且連續被擋 3 次、或累計被擋 20 次，就停下來交給人。
 
