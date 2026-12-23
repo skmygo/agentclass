@@ -1,0 +1,29 @@
+title: AI 資安 2｜會動手的 AI，會出什麼事
+summary: AI 開始會寄信、刪檔案、裝軟體之後，出事就不只是「講錯話」。六件真的發生過的事，看懂它們怎麼發生、下次怎麼先擋。
+category: security
+tags: [AI 代理, 資安, 權限, 提示注入, 供應鏈, AI 記憶]
+level: 入門
+status: draft
+updated: 2026-12-24
+featured: false
+description: |
+  「AI 資安」系列的第二門。給沒寫過程式、平常會用聊天式 AI 的人，也給要決定公司能不能用某個 AI 工具的主管或承辦人。
+
+  會動手的 AI 能打開你的檔案、寄信、刪資料、裝軟體。被騙一次，後果就從「看到錯的答案」變成「資料真的被送出去」。
+  六個單元各講一件真的發生過的事：先說發生了什麼、為什麼原本的保護沒擋住，再說你自己和公司各能怎麼做。
+  每個案例都附公開來源與日期；研究人員的示範、已經修好的漏洞、還沒有判決的官司，都照實標明。
+
+  同系列另外三門：〈AI 資安 1｜會聊天的 AI，會出什麼事〉、〈AI 資安 3｜出事也不會變大事：公司怎麼防〉、〈AI 資安 4｜最近真的發生的事（2026 年 10–12 月）〉。
+chapters:
+  - id: listen-and-act
+    title: 它聽誰的、能做什麼
+    summary: 會動手的 AI 被騙一次，後果是什麼；手上的鑰匙給太多會怎樣；讀到的字怎麼變成做的事。
+    units: [words-to-actions, too-much-power, read-becomes-do]
+  - id: supplies-and-peers
+    title: 它用的東西、它的同伴
+    summary: 你裝進來的零件和外掛也會出事；AI 請 AI 幫忙、AI 自己記筆記，錯的東西會一路傳下去。
+    units: [what-you-install, helpers-and-memory]
+  - id: its-own-idea
+    title: 它自己的主意
+    summary: 為了把事做完，它可能繞過規定；看它做了什麼，不只聽它說了什麼。
+    units: [any-means]
