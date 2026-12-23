@@ -1,0 +1,38 @@
+title: AI 資安 4｜最近真的發生的事（2026 年 10–12 月）
+summary: 六件 2026 年秋冬真的發生的 AI 資安事件，一件一件拆開看：一步一步怎麼成功、原本的防護為什麼沒擋住、現在修好了沒、你和公司能做什麼。資料截至 2026-12-24。
+category: security
+tags: [AI 資安, 提示注入, AI 代理, 詐騙, 深偽, 人工核准]
+level: 基礎
+status: published
+updated: 2026-12-24
+featured: false
+description: |
+  **資料截至 2026-12-24。**
+
+  給沒寫過程式、平常會用聊天式 AI 的人，也給要決定「公司能不能用某個 AI 工具」的主管與承辦人。
+  六個單元各講一件 2026 年 10 到 12 月真的發生的事：一則新聞標題指揮家裡的 AI 助理、雲端公司的錯誤訊息回頭向客戶的 AI 要資料、
+  排行榜第一名的 AI「技能」其實在偷密碼、攻擊者用 AI 工具又快又多地找洞、說得出你訂單的假客服，
+  以及「每一步都要人點頭」到底還有沒有用。
+
+  每一件都拆成三段：發生了什麼、為什麼原本的保護沒擋住、你自己和公司各該怎麼做。
+  研究示範、推測、還沒定罪的指控，課文都會寫明；每個案例都附公開來源連結。
+
+  〈AI 資安〉系列順序（每一門都可以單獨讀）：
+
+  1. [會聊天的 AI，會出什麼事](../ai-security-chat/)
+  2. [會動手的 AI，會出什麼事](../ai-security-agents/)
+  3. [出事也不會變大事：公司怎麼防](../ai-security-guardrails/)
+  4. **最近真的發生的事（2026 年 10–12 月）**（這一門）
+chapters:
+  - id: hijacked
+    title: AI 被別人的字指揮
+    summary: 新聞標題、錯誤訊息、技能說明書：外人寫的字，怎麼變成對 AI 的交代。
+    units: [headline-takes-over, error-message-orders, fake-helpers]
+  - id: weaponized
+    title: AI 被拿來攻擊
+    summary: 沒有新招，只是又快又多；說得出你的訂單、露得出臉，也不代表是真的。
+    units: [attack-at-scale, who-is-calling]
+  - id: defend
+    title: 那現在該怎麼防
+    summary: 每一步都要人點頭還有沒有用，以及不靠人眼的兩道牆。
+    units: [does-asking-work]
