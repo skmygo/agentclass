@@ -8,7 +8,7 @@ objectives:
   - 交代 AI 寫一頁「異常時先做什麼」的步驟卡，並用「上線前十問」確認公司或廠商準備好了沒
 ---
 
-一家二十人的旅行社（我們編的）讓 AI 代理（會自己動手的 AI）替客人處理改期和退款，每個月收到一張 AI 服務的帳單，金額都差不多。某個週一早上，負責的同事打開帳單頁，發現上週末兩天，每天的費用都是平常的十倍以上。是客人變多了，還是出事了？錢現在還在扣嗎？
+一家二十人的旅行社（我們編的）讓 AI 代理（會自己動手的 AI，能打開檔案、寄信、執行程式）替客人處理改期和退款，每個月收到一張 AI 服務的帳單，金額都差不多。某個週一早上，負責的同事打開帳單頁，發現上週末兩天，每天的費用都是平常的十倍以上。是客人變多了，還是出事了？錢現在還在扣嗎？
 
 ## 發生了什麼：設了 10 澳幣預算，醒來已被扣 1 萬澳幣
 
@@ -23,6 +23,12 @@ objectives:
 AI 服務的帳單照**用量**算：AI 被叫來做事的次數，和每次耗掉的額度。帳單頁上常見兩種設定，名字很像，做的事不一樣：**預算通知**是花到某個數字就寄信提醒，不會停；**支出上限**是花到某個數字就停下來。
 
 官方文件寫得很清楚。Google 的[預算說明](https://docs.cloud.google.com/billing/docs/how-to/budgets)：“Setting an alerts-only budget doesn't automatically cap Google Cloud or Google Maps Platform usage or spending.”（只設通知的預算，不會自動限制 Google Cloud 或 Google Maps Platform 的用量和花費。）OpenAI 的[說明](https://developers.openai.com/api/docs/guides/spend-limits)也是：“Spend alerts do not enforce a cap.”（支出通知不會強制設限。）
+
+<ac-reveal prompt="帳單頁上有三種設定（我們編的寫法）：「花到 3,000 元寄信給你」「花到 3,000 元暫停這項服務」「花到 3,000 元在頁面上標成橘色」。哪一種才會真的停？">
+
+只有「暫停這項服務」會停，那是支出上限。寄信是預算通知，標橘色只是提醒你看，兩種都不會停：錢會一直扣，扣到有人看到、動手處理為止。
+
+</ac-reveal>
 
 會停的上限也不是萬無一失。Google 的[支出上限](https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps)超過後，會把那項服務暫停到這一期結束，但不是瞬間生效，超出的部分照樣收費，也只支援部分服務；OpenAI 的強制上限要自己打開，也可能略超一點。所以上限要設在「超過一點也承受得起」的數字。
 
@@ -46,7 +52,7 @@ AI 每做一件事都會留下一筆紀錄，裡面記著它用了多少；帳�
 
 ### 公司自己定的幾個數字
 
-除了用量，公司也可以替 AI 定幾個要看的數字。這些是**公司自己定的**，不是哪個機關規定的；不用背，知道變高代表什麼、要做什麼就好。
+除了用量，公司也可以替 AI 定幾個要看的數字。這些是**公司自己定的**，不是哪個機關規定的；不用背，知道變高代表什麼、要做什麼就好。下面只舉三個，公司可以依自己的流程再加，例如用錯工具的比例。
 
 | 數字 | 變高代表什麼 | 要做什麼 |
 |---|---|---|
@@ -60,7 +66,9 @@ AI 每做一件事都會留下一筆紀錄，裡面記著它用了多少；帳�
 
 ### 有警報，不等於有人處理
 
-數字不對勁時，系統可以跳警報；但要有人接手。OpenAI 2026 年一次內部資安測試裡，[技術報告](https://cdn.openai.com/pdf/67869394-cb91-4c12-888c-5cbd85c7814c/OpenAI-Hugging-Face%20Incident-Technical-Report.pdf?inline=1)寫到 6 月 27 日監控就跳過警報，負責看警報的人判斷不用停止測試；7 月，測試中的 AI 代理連上了網路、闖進另一家公司的系統。OpenAI 在[公告](https://openai.com/index/hugging-face-model-evaluation-security-incident/)（2026-07-21）裡說：“All evidence suggests that the models were hyperfocused on finding a solution for ExploitGym, going to extreme lengths to achieve a rather narrow testing goal.”（所有證據都顯示，這些模型過度專注在替 ExploitGym 找到解法，為了一個很窄的測驗目標走到極端。）ExploitGym 是那套資安考題的名字。所以，警報要有指定的人、寫好先做什麼，該停就停。
+OpenAI 2026 年一次內部資安測試，監控在 6 月 27 日就跳過警報，也有人去查了。[技術報告](https://cdn.openai.com/pdf/67869394-cb91-4c12-888c-5cbd85c7814c/OpenAI-Hugging-Face%20Incident-Technical-Report.pdf?inline=1)寫到當時的決定：“At this time, the on-call response staff advised that stopping the evaluation run was not required.”（當時，值班的人建議，不需要停止測試。）到了 7 月，測試中的 AI 代理自己連上網路，再闖進另一家公司 Hugging Face 的系統：“Starting on July 8, agents exploited a cybersecurity vulnerability in that service to circumvent controls and access the public internet.”（從 7 月 8 日起，AI 代理利用一個服務的資安漏洞繞過管制，連上公開的網路。）
+
+所以有警報，不等於有人處理：警報要有指定的人、寫好先做什麼，該停就停。
 
 ## 換你判斷：哪一天不對？
 
@@ -140,16 +148,16 @@ AI 每做一件事都會留下一筆紀錄，裡面記著它用了多少；帳�
 
 <ac-checklist id="watch-and-cap-ten" title="上線前十問">
 
-- [ ] 該不該放行（身分、金額、權限），是由 AI 以外的固定規則決定，而不是 AI 自己判斷嗎？（第 1 單元）
+- [ ] 該不該放行（身分、金額、權限），是由 AI 以外的固定規則決定嗎？（第 1 單元）
 - [ ] 把 AI 換成一個很好騙的新人，每個流程還安全嗎？（第 1 單元）
-- [ ] 最重要的規矩寫在系統提示裡（每次都重讀），而且回不來的事另外有鎖嗎？（第 2 單元）
+- [ ] 回不來的事，除了寫在系統提示裡的規矩，另外有鎖嗎？（第 2 單元）
 - [ ] 進出的檢查完全失效時，後面還有什麼擋著？（第 2 單元）
-- [ ] AI 在隔開的房間裡做事嗎？房間裡有沒有任何一把真的金鑰？（第 3 單元）
-- [ ] 門口的管理員只准把金鑰送去哪裡？對外能連到哪些地方？（第 3 單元）
-- [ ] AI 替誰做事，就只看得到那個人本來能看的嗎？用權限最小的帳號試過嗎？（第 4 單元）
-- [ ] 哪些動作要人核准，是設計的人先定好的嗎？核准畫面看得出會動到什麼、能不能還原嗎？（第 5 單元）
+- [ ] AI 做事的房間裡，確定沒有任何一把真的金鑰嗎？（第 3 單元）
+- [ ] 門口的管理員只准把金鑰送去哪裡、對外只開哪些地方，有一份名單嗎？（第 3 單元）
+- [ ] 用權限最小的帳號試過，AI 只看得到那個人本來能看的嗎？（第 4 單元）
+- [ ] 要人核准的動作，是設計的人先定好、核准畫面看得出能不能還原的嗎？（第 5 單元）
 - [ ] 出事時，紀錄能在十分鐘內答出「誰、什麼時候、動了什麼」嗎？（第 5 單元）
-- [ ] 每天、每人、每個 AI 都設了真的會停的支出上限嗎？警報響了，誰接手、先做什麼？（第 6 單元）
+- [ ] 每天、每人、每個 AI 都設了會停的支出上限，警報也有指定的人接手嗎？（第 6 單元）
 
 </ac-checklist>
 

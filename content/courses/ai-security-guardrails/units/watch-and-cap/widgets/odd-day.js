@@ -22,7 +22,7 @@ const fmt = (n) => n.toLocaleString('en-US');
 const EXTRA = DAYS.filter((d) => d.id === 'sat' || d.id === 'sun').reduce((s, d) => s + d.bill - d.ai, 0);
 
 function dayText(d) {
-  if (d.id === 'sat') return { ok: true, text: `就是週六。AI 自己記的是 ${fmt(d.ai)} 次，比平常還少；帳單上卻是 ${fmt(d.bill)} 次，多出來的多半在凌晨兩點到五點，那時門市沒開。兩個數字從這天開始對不起來。` };
+  if (d.id === 'sat') return { ok: true, text: `就是週六。帳單上是 ${fmt(d.bill)} 次，是平常的十倍以上，多出來的多半在凌晨兩點到五點，那時門市沒開。為什麼會這樣？下一步先別急著猜，回頭看看這天另一條長條。` };
   if (d.id === 'sun') return { ok: false, text: `週日也不對（AI 記的 ${fmt(d.ai)} 次，帳單 ${fmt(d.bill)} 次），但它不是開始的那天：前一天就已經對不起來了。` };
   if (d.id === 'wed') return { ok: false, text: `週三兩邊一起變高：AI 記的 ${fmt(d.ai)} 次，帳單 ${fmt(d.bill)} 次，對得起來。那天寄了促銷信，客人變多，AI 多做的事都記在它自己的紀錄裡。這是忙，不是出事。` };
   return { ok: false, text: `${d.name}：AI 記的 ${fmt(d.ai)} 次，帳單 ${fmt(d.bill)} 次，兩邊只差 10 次，每天都這樣。這是平常的樣子。` };
@@ -31,7 +31,7 @@ function dayText(d) {
 const STEPS = [
   null, // 第 1 步用上面的長條選
   {
-    q: '2. AI 自己的紀錄沒有變多，帳單卻多了好幾千次。最可能的原因是？',
+    q: '2. 週六的帳單暴增。對照同一天 AI 自己記的那一條，最可能的原因是？',
     answer: 'key',
     options: [
       { id: 'busy', label: '客人變多', text: '如果是客人變多，AI 自己的紀錄也會一起變多，就像週三。週六 AI 記的比平常還少。' },
