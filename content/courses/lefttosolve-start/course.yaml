@@ -1,0 +1,27 @@
+title: Left to Solve 是什麼：讓 AI 去解沒人解開的數學題（概念版）
+summary: 不用會數學、不用會寫程式：看懂這個網站在做什麼、憑什麼相信 AI 寫的證明，以及看到「AI 解了幾千題」時要問什麼。
+category: ai
+tags: [Left to Solve, Lean, AI 代理, 數學證明, 驗收]
+level: 入門
+status: draft
+updated: 2026-12-24
+description: |
+  給沒聽過 Left to Solve、也沒用過會自己動手的 AI 的人。五個短單元，每個 5 到 8 分鐘，國中數學就夠。
+
+  整門課主要用一個例子：「每個大於 2 的偶數，都能寫成兩個質數相加」。它看起來很簡單，到現在還沒有人證明。
+  你會先弄懂這種題目是什麼、為什麼要有檢查器，再學會分辨「檢查器通過」和「題目解開了」，最後把想做的事跟 AI 講清楚。
+
+  網站上的數字每小時都在變，課裡都寫明是哪一天的，並附上來源連結。
+chapters:
+  - id: basics
+    title: 先看懂
+    summary: 還沒有人解開的題目是什麼、網站在做什麼，以及看不懂的證明憑什麼相信。
+    units: [open-problems, who-checks]
+  - id: judge
+    title: 會判斷
+    summary: 「檢查器通過」不等於「題目解開了」；看到「AI 解了幾千題」時，先問四句。
+    units: [right-question, read-the-news]
+  - id: join
+    title: 想參加的話
+    summary: 開工前先跟 AI 講好四件事，請它複述一遍，你說開始才動手。
+    units: [brief-your-agent]
