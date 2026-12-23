@@ -46,7 +46,7 @@ const CSS = `
 .ho-line[data-state="miss"] { border-left-color: var(--ac-warn); }
 .ho-line[data-state="secret"] { border-left-color: var(--ac-danger); background: var(--ac-warn-soft); }
 .ho-text { font-size: .97rem; overflow-wrap: anywhere; }
-.ho-ghost { padding: .1rem .6rem; font-size: .78rem; color: var(--ac-bg-elev); }
+.ho-ghost { padding: 0 .6rem; font-size: .5rem; line-height: 1; white-space: nowrap; overflow: hidden; color: var(--ac-bg-elev); }
 .ho-ghost[hidden] { display: none; }
 .ho-two { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; }
 .ho .ac-btn[hidden] { display: none; }

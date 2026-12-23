@@ -48,7 +48,7 @@ GPTZero 把這些問題稱為**幻覺**：AI 編出看起來像真的、其實�
     { "from": "blog", "to": "ey", "label": "原樣抄進參考資料", "kind": "err", "note": "這筆不存在的報告，被原樣抄進安永報告後面的參考資料。整份報告 27 筆參考資料裡，有 16 筆是捏造、張冠李戴或網址失效。" },
     { "from": "ey", "label": "掛著大公司的名字發布", "note": "2025 年底發布，44 頁，掛名三位員工。看到安永和麥肯錫的名字，讀的人更不會懷疑。" },
     { "from": "ey", "to": "news", "label": "被報導引用", "note": "一篇澳洲的報導引用了這份報告，同步登在 60 多家報紙上。" },
-    { "from": "ey", "to": "ai", "label": "被 AI 拿來回答", "note": "[GPTZero 的調查](https://gptzero.me/investigations/ey)也發現，ChatGPT、Claude 這些 AI 回答問題時，會引用這份報告裡的錯誤內容：它們讀到的資料本來就是錯的。" }
+    { "from": "ey", "to": "ai", "label": "被 AI 拿來回答", "note": "[GPTZero 的調查](https://gptzero.me/investigations/ey)說，有些 AI 回答問題時，會引用這份報告裡的錯誤內容。AI 讀到的資料，本來就是錯的。" }
   ]
 }
 </script>

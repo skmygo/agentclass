@@ -28,7 +28,11 @@ objectives:
 
 ### 你沒想到會出去的：標了「不留資料」，還是被看到
 
-很多便宜的 AI 服務其實是**轉接站**：你在它那裡打的話，會再轉給另一家公司去算。資安公司 Dragos 從 2026 年 7 月到 11 月，透過一個叫 OpenRouter 的轉接站送出約 200 萬則問題，每一則都藏了只用一次的網址和**金鑰**（一串等同密碼的字串，程式拿著它就能用你的帳號做事）當誘餌：金鑰背後是空帳號，誰拿去用，就知道是哪一則、從哪條路漏出去（11 月 19 日的[報告](https://www.dragos.com/blog/ai-supply-chain-security-canary-tokens)）。結果至少三家供應商（沒有公布名稱）的資料外流，有些誘餌金鑰真的被人拿去試登入、翻找資料；連標了「不留資料」（處理完就不保存你的話和回答）的問題，也有被抓走的。OpenRouter 11 月 22 日[公告](https://openrouter.ai/blog/announcements/data-processing-incidents-on-inference-providers/)下架三家供應商，並取消 125 個服務入口的「不留資料」資格，但這不代表這 125 個都外洩了。
+很多便宜的 AI 服務其實是**轉接站**：你在它那裡打的話，會再轉給另一家公司，由那家公司的電腦去跑 AI。
+
+資安公司 Dragos 從 2026 年 7 月到 11 月做了一個實驗：透過一個叫 OpenRouter 的轉接站送出大量問題，每一則都藏了只用一次的網址和**金鑰**（一串等同密碼的字串，程式拿著它就能用你的帳號做事）當誘餌。誰拿去用，就知道是哪一則、從哪條路漏出去。
+
+11 月 19 日的[報告](https://www.dragos.com/blog/ai-supply-chain-security-canary-tokens)說，至少三家在後面跑 AI 的公司（沒有公布名稱）資料外流，有些誘餌金鑰真的被人拿去試登入、翻找資料。連標了「不留資料」（處理完就不保存你的話和回答）的問題，也有被抓走的。OpenRouter 在 11 月 22 日[公告](https://openrouter.ai/blog/announcements/data-processing-incidents-on-inference-providers/)，已經下架三家公司。
 
 > “A privacy flag doesn’t help when the attacker is already inside.”
 >
@@ -36,7 +40,9 @@ objectives:
 >
 > —— Dragos，2026-11-19，[原文](https://www.dragos.com/blog/ai-supply-chain-security-canary-tokens)
 
-「不留資料」是一個承諾，不是一道鎖；轉接站後面每多轉一手，就多一個看得到全文的人。另一條沒想到的路在網站本身：石溪大學 2026 年 10 月的[論文](https://arxiv.org/abs/2610.37467)發現，42 個 AI 聊天網站裡有 21 個，把 AI 替你的對話取的標題送給網站裝的廣告追蹤程式；其中 ChatGPT 和 Grok 在研究期間就已[移除](https://arxiv.org/html/2610.37467v1)這些追蹤程式。
+「不留資料」是一個承諾，不是一道鎖；轉接站後面每多轉一手，就多一個看得到全文的人。
+
+還有另一條路，和轉接站無關，在網站本身：石溪大學 2026 年 10 月的[論文](https://arxiv.org/abs/2610.37467)發現，42 個 AI 聊天網站裡有 21 個，把 AI 替你的對話取的標題送給網站裝的廣告追蹤程式；其中 ChatGPT 和 Grok 在研究期間就已[移除](https://arxiv.org/html/2610.37467v1)這些追蹤程式。
 
 ### 它藏起來的：八成的 AI 應用，說得出背後的規則
 
@@ -78,7 +84,7 @@ objectives:
   ],
   "steps": [
     { "title": "方向一：你給它的", "text": "你貼上、上傳的東西，送出之後就到了提供 AI 的那家公司。第一件事：四國受訪的上班族裡，超過三分之一把客戶資料放進公開的 AI 工具。", "edges": ["you->ai"] },
-    { "title": "你沒想到會出去的", "text": "轉接站把你的話轉給下一手去算。第二件事：至少三家供應商的資料外流，連標了「不留資料」的也有被抓走的。", "edges": ["you->ai", "ai->next"] },
+    { "title": "你沒想到會出去的", "text": "轉接站把你的話轉給下一手去算。第二件事：至少三家在後面跑 AI 的公司資料外流，連標了「不留資料」的也有被抓走的。", "edges": ["you->ai", "ai->next"] },
     { "title": "方向二：它知道的", "text": "系統提示和它查得到的公司資料，它都讀得到。", "edges": ["know->ai"] },
     { "title": "讀得到，就可能說出來", "text": "回答的對象是任何來問的人。第三件事：1,200 個 AI 應用裡，超過八成被問出了系統提示。", "edges": ["know->ai", "ai->ask"] }
   ]
