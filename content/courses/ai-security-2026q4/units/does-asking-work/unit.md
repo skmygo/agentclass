@@ -25,7 +25,7 @@ AI 代理動手前跳出來問你「可以嗎？」，這叫**核准詢問**。�
     { "time": "8 月 7 日", "title": "Anthropic 把自動核准設成預設", "text": "公布自家研究：人很少擋下被偷換的危險指令。[原文](https://claude.com/blog/auto-mode-default-in-claude-code)", "tag": "擋不住", "color": 1 },
     { "time": "8 月 27 日", "title": "NIST：小心同意疲勞", "text": "問太多次，人就不看內容直接按同意。[原文](https://www.nist.gov/blogs/cybersecurity-insights/back-future-why-agentic-ai-needs-strong-identity-foundation)", "tag": "擋不住", "color": 1 },
     { "time": "10 月 27 日", "title": "NIST：敏感動作要有人工關卡", "text": "部落格上的初步提案。[原文](https://www.nist.gov/blogs/cybersecurity-insights/design-tenets-agent-identity-management-systems)", "tag": "要留人", "color": 2 },
-    { "time": "11 月中", "title": "Simon Willison：逐一核准很慢", "text": "主張把 AI 的動作關進隔離的小房間。[原文](https://simonwillison.net/2026/Nov/17/external-sandboxes-for-coding-agents/)", "tag": "不靠人眼", "color": 3 },
+    { "time": "11 月中", "title": "Simon Willison：逐一核准很慢", "text": "主張把 AI 的動作關進隔離的小房間。[原文](https://blog.primeradiant.com/external-sandboxes-for-coding-agents/)", "tag": "不靠人眼", "color": 3 },
     { "time": "12 月 3 日", "title": "Anthropic：放假鑰匙當誘餌", "text": "測試環境裡的研究。[原文](https://www.anthropic.com/research/honeytokens)", "tag": "不靠人眼", "color": 3 },
     { "time": "12 月 8 日", "title": "廠商 Horizon3：誘餌也有破綻", "text": "新聞稿：先提醒 AI，上鉤的就變少。[新聞稿](https://techintelpro.com/news/cybersecurity/ai/horizon3-lab-presents-three-studies-on-ai-attackers-at-acsac)", "tag": "不靠人眼", "color": 3 },
     { "time": "12 月 22 日", "title": "論文：人停下來，多半是在改方向", "text": "還沒經過其他學者審查。[論文](https://arxiv.org/abs/2612.36092)", "tag": "要留人", "color": 2 }
@@ -52,7 +52,7 @@ NIST 在 8 月 27 日的文章提醒：太依賴人工核准，會帶來**同意
 >
 > —— NIST，2026-08-27，[原文](https://www.nist.gov/blogs/cybersecurity-insights/back-future-why-agentic-ai-needs-strong-identity-foundation)
 
-知名軟體開發者 Simon Willison 在 11 月中也寫到：逐一核准很慢，而且很快就變成不看內容就同意（[原文](https://simonwillison.net/2026/Nov/17/external-sandboxes-for-coding-agents/)）。
+知名軟體開發者 Simon Willison 在 11 月中也寫到：逐一核准很慢，而且很快就變成不看內容就同意（[原文](https://blog.primeradiant.com/external-sandboxes-for-coding-agents/)）。
 
 ### 另一方說：人還是要留著
 
@@ -125,13 +125,13 @@ NIST 在 8 月 27 日的文章提醒：太依賴人工核准，會帶來**同意
 
 ### 不靠人眼的牆：沙盒
 
-剩下的，靠不必有人盯著的東西。第一樣是**沙盒**：一間隔離的小房間，AI 的動作在裡面做，只看得到你放進去的檔案、只能連你允許的網站。Simon Willison 在 11 月中介紹一種做法：AI 要執行的動作全送進沙盒，需要金鑰（一串等同密碼的字串，程式拿著它就能用你的帳號做事）時由外面代填，AI 看不到（[原文](https://simonwillison.net/2026/Nov/17/external-sandboxes-for-coding-agents/)）。他這樣說：
+剩下的，靠不必有人盯著的東西。第一樣是**沙盒**：一間隔離的小房間，AI 的動作在裡面做，只看得到你放進去的檔案、只能連你允許的網站。Simon Willison 在 11 月中介紹一種做法：AI 要執行的動作全送進沙盒，需要金鑰（一串等同密碼的字串，程式拿著它就能用你的帳號做事）時由外面代填，AI 看不到（[原文](https://blog.primeradiant.com/external-sandboxes-for-coding-agents/)）。他這樣說：
 
 > “A sandbox is a protection that doesn't depend on any model's judgment.”
 >
 > 沙盒這種保護，不靠任何 AI 的判斷。
 >
-> —— Simon Willison，2026-11-17，[原文](https://simonwillison.net/2026/Nov/17/external-sandboxes-for-coding-agents/)
+> —— Simon Willison，2026-11-16，[原文](https://blog.primeradiant.com/external-sandboxes-for-coding-agents/)
 
 AI 該整個放進沙盒，還是只讓動作進去，專家有不同做法。兩派都同意：要有沙盒、金鑰不要給 AI、准不准做不交給 AI 自己判斷。
 
@@ -320,7 +320,7 @@ AI 該整個放進沙盒，還是只讓動作進去，專家有不同做法。�
 - [Back to the Future: Why Agentic AI Needs a Strong Identity Foundation](https://www.nist.gov/blogs/cybersecurity-insights/back-future-why-agentic-ai-needs-strong-identity-foundation)，美國國家標準暨技術研究院（NIST），2026-08-27（2026-12-24 查閱）
 - [Design Tenets for Agent Identity Management Systems](https://www.nist.gov/blogs/cybersecurity-insights/design-tenets-agent-identity-management-systems)，美國國家標準暨技術研究院（NIST），2026-10-27（2026-12-24 查閱；部落格上的初步提案，不是強制標準）
 - [Who Is Watching Now, LLM or Human?](https://arxiv.org/abs/2612.36092)，史蒂文斯理工學院等（arXiv 論文，未經同儕審查），2026-12-22（2026-12-24 查閱）
-- [Simon Willison 部落格上的外部沙盒介紹](https://simonwillison.net/2026/Nov/17/external-sandboxes-for-coding-agents/)，Simon Willison，2026-11-17（2026-12-24 查閱）
+- [給寫程式 AI 用的外部沙盒](https://blog.primeradiant.com/external-sandboxes-for-coding-agents/)，Simon Willison 發表於 Prime Radiant 部落格，2026-11-16（2026-12-24 查閱）
 - [Containing AI agents with honeytokens](https://www.anthropic.com/research/honeytokens)，Anthropic，2026-12-03（2026-12-24 查閱；廠商測自家產品功能）
 - [Horizon3 發表三項 AI 攻擊者研究的新聞稿](https://techintelpro.com/news/cybersecurity/ai/horizon3-lab-presents-three-studies-on-ai-attackers-at-acsac)，Horizon3（廠商新聞稿，TechIntelPro 轉載），2026-12-08（2026-12-24 查閱）
 - [OWASP Top 10 for LLM Applications 2026](https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/blob/main/2026/README.md)，OWASP（《大型語言模型應用十大風險》2026 版），2026-08-04（2026-12-24 查閱）
