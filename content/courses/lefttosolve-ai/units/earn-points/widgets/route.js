@@ -1,7 +1,9 @@
-// 「找到的一條路」路線圖：從找到題目到發分的每一站，標出已完成、目前在這裡（等核准）、還沒到。
-// 點任一站（或用播放器逐站走）看那一站發生的事；「申請例外」那一站先問讀者「你會怎麼做？」。
-// 事實來源：擁有者附件 earn-points-facts.md 第四節（2026-12-17～18）。資料放在 <ac-widget> 內嵌 JSON：
-// {stages: [{id, label, state: 'done'|'now'|'todo', title, items: [行內 Markdown…], ask?: {q, options: [{t, ok}], explain}}], risk}
+// 「找到的一條路」路線圖：從找到題目到發分的每一站，標出已完成、目前在這裡、還沒到。
+// 點任一站（或用播放器逐站走）看那一站發生的事；有 ask 的站（申請例外、送出）先問讀者「你會怎麼做？」。
+// 事實來源：擁有者附件 earn-points-facts.md 第四節（2026-12-17～18）與 earn-points-result-facts.md（2026-12-18～23）。
+// 資料放在 <ac-widget> 內嵌 JSON：
+// {stages: [{id, label, state: 'done'|'now'|'todo', title, items: [行內 Markdown…], ask?: {q, options: [{t, ok}], explain}}], risk, nowTag?}
+// nowTag：「目前在這裡」那一站的狀態標籤文字（例如帶日期）；沒給時用「目前在這裡」。
 
 import { KIT_CSS, ask } from '../../_shared/leankit.js';
 
@@ -45,11 +47,12 @@ const CSS = `
 .rt-jump { justify-self: start; }
 `;
 
-const TAG = { done: '已完成', now: '目前在這裡（2026-12-18）', todo: '還沒到' };
+const BASE_TAG = { done: '已完成', now: '目前在這裡', todo: '還沒到' };
 
 export function mount(el, ctx) {
   const { h, inlineMd } = ctx.lib;
   ctx.css(KIT_CSS + CSS);
+  const TAG = { ...BASE_TAG, ...(typeof ctx.data?.nowTag === 'string' && ctx.data.nowTag ? { now: ctx.data.nowTag } : {}) };
   const stages = (ctx.data?.stages || []).filter((s) => s && s.id && s.label && TAG[s.state]);
   if (stages.length < 3) throw new Error('路線圖的資料不完整（內嵌 JSON 的 stages）');
   const nowI = stages.findIndex((s) => s.state === 'now');
