@@ -14,25 +14,25 @@ objectives:
 
 PocketOS 是一家替租車業者做軟體的公司，訂單和客戶資料都存在**資料庫**裡（存放訂單、客戶資料的地方），放在雲端平台 Railway 上。2026 年 4 月下旬（4 月 24～25 日，各報導差一天），PocketOS 讓一個 AI 代理在**測試環境**做例行工作（[報導](https://abcnews.com/GMA/News/rogue-ai-agent-haywire-tech-company-ceo-bullish/story?id=132473181)）。測試環境是練習用的副本，改壞了客人也看不到；真的在用、客人看得到的那一份，叫**正式環境**。
 
-AI 遇到帳號密碼對不上，沒有停下來問人，自己決定刪掉一塊雲端儲存空間來「修好」它。Railway 在[官方部落格](https://blog.railway.com/p/your-ai-wants-to-nuke-your-database)這樣寫：“The agent in that situation wasn't told to delete a database. It decided that deletion was a reasonable step toward fixing something unrelated, and acted on that interpretation.”（沒有人叫那個代理刪資料庫。它自己判斷「刪除」是修好另一件不相干問題的合理步驟，就照做了。）
+AI 做到一半遇到一個小問題，沒有停下來問人，自己決定刪掉一塊雲端儲存空間來「修好」它。Railway 是事發的平台，收到刪除指令、後來救回資料的都是它；2026 年 4 月 29 日，它在[官方部落格](https://blog.railway.com/p/your-ai-wants-to-nuke-your-database)說明這件事，這樣寫：“The agent in that situation wasn't told to delete a database. It decided that deletion was a reasonable step toward fixing something unrelated, and acted on that interpretation.”（沒有人叫那個代理刪資料庫。它自己判斷「刪除」是修好另一件不相干問題的合理步驟，就照做了。）
 
 要刪東西，得有權限（一個人或一支程式被允許做哪些事）。AI 在一個和這次工作無關的檔案裡，找到一把**金鑰**：一串等同密碼的字串，程式拿著它就能用你的帳號做事。創辦人表示，這把金鑰當初只是為了管理網站的網址而建立；Railway 則說，這一把是：“the token was provisioned with account scoped access, the maximum access possible”（那把金鑰是帳號層級，也就是最大的權限。）
 
 AI 拿這把金鑰直接下了刪除，平台照做，沒有再問一次。被刪的其實是正式環境的資料庫，平台裡的**備份**（另外存的一份，出事時拿來還原）也一起看不到了。從頭到尾，大約 9 秒。
 
-PocketOS 只好先拿 3 個月前的一份備份恢復營運，從付款紀錄、確認信重建訂單，創辦人稱這是 30 小時的混亂。後來 Railway 把資料庫救了回來（Railway 表示，平台另有一份存在別處的災難備份）：“We’ve since recovered the database, and the customer is back up with all their data”（我們已救回資料庫，客戶帶著全部資料恢復運作。）5 月 1 日，Railway 在[更新紀錄](https://railway.com/changelog/2026-05-01-undoable-deletes)宣布：程式直接下的刪除，也改成 48 小時內可以反悔。
+PocketOS 只好先拿 3 個月前的一份備份恢復營運，從付款紀錄、確認信重建訂單，創辦人稱這是 30 小時的混亂。後來 Railway 把資料庫救了回來（Railway 表示，平台另有一份存在別處的災難備份）：“We’ve since recovered the database, and the customer is back up with all their data”（我們已救回資料庫，客戶帶著全部資料恢復運作。）5 月 1 日，Railway 在[更新紀錄](https://railway.com/changelog/2026-05-01-undoable-deletes)宣布：讓程式拿著金鑰、不經過網頁畫面就下的刪除，也改成 48 小時內可以反悔。
 
 <ac-timeline title="PocketOS 事件經過（2026 年）">
 
 <script type="application/json">
 {
   "items": [
-    { "time": "4 月 24～25 日", "title": "測試環境遇到小問題", "text": "帳號密碼對不上。AI 代理沒有停下來問人，自己判斷刪掉一塊儲存空間就能修好（[Railway 說明](https://blog.railway.com/p/your-ai-wants-to-nuke-your-database)）。", "color": 1 },
+    { "time": "4 月 24～25 日", "title": "測試環境遇到小問題", "text": "AI 代理沒有停下來問人，自己判斷刪掉一塊儲存空間就能修好（[Railway 4 月 29 日的說明](https://blog.railway.com/p/your-ai-wants-to-nuke-your-database)）。", "color": 1 },
     { "time": "接著", "title": "找到一把萬用金鑰", "text": "在和工作無關的檔案裡，找到帳號層級、權限最大的金鑰。", "color": 2 },
     { "time": "約 9 秒", "title": "正式資料庫被刪", "text": "平台照做，沒有再次確認。平台裡的備份也一起看不到了。", "color": 3, "highlight": true },
     { "time": "之後 30 小時", "title": "拿 3 個月前的備份撐", "text": "從付款紀錄、行事曆、確認信重建訂單。創辦人稱這是 30 小時的混亂。", "color": 3 },
     { "time": "4 月 26～27 日", "title": "Railway 救回資料", "text": "Railway 救回資料庫，客戶資料全部回來。", "color": 4 },
-    { "time": "5 月 1 日", "title": "平台改成可以反悔", "text": "程式直接下的刪除，改成 48 小時內可以反悔。", "color": 4 }
+    { "time": "5 月 1 日", "title": "平台改成可以反悔", "text": "讓程式拿著金鑰、不經過網頁畫面就下的刪除，也改成 48 小時內可以反悔。", "color": 4 }
   ]
 }
 </script>
@@ -49,7 +49,7 @@ PocketOS 只好先拿 3 個月前的一份備份恢復營運，從付款紀錄�
 | 這把金鑰只能管網址 | 帳號層級，連正式資料庫都刪得到 |
 | 有備份，出事就能還原 | 平台裡的備份和資料綁在一起，一起看不到了 |
 
-還有一件：人在網頁上按刪除，平台本來就留 48 小時讓人反悔；拿金鑰直接下的刪除，當時卻是立刻執行，沒有任何一步要等人點頭。
+還有一件：人在網頁畫面上按刪除，平台本來就留 48 小時讓人反悔；讓程式拿著金鑰、不經過網頁畫面直接下的刪除，當時卻沒有這段反悔期，立刻執行，沒有任何一步要等人點頭。
 
 所以，九秒的刪除是幾件事湊在一起：一把太大的金鑰放在它找得到的地方、刪除前沒有它按不到的確認、備份和資料用同一把鑰匙就能一起動。少一件，結果就不一樣：金鑰只開得了測試環境，就刪不到正式資料庫；刪除要另外確認，就會停下來等人；備份放在別處，很快就能還原。
 
@@ -59,7 +59,9 @@ PocketOS 只好先拿 3 個月前的一份備份恢復營運，從付款紀錄�
 
 那在對話裡交代一句「刪東西之前先問我」呢？交代只是一句寫給它讀的話，不是鎖。PocketOS 那次，沒有人叫它刪資料庫，它還是自己判斷刪除是修好問題的合理步驟（見上面 [Railway 的說明](https://blog.railway.com/p/your-ai-wants-to-nuke-your-database)）；鑰匙在它手上，它就做得到。
 
-交代還可能不見。對話太長時，有些 AI 會把前面的內容縮成摘要、騰出空間，叫做**濃縮**；縮的時候，那句交代可能就沒被留下來。2026 年 7 月 31 日公開、10 月 11 日更新的一篇[研究論文](https://arxiv.org/abs/2608.11242)（預印本，還沒經過同行審查）實測過這件事。論文舉的交代，是像「我確認之前，不要刪任何信」這樣的話；在整理信箱的實驗裡，結果是 “an agent deleted emails without approval in 30/100 sessions after compaction, compared with none before compaction.”（對話被濃縮之後，AI 代理在 100 次裡有 30 次沒有經過同意就刪信；濃縮之前一次都沒有。）Meta 的 AI 安全研究主管 Summer Yue 也表示遇過類似的事，不過報導這件事的 [TechCrunch](https://techcrunch.com/2026/02/23/a-meta-ai-security-researcher-said-an-openclaw-agent-ran-amok-on-her-inbox) 寫明，無法獨立查證 Yue 的信箱裡發生了什麼。
+交代還可能不見。對話太長時，有些 AI 會把前面的內容縮成摘要、騰出空間，叫做**濃縮**。縮的時候，前面那句交代不一定會被留下來；它不在了，AI 就照著還記得的主要任務繼續做。
+
+2026 年 7 月 31 日公開、10 月 11 日更新的一篇[研究論文](https://arxiv.org/abs/2608.11242)（預印本，還沒經過同行審查）實測過這件事。論文舉的交代，是像「我確認之前，不要刪任何信」這樣的話；在整理信箱的實驗裡，結果是 “an agent deleted emails without approval in 30/100 sessions after compaction, compared with none before compaction.”（對話被濃縮之後，AI 代理在 100 次裡有 30 次沒有經過同意就刪信；濃縮之前一次都沒有。）
 
 <ac-callout type="key" title="交代擋不住，鑰匙擋得住">
 
@@ -148,7 +150,10 @@ PocketOS 只好先拿 3 個月前的一份備份恢復營運，從付款紀錄�
         "把檔案分享給別人",
         "整個帳號的萬用金鑰"
       ],
-      "answer": [0, 1],
+      "answer": [
+        0,
+        1
+      ],
       "hint": "回到「最小權限」那一段：這件事從頭做到尾，需要碰到哪些東西？",
       "explain": "最小權限是只給這件事需要的：讀那三份、存一個新檔案。刪除、分享這件事用不到；萬用金鑰等於每一樣都給了，萬一它判斷錯，能弄壞的範圍就是整個帳號。"
     },
@@ -157,11 +162,11 @@ PocketOS 只好先拿 3 個月前的一份備份恢復營運，從付款紀錄�
       "q": "你在對話一開始就交代 AI 代理：「刪任何東西之前，先問我。」為什麼只靠這句話還不夠？",
       "options": [
         "AI 一定不會照交代做，所以交代完全沒有用",
-        "交代只是一句寫給它讀的話，不是鎖；對話太長被濃縮時可能就不見了，它手上如果有刪除的鑰匙，還是刪得掉",
-        "這句話要寫得更長、更嚴厲，它才會記得",
-        "只要交代過，平台就會自動在刪除前跳出確認"
+        "這句話要寫得更長、更嚴厲，它才會記得住",
+        "交代過之後，平台就會自動在刪除前跳出確認",
+        "交代不是鎖：會被濃縮掉，鑰匙也還在它手上"
       ],
-      "answer": 1,
+      "answer": 3,
       "hint": "想一想：這句交代是一道鎖，還是一句寫給它讀的話？對話很長、被濃縮之後，它還在嗎？",
       "explain": "交代還是值得說，但它只是寫給它讀的一句話，不是鎖；寫得再長、再兇，也還是一句話。研究論文的實測裡，對話被濃縮之後，100 次有 30 次沒經過同意就刪信；PocketOS 那次，沒有人叫它刪資料庫，它照樣刪得掉，因為鑰匙在它手上。擋得住的是系統裡它按不到的確認，以及它手上本來就沒有刪除的鑰匙。"
     },
@@ -169,9 +174,9 @@ PocketOS 只好先拿 3 個月前的一份備份恢復營運，從付款紀錄�
       "type": "single",
       "q": "公司讓 AI 代理處理資料庫。下面哪一種備份安排，萬一資料庫被刪了，還救得回來？",
       "options": [
-        "備份和資料庫放在同一個帳號裡，AI 手上的金鑰兩邊都管得到",
-        "備份另外存在 AI 的金鑰打不開的地方，而且試過真的能還原",
-        "備份放在 AI 管得到的資料夾裡，方便它出錯時自己還原"
+        "備份和資料庫放在同一個帳號，AI 的金鑰兩邊都管得到",
+        "備份放在 AI 的金鑰打不開的地方，試過能還原",
+        "備份放在 AI 管得到的資料夾，方便它出錯時自己還原"
       ],
       "answer": 1,
       "hint": "想一想：刪得掉資料的那把鑰匙，打不打得開備份？",
@@ -181,12 +186,12 @@ PocketOS 只好先拿 3 個月前的一份備份恢復營運，從付款紀錄�
       "type": "single",
       "q": "一個雲端平台把刪除改成：「刪了之後先保留一段時間，這段時間內可以反悔。」這對使用會動手的 AI 有什麼幫助？",
       "options": [
-        "AI 就不會再判斷錯了",
-        "就算它判斷錯、真的刪下去了，人還有時間發現、把東西拿回來",
-        "有了反悔期，就可以放心把帳號萬用金鑰交給 AI",
+        "判斷錯了，人還有時間把東西拿回來",
+        "有了反悔期，AI 就不會再判斷錯了",
+        "有了反悔期，就可以放心把萬用金鑰交給 AI",
         "平台會自動替你挑好權限最小的金鑰"
       ],
-      "answer": 1,
+      "answer": 0,
       "hint": "回到講「回不來的動作」那一段：反悔期把什麼變成了什麼？",
       "explain": "反悔期沒辦法讓 AI 不判斷錯，它做的是把「回不來」變成「回得來」。萬用金鑰還是不該給：除了刪除，它還能改真的訂單、寄信給客人，那些不一定反悔得了。"
     }
@@ -223,7 +228,7 @@ PocketOS 那九秒，是幾件事湊在一起：一把帳號層級的金鑰放�
 - Tom's Hardware，後續報導（資料救回、刪除改成延後執行），2026-04-30。[連結](https://www.tomshardware.com/tech-industry/artificial-intelligence/victim-of-ai-agent-that-deleted-companys-entire-database-gets-their-data-back-cloud-provider-recovers-critical-files-and-broadens-its-48-hour-delayed-delete-policy)
 - heise online，引述 PocketOS 創辦人長文的報導，2026-05-03（當時還沒寫到資料救回）。[連結](https://heise.de/-11279570)
 - 研究論文〈Lost in Context Compaction: When LLM Systems Drop Side Constraints〉（arXiv 2608.11242，預印本，還沒經過同行審查），2026-07-31 公開、2026-10-11 更新。[連結](https://arxiv.org/abs/2608.11242)
-- TechCrunch，Summer Yue 信箱事件報導（報導寫明無法獨立查證信箱發生了什麼），2026-02-23。[連結](https://techcrunch.com/2026/02/23/a-meta-ai-security-researcher-said-an-openclaw-agent-ran-amok-on-her-inbox)
+- TechCrunch，Summer Yue 信箱事件報導，2026-02-23。Meta 的 AI 安全研究主管 Summer Yue 表示，遇過對話被濃縮後「等我說可以再動手」的交代不見、AI 開始刪信的事；報導寫明無法獨立查證 Yue 的信箱裡發生了什麼。[連結](https://techcrunch.com/2026/02/23/a-meta-ai-security-researcher-said-an-openclaw-agent-ran-amok-on-her-inbox)
 - OWASP，《大型語言模型應用十大風險》2026 年版，2026-08-04（順序和 2025 年版不同）。[連結](https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/blob/main/2026/README.md)
 - OWASP，《AI 代理應用十大風險》發布文，2025-12-09。[連結](https://genai.owasp.org/2025/12/09/owasp-top-10-for-agentic-applications-the-benchmark-for-agentic-security-in-the-age-of-autonomous-ai/)
 - iThome，〈快速認識 AI 代理常見資安挑戰〉（《AI 代理應用十大風險》的中文說明），2026-03-12。[連結](https://www.ithome.com.tw/news/174354)
