@@ -202,3 +202,11 @@
   to: /c/mlops/onnx-export/
 - from: /onnx-export/nb/*
   to: /c/mlops/onnx-export/
+#
+# linux-net-debug 在 2026-12-24 縮成三個單元，拿掉的單元轉到概念最接近的單元。
+- from: /c/linux-net-debug/link-addr-route/
+  to: /c/linux-net-debug/debug-map/
+- from: /c/linux-net-debug/ports-tcp/
+  to: /c/linux-net-debug/debug-map/
+- from: /c/linux-net-debug/tcpdump-drill/
+  to: /c/linux-net-debug/http-curl/
