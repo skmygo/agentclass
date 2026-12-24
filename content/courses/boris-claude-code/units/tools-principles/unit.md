@@ -49,7 +49,7 @@ Boris 接上的是工作上本來就在用的工具，像是放程式的 GitHub�
 | 要知道的 | 官方說法（2026-12-24 查） |
 |---|---|
 | 從哪裡進去 | [claude.ai/customize/connectors](https://claude.ai/customize/connectors)，挑一個服務，照畫面登入。在這裡接上的叫**連接器**，用 claude.ai 帳號登入的 Claude Code 也看得到 |
-| 誰能用 | 自己的帳號自己接；Team、Enterprise 方案，管理者可以替整個公司加 |
+| 誰能用 | 個人方案自己接。Team、Enterprise 由管理者先加進公司，成員再各自登入 |
 | 要留意 | 接之前，先確認你信任做這個接頭的人。會讀外面內容的接頭，可能讀到別人藏在裡面、想指揮 AI 的話 |
 
 出處：[MCP 說明](https://code.claude.com/docs/en/mcp)。最後一點，〈[它讀到的字，變成它做的事](../../ai-security-agents/read-becomes-do/)〉有完整的例子。
@@ -123,11 +123,11 @@ Boris 接上的是工作上本來就在用的工具，像是放程式的 GitHub�
 
 ### 官方文件說的
 
-- 三個檔名是 Boris 自己的習慣，官方文件沒有規定。要緊的是 Claude 讀得到：專案裡有一份叫 `CLAUDE.md` 的檔案，它每次開始工作都會先讀，可以在裡面寫「原則放在哪裡」（[說明](https://code.claude.com/docs/en/memory)）。
+- Boris 用了三個固定的檔名，官方文件沒有規定一定要這樣取。要緊的是 Claude 讀得到：專案裡有一份叫 `CLAUDE.md` 的檔案，它每次開始工作都會先讀，可以在裡面寫「原則放在哪裡」（[說明](https://code.claude.com/docs/en/memory)）。
 - 不用什麼都寫。官方的[使用建議](https://code.claude.com/docs/en/best-practices)說，只寫它看程式看不出來的事，例如開會時做的決定。
 - 內容要是對的。官方的[安全檢查工具說明](https://code.claude.com/docs/en/claude-security)提醒，寫錯一句，可能讓真的漏洞被當成沒事。
 
-這一則不需要特別的方案，也不是什麼功能，就是幾份文字檔。
+這一則不是什麼功能，就是幾份文字檔，有 Claude Code 就能做。
 
 ### 怎麼開始用
 
@@ -231,7 +231,7 @@ Boris 接上的是工作上本來就在用的工具，像是放程式的 GitHub�
       ],
       "answer": 1,
       "hint": "Boris 說，沒有威脅模型時，Claude 可能會變得怎樣？",
-      "explain": "Boris 說它可能做最壞的打算、變得太保守，例如連查書都要先登入。講清楚什麼不用擔心，它才會把力氣放在真正要保護的地方。"
+      "explain": "Boris 說它可能做最壞的打算、變得太保守。放到小安的網站，就可能是連查書都要先登入。講清楚什麼不用擔心，它才會把力氣放在真正要保護的地方。"
     }
   ]
 }

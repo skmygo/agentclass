@@ -52,7 +52,7 @@ Claude 做完一件事，會交出一份 **PR**：「我改了這些，請看過
 | 中 | 一般的產品修改 | 一個人 |
 | 高 | 最怕出錯的程式 | 兩個人 |
 
-文章還有一句很清楚的界線：
+比較寬的規則，只給名單上信任的作者用；請 Claude 做這件事的人，也要負責看過，算其中一個人。文章還有一句很清楚的界線：
 
 > “An agent's approval never counts as a person's, either.”
 >
@@ -67,10 +67,10 @@ Claude 做完一件事，會交出一份 **PR**：「我改了這些，請看過
 | 要知道的 | 官方說法（2026-12-24 查） |
 |---|---|
 | 公司的自動版 | 每份 PR 自動審查、自動收尾、照規則核准，是三個分開的功能，只有 Team、Enterprise 方案能用，而且在方案之外另外計費。收尾和核准還是**公開測試版** |
-| 個人也能用的 | 在 Claude Code 裡打 `/code-review`，請它審查這次的修改。各方案都能用，算在自己的用量裡 |
+| 個人也能用的 | 在 Claude Code 裡打 `/code-review`，請它審查這次的修改；想連收尾也交給它，打 `/ship`，它會開好 PR、修掉問題，收不收仍由你決定。都算在自己的用量裡 |
 | 收尾的界線 | 負責收尾的那個功能，設計上不會核准，也不會把 PR 收進去 |
 
-出處：[三個功能的總覽](https://code.claude.com/docs/en/claude-ship)、[審查的費用](https://code.claude.com/docs/en/code-review-costs)、[自己跑審查](https://code.claude.com/docs/en/code-review-local)。
+出處：[三個功能的總覽](https://code.claude.com/docs/en/claude-ship)、[審查的費用](https://code.claude.com/docs/en/code-review-costs)、[自己跑審查](https://code.claude.com/docs/en/code-review-local)、[審查加收尾](https://code.claude.com/docs/en/ship-command)。
 
 ### 怎麼開始用
 
@@ -174,10 +174,9 @@ Boris 給的例子，每一個都有數字：
 
 ### 官方文件說的
 
-- 最佳化不是另外一個功能，用你原本的 Claude Code 就能做，算在你的用量裡。反覆改、反覆量會用得比較多。
-- 要它一直做到達成為止，可以用 `/goal`：寫下完成的條件，每做完一輪，就由另一個模型判斷到了沒有，還沒到就繼續。官方說好的條件有三個部分：一個量得出來的終點、怎麼證明、過程中什麼不能變（[說明](https://code.claude.com/docs/en/goal)）。
+要它一直做到達成為止，可以用 `/goal`：寫下完成的條件，每做完一輪，就由另一個模型判斷到了沒有，還沒到就繼續。官方說好的條件有三個部分：一個量得出來的終點、怎麼證明、過程中什麼不能變（[說明](https://code.claude.com/docs/en/goal)）。
 
-「什麼不能變」很容易漏掉。只說要快，把圖片全部拿掉也會變快。
+「什麼不能變」很容易漏掉（課程補充）。只說要快，把圖片全部拿掉也會變快。
 
 ### 怎麼開始用
 

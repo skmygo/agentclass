@@ -43,7 +43,7 @@ Claude 替共讀室做好了整套活動報名。小安打開一看，二十幾�
 | 從哪裡進去 | 直接在 Claude Code 裡說「做成 artifact」，做好會給你一個網址 |
 | 誰能用 | Pro、Max、Ultra、Team、Enterprise 方案，要用 claude.ai 帳號登入 |
 | 誰看得到 | 一開始只有你。要給別人看，自己按分享；Team、Enterprise 要讓公司以外的人看，得由管理者先打開 |
-| 影片 | 這一頁沒有提到做影片。Boris 說會請 Claude 做，我們沒有找到官方的說明 |
+| 影片 | artifact 的說明沒有提到做影片。[Opus 5.6 的發表文](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6)說，它不是專門做影片的模型，但能靠寫程式做出影片 |
 
 出處：[artifact 說明](https://code.claude.com/docs/en/artifacts)。
 
@@ -114,7 +114,6 @@ Opus 是 Claude 其中一種模型的名字，後面的數字是版本。Boris �
 
 - 官方的[使用建議](https://code.claude.com/docs/en/best-practices)也講同一件事：Claude 看不出你想要多大，常常會做剛好滿足要求的最小版本，所以想要完整的，就要說出來。
 - 你用到哪個模型，看方案和設定。2026-12-24 查到的是：Pro、Max、Ultra、Team 預設用 Opus 5.6，Enterprise 預設用前一版（[模型說明](https://code.claude.com/docs/en/model-config)）。
-- 越大的事，用掉的額度越多。
 
 ### 放大之後，哪一句要先講好
 
@@ -162,6 +161,8 @@ Opus 是 Claude 其中一種模型的名字，後面的數字是版本。Boris �
 - 做不到的地方，它有明講。記下來，過一兩個月拿同一段話再試一次。
 
 ## 十二則，一張表
+
+這張表是課程的整理。第 3、9 則後半句，加了官方文件和團隊文章的提醒。
 
 | 則 | 一句話 | 單元 |
 |---|---|---|
