@@ -38,6 +38,7 @@ const CSS = `
 .bg p { margin: 0; }
 .bg-lab { font-size: .88rem; font-weight: 600; color: var(--ac-fg-muted); }
 .bg .ac-choice__btn { min-height: 44px; }
+.bg .ac-choice--seg { justify-self: start; }
 .bg-ask { padding: .75rem .95rem; border: 1px solid var(--ac-accent); border-radius: var(--ac-radius-sm); background: var(--ac-accent-soft); font-weight: 700; }
 .bg-get { padding: .6rem .85rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm); background: var(--ac-surface); }
 .bg-opts { display: grid; gap: .45rem; }
