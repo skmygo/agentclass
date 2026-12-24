@@ -1,7 +1,7 @@
 // 一件一件分（第 1、2、5 單元共用）：畫面一次出一件事，讀者選它該放哪一籃，選完看理由。
-// 第一次選錯先給提示、可以再選；只有兩籃時直接說明。全部分完列出每一件的歸類與理由。
+// 第一次選錯先給提示、可以再選；只有兩籃時直接說明，前面先放該想的問題。全部分完列出每一件的歸類與理由。
 // 資料在各單元 unit.md 的內嵌 JSON：
-// { "ask": "問句", "buckets": [{ "id", "name", "sub" }],
+// { "key": "同一單元有兩個時分開存（選填）", "ask": "問句", "buckets": [{ "id", "name", "sub" }],
 //   "cards": [{ "t": "事情", "a": "正解籃子 id", "why": "理由", "no": { "籃子 id": "選錯時的提示（選填）" } }], "end": "結語" }
 // 改 JSON 時，<ac-widget> 裡的替代表格要一起改。
 
@@ -44,7 +44,7 @@ export function mount(el, ctx) {
 
   // log：依序記每一件是不是第一次就放對（true／false）；長度＝已經分完幾件
   const sig = d.cards.map((c) => `${c.a}:${c.t.length}`).join('|');
-  const store = ctx.persist('sort', {
+  const store = ctx.persist(d.key || 'sort', {
     default: { sig, log: [] },
     validate: (v) => v?.sig === sig && Array.isArray(v.log) && v.log.length <= n && v.log.every((x) => typeof x === 'boolean'),
     version: 1,
@@ -80,7 +80,7 @@ export function mount(el, ctx) {
     }, h('strong', {}, b.name), b.sub && h('span', {}, b.sub)));
     const last = wrong.at(-1);
     let fb = null;
-    if (solved) fb = h('div', { class: 'bs-fb', 'data-tone': 'ok' }, h('p', {}, h('b', {}, wrong.length ? `建議放「${nameOf[c.a]}」。` : '對。'), c.why));
+    if (solved) fb = h('div', { class: 'bs-fb', 'data-tone': 'ok' }, h('p', {}, h('b', {}, wrong.length ? `建議放「${nameOf[c.a]}」。` : '對。'), d.buckets.length === 2 && last ? c.no?.[last] : '', c.why));
     else if (last) fb = h('div', { class: 'bs-fb', 'data-tone': 'warn' }, h('p', {}, h('b', {}, '再想一下。'), c.no?.[last] || '看看另外幾個，哪一個更合？'));
     const next = solved && h('button', { type: 'button', class: 'ac-btn ac-btn--primary bs-next', onclick: () => { at += 1; wrong = []; draw('card'); } }, at + 1 < n ? '下一件' : '看整理');
     return [

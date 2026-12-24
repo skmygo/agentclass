@@ -1,13 +1,13 @@
 // 它看得到什麼，就答得出什麼：讀者選要讓 Claude 看到哪些資料，五個問題即時變成「有依據」或「只能猜」。
-// 有兩樣資料沒有一題用得到：接了會提醒「多接一樣，它就多碰得到一樣」。
-// 目標：五題都有依據，而且沒有多接。情境是課程編的；只說答案有沒有依據，不模擬 Claude 答錯。
+// 讀者來信有兩種接法（只能看／能看也能寄、刪），二選一；選權限太大的那種、或接了沒有一題用得到的資料，都會提醒。
+// 目標：五題都有依據，而且沒有多給。情境是課程編的；只說答案有沒有依據，不模擬 Claude 答錯。
 // 改資料時，unit.md 裡 <ac-widget> 的替代表格要一起改。
 
 const SRC = [
-  { id: 'mail', name: '讀者來信', kind: '工具' },
+  { id: 'mail', name: '讀者來信：只能看', kind: '工具', alt: 'mailrw' },
+  { id: 'mailrw', name: '讀者來信：能看、能寄、能刪', kind: '工具', alt: 'mail', as: 'mail' },
   { id: 'log', name: '網站的錯誤紀錄', kind: '工具' },
-  { id: 'bank', name: '共讀室的銀行帳戶', kind: '工具' },
-  { id: 'inbox', name: '小安的私人信箱', kind: '工具' },
+  { id: 'phone', name: '志工的聯絡電話', kind: '工具' },
   { id: 'product', name: '產品原則', kind: '文件' },
   { id: 'safe', name: '安全說明', kind: '文件' },
 ];
@@ -20,7 +20,6 @@ const ASK = [
 ];
 const IDS = SRC.map((s) => s.id);
 const NEED = ASK.map((a) => a.need).filter(Boolean);
-const nameOf = Object.fromEntries(SRC.map((s) => [s.id, s.name]));
 
 const CSS = `
 .se { display: grid; gap: .9rem; line-height: 1.6; }
@@ -52,9 +51,10 @@ export function mount(el, ctx) {
     version: 1,
   });
   const has = (id) => store.get().on.includes(id);
+  const sees = (need) => SRC.some((s) => (s.as || s.id) === need && has(s.id));
   const btns = SRC.map((s) => h('button', { type: 'button', class: 'se-s', onclick: () => {
     const on = store.get().on;
-    store.set({ on: has(s.id) ? on.filter((x) => x !== s.id) : [...on, s.id] });
+    store.set({ on: has(s.id) ? on.filter((x) => x !== s.id) : [...on.filter((x) => x !== s.alt), s.id] });
     render();
   } }, h('strong', {}, s.name), h('span')));
   const rows = ASK.map((a) => {
@@ -78,16 +78,18 @@ export function mount(el, ctx) {
       b.lastChild.textContent = has(s.id) ? '看得到' : s.kind === '文件' ? '還沒寫給它' : '還沒接上';
     });
     for (const { a, small, li } of rows) {
-      const ok = !a.need || has(a.need);
+      const ok = !a.need || sees(a.need);
       li.dataset.ok = ok ? '1' : '0';
       small.replaceChildren(h('em', {}, ok ? '有依據。' : '只能猜。'), ok ? a.why : '它手上沒有這份資料。');
     }
-    const miss = NEED.filter((x) => !has(x)).length;
-    const extra = on.filter((x) => !NEED.includes(x));
-    out.dataset.tone = !miss && !extra.length ? 'ok' : 'warn';
+    const miss = NEED.filter((x) => !sees(x)).length;
+    const extra = has('phone') || has('mailrw');
+    out.dataset.tone = !miss && !extra ? 'ok' : 'warn';
     out.textContent = [
       miss ? `還有 ${miss} 題只能猜。` : '五題都有依據了。',
-      extra.length ? `「${extra.map((x) => nameOf[x]).join('」「')}」沒有一題用得到。多接一樣，它就多碰得到一樣，先拿掉。` : !miss && '而且沒有多接，剛剛好。',
+      has('mailrw') && '這五題只要看信。能寄、能刪的權限用不到，卻多了寄錯、刪錯的機會，換成只能看的。',
+      has('phone') && '「志工的聯絡電話」沒有一題用得到。最後一題問的是能不能看，不是要打給誰，先拿掉。',
+      !miss && !extra && '而且沒有多給，剛剛好。',
     ].filter(Boolean).join('');
     reset.disabled = !on.length;
   }
