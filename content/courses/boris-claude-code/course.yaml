@@ -1,0 +1,30 @@
+title: Boris Cherny 現在怎麼用 Claude Code：12 則貼文，一則一則教
+summary: Claude Code 的作者在 2026 年 12 月 23 日連發 12 則貼文，說明自己現在的用法。每一則都附原文、翻譯、怎麼開始用，和怎麼知道有沒有做對。
+category: ai
+tags: [Claude Code, Boris Cherny, Projects, 雲端, 自動核准, 排程, 程式審查, AI 代理]
+level: 入門
+status: draft
+updated: 2026-12-24
+description: |
+  給想用 Claude Code、但不一定會寫程式的人。Boris Cherny 是 Claude Code 的作者，2026-12-23 在 X 上發了
+  [一串貼文](https://x.com/bcherny/status/2135821781680509089)，一共 12 則，說明自己現在怎麼用它。這門課照原本的編號，一個單元講兩則。
+
+  課文把三種話分開寫：**Boris 說的**（原貼文，逐字引用並附連結）、**官方文件說的**（Anthropic 的說明文件，2026-12-24 查）、
+  **課程補充**（我們加的說明、例子和可以貼上的話）。貼文和官方文件說法不同的地方，兩邊都寫出來。
+  貼文裡的數字和公司內部做法，是 Boris 與 Anthropic 自己的說法。
+
+  Claude Code 要付費方案才能用；每個功能哪些方案有、是不是測試版，各單元都有寫，也附上用不到時的替代做法。
+  貫穿全課的「小安的共讀室借書網站」是我們編的例子。這門課和 Anthropic 沒有合作關係。
+chapters:
+  - id: hand-off
+    title: 把工作交出去
+    summary: 第 1–4 則。工作放進 Project、放在雲端；讓它自己往下做，也讓它自己檢查。
+    units: [projects-cloud, auto-verify]
+  - id: tell
+    title: 讓它知道你要什麼
+    summary: 第 5–8 則。固定的事交給排程，話講目標就好；你看得到的資料和原則，也給它看。
+    units: [schedule-goals, tools-principles]
+  - id: trust
+    title: 看得懂，信得過，再放大
+    summary: 第 9–12 則。審查和最佳化都看證據；請它講到你懂，再把更難的事交給它。
+    units: [review-optimize, explain-bigger]
