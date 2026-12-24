@@ -48,7 +48,7 @@ Boris 接上的是工作上本來就在用的工具，像是放程式的 GitHub�
 
 | 要知道的 | 官方說法（2026-12-24 查） |
 |---|---|
-| 從哪裡進去 | [claude.ai/customize/connectors](https://claude.ai/customize/connectors)，挑一個服務，照畫面登入。在這裡接上的叫**連接器**，用 claude.ai 帳號登入的 Claude Code 也看得到 |
+| 從哪裡進去 | [claude.ai/customize/connectors](https://claude.ai/customize/connectors)，挑一個服務，照畫面登入。畫面上叫「連接器」，就是用 MCP 接上的服務。用 claude.ai 帳號登入的 Claude Code 也看得到 |
 | 誰能用 | 個人方案自己接。Team、Enterprise 由管理者先加進公司，成員再各自登入 |
 | 要留意 | 接之前，先確認你信任做這個接頭的人。會讀外面內容的接頭，可能讀到別人藏在裡面、想指揮 AI 的話 |
 
