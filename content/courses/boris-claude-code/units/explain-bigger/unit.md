@@ -43,7 +43,7 @@ Claude 替共讀室做好了整套活動報名。小安打開一看，二十幾�
 | 從哪裡進去 | 直接在 Claude Code 裡說「做成 artifact」，做好會給你一個網址 |
 | 誰能用 | Pro、Max、Ultra、Team、Enterprise 方案，要用 claude.ai 帳號登入 |
 | 誰看得到 | 一開始只有你。要給別人看，自己按分享；Team、Enterprise 要讓公司以外的人看，得由管理者先打開 |
-| 影片 | artifact 的說明沒有提到做影片。[Opus 5.6 的發表文](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6)說，它不是專門做影片的模型，但能靠寫程式做出影片 |
+| 影片 | artifact 的說明沒有提到做影片。Anthropic 最近一次[新版本的發表文](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6)說，它不是專門做影片的 AI，但能靠寫程式做出影片 |
 
 出處：[artifact 說明](https://code.claude.com/docs/en/artifacts)。
 
