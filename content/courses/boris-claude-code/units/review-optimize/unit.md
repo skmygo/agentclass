@@ -24,9 +24,9 @@ objectives:
 
 ### 這是什麼，為什麼這樣做
 
-Claude 做完一件事，會交出一份 **PR**：「我改了這些，請看過再收進正式版。」接下來要有人看過、把問題修掉，再點頭收進去。
+Claude 做完一件事，會交出一份 **PR**：「我改了這些，請看過再收進正式版。」接下來有三步：**審查**是找出問題，**收尾**是把問題修掉、讓它可以收，**核准**是點頭收進去。
 
-**Boris 說的**：在 Anthropic，這幾步大多由 Claude 做。而且不只是省時間：
+**Boris 說的**：在 Anthropic，這三步大多由 Claude 做。而且不只是省時間：
 
 > “it also improves reliability and quality, since Claude's reviews are more thorough than a person's would have been.”
 >
@@ -61,7 +61,7 @@ Claude 做完一件事，會交出一份 **PR**：「我改了這些，請看過
 | 要知道的 | 官方說法（2026-12-24 查） |
 |---|---|
 | 自己用 | 在 Claude Code 裡打 `/code-review`，請它審查這次的修改。算在自己的用量裡 |
-| 公司用 | 每份 PR 自動審查、修正、照規則核准，只有 Team、Enterprise 方案能用，而且另外計費。自動修正和核准還是**公開測試版** |
+| 公司用 | 每份 PR 自動審查、收尾、照規則核准，只有 Team、Enterprise 方案能用，而且另外計費。收尾和核准還是**公開測試版** |
 
 出處：[自己跑審查](https://code.claude.com/docs/en/code-review-local)、[公司版總覽](https://code.claude.com/docs/en/claude-ship)、[公司版費用](https://code.claude.com/docs/en/code-review-costs)。想請它連問題一起修到可以收，見[審查加修正](https://code.claude.com/docs/en/ship-command)。
 
