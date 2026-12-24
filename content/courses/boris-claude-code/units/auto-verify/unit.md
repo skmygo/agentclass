@@ -51,7 +51,7 @@ Boris 說它免費，而且每個方案都有：
 | 要知道的 | 官方說法（2026-12-24 查） |
 |---|---|
 | 誰能用 | 所有方案。新版的終端機（打字下指令的視窗）和 VS Code（寫程式的編輯器）一開始就是這個模式；公司的管理者可以關掉 |
-| 要不要錢 | Pro、Max、Ultra、Team 方案，第二個 Claude 的檢查不另外算用量。Enterprise 或用 API 計費的帳號，有些情況檢查也會算進用量。Claude 做事本身，一樣用你的額度 |
+| 要不要錢 | Pro、Max、Ultra、Team 方案，第二個 Claude 的檢查不另外算用量。Enterprise，或用多少付多少的帳號（API），有些情況檢查也會算進用量。Claude 做事本身，一樣用你的額度 |
 | 它不保證什麼 | 「減少詢問的次數，但不保證安全」，重要的事還是要自己看過 |
 
 出處：[權限模式說明](https://code.claude.com/docs/en/permission-modes)、[檢查費用說明](https://code.claude.com/docs/en/auto-mode-classifier-billing)。

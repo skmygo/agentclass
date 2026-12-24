@@ -36,6 +36,10 @@ objectives:
 
 ### 這是什麼，為什麼這樣做
 
+**Project** 是一個長期的對話。你把事情丟進去，Claude 像組長一樣分工：每件事交給一個**子代理**（subagent，Claude 另外派出去、專心做一件事的分身），在**雲端**做，也就是用 Anthropic 準備的電腦，不佔你的。做完回報，需要你時才來找你。
+
+剩下的 5% 是 **Tag**：住在 Slack（公司用的聊天軟體）裡的 Claude，同事在聊天時叫它一聲，就能把事情交給它。
+
 **Boris 說的**：以前要開很多視窗，輪流去看哪個 Claude 卡住了。
 
 > “it fragments your attention, and you spend all your time switching between tabs rather than doing the work.”
@@ -44,7 +48,7 @@ objectives:
 >
 > —— Boris Cherny，[第 1 則](https://x.com/bcherny/status/2135821783450460597)
 
-**Project** 是一個長期的對話。你把事情丟進去，Claude 像組長一樣分工：每件事交給一個**子代理**（subagent，Claude 另外派出去、專心做一件事的分身），做完回報，需要你時才來找你。所以你只要看一個地方。
+有了組長，你只要看一個地方。
 
 <ac-diagram title="示意圖：一個 Project 怎麼運作（課程自製，不是產品畫面）">
 <script type="application/json">
@@ -71,7 +75,7 @@ objectives:
 </script>
 </ac-diagram>
 
-剩下的 5% 是 **Tag**：住在 Slack（公司用的聊天軟體）裡的 Claude，同事在聊天時叫它一聲，就能把事情交給它。Boris 也提醒，這不是唯一的做法，很多同事用別的方式：
+Boris 也提醒，這不是唯一的做法，很多同事用別的方式：
 
 > “There's no one size fits all approach -- everyone is different.”
 >
@@ -110,7 +114,7 @@ objectives:
 
 </ac-code>
 
-**還看不到 Projects 怎麼辦？** 把三件事拆開，一件開一個雲端工作（下一則會講），同一段話只留那一件。官方文件也說，一次就做得完的單一件事，直接開一個雲端工作比較合適。
+**還看不到 Projects 怎麼辦？** 把三件事拆開，一次交代一件，同一段話只留那一件；怎麼交代，第 2 則會示範。官方文件也說，一次就做得完的單一件事，直接開一個雲端工作比較合適。
 
 ### 怎麼知道有沒有做對
 
@@ -128,7 +132,7 @@ objectives:
 
 ### 這是什麼，為什麼這樣做
 
-這裡的**雲端**，是指 Claude 在 Anthropic 準備的電腦上做事，不用你的電腦。
+第 1 則說過，**雲端**是 Anthropic 準備的電腦。Boris 不只 Project，幾乎所有工作都放在那裡。
 
 **Boris 說的**：以前在自己的筆電上跑，筆電得一直開著，同一份程式要存好幾份，同時跑太多還會當機。大約六個月前全部搬到雲端：
 

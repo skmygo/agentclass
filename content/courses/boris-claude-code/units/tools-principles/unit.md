@@ -111,7 +111,7 @@ Boris 接上的是工作上本來就在用的工具，像是放程式的 GitHub�
 | 設計原則 | 畫面和語氣該是什麼樣子 | 字要大。用「還沒還」，不用「違規」 |
 | 威脅模型 | 要保護什麼、擔心誰、什麼不用擔心 | 要保護讀者的電話和借閱紀錄。書目本來就公開，不用藏 |
 
-**威脅模型**（threat model）聽起來很嚇人，其實就是第三列那三件事。Boris 特別推薦這一份：
+**威脅模型**（threat model）聽起來很嚇人，其實就是寫下三件事：要保護什麼、擔心誰、什麼不用擔心。Boris 特別推薦這一份：
 
 > “Threat models are especially useful, since without them, Claude can assume the worst and be overly conservative.”
 >
