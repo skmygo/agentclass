@@ -1,10 +1,10 @@
 title: 用 AI 在 Left to Solve 解數學題（新手入門）
-summary: 不用學 Lean 語法：你負責判斷，AI（Claude Code）負責操作，Lean 檢查器讓 AI 騙不了人。從準備、選題、解題到送出 PR，一步步跟著真實紀錄走一遍。
+summary: 不用學 Lean 語法：你負責判斷，AI（Claude Code）負責操作，Lean 檢查器讓 AI 騙不了人。從準備、選題、解題到送出 PR，一步步跟著真實紀錄走一遍；最後一章聽 AI 闖進數學的故事，從「眩暈癱坐」講到黎曼猜想。
 category: ai
 tags: [Left to Solve, Lean, Claude Code, AI 代理, 數學證明, GitHub PR]
 level: 入門
 status: published
-updated: 2026-12-29
+updated: 2026-12-30
 description: |
   給完全不會 Lean、也不打算學 Lean 語法的人。第一章先認識 Lean：同一個小函數，Python 只能算、只能抽查，Lean 還能證明「所有 n 都對」；再看 AWS、Microsoft、Google DeepMind 怎麼用它讓重要程式不出錯。第二章再花 25 分鐘看 Lean 背後的數學定理庫 Mathlib（它的歷史、有多大）
   和 AI 證明裡常見的工具（omega、simp、ring、linarith…），每個例子都真的交給 Lean＋Mathlib 檢查過。接著整門課跟著一份 2026-12-14 的真實實作紀錄走：讓 Claude Code 安裝環境、選題、
@@ -13,8 +13,11 @@ description: |
   Lean 檢查、拉丁方搜尋與驗證、證明長度計算都在拋棄式容器（Ubuntu 24.04＋Lean 4.36.0、Python 3.12；第一章用題庫的版本 Lean 4.33.1，第二章加上 Mathlib v4.36.0）裡真的跑過；
   fork、送 PR 這類會動到你 GitHub 帳號的步驟，引用實作紀錄的原文並標明出處。
 
-  最後一章「挑戰開放問題」跟著 2026-12-15 的另一份紀錄：一支 AI 隊伍挑戰開放問題，用量 12% 就主動停損。看懂為什麼這麼難，以及你的判斷為什麼最值錢。
-  最後一個單元跟著 2026-12-17～18 的實戰紀錄看怎麼拿分：分數只給第一個被合併的證明，關鍵是找到「沒人做、自己做得到」的那一片。
+  第五章「挑戰開放問題」跟著 2026-12-15 的另一份紀錄：一支 AI 隊伍挑戰開放問題，用量 12% 就主動停損。看懂為什麼這麼難，以及你的判斷為什麼最值錢。
+  接著跟著 2026-12-17～18 的實戰紀錄看怎麼拿分：分數只給第一個被合併的證明，關鍵是找到「沒人做、自己做得到」的那一片。
+
+  最後一章「AI 闖進數學的故事」不用動手，輕鬆讀：中文網路的「眩暈癱坐」怎麼來的、AI 五十年怎麼從幫忙數地圖走到黎曼猜想、數學家說過的「AI 做不到」後來怎麼了、
+  以及熱鬧背後的亂象。每句引語都附說話的人、日期和連結，內容寫到 2026-12-30 為止。
 chapters:
   - id: lean-intro
     title: 先認識 Lean
@@ -36,3 +39,7 @@ chapters:
     title: 挑戰開放問題
     summary: 先看懂整個系統的地圖，再跟著一次真實的挑戰紀錄，看 AI 隊伍為什麼解不出開放問題、什麼時候該停損；最後看怎麼拿分。
     units: [system-map, open-attempt, earn-points]
+  - id: ai-math-stories
+    title: AI 闖進數學的故事
+    summary: 輕鬆讀的一章：「眩暈癱坐」的梗怎麼來、AI 怎麼一路走到黎曼猜想、「AI 做不到」的話後來怎麼了，還有熱鬧背後的亂象。順便學會查證 AI 新聞。
+    units: [dizzy-slump, ai-math-story, cant-do-list, math-news-mess]
