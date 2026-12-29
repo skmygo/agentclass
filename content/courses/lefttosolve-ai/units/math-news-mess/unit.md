@@ -66,13 +66,21 @@ OpenAI 那批手稿公開後，就有人提出這個擔心。負責 Mathlib（Le
 >
 > ——**Johan Commelin**，[《Quanta》2026-10-09](https://www.quantamagazine.org/updates/transformation/cracks-appear-in-openais-wall-of-proofs/)
 
-Commelin 說，題目有沒有翻對，沒辦法自動確認，要有懂的人去讀。前面講過的黎曼猜想，就有人做了這一步：Lean 的維護團隊把題目和證明分開核對，兩個都過了才發聲明。
+Commelin 說，題目有沒有翻對，沒辦法自動確認，要有懂的人去讀。2026 年 11 月，Anthropic 的 Levent Alpöge 宣布證明了黎曼猜想（質數排列的大難題），那次就有人做了這一步：Lean 的維護團隊把題目和證明分開核對，兩個都過了才發聲明。
 
 ## 亂象三：交出一份故意看不懂的證明
 
-據[《Quanta》報導](https://www.quantamagazine.org/updates/transformation/among-a-new-set-of-huge-ai-generated-proofs-evidence-of-intentional-obfuscation/)，2026 年 12 月 7 日，Anthropic 的 Alpöge（宣布黎曼猜想證明的那位）說又證明了 41 個結果，但沒有公開證明。五天後，他把 1,450 萬行程式碼私下交給麻省理工學院的 Andrew Sutherland 檢查。
+據[《Quanta》報導](https://www.quantamagazine.org/updates/transformation/among-a-new-set-of-huge-ai-generated-proofs-evidence-of-intentional-obfuscation/)，2026 年 12 月 7 日，Alpöge 說又證明了 41 個結果，但沒有公開證明。五天後，他把 1,450 萬行程式碼私下交給麻省理工學院的 Andrew Sutherland 檢查。
 
-檢查通過了，可是裡面的名字都被換成代號，像 `w230929.v036057`，別人很難讀懂。Sutherland 說，他的理解是，這樣做是怕洩漏公司內部模型的資訊。數學家的反應很直接：
+檢查通過了，可是裡面的名字都被換成代號，像 `w230929.v036057`。
+
+<ac-reveal prompt="檢查通過，名字卻全是代號。你會說這份證明是對的、錯的，還是別的？">
+
+對，但是別人讀不懂。Commelin 就說，他不擔心結果對不對，問題在做法不合一般規矩。Sutherland 說，他的理解是，這樣做是怕洩漏公司內部模型的資訊。
+
+</ac-reveal>
+
+也有數學家講得更直接：
 
 > 「反科學的行為。」
 >
@@ -80,13 +88,13 @@ Commelin 說，題目有沒有翻對，沒辦法自動確認，要有懂的人�
 >
 > ——**Daniel Litt**，[《Quanta》2026-12-17](https://www.quantamagazine.org/updates/transformation/among-a-new-set-of-huge-ai-generated-proofs-evidence-of-intentional-obfuscation/)（報導說 Anthropic 沒有回覆詢問）
 
-12 月 16 日，Sutherland 釋出比較好讀的版本，還從裡面多找到 60 個沒人提過的定理。
+同一篇報導也寫了後續：12 月 16 日，Sutherland 釋出比較好讀的版本，還從裡面多找到 60 個沒人提過的定理。
 
 這門課從頭到尾都用 Anthropic 的 Claude Code，所以更要說清楚：用誰的工具，和要不要替那家公司說好話，是兩回事。
 
 ## 亂象四：同一題，兩邊搶
 
-〈[從塗地圖到黎曼猜想](../ai-math-story/)〉裡的水流方程式那題，公布時兩邊的說法差很多。
+〈[從塗地圖到黎曼猜想](../ai-math-story/)〉裡那道水流方程式的百萬美元難題，公布時兩邊的說法差很多。
 
 紐約大學的 Tristan Buckmaster 和 Alpöge 也在研究同一類題目。Buckmaster 說，他把進度告訴 OpenAI 的人，三天後對方說自己的模型也做出來了；對方的 Sébastien Bubeck 還在電話裡提議，論文不要放 Alpöge 的名字。Bubeck 否認：
 
@@ -155,7 +163,7 @@ Commelin 說，題目有沒有翻對，沒辦法自動確認，要有懂的人�
       "options": [
         { "text": "有沒有知名專家轉發這則消息？", "ok": false, "why": "有人轉發，不代表那個人核對過題目。" },
         { "text": "寫進電腦的題目，和大家說的那個猜想是同一題嗎？誰核對過？", "ok": true, "why": "電腦只保證寫進去的那一題。題目寫弱了，照樣會通過。" },
-        { "text": "既然百分之百正確，就不用問了", "ok": false, "why": "正確的是「寫進去的那一題」。那一題是什麼，還沒有人告訴你。" }
+        { "text": "證明有多長？花了多久檢查？", "ok": false, "why": "可以問，但再長、再久，檢查的還是寫進去的那一題。那一題是什麼，還沒有人告訴你。" }
       ],
       "lesson": "看到「檢查通過」，下一句就問：檢查的是哪一題？"
     },
@@ -175,7 +183,7 @@ Commelin 說，題目有沒有翻對，沒辦法自動確認，要有懂的人�
       "options": [
         { "text": "甲公司怎麼回應？有沒有第三方查證？", "ok": true, "why": "只有一邊的說法，就只能寫「乙教授說」，不能當成事實。" },
         { "text": "要不要馬上轉貼，讓更多人知道？", "ok": false, "why": "先別急。只聽到一邊，轉出去就很難收回來。" },
-        { "text": "乙教授有沒有得過大獎？", "ok": false, "why": "得過獎不代表這件事說對了，另一邊的說法還是要看。" }
+        { "text": "乙教授以前的研究可不可靠？", "ok": false, "why": "以前可靠，不代表這件事說對了，另一邊的說法還是要看。" }
       ],
       "lesson": "爭議新聞的誠實寫法是「甲說……，乙否認……」，並寫清楚哪些事還沒有人能確認。"
     }
@@ -210,7 +218,9 @@ Commelin 說，題目有沒有翻對，沒辦法自動確認，要有懂的人�
 
 ## 怎麼判斷能不能信
 
-五題都有日期、連結和原文，連結打開也看得到，就可以信到「目前能確定的」那一句。有幾題「查不到」也沒關係，那正好告訴你新聞少講了什麼。
+打開 AI 附的連結，用瀏覽器的「在頁面中尋找」搜尋它給的那句原文。找得到才算過，找不到就當作沒有。
+
+五題都過了，就可以信到「目前能確定的」那一句。有幾題「查不到」也沒關係，那正好告訴你新聞少講了什麼。
 
 要小心的是另一種：五題都答得很順，卻沒有一個連結。那就請它重查。
 
@@ -246,7 +256,7 @@ Commelin 說，題目有沒有翻對，沒辦法自動確認，要有懂的人�
       "type": "single",
       "q": "你請 AI 整理一場「誰搶了誰的功勞」的爭議。哪一份整理比較能信？",
       "options": [
-        "「甲公司偷了乙教授的研究，網友都很生氣。」",
+        "「乙教授受訪時說，甲公司偷了那份研究。附受訪連結。」",
         "「據了解，甲公司早就看過乙教授的草稿，詳情不便透露。」",
         "「乙教授說甲公司搶先；甲公司否認。電話內容沒有第三方能確認。各附連結。」"
       ],

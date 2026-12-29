@@ -106,7 +106,7 @@ Claude 試了 650 個點子，全部失敗。這位同事沒幫上數學的忙�
     {
       "id": "unit", "title": "2026-05 推翻 80 年的距離猜想（OpenAI）",
       "lights": {
-        "machine": { "on": false, "why": "公告沒有提到電腦檢查，靠的是公司外面的數學家逐步讀過。" },
+        "machine": { "on": false, "why": "公告沒有提到電腦檢查，查不到就先不能算亮。這次靠的是公司外面的數學家逐步讀過。" },
         "human": { "on": true, "why": "這群數學家另外寫了一篇文章，解釋論證在做什麼。" }
       },
       "src": "[OpenAI，2026-05-20](https://openai.com/index/model-disproves-discrete-geometry-conjecture/)。這題沒有懸賞單位負責審查，所以只看兩盞燈"
