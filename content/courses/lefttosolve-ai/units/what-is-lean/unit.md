@@ -48,6 +48,28 @@ theorem double_eq_two_mul (n : Nat) : double n = 2 * n := by
 
 <ac-run src="./runs/proof-steps.json" step="1-5" focus='["⊢ double n = 2 * n", "is not definitionally equal to"]'></ac-run>
 
+<ac-callout type="note" title="選讀：這三行逐字在寫什麼？還有更短的兩行寫法" collapsed>
+
+不讀也不影響後面的內容。先認四個記號：`by` 後面接「怎麼證」；`calc` 表示接下來寫一串等式；`_` 代表「上一行的右邊」；`:=` 後面是這一個等號的理由。
+
+| 行 | 這一行要證 | 理由 | 換完之後 |
+|---|---|---|---|
+| 13 | double n = n + n | `by rfl`：照定義本來就一樣。rfl 是 reflexivity（自己等於自己）的縮寫 | 照第 2 行的定義，左邊就是 n + n，左右一模一樣 |
+| 14 | n + n = 1 * n + n | `by rw [Nat.one_mul]`：rw 是 rewrite（改寫），引用規則 1 × n = n，把右邊的 1 * n 換成 n | n + n = n + n |
+| 15 | 1 * n + n = 2 * n | `by rw [Nat.succ_mul 1 n]`：引用規則「(某數 + 1) × m = 某數 × m + m」，`1 n` 指定某數是 1、m 是 n，把 2 * n 換成 1 * n + n | 1 * n + n = 1 * n + n |
+
+「這一行要證」「換完之後」都是讓 Lean 在沙盒裡印出來的（每個理由前後加上 `trace_state`）。規則的原文、不寫 `1 n` 會怎樣，在「每一個等號都附理由」一節最後的選讀。
+
+<ac-run src="./runs/lines.json" step="1-2"></ac-run>
+
+**更短的寫法**：同一個主張，也可以不寫等式串，交給 Lean 內建的工具 `omega`（自動處理加減和大小比較），證明只剩兩行。交給 Lean，什麼都沒印、沒有 error，一樣收下：
+
+<ac-run src="./runs/short.json"></ac-run>
+
+兩份都算數。差別是等式串看得到每一步的理由，兩行的版本把整理交給 omega。想看懂就請 AI「寫成一串等式，每個等號後面寫理由」；只要成立就說「越短越好，交給 Lean 檢查後貼出完整輸出」。
+
+</ac-callout>
+
 </ac-widget>
 
 ## 三層，只有第三層是證明
