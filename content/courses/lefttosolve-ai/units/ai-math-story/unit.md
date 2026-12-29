@@ -8,9 +8,9 @@ objectives:
   - 看到「某某難題被 AI 證明了」時，分得出是電腦檢查過、有人看懂，還是主辦單位認可
 ---
 
-2026 年 8 月，AI 公司 Anthropic 有位同事，數學不是專長，卻出了一道很過分的題目給還沒公開的 Claude：去挑戰黎曼猜想。
+2026 年 8 月，AI 公司 Anthropic 說了一個自己的故事：有位同事不是數學家，卻出了一道很過分的題目給還沒公開的 Claude，要它去挑戰黎曼猜想。
 
-Claude 試了 650 個點子，全部失敗。這位同事沒幫上數學的忙，只是一直打氣：「繼續」「相信自己」。最後黎曼猜想還是沒解開，只順手推進了一個相關的小問題。[公司的文章](https://www.anthropic.com/research/riemann-zeta)老實寫著：沒成功。
+Claude 先試了 650 個點子，全部失敗。再試一次時，這位同事做的事，大多只是傳訊息打氣，像是「繼續」「相信自己」。最後黎曼猜想還是沒解開，倒是順手推進了一個相關的老問題（[公司的文章](https://www.anthropic.com/research/riemann-zeta)）。
 
 三個多月後，同一家公司的數學家宣布：證出來了。
 
@@ -40,7 +40,7 @@ Claude 試了 650 個點子，全部失敗。這位同事沒幫上數學的忙�
     { "time": "2025-07", "group": "AI 會考試", "title": "隔一年，金牌水準", "text": "六題解出五題，[在比賽時間內寫完](https://deepmind.google/discover/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad/)。", "color": 2 },
     { "time": "2026-05", "group": "AI 做研究", "title": "推翻一個 80 年的猜想", "text": "平面上擺很多點，最多能有幾對剛好距離 1？大家相信的答案，被 [OpenAI 的內部模型推翻](https://openai.com/index/model-disproves-discrete-geometry-conjecture/)。", "color": 3 },
     { "time": "2026-09", "group": "AI 做研究", "title": "百萬美元難題：水流的方程式", "text": "[OpenAI 宣布解決](https://openai.com/index/navier-stokes-solution/)，約一萬個 AI 分工 88 小時。懸賞單位說[「看來已經解決」](https://www.claymath.org/news/navier-stokes-announcement/)，還要照規矩審查。", "color": 3 },
-    { "time": "2026-10", "group": "AI 做研究", "title": "一次公開 722 篇手稿", "text": "OpenAI 說解開三百多個問題。另一半是：[試了約 4,000 題，絕大多數失敗](https://www.quantamagazine.org/updates/transformation/deluge-of-377-openai-proofs-bewilders-the-math-world/)。", "color": 3 },
+    { "time": "2026-10", "group": "AI 做研究", "title": "一次公開 722 篇手稿", "text": "OpenAI 說，在三百多個問題上有完整或部分的結果。另一面是：[試了約 4,000 題，絕大多數失敗](https://www.quantamagazine.org/updates/transformation/deluge-of-377-openai-proofs-bewilders-the-math-world/)。", "color": 3 },
     { "time": "2026-11-20", "group": "AI 做研究", "title": "黎曼猜想", "text": "Anthropic 的數學家 Levent Alpöge 說，他和 Claude [找到了證明](https://www.scientificamerican.com/article/anthropic-mathematician-claims-to-prove-riemann-hypothesis-most-famous-problem-in-all-of-math/)。這題掛了 167 年。", "color": 4, "highlight": true, "tag": "最有名的一題" },
     { "time": "2026-12-19", "group": "AI 做研究", "title": "又一題百萬美元難題", "text": "OpenAI [再宣布一題](https://www.quantamagazine.org/updates/transformation/openai-claims-another-millennium-prize-problem/)：電腦檢查過了，專家還沒有時間細讀。", "color": 3 }
   ]
@@ -76,7 +76,7 @@ Claude 試了 650 個點子，全部失敗。這位同事沒幫上數學的忙�
 
 數到五萬都長得很慢，不等於證明。電腦可以一直數下去，但永遠數不完；要說「**不管數到多遠都不會失控**」，就需要證明。這和你在〈[實戰紀錄](../open-attempt/)〉看到的是同一件事：數值上一直都對，還不算證明。
 
-它有名，是因為很多別的數學都蓋在它上面。[有幾百篇論文](https://the-decoder.com/hours-after-anthropic-claims-a-claude-proof-of-the-riemann-hypothesis-stanford-releases-an-all-human-competing-draft/)開頭都寫著「假設黎曼猜想成立」。它一旦成立，那些論文就一起成立。
+它有名，是因為很多別的數學都蓋在它上面。[有幾百篇論文](https://the-decoder.com/hours-after-anthropic-claims-a-claude-proof-of-the-riemann-hypothesis-stanford-releases-an-all-human-competing-draft/)是先假設它成立，再往下推的。它一旦成立，那些論文的結論就跟著成立。
 
 ## 「證明了」其實有三盞燈
 
@@ -115,7 +115,7 @@ Claude 試了 650 個點子，全部失敗。這位同事沒幫上數學的忙�
       "id": "rh", "title": "2026-11 黎曼猜想（Anthropic）",
       "lights": {
         "machine": { "on": true, "why": "隔天，維護 Lean 的團隊確認題目和證明都正確。" },
-        "human": { "on": false, "why": "還沒有人完全看懂。已經有數學家請 AI 幫忙，寫出六百多頁的說明，大家還在消化。" },
+        "human": { "on": false, "why": "還沒有人完全看懂。已經有兩位數學家在 AI 協助下，各寫出[六百多頁的說明](https://en.wikipedia.org/wiki/Alp%C3%B6ge%27s_proof_of_the_Riemann_hypothesis)。" },
         "official": { "on": false, "why": "懸賞的克雷數學研究所說這是歷史性的一刻，但認定要等人真正理解，還沒有發獎。" }
       },
       "src": "[ScienceDaily 刊載的數學家解說，2026-12-26](https://www.sciencedaily.com/releases/2026/12/261220235615.htm)、[Lean 團隊聲明，2026-11-21](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/)、[克雷數學研究所，2026-12-23](https://www.claymath.org/news/millennium-prize-problems-update/)"
@@ -135,7 +135,7 @@ Claude 試了 650 個點子，全部失敗。這位同事沒幫上數學的忙�
 
 </ac-widget>
 
-懸賞的克雷數學研究所怎麼說？先祝賀，再提醒路還很長：
+懸賞的克雷數學研究所怎麼說？先說這是歷史性的一刻，再提醒路還很長：
 
 > 「從這些宣布，走到人類真正嚴謹地理解，這段路無疑會很艱辛。」
 >

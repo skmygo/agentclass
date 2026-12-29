@@ -4,7 +4,7 @@ summary: 數學家談 AI 的話，有的幾個月就過期，有的到今天還�
 duration: 10
 objectives:
   - 分得出兩種話：「AI 解不出來」容易過期，「人看不懂、新手沒得練」到今天還成立
-  - 分得出「先後發生」和「故意針對」，知道公司搶難題的證據到哪裡、哪裡開始是猜的
+  - 分得出「先後發生」和「故意針對」，知道公司為什麼解難題，哪些查得到原文、哪些是猜的
   - 會請 AI 把一串事件拆成事實、看法和猜測
 ---
 
@@ -26,7 +26,7 @@ objectives:
 
 數學家談 AI 的話，要連**日期**一起看，像看牛奶一樣。有的幾個月就過期，有的到今天還新鮮。差別在哪裡？先猜五句，答案在後面。
 
-至於「AI 公司是不是故意挑數學家說做不到的題目來打臉」：公司聽到對手的消息就搶著解，有公司自己的公告可查；針對某個人說的話去打臉，目前沒有找到出處。
+至於「AI 公司是不是故意挑數學家說做不到的題目來打臉」：OpenAI 寫過自己為什麼開始解難題，有公告可查，裡面沒有這個理由。「專挑某個人說的話來打臉」，目前沒有找到出處，只能當成猜測。
 
 </ac-callout>
 
@@ -46,7 +46,7 @@ objectives:
   "cards": [
     {
       "id": "litt", "kind": "講 AI 解不解得出來", "who": "Daniel Litt（多倫多大學）", "date": "2025-03", "ans": "expired", "months": 11, "then": "2026-02",
-      "say": "和人打賭：到 2030 年，AI 還沒辦法自己寫出和 2025 年最好那幾篇同等級的論文。",
+      "say": "和人打賭：到 2030 年，AI 還沒辦法用和專家差不多的成本，自己寫出和 2025 年最好那幾篇同等級的論文。",
       "later": "不到一年，Litt 自己在部落格寫：「我現在預期會輸掉這個賭注。」",
       "quote": "I now expect to lose this bet.",
       "src": "[Litt 的部落格，2026-02-21](https://www.daniellitt.com/blog/2026/2/20/mathematics-in-the-library-of-babel)"
@@ -67,7 +67,7 @@ objectives:
     },
     {
       "id": "gowers", "kind": "講新手怎麼練習", "who": "Timothy Gowers（費爾茲獎得主）", "date": "2026-05", "ans": "holds",
-      "say": "拿「比較溫和的題目」給剛入門的博士生練習，這條路走不通了，因為 AI 自己就會解。",
+      "say": "如果 AI 已經解得了比較溫和的題目，就不能再靠這種題目帶博士生入門。",
       "later": "七個月後，陶哲軒上節目時還在說：「我們得改變訓練學生的方式。」",
       "quote": "If LLMs are at the point where they can solve “gentle problems”, then that is no longer an option.",
       "src": "[Gowers 的部落格，2026-05-08](https://gowers.wordpress.com/2026/05/08/a-recent-experience-with-chatgpt-5-5-pro/)、[Business Insider 報導，2026-12-11](https://www.yahoo.com/news/science/articles/terence-tao-says-ai-making-101101006.html)"
@@ -88,9 +88,9 @@ objectives:
 | 誰、什麼時候 | 說了什麼 | 後來 |
 |---|---|---|
 | Daniel Litt，2025-03 | 打賭 AI 到 2030 年還寫不出最好等級的論文 | 過期：2026-02 自己說預期會輸 |
-| Jacob Tsimerman，2026-08 | 不信「AI 不會建立理論」這種話 | 說中了：2026-12 有專家說新方法是「最高層次的理論建構」 |
+| Jacob Tsimerman，2026-08 | 有同行說 AI 不擅長建立理論，Tsimerman 不信 | 說中了：2026-12 有專家說新方法是「最高層次的理論建構」 |
 | 陶哲軒，2026-07 | 很快會有檢查過、卻沒有人看懂的重大成果 | 說中了：2026-11 的黎曼猜想 |
-| Timothy Gowers，2026-05 | 沒有溫和的題目給新手練習了 | 還成立 |
+| Timothy Gowers，2026-05 | 如果 AI 解得了溫和的題目，就不能再拿來帶新手 | 還成立 |
 | 丘成桐，2026-10 | 數學證明與數學理解是兩回事 | 還成立 |
 
 </ac-widget>
@@ -105,11 +105,23 @@ objectives:
 
 <ac-reveal prompt="OpenAI 是看到這篇文章，才衝去解這題的嗎？">
 
-時間對不上。OpenAI 自己說，他們[9 月 1 日就開始了](https://openai.com/index/navier-stokes-solution/)，比那篇文章還早兩天。
+時間對不上。OpenAI 在公告裡說，他們 9 月 1 日就開始了，比那篇文章還早兩天。公告也寫了為什麼開始：
 
-那為什麼開始？公司的說法是：聽到傳聞，說有兩個百萬美元難題被解開了，受到刺激，決定把所有難題都試一遍。後來他們發現，傳聞講的是 Anthropic 員工和另一位數學家的研究。
+> 「9 月 1 日星期二，我們聽到傳聞，說有兩題千禧年大獎難題已經解開了。受到這些傳聞，以及我們內部模型表現大幅躍進的激勵，我們開始用它測試所有還沒解開的千禧年大獎難題，和其他幾個影響重大的題目。」
+>
+> 原文：“On Tuesday, September 1, we heard rumors that two Millennium Prize problems had been resolved. Inspired by these rumors and by the step change in performance of our internal model, we launched an effort to evaluate it on all open Millennium Prize problems and a few other high-impact problems.”
+>
+> ——**OpenAI**，2026-09-08，[官方公告](https://openai.com/index/navier-stokes-solution/)（千禧年大獎難題，就是懸賞百萬美元的那幾題）
 
-所以這次查得到的，是公司自己說「**聽說對手快做到了，趕快衝**」，不是「數學家說不行，偏要做給你看」。
+所以公告寫的理由有兩個：**聽到傳聞**，加上**自家模型進步很多**。陶哲軒的文章，公告一個字都沒提。
+
+傳聞講的是誰？公告說，他們後來才知道，和 Anthropic 員工 Alpöge、紐約大學教授 Buckmaster 有關。執行長 Altman 的說法，則出現在另一篇報導裡。《Axios》說，他承認是聽到 Anthropic 的模型解出大題的傳聞，才開始做：
+
+> 「我們很好奇，我們的模型能不能也做到。」
+>
+> 原文：“We were curious if ours could do it too.”
+>
+> ——**Sam Altman**（OpenAI 執行長），2026-09-08，[《Axios》報導](https://www.axios.com/2026/09/08/openai-math-solution-navier-stokes-credit)
 
 </ac-reveal>
 
@@ -121,42 +133,48 @@ objectives:
   "question": "這句話屬於哪一層？",
   "scenarios": [
     {
-      "id": "rush", "title": "「OpenAI 說，自己是聽說對手解出兩題，才把所有難題都試一遍。」",
-      "situation": "這句話是 OpenAI 自己寫在公告裡的。",
+      "id": "rumor", "title": "OpenAI 說，開始解這批難題有兩個理由：聽到兩題已經解開的傳聞，以及自家模型進步很多。",
+      "situation": "下面是 OpenAI 公告裡的原文。",
+      "evidence": "Inspired by these rumors and by the step change in performance of our internal model, we launched an effort to evaluate it on all open Millennium Prize problems and a few other high-impact problems.",
+      "source": "[OpenAI 公告，2026-09-08](https://openai.com/index/navier-stokes-solution/)",
       "options": [
-        { "text": "事實：查得到", "ok": true, "why": "公司真的這樣寫，附得出原文。" },
-        { "text": "看法：某人的評價或辯解", "ok": false, "why": "這不是旁人的評論，是公司自己的說明。" },
-        { "text": "猜測：沒有出處的動機", "ok": false, "why": "有[公告原文](https://openai.com/index/navier-stokes-solution/)可以查。" }
+        { "text": "事實：查得到", "ok": true, "why": "兩個理由都寫在公告裡，和原文對得上。" },
+        { "text": "看法：某人的評價或辯解", "ok": false, "why": "這句話只說「公告寫了什麼」，打開公告就能核對。" },
+        { "text": "猜測：沒有出處的動機", "ok": false, "why": "有公告原文可以查，不是猜的。" }
       ],
-      "lesson": "「OpenAI 這樣說過」是事實。真正的動機是不是只有這個，外人沒辦法確認。"
+      "lesson": "查得到的是「OpenAI 這樣說過」。這段原文沒有寫傳聞是哪一家的，如果你想加上「因為對手 Anthropic」，就要另外附[《Axios》的報導](https://www.axios.com/2026/09/08/openai-math-solution-navier-stokes-credit)。真正的動機是不是只有這些，外人沒辦法確認。"
     },
     {
-      "id": "mine", "title": "「難題像礦一樣，被 AI 一座一座挖光。」",
-      "situation": "陶哲軒受訪時用了這個比喻。",
+      "id": "mine", "title": "水流方程式這題，只是一連串被 AI「露天開採」的難題裡，最新的一題。",
+      "situation": "這是陶哲軒受訪時的比喻。露天開採，是把整座山挖開，只把礦拿走。",
+      "evidence": "The Navier-Stokes regularity problem is just the latest in a string of problems that have been ‘strip-mined’ for solutions by AI",
+      "source": "[IBM Think 的訪問](https://www.ibm.com/think/news/will-ai-solve-math-too-fast-navier-stokes-terence-tao)",
       "options": [
         { "text": "事實：查得到", "ok": false, "why": "陶哲軒真的說過，但比喻是對這件事的評價，不是查得出對錯的事實。" },
         { "text": "看法：某人的評價或辯解", "ok": true, "why": "很有份量的看法，還是看法。" },
         { "text": "猜測：沒有出處的動機", "ok": false, "why": "這不是在猜誰的動機，是在說自己怎麼看。" }
       ],
-      "lesson": "出處：[IBM Think 的訪問](https://www.ibm.com/think/news/will-ai-solve-math-too-fast-navier-stokes-terence-tao)。「某人說過」是事實，「說的內容對不對」是另一回事。"
+      "lesson": "「某人說過」是事實，「說的內容對不對」是另一回事。"
     },
     {
-      "id": "ipo", "title": "「Anthropic 等公司股票上市以後，才公布黎曼猜想的證明。」",
-      "situation": "《Scientific American》報導：證明 11 月 16 日就完成了，執行長請作者等上市後再公布。",
+      "id": "ipo", "title": "Anthropic 等公司股票上市以後，才公布黎曼猜想的證明。",
+      "situation": "《Scientific American》報導，證明在 11 月 16 日清晨完成，作者寫信告訴執行長，執行長請他等公司那個星期五股票上市後再公布。下面是原文。",
+      "evidence": "That was when Alpöge wrote to Anthropic’s CEO Dario Amodei, who asked him to save the announcement until after the company’s initial public offering (IPO) that Friday.",
+      "source": "[《Scientific American》](https://www.scientificamerican.com/article/who-is-levent-alpoege-the-reclusive-genius-behind-ais-math-conquest/)",
       "options": [
-        { "text": "事實：查得到", "ok": true, "why": "時間有安排過，這一點有[記者的報導](https://www.scientificamerican.com/article/who-is-levent-alpoege-the-reclusive-genius-behind-ais-math-conquest/)。" },
+        { "text": "事實：查得到", "ok": true, "why": "公布的時間有安排過，這一點有記者的報導。" },
         { "text": "看法：某人的評價或辯解", "ok": false, "why": "哪一天完成、哪一天公布，是查得到的事。" },
-        { "text": "猜測：沒有出處的動機", "ok": false, "why": "如果說的是「為了救股價」，那才是推測的動機。" }
+        { "text": "猜測：沒有出處的動機", "ok": false, "why": "這句話只說了先後和安排，沒有說是為了什麼。" }
       ],
-      "lesson": "再往前一步說「是為了救股價」，就換了一層：數論學者 Andrew Granville 這樣認為，作者 Alpöge 否認。"
+      "lesson": "再往前一步說是為了股價，就換了一層：數論學者 Andrew Granville 這樣認為，作者 Alpöge 否認（[《Nature》報導](https://www.nature.com/articles/d41586-026-03812-7)）。"
     },
     {
-      "id": "target", "title": "「AI 公司專挑說『做不到』的數學家，解他們的題目來打臉。」",
-      "situation": "網路上很多人這樣講，沒有附來源。",
+      "id": "target", "title": "AI 公司專挑說「做不到」的數學家，解他們的題目來打臉。",
+      "situation": "這句是**我們寫的**例句，代表一種常見的猜想。",
       "options": [
-        { "text": "事實：查得到", "ok": false, "why": "我們找過，沒有找到公司聲明或可靠報導。" },
+        { "text": "事實：查得到", "ok": false, "why": "截至 2026-12-30，我們查過這個單元引用的公告和報導，沒有一份這樣寫。" },
         { "text": "看法：某人的評價或辯解", "ok": false, "why": "這句話在講公司的動機，可以查，不是單純的評價。" },
-        { "text": "猜測：沒有出處的動機", "ok": true, "why": "時間靠得近，看起來很像；目前沒有證據說那是故意的。" }
+        { "text": "猜測：沒有出處的動機", "ok": true, "why": "時間靠得近，看起來很像；目前沒有找到出處說那是故意的。" }
       ],
       "lesson": "以後如果有新證據，它可以往上搬一層。現在先放這裡。"
     }
@@ -168,9 +186,10 @@ objectives:
 
 | 層次 | 內容 | 依據 |
 |---|---|---|
-| 事實 | 公司聽到對手的消息而加速；Anthropic 等股票上市後才公布黎曼猜想的證明 | [OpenAI 公告](https://openai.com/index/navier-stokes-solution/)；[《Scientific American》報導](https://www.scientificamerican.com/article/who-is-levent-alpoege-the-reclusive-genius-behind-ais-math-conquest/) |
-| 看法 | 難題像礦一樣，被 AI 一座一座挖光 | [陶哲軒受訪](https://www.ibm.com/think/news/will-ai-solve-math-too-fast-navier-stokes-terence-tao) |
-| 猜測 | 專挑說「做不到」的數學家來打臉 | 沒有找到公司聲明或可靠報導 |
+| 事實 | OpenAI 說，開始的理由是聽到兩題已經解開的傳聞，加上自家模型進步很多 | [OpenAI 公告](https://openai.com/index/navier-stokes-solution/) |
+| 事實 | Anthropic 等股票上市後才公布黎曼猜想的證明 | [《Scientific American》報導](https://www.scientificamerican.com/article/who-is-levent-alpoege-the-reclusive-genius-behind-ais-math-conquest/) |
+| 看法 | 水流方程式這題，只是一連串被 AI「露天開採」的難題裡，最新的一題 | [陶哲軒受訪](https://www.ibm.com/think/news/will-ai-solve-math-too-fast-navier-stokes-terence-tao) |
+| 猜測 | 專挑說「做不到」的數學家來打臉 | 我們寫的例句；引用的公告和報導都沒有這樣寫 |
 
 </ac-widget>
 
@@ -196,11 +215,11 @@ objectives:
 >
 > ——**Levent Alpöge**（Anthropic），2026-11-20，[《Nature》報導引用](https://www.nature.com/articles/d41586-026-03812-7)
 
-用同一把尺來量：「Alpöge 否認過」是事實，和 OpenAI 的公告一樣；真正的動機是什麼，外人一樣沒辦法確認。
+用同一把尺來量：「Alpöge 否認過」是事實，「OpenAI 說過那兩個理由」也是事實；真正的動機是什麼，外人一樣沒辦法確認。
 
 ## 還沒過期的擔心：年輕人拿什麼練習？
 
-學數學很像練琴，要從比較簡單的曲子開始。以前，老師會挑「沒人做過、但不會太難」的題目給新手。現在這種題目，AI 可能一個下午就做完了。
+學數學很像練琴，要從比較簡單的曲子開始。以前，老師會挑沒人做過、但不會太難的題目給新手。現在這種題目，AI 可能一個下午就做完了。
 
 美國有三位研究生做了[調查](https://arxiv.org/abs/2610.40584)，收到 260 多份年輕數學家的回答。
 
@@ -218,7 +237,7 @@ objectives:
 >
 > ——**Hanna Mularczyk**（麻省理工學院研究生），2026-12-15，[《史密森尼》雜誌報導](https://www.smithsonianmag.com/science-nature/as-ai-races-through-famous-unsolved-math-problems-young-researchers-worry-theyll-be-sacrificed-to-the-spectacle-180990038/)
 
-那怎麼辦？提出這個擔心的 Gowers，在[同一篇文章](https://gowers.wordpress.com/2026/05/08/a-recent-experience-with-chatgpt-5-5-pro/)裡也給了一個方向：新手可以和 AI 一起做，目標改成「AI 自己一個人做不到的事」。
+那怎麼辦？提出這個擔心的 Gowers，在[同一篇文章](https://gowers.wordpress.com/2026/05/08/a-recent-experience-with-chatgpt-5-5-pro/)裡也給了一個方向：新手可以和 AI 一起做，目標改成 AI 自己做不到的事。
 
 也有人看到好的一面。前面打賭的那位 Litt，看到 OpenAI 一口氣公開幾百個結果，說的是：
 
@@ -254,6 +273,7 @@ objectives:
 
 - **有沒有日期？** 「專家說 AI 做不到」沒有日期，就不知道過期了沒。
 - **先後不等於因為。** 兩件事靠得很近，要再看後面那件是什麼時候開始的。
+- **原文有沒有這幾個字？** 打開連結找那句原文。原文只說「聽到傳聞」，整理卻寫成「聽到對手的消息」，就是多加了。
 - **動機是誰說的？** 有公告或報導的放「事實」，某個人這樣認為的放「看法」，找不到出處的放「猜測」。
 
 ## 想一想
@@ -321,4 +341,4 @@ objectives:
 
 </ac-checklist>
 
-公司搶快，數學家追不上，中間就會出亂子。最後一個單元〈[熱鬧背後的亂象](../math-news-mess/)〉，我們來看出過哪些事，以及 Lean 到底幫你擋住了什麼、擋不住什麼。
+結果來得比人讀得還快，中間就會出亂子。最後一個單元〈[熱鬧背後的亂象](../math-news-mess/)〉，我們來看出過哪些事，以及 Lean 到底幫你擋住了什麼、擋不住什麼。

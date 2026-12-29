@@ -59,7 +59,7 @@ OpenAI 執行長 Sam Altman（中文常寫「奧特曼」）確實說過自己�
     "useless": { "text": "感到無力", "ans": "real", "why": "意思對得上：他說在那件自己應該要會的事情上，覺得和 AI 比起來自己沒什麼用。", "quote": "I felt like useless relative to the AI in this thing" },
     "lean": { "text": "往後一靠", "ans": "real", "why": "這個翻譯很貼近原話。同一個動作，換個標題就變成「癱坐」。", "quote": "sat back in my chair" }
   },
-  "after": "去掉加料，標題會變成：「Altman：GPT-5 答出一題我看不太懂的問題，我往椅背一靠，覺得自己沒什麼用，然後就去忙別的了。」這個版本大概沒有人會點。"
+  "after": "去掉加料，我們改寫的標題是：Altman 說，GPT-5 答出一題他看不太懂的問題，他往椅背一靠，覺得自己沒什麼用，然後就去忙別的了。這個版本大概沒有人會點。"
 }
 </script>
 
