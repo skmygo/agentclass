@@ -63,7 +63,7 @@ export function mount(el, ctx) {
       svg('text', { x: L - 6, y: y(count[n]) + 4, 'text-anchor': 'end' }, fmt(count[n]))));
     const gap = Math.abs(est0 - count[n]);
     say.textContent = `數到 ${fmt(n)}，真正有 ${fmt(count[n])} 個質數，曲線預估 ${fmt(est0)} 個，差 ${gap} 個（約 ${((gap / count[n]) * 100).toFixed(1)}%）。`
-      + (n === 50 ? '近看是一格一格的階梯，很不整齊。' : n === max ? '遠看幾乎是同一條線。黎曼猜想說的就是：再遠也不會失控。' : '拉遠一點，階梯開始貼著曲線走。');
+      + (n === 50 ? '近看是一格一格的階梯，很不整齊。' : n === max ? '遠看幾乎是同一條線，但差的個數還在慢慢變多。黎曼猜想問的是：它會不會永遠都長得這麼慢？' : '拉遠一點，階梯開始貼著曲線走。');
   }
   draw(cur);
   let width = chart.clientWidth;

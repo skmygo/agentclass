@@ -1,5 +1,5 @@
 // 保存期限：一張張「有日期的說法」卡片。讀者先猜結局（過期了／說中了／還成立），再揭曉後來發生的事、原文、來源，
-// 有隔多久的用長條表示（同一把尺，24 個月滿格）。資料在 <ac-widget> 內嵌的 JSON：asof、labels、cards（kind 是這句話在講什麼）、after。作答存在讀者瀏覽器。
+// 有隔多久的用長條表示（同一把尺，24 個月滿格）。資料在 <ac-widget> 內嵌的 JSON：asof、labels、cards（kind 是這句話在講什麼，猜完才顯示）、after。作答存在讀者瀏覽器。
 
 const CSS = `
 .xp { display: grid; gap: .75rem; }
@@ -84,7 +84,7 @@ export function mount(el, ctx) {
     const c = cards[cur];
     const p = picks[c.id];
     card.replaceChildren(...[
-      h('div', { class: 'xp-tags' }, h('span', { class: 'xp-date' }, `說這句話的時間：${c.date}`), c.kind ? h('span', { class: 'xp-kind' }, c.kind) : null),
+      h('div', { class: 'xp-tags' }, h('span', { class: 'xp-date' }, `說這句話的時間：${c.date}`), p && c.kind ? h('span', { class: 'xp-kind' }, c.kind) : null),
       h('p', { class: 'xp-say', html: inlineMd(c.say) }),
       h('p', { class: 'xp-who' }, `——${c.who}`),
       h('div', { class: 'xp-opts', role: 'group', 'aria-label': '後來怎麼了？' }, Object.entries(labels).map(([k, text]) => {
