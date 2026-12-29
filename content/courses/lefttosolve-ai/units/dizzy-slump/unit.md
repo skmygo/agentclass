@@ -36,7 +36,7 @@ OpenAI 執行長 Sam Altman（中文常寫「奧特曼」）確實說過自己�
 
 ## 動手拆標題
 
-兩個標題都是 2025 年 7 月 24 日的真實標題（原文是簡體）。點畫底線的詞，猜猜它在原話裡是什麼情況。
+兩個都是中國 AI 媒體在 2025 年 7 月 24 日的真實標題（原文是簡體）。點畫底線的詞，猜猜它在原話裡是什麼情況。
 
 <ac-widget src="./widgets/headline.js" title="標題拆解：哪些是原話，哪些是加料？" height="560">
 <script type="application/json">
@@ -53,7 +53,7 @@ OpenAI 執行長 Sam Altman（中文常寫「奧特曼」）確實說過自己�
     }
   ],
   "items": {
-    "dizzy": { "text": "眩暈", "ans": "none", "why": "整集的英文字幕裡，找不到他說自己頭暈。這兩個字是中文報導加的。" },
+    "dizzy": { "text": "眩暈", "ans": "none", "why": "整集的英文字幕裡，找不到他說自己頭暈（打開影片的逐字稿搜尋 dizzy，你也能查；那是自動字幕，可能有小錯）。這兩個字是中文報導加的。" },
     "slump": { "text": "癱坐", "ans": "heavy", "why": "他說的是往椅背一靠，是人想事情時的動作，不是腿軟。", "quote": "I really kind of sat back in my chair" },
     "bomb": { "text": "那一刻就像看到原子彈爆炸", "ans": "moved", "why": "他確實提到第一次原子彈試爆，但那是大約八分鐘後的另一段話，講的是做 AI 的人看著自己的作品，會問「我們做了什麼」。不是在形容 GPT-5 回信的那一刻。", "quote": "the scientists working on the Manhattan project in 1945 sitting there watching the Trinity test" },
     "useless": { "text": "感到無力", "ans": "real", "why": "意思對得上：他說在那件自己應該要會的事情上，覺得和 AI 比起來自己沒什麼用。", "quote": "I felt like useless relative to the AI in this thing" },
@@ -81,7 +81,7 @@ OpenAI 執行長 Sam Altman（中文常寫「奧特曼」）確實說過自己�
 
 > 「去年奧特曼一個人震驚癱坐，今年全網打工人被滿天飛的標題黨折磨得集體癱坐。」
 >
-> ——**302.AI** 的 2026 熱梗榜，[知乎專欄](https://zhuanlan.zhihu.com/p/2117258402200143298)（原文簡體）
+> ——**302.AI** 的 2026 熱梗榜，中國問答網站[知乎的專欄](https://zhuanlan.zhihu.com/p/2117258402200143298)（原文簡體）
 
 同一年，AI 開始解出數學家多年解不開的題目，這四個字就搬進了數學圈。
 
@@ -92,8 +92,8 @@ OpenAI 執行長 Sam Altman（中文常寫「奧特曼」）確實說過自己�
   "items": [
     { "time": "2025-07-23", "title": "Altman 在節目上說「往椅背一靠」", "text": "講的是 GPT-5 幫他回答一個問題，和數學無關。", "color": 1 },
     { "time": "2025-07-24", "title": "中文標題出現「眩暈癱坐」", "text": "原話的動作變重，又接上原子彈那段。", "color": 1 },
-    { "time": "2026-09-18", "title": "數學博士生也「癱坐眩暈」", "text": "[澎湃新聞](https://www.thepaper.cn/newsDetail_forward_34089031)報導，一名數學博士生多次在影片裡用這個梗，半開玩笑地記錄自己被 AI 數學能力衝擊的過程。", "color": 2 },
-    { "time": "2026-11-21", "title": "黎曼猜想被 AI「爆破」", "text": "Anthropic 的數學家宣布證明的隔天，B 站出現《[數學系博士生聊一聊黎曼猜想被 AI 爆破了這件事](https://www.bilibili.com/video/BV1J8yezdEWQ/)》這樣的影片。黎曼猜想是什麼，下一單元講。", "color": 2, "highlight": true },
+    { "time": "2026-09-18", "title": "數學博士生也「癱坐眩暈」", "text": "上海的[澎湃新聞](https://www.thepaper.cn/newsDetail_forward_34089031)報導，一名數學博士生多次在影片裡用這個梗，半開玩笑地記錄自己被 AI 數學能力衝擊的過程。", "color": 2 },
+    { "time": "2026-11-21", "title": "黎曼猜想被 AI「爆破」", "text": "Anthropic 的數學家宣布證明的隔天，B 站（Bilibili，中國的影音網站）出現《[數學系博士生聊一聊黎曼猜想被 AI 爆破了這件事](https://www.bilibili.com/video/BV1J8yezdEWQ/)》這樣的影片。黎曼猜想是什麼，下一單元講。", "color": 2, "highlight": true },
     { "time": "2026-12-16", "title": "連陶哲軒都被「表演」了", "text": "B 站有人用 AI 做了[陶哲軒「癱坐眩暈」的惡搞影片](https://www.bilibili.com/video/BV1gnmSzfEGA/)，頁面標明含 AI 生成內容。那不是陶哲軒本人的反應。", "color": 3 }
   ]
 }

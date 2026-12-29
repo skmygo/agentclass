@@ -1,5 +1,5 @@
 // 保存期限：一張張「有日期的說法」卡片。讀者先猜結局（過期了／說中了／還成立），再揭曉後來發生的事、原文、來源，
-// 有隔多久的用長條表示（同一把尺，24 個月滿格）。資料在 <ac-widget> 內嵌的 JSON：asof、labels、cards、after。作答存在讀者瀏覽器。
+// 有隔多久的用長條表示（同一把尺，24 個月滿格）。資料在 <ac-widget> 內嵌的 JSON：asof、labels、cards（kind 是這句話在講什麼）、after。作答存在讀者瀏覽器。
 
 const CSS = `
 .xp { display: grid; gap: .75rem; }
@@ -13,6 +13,8 @@ const CSS = `
 .xp-score { font-size: .9rem; color: var(--ac-fg-muted); }
 .xp-card { border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius); background: var(--ac-bg); padding: .85rem 1rem; display: grid; gap: .65rem; }
 .xp-date { justify-self: start; font-size: .82rem; font-weight: 700; border: 1px dashed var(--ac-border-strong); border-radius: 6px; padding: .15rem .55rem; color: var(--ac-fg-muted); }
+.xp-tags { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.xp-kind { font-size: .82rem; font-weight: 700; border-radius: 6px; padding: .2rem .55rem; background: var(--ac-accent-soft); color: var(--ac-fg); }
 .xp-say { margin: 0; font-size: 1.08rem; font-weight: 600; }
 .xp-who { margin: 0; font-size: .9rem; color: var(--ac-fg-muted); }
 .xp-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; }
@@ -82,7 +84,7 @@ export function mount(el, ctx) {
     const c = cards[cur];
     const p = picks[c.id];
     card.replaceChildren(...[
-      h('span', { class: 'xp-date' }, `說這句話的時間：${c.date}`),
+      h('div', { class: 'xp-tags' }, h('span', { class: 'xp-date' }, `說這句話的時間：${c.date}`), c.kind ? h('span', { class: 'xp-kind' }, c.kind) : null),
       h('p', { class: 'xp-say', html: inlineMd(c.say) }),
       h('p', { class: 'xp-who' }, `——${c.who}`),
       h('div', { class: 'xp-opts', role: 'group', 'aria-label': '後來怎麼了？' }, Object.entries(labels).map(([k, text]) => {

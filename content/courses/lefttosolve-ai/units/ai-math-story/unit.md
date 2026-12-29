@@ -29,14 +29,14 @@ Claude 試了 650 個點子，全部失敗。這位同事沒幫上數學的忙�
 <script type="application/json">
 {
   "items": [
-    { "time": "1976", "group": "電腦幫忙數", "title": "四色定理", "text": "任何地圖只要四種顏色，相鄰的地區就不會同色。兩位數學家把它拆成一千多種情況，讓電腦[跑了一千多個小時](https://en.wikipedia.org/wiki/Four_color_theorem)逐一檢查。當時不是每個數學家都服氣：人沒辦法用手算一遍，這算證明嗎？", "color": 1 },
-    { "time": "2024-07", "group": "AI 會考試", "title": "數學奧林匹亞，銀牌水準", "text": "這是給高中生的國際數學比賽。Google DeepMind 的 AI [六題解出四題](https://deepmind.google/discover/blog/ai-solves-imo-problems-at-silver-medal-level/)，不過有的題目想了三天，題目也要先由人翻譯給它。", "color": 2 },
-    { "time": "2025-07", "group": "AI 會考試", "title": "隔一年，金牌水準", "text": "六題解出五題，[直接讀一般文字的題目](https://deepmind.google/discover/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad/)，在比賽時間內寫完。", "color": 2 },
-    { "time": "2026-05", "group": "AI 做研究", "title": "推翻一個 80 年的猜想", "text": "平面上擺很多點，最多能有幾對剛好距離 1？大家相信的答案，被 [OpenAI 的內部模型推翻](https://openai.com/index/model-disproves-discrete-geometry-conjecture/)。這次不是考試題，是沒有人知道答案的問題。", "color": 3 },
-    { "time": "2026-09", "group": "AI 做研究", "title": "百萬美元難題：水流方程式", "text": "水流的方程式會不會算到「爆掉」？[OpenAI 宣布解決](https://openai.com/index/navier-stokes-solution/)，約一萬個 AI 同時分工，花了 88 小時。懸賞單位說這題[「看來已經解決」](https://www.claymath.org/news/navier-stokes-announcement/)，審查照規矩慢慢來。", "color": 3 },
-    { "time": "2026-10", "group": "AI 做研究", "title": "一次公開 722 篇手稿", "text": "OpenAI 說解開三百多個問題。媒體同時寫了另一半：[試了大約 4,000 題，絕大多數失敗](https://www.quantamagazine.org/updates/transformation/deluge-of-377-openai-proofs-bewilders-the-math-world/)。", "color": 3 },
-    { "time": "2026-11-20", "group": "AI 做研究", "title": "黎曼猜想", "text": "Anthropic 的數學家 Levent Alpöge 說，他和 Claude 一起[找到了證明](https://www.scientificamerican.com/article/anthropic-mathematician-claims-to-prove-riemann-hypothesis-most-famous-problem-in-all-of-math/)。這題掛了 167 年。", "color": 4, "highlight": true, "tag": "最有名的一題" },
-    { "time": "2026-12-19", "group": "AI 做研究", "title": "又一題百萬美元難題", "text": "OpenAI 宣布證明「BSD 猜想」，問的是某一類曲線上有多少特別的點。[報導](https://www.quantamagazine.org/updates/transformation/openai-claims-another-millennium-prize-problem/)說，電腦檢查過了，專家還沒有時間細讀。", "color": 3 }
+    { "time": "1976", "group": "電腦幫忙數", "title": "四種顏色塗地圖", "text": "一千多種情況，電腦[跑了一千多個小時](https://en.wikipedia.org/wiki/Four_color_theorem)逐一檢查。有人不服氣：人沒辦法用手算一遍，這算證明嗎？", "color": 1 },
+    { "time": "2024-07", "group": "AI 會考試", "title": "高中生數學奧林匹亞，銀牌水準", "text": "Google DeepMind 的 AI [六題解出四題](https://deepmind.google/discover/blog/ai-solves-imo-problems-at-silver-medal-level/)，有的題目想了三天。", "color": 2 },
+    { "time": "2025-07", "group": "AI 會考試", "title": "隔一年，金牌水準", "text": "六題解出五題，[在比賽時間內寫完](https://deepmind.google/discover/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad/)。", "color": 2 },
+    { "time": "2026-05", "group": "AI 做研究", "title": "推翻一個 80 年的猜想", "text": "平面上擺很多點，最多能有幾對剛好距離 1？大家相信的答案，被 [OpenAI 的內部模型推翻](https://openai.com/index/model-disproves-discrete-geometry-conjecture/)。", "color": 3 },
+    { "time": "2026-09", "group": "AI 做研究", "title": "百萬美元難題：水流的方程式", "text": "[OpenAI 宣布解決](https://openai.com/index/navier-stokes-solution/)，約一萬個 AI 分工 88 小時。懸賞單位說[「看來已經解決」](https://www.claymath.org/news/navier-stokes-announcement/)，還要照規矩審查。", "color": 3 },
+    { "time": "2026-10", "group": "AI 做研究", "title": "一次公開 722 篇手稿", "text": "OpenAI 說解開三百多個問題。另一半是：[試了約 4,000 題，絕大多數失敗](https://www.quantamagazine.org/updates/transformation/deluge-of-377-openai-proofs-bewilders-the-math-world/)。", "color": 3 },
+    { "time": "2026-11-20", "group": "AI 做研究", "title": "黎曼猜想", "text": "Anthropic 的數學家 Levent Alpöge 說，他和 Claude [找到了證明](https://www.scientificamerican.com/article/anthropic-mathematician-claims-to-prove-riemann-hypothesis-most-famous-problem-in-all-of-math/)。這題掛了 167 年。", "color": 4, "highlight": true, "tag": "最有名的一題" },
+    { "time": "2026-12-19", "group": "AI 做研究", "title": "又一題百萬美元難題", "text": "OpenAI [再宣布一題](https://www.quantamagazine.org/updates/transformation/openai-claims-another-millennium-prize-problem/)：電腦檢查過了，專家還沒有時間細讀。", "color": 3 }
   ]
 }
 </script>
@@ -49,7 +49,7 @@ Claude 試了 650 個點子，全部失敗。這位同事沒幫上數學的忙�
 
 先認識一個角色：**質數**，只能被 1 和自己整除的數，像 2、3、5、7、11。它們出現得很沒規律，有時候兩個靠在一起，有時候隔很遠才來一個。
 
-1859 年，德國數學家黎曼猜：一個一個看很亂，但是從遠處看，質數的個數會緊緊貼著一條平滑的曲線，差距永遠不會失控。這就是黎曼猜想的白話版。
+1859 年，德國數學家黎曼猜：一個一個看很亂，但是從遠處看，質數的個數會緊緊貼著一條平滑的曲線。差的個數會慢慢變多，但長得很慢，慢到永遠不會失控。這就是黎曼猜想的白話版。
 
 按按看，把鏡頭拉遠：
 
@@ -57,12 +57,12 @@ Claude 試了 650 個點子，全部失敗。這位同事沒幫上數學的忙�
 
 （沒有 JavaScript 時的替代內容）階梯是真正的質數個數，曲線是事先算好的預估：
 
-| 數到多少 | 真正有幾個質數 | 曲線預估 |
-|---|---|---|
-| 50 | 15 | 17 |
-| 500 | 95 | 101 |
-| 5,000 | 669 | 683 |
-| 50,000 | 5,133 | 5,166 |
+| 數到多少 | 真正有幾個質數 | 曲線預估 | 差幾個 |
+|---|---|---|---|
+| 50 | 15 | 17 | 2（約 13%） |
+| 500 | 95 | 101 | 6（約 6%） |
+| 5,000 | 669 | 683 | 14（約 2%） |
+| 50,000 | 5,133 | 5,166 | 33（約 0.6%） |
 
 數得越遠，兩條線看起來越像同一條。
 
@@ -115,7 +115,7 @@ Claude 試了 650 個點子，全部失敗。這位同事沒幫上數學的忙�
       "src": "[ScienceDaily 刊載的數學家解說，2026-12-26](https://www.sciencedaily.com/releases/2026/12/261220235615.htm)、[Lean 團隊聲明，2026-11-21](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/)、[克雷數學研究所，2026-12-23](https://www.claymath.org/news/millennium-prize-problems-update/)"
     }
   ],
-  "after": "第一個和第三個剛好相反：考試那次，人看懂了、電腦沒檢查；黎曼猜想，電腦檢查過了、人還沒看懂。所以只問「是不是證明了」不夠，要問亮了哪幾盞。"
+  "after": "數學奧林匹亞那次，人看懂了、電腦沒檢查；黎曼猜想那次，電腦檢查過了、人還沒看懂。兩邊剛好相反。所以只問「是不是證明了」不夠，要問亮了哪幾盞。"
 }
 </script>
 
@@ -186,45 +186,45 @@ Claude 試了 650 個點子，全部失敗。這位同事沒幫上數學的忙�
       "type": "single",
       "q": "用一句白話說，黎曼猜想在問什麼？",
       "options": [
-        "質數看起來很亂，但它們的個數是不是永遠緊貼著一條平滑的曲線",
-        "一張地圖最少要用幾種顏色",
-        "世界上最大的質數是多少"
+        "世界上最大的質數到底是多少",
+        "一張地圖最少要用幾種顏色才夠",
+        "質數的個數，是不是永遠緊貼著一條平滑的曲線"
       ],
-      "answer": 0,
+      "answer": 2,
       "explain": "一個一個看很亂，從遠處看很整齊。黎曼猜的是「不管看多遠，差距都不會失控」。"
     },
     {
       "type": "single",
-      "q": "朋友說：「黎曼猜想的證明通過電腦檢查了，所以數學家都看懂了。」哪裡不對？",
+      "q": "新聞只寫：「某猜想的證明，已經通過電腦檢查。」內文沒有提別的。你現在能確定什麼？",
       "options": [
-        "電腦檢查一定會出錯，所以不能信",
-        "電腦檢查過，是說每一步沒有跳步；有沒有人看懂，是另一盞燈",
-        "沒有不對，電腦檢查過就等於有人看懂"
+        "三盞燈都亮了，電腦都說對了",
+        "第一盞亮了，另外兩盞還要再查",
+        "一盞都沒亮，要等領到獎金才算數"
       ],
       "answer": 1,
-      "explain": "檢查器只管每一步合不合規則，不會把道理講給你聽。黎曼猜想就是第一盞亮、第二盞還沒亮。"
+      "explain": "電腦檢查過，是說每一步沒有跳步。有沒有人看懂、主辦單位認不認可，新聞沒寫，就要再查。"
     },
     {
       "type": "single",
       "q": "你想請 AI 查「某個難題到底解決了沒」。哪一種問法最好？",
       "options": [
-        "這題是不是已經被 AI 完全解決了？回答是或不是",
-        "請用最震撼的方式介紹這個突破",
-        "請分成電腦檢查、有人看懂、主辦單位認可三項，各附日期和連結"
+        "請分成電腦檢查、有人看懂、主辦單位認可三項，各附日期和連結",
+        "這題是不是已經被 AI 完全解決了？請直接回答是或不是",
+        "請用一般人聽得懂的方式，介紹這個突破有多震撼"
       ],
-      "answer": 2,
+      "answer": 0,
       "explain": "只准答「是或不是」，就把三盞燈壓成一盞。拆開來問，你才看得到還有哪一步沒完成。"
     },
     {
       "type": "single",
-      "q": "公司的 AI 解出了百萬美元難題，你用自己的訂閱帳號去挑戰開放問題，該怎麼期待？",
+      "q": "公司的 AI 解出了百萬美元難題。你想用自己的訂閱帳號挑戰一題開放問題，該怎麼打算？",
       "options": [
-        "同樣是 AI，應該很快也能解出來",
-        "可以試，但很可能解不出來：公司用的是內部模型和大得多的規模，而且他們自己也常失敗",
-        "完全不可能，不用試"
+        "同樣是 AI，多跑幾次就會解出來",
+        "先等公司把所有難題解完，再來撿剩下的",
+        "可以試，但先寫好停損點，因為模型和規模都差很多"
       ],
-      "answer": 1,
-      "explain": "模型不同、規模不同，新聞也多半只看得到成功的那幾題。可以試，先寫好停損點。"
+      "answer": 2,
+      "explain": "公司用的是還沒公開的模型、一萬個 AI 一起跑，而且他們自己也常失敗。可以試，先想好什麼時候停。"
     }
   ]
 }

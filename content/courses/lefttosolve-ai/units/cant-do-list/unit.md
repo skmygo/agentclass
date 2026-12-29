@@ -1,9 +1,9 @@
 ---
 title: 「AI 做不到」的保存期限
-summary: 數學家說過的「AI 做不到」，有的幾個月就過期，有的到今天還成立。把五句有日期的話和後來發生的事排在一起，再分清楚哪些是事實、哪些只是巧合或猜測。
+summary: 數學家談 AI 的話，「它解不出來」的常常幾個月就過期，「人會看不懂、新手沒得練」的到今天還成立。把有日期的話和後來發生的事排在一起，再分清楚哪些是事實、哪些只是巧合或猜測。
 duration: 10
 objectives:
-  - 看懂一句「AI 做不到」是有日期的：哪些過期了，哪些到今天還成立
+  - 分得出兩種話：「AI 解不出來」容易過期，「人看不懂、新手沒得練」到今天還成立
   - 分得出「先後發生」和「故意針對」，知道公司搶難題的證據到哪裡、哪裡開始是猜的
   - 會請 AI 把一串事件拆成事實、當事人的說法和推測
 ---
@@ -24,7 +24,10 @@ objectives:
 
 <ac-callout type="key" title="先講結論">
 
-「AI 做不到」這種話，要連**日期**一起看，像看牛奶一樣。有的幾個月就過期，有的到今天還沒過期。
+數學家談 AI 的話，要連**日期**一起看，像看牛奶一樣，而且分成兩種：
+
+- **「AI 解不出來」**：常常幾個月就過期。
+- **「人會看不懂、新手沒得練」**：講的是人，到今天還沒過期。
 
 至於「AI 公司是不是故意挑數學家說做不到的題目來打臉」：公司搶著解難題，有證據；針對某個人說的話，目前沒有找到證據。
 
@@ -32,7 +35,7 @@ objectives:
 
 ## 猜猜看，後來怎麼了？
 
-五句真的有人說過的話。每一句猜一個結局：過期了、說中了，還是到今天還成立？
+五句真的有人說過的話，上面標了它在講 AI，還是在講人。每一句猜一個結局：過期了、說中了，還是到今天還成立？
 
 <ac-widget src="./widgets/expiry.js" title="五句話的保存期限" height="560">
 <script type="application/json">
@@ -41,41 +44,41 @@ objectives:
   "labels": { "expired": "過期了", "came": "說中了", "holds": "還成立" },
   "cards": [
     {
-      "id": "litt", "who": "Daniel Litt（多倫多大學）", "date": "2025-03", "ans": "expired", "months": 11, "then": "2026-02",
+      "id": "litt", "kind": "講 AI 解不解得出來", "who": "Daniel Litt（多倫多大學）", "date": "2025-03", "ans": "expired", "months": 11, "then": "2026-02",
       "say": "和人打賭：到 2030 年，AI 還沒辦法自己寫出和 2025 年最好那幾篇同等級的論文。",
       "later": "不到一年，Litt 自己在部落格寫：「我現在預期會輸掉這個賭注。」",
       "quote": "I now expect to lose this bet.",
       "src": "[Litt 的部落格，2026-02-21](https://www.daniellitt.com/blog/2026/2/20/mathematics-in-the-library-of-babel)"
     },
     {
-      "id": "theory", "who": "幾位數學家（報導沒有寫名字）", "date": "2026-08", "ans": "expired", "months": 4.5, "then": "2026-12",
+      "id": "theory", "kind": "講 AI 解不解得出來", "who": "幾位數學家（報導只這樣寫，沒有名字）", "date": "2026-08", "ans": "expired", "months": 4.5, "then": "2026-12",
       "say": "AI 不擅長「建立理論」，也就是自己想出全新的概念和架構。",
-      "later": "OpenAI 用一套新方法連破幾個難題。數論專家 Samit Dasgupta 評論：「這是最高層次的理論建構。」這是一位專家的評價，不是定論。",
+      "later": "同一篇報導裡，剛加入 OpenAI 的數學家 Jacob Tsimerman 就不信：以前大家也說 AI 永遠不會做研究。四個多月後 OpenAI 用新方法連破難題，數論專家 Samit Dasgupta 說「這是最高層次的理論建構」。這是專家的評價，不是定論。",
       "quote": "This is theory-building at the highest level.",
       "src": "[Understanding AI，2026-08-04](https://www.understandingai.org/p/mathematicians-are-grappling-with)、[Quanta，2026-12](https://www.quantamagazine.org/updates/transformation/openai-claims-another-millennium-prize-problem/)"
     },
     {
-      "id": "tao", "who": "陶哲軒（費爾茲獎得主）", "date": "2026-07", "ans": "came", "months": 4, "then": "2026-11",
+      "id": "tao", "kind": "講人看不看得懂", "who": "陶哲軒（費爾茲獎得主）", "date": "2026-07", "ans": "came", "months": 4, "then": "2026-11",
       "say": "「我們非常、非常接近這種情況：一個重大成果被證明、也檢查過了，卻沒有人能看懂和解釋它。」",
       "later": "大約四個月後，黎曼猜想的證明就是這樣登場：電腦檢查通過，人還沒完全看懂。",
       "quote": "We are very, very close to a scenario in which a major result gets proved and verified and no human can understand and explain it",
       "src": "[Understanding AI，2026-08-04](https://www.understandingai.org/p/mathematicians-are-grappling-with)"
     },
     {
-      "id": "gowers", "who": "Timothy Gowers（費爾茲獎得主）", "date": "2026-05", "ans": "holds",
+      "id": "gowers", "kind": "講新手怎麼練習", "who": "Timothy Gowers（費爾茲獎得主）", "date": "2026-05", "ans": "holds",
       "say": "拿「比較溫和的題目」給剛入門的博士生練習，這條路走不通了，因為 AI 自己就會解。",
-      "later": "到年底還是沒有好辦法。陶哲軒 12 月上節目時也說：「我們得改變訓練學生的方式。」",
+      "later": "AI 解題只有更強，溫和的題目沒有變回來。陶哲軒 12 月上節目時也說：「我們得改變訓練學生的方式。」",
       "quote": "If LLMs are at the point where they can solve “gentle problems”, then that is no longer an option.",
       "src": "[Gowers 的部落格，2026-05-08](https://gowers.wordpress.com/2026/05/08/a-recent-experience-with-chatgpt-5-5-pro/)、[Business Insider 報導，2026-12-11](https://www.yahoo.com/news/science/articles/terence-tao-says-ai-making-101101006.html)"
     },
     {
-      "id": "yau", "who": "丘成桐（費爾茲獎得主）", "date": "2026-10", "ans": "holds",
+      "id": "yau", "kind": "講人看不看得懂", "who": "丘成桐（費爾茲獎得主）", "date": "2026-10", "ans": "holds",
       "say": "「數學證明與數學理解是兩回事。」",
       "later": "黎曼猜想的證明出來後，克雷數學研究所也說，要等到人類真正嚴謹地理解。證明先到，理解還在路上。",
       "src": "[《財經》專訪，10 月底訪問、2026-12-22 刊出](https://news.qq.com/rain/a/20261222A0D57X00)（原文簡體）"
     }
   ],
-  "after": "關於「AI 解不解得出來」的話，過期得很快。關於「人看不看得懂、年輕人怎麼練習」的話，到今天都還成立。"
+  "after": "講 AI 解不解得出來的，過期得很快。講人看不看得懂、新手怎麼練習的，不是說中，就是到今天還成立。"
 }
 </script>
 
@@ -84,7 +87,7 @@ objectives:
 | 誰、什麼時候 | 說了什麼 | 後來 |
 |---|---|---|
 | Daniel Litt，2025-03 | 打賭 AI 到 2030 年還寫不出最好等級的論文 | 過期：2026-02 自己說預期會輸 |
-| 幾位數學家，2026-08 | AI 不擅長建立理論 | 過期：2026-12 有專家說新方法是「最高層次的理論建構」 |
+| 幾位數學家（報導沒寫名字），2026-08 | AI 不擅長建立理論 | 過期：2026-12 有專家說新方法是「最高層次的理論建構」 |
 | 陶哲軒，2026-07 | 很快會有檢查過、卻沒有人看懂的重大成果 | 說中了：2026-11 的黎曼猜想 |
 | Timothy Gowers，2026-05 | 沒有溫和的題目給新手練習了 | 還成立 |
 | 丘成桐，2026-10 | 數學證明與數學理解是兩回事 | 還成立 |
@@ -107,15 +110,68 @@ objectives:
 
 </ac-reveal>
 
-把目前找得到的證據分成三層，會清楚很多：
+換你來分。下面四句話，各放進哪一層？
+
+<ac-widget src="./widgets/layers.js" title="四句話，放進哪一層？" height="560">
+<script type="application/json">
+{
+  "question": "這句話屬於哪一層？",
+  "scenarios": [
+    {
+      "id": "rush", "title": "「OpenAI 聽說對手解出兩題，才把所有難題都試一遍。」",
+      "situation": "這句話是 OpenAI 自己寫在公告裡的。",
+      "options": [
+        { "text": "有證據：公司自己說的，或有報導查證", "ok": true, "why": "當事人自己承認的動機，附得出原文。" },
+        { "text": "一個人的看法", "ok": false, "why": "這不是旁人的評論，是公司自己的說明。" },
+        { "text": "只是猜測", "ok": false, "why": "有[公告原文](https://openai.com/index/navier-stokes-solution/)可以查。" }
+      ],
+      "lesson": "公司搶快、拿難題展示實力，這一層有證據。"
+    },
+    {
+      "id": "mine", "title": "「難題像礦一樣，被 AI 一座一座挖光。」",
+      "situation": "陶哲軒受訪時用了這個比喻。",
+      "options": [
+        { "text": "有證據：公司自己說的，或有報導查證", "ok": false, "why": "陶哲軒真的說過，但比喻是對這件事的評價，不是查得出對錯的事實。" },
+        { "text": "一個人的看法", "ok": true, "why": "很有份量的看法，還是看法。" },
+        { "text": "只是猜測", "ok": false, "why": "這不是在猜誰的動機，是在說自己怎麼看。" }
+      ],
+      "lesson": "出處：[IBM Think 的訪問](https://www.ibm.com/think/news/will-ai-solve-math-too-fast-navier-stokes-terence-tao)。「某人說過」是事實，「說的內容對不對」是另一回事。"
+    },
+    {
+      "id": "ipo", "title": "「Anthropic 等公司股票上市以後，才公布黎曼猜想的證明。」",
+      "situation": "《Scientific American》報導：證明 11 月 16 日就完成了，執行長請作者等上市後再公布。",
+      "options": [
+        { "text": "有證據：公司自己說的，或有報導查證", "ok": true, "why": "時間有安排過，這一點有[記者的報導](https://www.scientificamerican.com/article/who-is-levent-alpoege-the-reclusive-genius-behind-ais-math-conquest/)。" },
+        { "text": "一個人的看法", "ok": false, "why": "哪一天完成、哪一天公布，是查得到的事。" },
+        { "text": "只是猜測", "ok": false, "why": "如果說的是「為了救股價」，那才是推測的動機。" }
+      ],
+      "lesson": "再往前一步說「是為了救股價」，就換了一層：數論學者 Andrew Granville 這樣認為，作者 Alpöge 否認。"
+    },
+    {
+      "id": "target", "title": "「AI 公司專挑說『做不到』的數學家，解他們的題目來打臉。」",
+      "situation": "網路上很多人這樣講，沒有附來源。",
+      "options": [
+        { "text": "有證據：公司自己說的，或有報導查證", "ok": false, "why": "我們找過，沒有找到公司聲明或可靠報導。" },
+        { "text": "一個人的看法", "ok": false, "why": "這句話在講公司的動機，可以查，不是單純的評價。" },
+        { "text": "只是猜測", "ok": true, "why": "時間靠得近，看起來很像；目前沒有證據說那是故意的。" }
+      ],
+      "lesson": "以後如果有新證據，它可以往上搬一層。現在先放這裡。"
+    }
+  ]
+}
+</script>
+
+（沒有 JavaScript 時的替代內容）
 
 | 層次 | 內容 | 依據 |
 |---|---|---|
-| 有證據 | 公司因為聽到對手的消息而加速；公司拿數學難題展示模型實力 | OpenAI 自己的公告；[《Fortune》報導](https://tech.yahoo.com/ai/chatgpt/articles/openai-publishes-solutions-more-370-194706907.html) |
-| 有人這樣看 | 這是行銷；難題像礦一樣，被 AI 公司一座一座挖光 | 王小康（見下面）、[陶哲軒受訪](https://www.ibm.com/think/news/will-ai-solve-math-too-fast-navier-stokes-terence-tao) |
-| 只是猜測 | 專挑某位數學家說「做不到」的題目來打臉 | 沒有找到公司聲明或可靠報導 |
+| 有證據 | 公司聽到對手的消息而加速；Anthropic 等股票上市後才公布黎曼猜想的證明 | [OpenAI 公告](https://openai.com/index/navier-stokes-solution/)；[《Scientific American》報導](https://www.scientificamerican.com/article/who-is-levent-alpoege-the-reclusive-genius-behind-ais-math-conquest/) |
+| 一個人的看法 | 難題像礦一樣，被 AI 一座一座挖光 | [陶哲軒受訪](https://www.ibm.com/think/news/will-ai-solve-math-too-fast-navier-stokes-terence-tao) |
+| 只是猜測 | 專挑說「做不到」的數學家來打臉 | 沒有找到公司聲明或可靠報導 |
 
-2026 年 9 月，二十多位費爾茲獎得主聯名寫了一封公開信，直接點出這件事：
+</ac-widget>
+
+不滿的人很多。2026 年 9 月，二十多位費爾茲獎得主聯名寫了一封公開信，直接點出這件事：
 
 > 「AI 公司的目標，和數學界的目標，嚴重地不一致。」
 >
@@ -129,11 +185,7 @@ objectives:
 >
 > ——**王小康**，2026-12-03，[《晚點 LatePost》訪談](https://www.163.com/dy/article/LD83VN570531M1CO.html)（原文簡體）
 
-公司那邊也有自己的說法。OpenAI 在[公告](https://openai.com/index/navier-stokes-solution/)裡說，讓全世界知道 AI 進步得多快很重要。
-
-Anthropic 也有人懷疑。[《Scientific American》報導](https://www.scientificamerican.com/article/who-is-levent-alpoege-the-reclusive-genius-behind-ais-math-conquest/)，黎曼猜想的證明 11 月 16 日就完成了，執行長請作者 Alpöge 等公司股票上市以後再公布。所以「時間有安排過」，是有報導的。
-
-那是為了救股價嗎？數論學者 Andrew Granville 認為是，因為公布前一天公司市值剛下跌。Alpöge 在公布的文件裡則說：
+公司那邊也有話說。OpenAI 在[公告](https://openai.com/index/navier-stokes-solution/)裡說，讓全世界知道 AI 進步得多快很重要。有人懷疑黎曼猜想的公布時間是為了股價，作者 Alpöge 在公布的文件裡先否認了：
 
 > 「有一個很明顯的犬儒看法，跟時間點有關，但那不是真的。」
 >
@@ -141,7 +193,7 @@ Anthropic 也有人懷疑。[《Scientific American》報導](https://www.scient
 >
 > ——**Levent Alpöge**（Anthropic），2026-11-20，[《Nature》報導引用](https://www.nature.com/articles/d41586-026-03812-7)
 
-兩邊都還只是說法：一個是旁人的判斷，一個是當事人的辯解。
+懷疑是旁人的判斷，否認是當事人的說法，兩邊都還不是定論。
 
 ## 還沒過期的擔心：年輕人拿什麼練習？
 
@@ -214,21 +266,21 @@ Anthropic 也有人懷疑。[《Scientific American》報導](https://www.scient
     },
     {
       "type": "match",
-      "q": "把每個說法配到它的層次。",
+      "q": "朋友傳來一段話，裡面混了三種句子。把每一句配到它的層次。",
       "pairs": [
-        ["OpenAI 公告說：聽到傳聞後決定投入", "公司自己說的，有出處"],
-        ["數學家說：這是很好的行銷", "一個人的看法"],
-        ["AI 公司專挑說「做不到」的人來打臉", "目前沒有證據的猜測"]
+        ["某公司在公告裡寫：我們上週開始做這題", "公司自己說的，有出處"],
+        ["一位教授說：我覺得他們太急了", "一個人的看法"],
+        ["「一定是衝著那位教授來的啦」", "沒有證據的猜測"]
       ],
-      "explain": "三層都可以討論，但不能混成同一句「大家都知道」。請 AI 整理時，也要它照這三層分開。"
+      "explain": "三種都可以討論，但不能混成同一句「大家都知道」。請 AI 整理時，也要它照這三層分開。"
     },
     {
       "type": "single",
       "q": "下面哪一個擔心，到今天還沒過期？",
       "options": [
-        "AI 不會做高中生的數學比賽題",
+        "AI 沒辦法做高中生的數學比賽題",
         "AI 碰不了 π 加 e 這種老問題",
-        "新手少了可以練習的題目，要怎麼培養下一代"
+        "新手找不到適合練習的題目"
       ],
       "answer": 2,
       "explain": "「AI 解不解得出來」的話過期得快；「人要怎麼學會、怎麼看懂」不會因為 AI 變強就自動解決。"
