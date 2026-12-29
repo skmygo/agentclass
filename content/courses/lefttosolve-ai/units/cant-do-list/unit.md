@@ -129,7 +129,11 @@ objectives:
 >
 > ——**王小康**，2026-12-03，[《晚點 LatePost》訪談](https://www.163.com/dy/article/LD83VN570531M1CO.html)（原文簡體）
 
-公司那邊也有自己的說法。OpenAI 說，讓全世界知道 AI 進步得多快很重要。Anthropic 的黎曼猜想在公司股票上市隔天公布，很多人覺得是在挑時間；證明的作者 Alpöge 在文件裡先回了一句：
+公司那邊也有自己的說法。OpenAI 在[公告](https://openai.com/index/navier-stokes-solution/)裡說，讓全世界知道 AI 進步得多快很重要。
+
+Anthropic 也有人懷疑。[《Scientific American》報導](https://www.scientificamerican.com/article/who-is-levent-alpoege-the-reclusive-genius-behind-ais-math-conquest/)，黎曼猜想的證明 11 月 16 日就完成了，執行長請作者 Alpöge 等公司股票上市以後再公布。所以「時間有安排過」，是有報導的。
+
+那是為了救股價嗎？數論學者 Andrew Granville 認為是，因為公布前一天公司市值剛下跌。Alpöge 在公布的文件裡則說：
 
 > 「有一個很明顯的犬儒看法，跟時間點有關，但那不是真的。」
 >
@@ -137,7 +141,7 @@ objectives:
 >
 > ——**Levent Alpöge**（Anthropic），2026-11-20，[《Nature》報導引用](https://www.nature.com/articles/d41586-026-03812-7)
 
-你可以不相信，但要記得：這是當事人的說法，懷疑的人說的也只是看法。
+兩邊都還只是說法：一個是旁人的判斷，一個是當事人的辯解。
 
 ## 還沒過期的擔心：年輕人拿什麼練習？
 

@@ -33,17 +33,17 @@ Claude 試了 650 個點子，全部失敗。這位同事沒幫上數學的忙�
     { "time": "2024-07", "group": "AI 會考試", "title": "數學奧林匹亞，銀牌水準", "text": "這是給高中生的國際數學比賽。Google DeepMind 的 AI [六題解出四題](https://deepmind.google/discover/blog/ai-solves-imo-problems-at-silver-medal-level/)，不過有的題目想了三天，題目也要先由人翻譯給它。", "color": 2 },
     { "time": "2025-07", "group": "AI 會考試", "title": "隔一年，金牌水準", "text": "六題解出五題，[直接讀一般文字的題目](https://deepmind.google/discover/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad/)，在比賽時間內寫完。", "color": 2 },
     { "time": "2026-05", "group": "AI 做研究", "title": "推翻一個 80 年的猜想", "text": "平面上擺很多點，最多能有幾對剛好距離 1？大家相信的答案，被 [OpenAI 的內部模型推翻](https://openai.com/index/model-disproves-discrete-geometry-conjecture/)。這次不是考試題，是沒有人知道答案的問題。", "color": 3 },
-    { "time": "2026-09", "group": "AI 做研究", "title": "第一個百萬美元難題", "text": "水流的方程式會不會算到「爆掉」？[OpenAI 宣布解決](https://openai.com/index/navier-stokes-solution/)，約一萬個 AI 同時分工，花了 88 小時。懸賞單位說這題[「看來已經解決」](https://www.claymath.org/news/navier-stokes-announcement/)，審查照規矩慢慢來。", "color": 3 },
+    { "time": "2026-09", "group": "AI 做研究", "title": "百萬美元難題：水流方程式", "text": "水流的方程式會不會算到「爆掉」？[OpenAI 宣布解決](https://openai.com/index/navier-stokes-solution/)，約一萬個 AI 同時分工，花了 88 小時。懸賞單位說這題[「看來已經解決」](https://www.claymath.org/news/navier-stokes-announcement/)，審查照規矩慢慢來。", "color": 3 },
     { "time": "2026-10", "group": "AI 做研究", "title": "一次公開 722 篇手稿", "text": "OpenAI 說解開三百多個問題。媒體同時寫了另一半：[試了大約 4,000 題，絕大多數失敗](https://www.quantamagazine.org/updates/transformation/deluge-of-377-openai-proofs-bewilders-the-math-world/)。", "color": 3 },
     { "time": "2026-11-20", "group": "AI 做研究", "title": "黎曼猜想", "text": "Anthropic 的數學家 Levent Alpöge 說，他和 Claude 一起[找到了證明](https://www.scientificamerican.com/article/anthropic-mathematician-claims-to-prove-riemann-hypothesis-most-famous-problem-in-all-of-math/)。這題掛了 167 年。", "color": 4, "highlight": true, "tag": "最有名的一題" },
-    { "time": "2026-12-19", "group": "AI 做研究", "title": "又一個百萬美元難題", "text": "OpenAI 宣布證明 [BSD 猜想](https://www.quantamagazine.org/updates/transformation/openai-claims-another-millennium-prize-problem/)，和黎曼猜想一樣，電腦檢查過了，專家還在讀。", "color": 3 }
+    { "time": "2026-12-19", "group": "AI 做研究", "title": "又一題百萬美元難題", "text": "OpenAI 宣布證明「BSD 猜想」，問的是某一類曲線上有多少特別的點。[報導](https://www.quantamagazine.org/updates/transformation/openai-claims-another-millennium-prize-problem/)說，電腦檢查過了，專家還沒有時間細讀。", "color": 3 }
   ]
 }
 </script>
 
 </ac-timeline>
 
-注意看左邊的分段：從「幫忙數」到「會考試」花了快五十年，從「會考試」到「做研究」只花了不到一年。數學家覺得暈，不是沒有道理。
+注意看每一段的小標題：從「幫忙數」到「會考試」花了快五十年，從「會考試」到「做研究」不到兩年。數學家覺得暈，不是沒有道理。
 
 ## 黎曼猜想到底在問什麼
 
@@ -112,7 +112,7 @@ Claude 試了 650 個點子，全部失敗。這位同事沒幫上數學的忙�
         "human": { "on": false, "why": "還沒有人完全看懂。已經有數學家請 AI 幫忙，寫出六百多頁的說明，大家還在消化。" },
         "official": { "on": false, "why": "懸賞的克雷數學研究所說這是歷史性的一刻，但認定要等人真正理解，還沒有發獎。" }
       },
-      "src": "[Lean 團隊聲明，2026-11-21](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/)、[克雷數學研究所，2026-12-23](https://www.claymath.org/news/millennium-prize-problems-update/)"
+      "src": "[ScienceDaily 刊載的數學家解說，2026-12-26](https://www.sciencedaily.com/releases/2026/12/261220235615.htm)、[Lean 團隊聲明，2026-11-21](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/)、[克雷數學研究所，2026-12-23](https://www.claymath.org/news/millennium-prize-problems-update/)"
     }
   ],
   "after": "第一個和第三個剛好相反：考試那次，人看懂了、電腦沒檢查；黎曼猜想，電腦檢查過了、人還沒看懂。所以只問「是不是證明了」不夠，要問亮了哪幾盞。"
