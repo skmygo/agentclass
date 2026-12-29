@@ -14,7 +14,7 @@ objectives:
 
 這一章不寫證明，來聽故事：AI 怎麼一路闖進數學、數學家說了什麼、後來又發生了什麼。故事就從這張椅子開始。
 
-<ac-callout type="key" title="先講結論：真的有椅子，但沒有人暈倒">
+<ac-callout type="key" title="先講結論：真的有椅子，但他沒說自己頭暈">
 
 OpenAI 執行長 Sam Altman（中文常寫「奧特曼」）確實說過自己「往椅背一靠」。
 

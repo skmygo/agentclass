@@ -32,7 +32,7 @@ Lean 檢查通過，只保證一件事：**寫進去的那個題目，真的被�
 
 ## 亂象一：一次倒出 722 篇
 
-2026 年 10 月 6 日，OpenAI 一次公開 722 篇 AI 寫的手稿。隔天，公司自己稽核發現一個正負號寫錯，[撤回三篇](https://retractionwatch.com/2026/10/08/openai-withdraws-preprints-722-manuscripts-unsolved-math-problems/)，另外還修正了十四篇。大約一半的結果，公開時還沒有用電腦確認過。
+2026 年 10 月 6 日，OpenAI 一次公開 722 篇 AI 寫的手稿。隔天，公司自己稽核發現一個正負號寫錯，[撤回三篇](https://retractionwatch.com/2026/10/08/openai-withdraws-preprints-722-manuscripts-unsolved-math-problems/)，另外還修正了十四篇。同一篇報導說，大約一半的結果，公開時還沒有用電腦確認過。
 
 > 「一次放出七百多份檔案，展現的不是學問，是力量。」
 >
@@ -40,7 +40,7 @@ Lean 檢查通過，只保證一件事：**寫進去的那個題目，真的被�
 >
 > ——**人類數學協會**（反對這種做法的數學家團體），2026-10-07，[《Retraction Watch》報導](https://retractionwatch.com/2026/10/08/openai-withdraws-preprints-722-manuscripts-unsolved-math-problems/)
 
-公司的說法是：歡迎檢查，發現錯誤會盡快更正；先公開，是照一個數學家顧問小組的建議。
+公司的說法也在前面那篇[撤回報導](https://retractionwatch.com/2026/10/08/openai-withdraws-preprints-722-manuscripts-unsolved-math-problems/)裡：歡迎檢查，發現錯誤會盡快更正；先公開，是照一個數學家顧問小組的建議。
 
 麻煩在於，**誰來檢查**？做 AI 數學創業的王小康說，自己那個領域以前一天有十到二十篇新論文。2026 年夏天開始，大量數學家用 AI「抽卡」（借用手機遊戲的說法，一直抽到好東西為止）。結果是：
 
@@ -66,7 +66,7 @@ OpenAI 那批手稿公開後，就有人提出這個擔心。負責 Mathlib（Le
 >
 > ——**Johan Commelin**，[《Quanta》2026-10-09](https://www.quantamagazine.org/updates/transformation/cracks-appear-in-openais-wall-of-proofs/)
 
-Commelin 說，題目有沒有翻對，沒辦法自動確認，要有懂的人去讀。2026 年 11 月，Anthropic 的 Levent Alpöge 宣布證明了黎曼猜想（質數排列的大難題），那次就有人做了這一步：Lean 的維護團隊把題目和證明分開核對，兩個都過了才發聲明。
+Commelin 說，題目有沒有翻對，沒辦法自動確認，要有懂的人去讀。2026 年 11 月，Anthropic 的 Levent Alpöge 宣布證明了黎曼猜想（質數排列的大難題），那次就有人做了這一步：Lean 的維護團隊把題目和證明分開核對，兩個都過了才發[聲明](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/)。
 
 ## 亂象三：交出一份很難讀懂的證明
 
