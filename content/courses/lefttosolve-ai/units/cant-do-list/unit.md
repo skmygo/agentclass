@@ -1,6 +1,6 @@
 ---
 title: 「AI 做不到」的保存期限
-summary: 數學家說過的「AI 做不到」，有的幾個月就過期，有的到今天還成立。把六句有日期的話和後來發生的事排在一起，再分清楚哪些是事實、哪些只是巧合或猜測。
+summary: 數學家說過的「AI 做不到」，有的幾個月就過期，有的到今天還成立。把五句有日期的話和後來發生的事排在一起，再分清楚哪些是事實、哪些只是巧合或猜測。
 duration: 10
 objectives:
   - 看懂一句「AI 做不到」是有日期的：哪些過期了，哪些到今天還成立
@@ -14,7 +14,7 @@ objectives:
 
 > 「我真的很懷疑，AI 在這裡能敲出任何一點凹痕。」
 >
-> 原文：“I’m really doubtful AI can make any dents there at all”
+> 原文：“I'm really doubtful AI can make any dents there at all”
 >
 > ——**Igor Pak**，2026 年 1 月受訪，[《Quanta》2026-12-17 刊出](https://www.quantamagazine.org/updates/transformation/among-a-new-set-of-huge-ai-generated-proofs-evidence-of-intentional-obfuscation/)
 
@@ -32,9 +32,9 @@ objectives:
 
 ## 猜猜看，後來怎麼了？
 
-六句真的有人說過的話。每一句猜一個結局：過期了、說中了，還是到今天還成立？
+五句真的有人說過的話。每一句猜一個結局：過期了、說中了，還是到今天還成立？
 
-<ac-widget src="./widgets/expiry.js" title="六句話的保存期限" height="560">
+<ac-widget src="./widgets/expiry.js" title="五句話的保存期限" height="560">
 <script type="application/json">
 {
   "asof": "截至 2026-12-30",
@@ -73,13 +73,6 @@ objectives:
       "say": "「數學證明與數學理解是兩回事。」",
       "later": "黎曼猜想的證明出來後，克雷數學研究所也說，要等到人類真正嚴謹地理解。證明先到，理解還在路上。",
       "src": "[《財經》專訪，10 月底訪問、2026-12-22 刊出](https://news.qq.com/rain/a/20261222A0D57X00)（原文簡體）"
-    },
-    {
-      "id": "sutherland", "who": "Andrew Sutherland（麻省理工學院）", "date": "2024-10", "ans": "expired", "months": 25, "then": "2026-11",
-      "say": "「能證明黎曼猜想的 AI，我可不想遇到。真有那一天，數學家有沒有工作，會是我們最不需要擔心的事。」",
-      "later": "那一天來了。Sutherland 親自檢查那份證明，然後說：「對我來說，這是人類的勝利，是值得慶祝的一天。」過期的不是事實判斷，是當時的心情。",
-      "quote": "to me this is a human triumph, and a day for celebration.",
-      "src": "[The Decoder（2024-10 那句的時間地點）](https://the-decoder.com/hours-after-anthropic-claims-a-claude-proof-of-the-riemann-hypothesis-stanford-releases-an-all-human-competing-draft/)、[Scientific American，2026-11-20](https://www.scientificamerican.com/article/anthropic-mathematician-claims-to-prove-riemann-hypothesis-most-famous-problem-in-all-of-math/)"
     }
   ],
   "after": "關於「AI 解不解得出來」的話，過期得很快。關於「人看不看得懂、年輕人怎麼練習」的話，到今天都還成立。"
@@ -95,7 +88,6 @@ objectives:
 | 陶哲軒，2026-07 | 很快會有檢查過、卻沒有人看懂的重大成果 | 說中了：2026-11 的黎曼猜想 |
 | Timothy Gowers，2026-05 | 沒有溫和的題目給新手練習了 | 還成立 |
 | 丘成桐，2026-10 | 數學證明與數學理解是兩回事 | 還成立 |
-| Andrew Sutherland，2024-10 | 不想遇到能證明黎曼猜想的 AI | 過期：2026-11 說這是值得慶祝的一天 |
 
 </ac-widget>
 
@@ -120,7 +112,7 @@ objectives:
 | 層次 | 內容 | 依據 |
 |---|---|---|
 | 有證據 | 公司因為聽到對手的消息而加速；公司拿數學難題展示模型實力 | OpenAI 自己的公告；[《Fortune》報導](https://tech.yahoo.com/ai/chatgpt/articles/openai-publishes-solutions-more-370-194706907.html) |
-| 有人這樣看 | 這是行銷，是在數學裡「露天開採」 | 數學家的評論，見下面幾段話 |
+| 有人這樣看 | 這是行銷；難題像礦一樣，被 AI 公司一座一座挖光 | 王小康（見下面）、[陶哲軒受訪](https://www.ibm.com/think/news/will-ai-solve-math-too-fast-navier-stokes-terence-tao) |
 | 只是猜測 | 專挑某位數學家說「做不到」的題目來打臉 | 沒有找到公司聲明或可靠報導 |
 
 2026 年 9 月，二十多位費爾茲獎得主聯名寫了一封公開信，直接點出這件事：
@@ -155,7 +147,7 @@ objectives:
 
 > 「如果我要失業了，我其實不太在乎『身為人類的意義』是什麼。」
 >
-> 原文：“I don’t really care about what it means to be human if I’m going to be unemployed”
+> 原文：“I don't really care about what it means to be human if I'm going to be unemployed”
 >
 > ——**Hanna Mularczyk**（麻省理工學院研究生），2026-12-15，出處同上
 
@@ -246,7 +238,7 @@ objectives:
 
 <ac-checklist id="cant-do-list-hands-on" title="檢查一個打臉故事">
 
-- [ ] 在「六句話的保存期限」把六張都猜完，說出一句過期的、一句還成立的
+- [ ] 在「五句話的保存期限」把五張都猜完，說出一句過期的、一句還成立的
 - [ ] 找一則「AI 打臉專家」的新聞或貼文，把那段話貼給你平常用的 AI
 - [ ] 看它整理的表：每一列有沒有日期、連結，有沒有標明是事實還是推測
 - [ ] 寫下一句你自己現在相信的「AI 做不到」，加上今天的日期，明年再打開來看

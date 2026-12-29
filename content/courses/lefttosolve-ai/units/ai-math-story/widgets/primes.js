@@ -30,7 +30,8 @@ export function mount(el, ctx) {
     if (n > 2) guess[n] = guess[n - 1] + (f(n - 1) + 4 * f(n - 0.5) + f(n)) / 6;
   }
 
-  const W = 640, H = 300, L = 48, R = 14, T = 14, B = 34;
+  const L = 48, R = 14, T = 14, B = 34;
+  let cur = 50;
   const chart = h('div', {});
   const say = h('p', { class: 'pr-say', 'aria-live': 'polite' });
   const pick = choiceGroup(RANGES.map((n) => ({ id: String(n), label: `數到 ${fmt(n)}` })), { value: '50', label: '數到多少', onChange: (v) => draw(Number(v)) });
@@ -38,6 +39,9 @@ export function mount(el, ctx) {
     h('div', { class: 'pr-legend' }, h('span', {}, h('i'), '真正的質數個數'), h('span', { class: 'is-est' }, h('i'), '曲線預估')), say));
 
   function draw(n) {
+    cur = n;
+    const W = Math.max(280, Math.min(720, chart.clientWidth || 640));   // 依實際寬度畫，手機上的字才不會縮小
+    const H = W < 480 ? 230 : 300;
     const top = Math.max(count[n], guess[n]) * 1.04;
     const x = (v) => L + ((W - L - R) * v) / n;
     const y = (v) => H - B - ((H - T - B) * v) / top;
@@ -61,5 +65,11 @@ export function mount(el, ctx) {
     say.textContent = `數到 ${fmt(n)}，真正有 ${fmt(count[n])} 個質數，曲線預估 ${fmt(est0)} 個，差 ${gap} 個（約 ${((gap / count[n]) * 100).toFixed(1)}%）。`
       + (n === 50 ? '近看是一格一格的階梯，很不整齊。' : n === max ? '遠看幾乎是同一條線。黎曼猜想說的就是：再遠也不會失控。' : '拉遠一點，階梯開始貼著曲線走。');
   }
-  draw(50);
+  draw(cur);
+  let width = chart.clientWidth;
+  new ResizeObserver(() => {
+    if (Math.abs(chart.clientWidth - width) < 2) return;
+    width = chart.clientWidth;
+    draw(cur);
+  }).observe(chart);
 }

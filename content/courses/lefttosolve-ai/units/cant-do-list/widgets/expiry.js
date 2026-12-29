@@ -43,7 +43,7 @@ export function mount(el, ctx) {
   let picks = { ...store.get().picks };
   let cur = Math.max(0, cards.findIndex((c) => !picks[c.id]));
 
-  const dots = h('ol', { class: 'xp-dots', 'aria-label': '六句話' });
+  const dots = h('ol', { class: 'xp-dots', 'aria-label': '說法列表' });
   const score = h('div', { class: 'xp-score', 'aria-live': 'polite' });
   const card = h('div', { class: 'xp-card' });
   const prev = h('button', { type: 'button', class: 'ac-btn ac-btn--sm' }, '← 上一句');

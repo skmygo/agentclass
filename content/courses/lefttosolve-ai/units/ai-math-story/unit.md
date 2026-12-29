@@ -115,7 +115,7 @@ Claude 試了 650 個點子，全部失敗。這位同事沒幫上數學的忙�
       "src": "[Lean 團隊聲明，2026-11-21](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/)、[克雷數學研究所，2026-12-23](https://www.claymath.org/news/millennium-prize-problems-update/)"
     }
   ],
-  "after": "三個例子剛好相反：考試那次，人看懂了、電腦沒檢查；黎曼猜想，電腦檢查過了、人還沒看懂。所以只問「是不是證明了」不夠，要問亮了哪幾盞。"
+  "after": "第一個和第三個剛好相反：考試那次，人看懂了、電腦沒檢查；黎曼猜想，電腦檢查過了、人還沒看懂。所以只問「是不是證明了」不夠，要問亮了哪幾盞。"
 }
 </script>
 
@@ -137,7 +137,7 @@ Claude 試了 650 個點子，全部失敗。這位同事沒幫上數學的忙�
 >
 > ——**克雷數學研究所**，2026-12-23，[官方聲明](https://www.claymath.org/news/millennium-prize-problems-update/)
 
-## 等等，5.2 的 AI 隊伍不是一題都解不出來？
+## 等等，前面那支 AI 隊伍不是一題都解不出來？
 
 沒錯。你在〈[實戰紀錄](../open-attempt/)〉看過，一支 Claude Code 隊伍忙了一個早上，一題開放問題也沒解出來。兩邊都是 AI，差在哪裡？
 

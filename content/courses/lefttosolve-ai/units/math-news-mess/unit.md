@@ -52,11 +52,11 @@ Lean 檢查通過，只保證一件事：**寫進去的那個題目，真的被�
 
 你在〈[Lean 是什麼](../what-is-lean/)〉看過我們故意改弱的題目：檢查器照樣亮綠燈，因為它只看「寫進去的那一句」。
 
-真實世界也有人擔心同一件事。OpenAI 那批手稿公開後，負責 Lean 數學定理庫的 Johan Commelin 說，他還沒有親自確認，但是：
+真實世界也有人擔心同一件事。OpenAI 那批手稿公開後，負責 Mathlib（Lean 的數學定理庫）的 Johan Commelin 說，他還沒有親自確認，但是：
 
 > 「有些寫成 Lean 的版本，證明的內容（看起來）比論文宣稱的弱。」
 >
-> 原文：“some of the formalizations [appear to] prove weaker statements than what’s claimed in the paper.”
+> 原文：“some of the formalizations [appear to] prove weaker statements than what's claimed in the paper.”
 >
 > ——**Johan Commelin**，[《Quanta》2026-10-09](https://www.quantamagazine.org/updates/transformation/cracks-appear-in-openais-wall-of-proofs/)
 
