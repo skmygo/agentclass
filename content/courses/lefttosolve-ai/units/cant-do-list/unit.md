@@ -143,7 +143,7 @@ objectives:
 
 學數學很像練琴，要從比較簡單的曲子開始。以前，老師會挑「沒人做過、但不會太難」的題目給新手。現在這種題目，AI 可能一個下午就做完了。
 
-美國有三位研究生做了調查，收到 260 多份年輕數學家的回答。[《史密森尼》雜誌報導](https://www.smithsonianmag.com/science-nature/as-ai-races-through-famous-unsolved-math-problems-young-researchers-worry-theyll-be-sacrificed-to-the-spectacle-180990038/)：76% 擔心更難找到大學教職，將近七成說自己更不可能留在數學界。做調查的 Hanna Mularczyk 說：
+美國有三位研究生做了[調查](https://arxiv.org/abs/2610.40584)，收到 260 多份年輕數學家的回答。[《史密森尼》雜誌報導](https://www.smithsonianmag.com/science-nature/as-ai-races-through-famous-unsolved-math-problems-young-researchers-worry-theyll-be-sacrificed-to-the-spectacle-180990038/)：76% 擔心更難找到大學教職，將近七成說自己更不可能留在數學界。做調查的 Hanna Mularczyk 說：
 
 > 「如果我要失業了，我其實不太在乎『身為人類的意義』是什麼。」
 >
