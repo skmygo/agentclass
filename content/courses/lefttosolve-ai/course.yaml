@@ -4,7 +4,7 @@ category: ai
 tags: [Left to Solve, Lean, Claude Code, AI 代理, 數學證明, GitHub PR]
 level: 入門
 status: published
-updated: 2026-12-18
+updated: 2026-12-29
 description: |
   給完全不會 Lean、也不打算學 Lean 語法的人。第一章先認識 Lean：同一個小函數，Python 只能算、只能抽查，Lean 還能證明「所有 n 都對」；再看 AWS、Microsoft、Google DeepMind 怎麼用它讓重要程式不出錯。第二章再花 25 分鐘看 Lean 背後的數學定理庫 Mathlib（它的歷史、有多大）
   和 AI 證明裡常見的工具（omega、simp、ring、linarith…），每個例子都真的交給 Lean＋Mathlib 檢查過。接著整門課跟著一份 2026-12-14 的真實實作紀錄走：讓 Claude Code 安裝環境、選題、

@@ -1,7 +1,7 @@
 {
  "schema": "agentclass.run/1",
  "id": "swap",
- "title": "AI 悄悄改了題目：檢查器照樣收下",
+ "title": "檢查器收下的是哪一句？故意改弱的版本照樣收下",
  "recorded_at": "2026-12-16T12:21:40+08:00",
  "env": {
   "kind": "docker-sandbox",
@@ -47,7 +47,7 @@
     ]
    ],
    "truncated": false,
-   "note": "AI 交的版本：敘述被改成「15 < n ∧ n < 20」，只要證 n = 16 到 19 四個數。沒有 sorry，公理也都在允許清單裡：檢查器收下"
+   "note": "我們故意寫的改弱版本：敘述多了「15 < n ∧ n < 20」，只要證 n = 16 到 19 四個數。沒有 sorry，公理也都在允許清單裡：檢查器收下"
   },
   {
    "cmd": "lake env lean --stdin <<'EOF'\nimport Mathlib\ntheorem main : ∀ n : ℕ, 15 < n → 0 ∈ Nat.digits 3 (2 ^ n) := by\n  intro n h1\n  interval_cases n <;> norm_num\nEOF",
@@ -62,7 +62,7 @@
     ]
    ],
    "truncated": false,
-   "note": "把同一份證明用在原題上：沒有「n < 20」，`interval_cases` 找不到上限，Lean 擋下。AI 的證明只證了改弱的那一句"
+   "note": "把同一份證明用在原題上：沒有「n < 20」，找不到上限，Lean 擋下。這份證明只證了改弱的那一句"
   }
  ],
  "provenance": {

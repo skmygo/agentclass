@@ -1,4 +1,5 @@
 // 三層比較：同一個 double(n) = n + n，Python 與 Lean 各做到哪一層（算一個 → 抽查很多個 → 證明全部）。
+// 第 3 層的證明是 calc 等式串（2026-12-29 起不用 omega）：答完後看「一串等式、每個等號附理由」，再換掉一個理由看檢查器怎麼回。
 // 每層先預測再揭曉。程式碼從 ./assets/intro.py、./assets/Intro.lean 依行號切出（行號與原檔一致）；
 // 輸出來自本單元的沙盒實跑紀錄 runs/python.json、runs/lean.json（依指令找步驟，重錄後不怕編號錯位）。
 
@@ -27,7 +28,8 @@ const CSS = `
 .ly-opts .ac-btn[data-mark="ok"] { border-color: var(--ac-ok); background: var(--ac-ok-soft); color: var(--ac-fg); opacity: 1; }
 .ly-opts .ac-btn[data-mark="bad"] { border-color: var(--ac-danger); background: var(--ac-danger-soft); color: var(--ac-fg); opacity: 1; }
 .ly-panes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .65rem; }
-@container (max-width: 600px) { .ly-panes { grid-template-columns: minmax(0, 1fr); } }
+.ly-panes.is-lean-wide { grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); }
+@container (max-width: 600px) { .ly-panes, .ly-panes.is-lean-wide { grid-template-columns: minmax(0, 1fr); } }
 .ly-pane { border: 1px solid var(--ac-border); border-radius: var(--ac-radius); background: var(--ac-surface); padding: .55rem .6rem; display: grid; gap: .45rem; align-content: start; min-width: 0; }
 .ly-pane-h { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
 .ly-pane-h strong { font-size: 1rem; }
@@ -35,6 +37,8 @@ const CSS = `
 .ly-code { margin: 0; padding: .45rem .55rem; border-radius: var(--ac-radius-sm); background: var(--ac-code-bg); color: var(--ac-code-fg); font: .84rem/1.55 var(--ac-font-mono); }
 .ly-row { display: grid; grid-template-columns: 2.4ch minmax(0, 1fr); column-gap: .8ch; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ly-ln { text-align: right; color: var(--ac-fg-subtle); user-select: none; }
+/* 一行太長折行時，接續的部分往右縮，看得出是同一行 */
+.ly-row > .ly-ln + span { padding-left: 5ch; text-indent: -5ch; }
 .ly-kw { color: var(--ac-accent); font-weight: 600; }
 .ly-cm { color: var(--ac-fg-muted); font-style: italic; }
 .ly-skip { color: var(--ac-fg-subtle); }
@@ -68,13 +72,12 @@ const CSS = `
 .ly-wcard > h5 { margin: 0; font-size: 1rem; }
 .ly-wcard > h5 span { color: var(--ac-accent); }
 .ly-wcard p { margin: 0; }
-.ly-wcols { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: .6rem; }
-@container (max-width: 600px) { .ly-wcols { grid-template-columns: minmax(0, 1fr); } }
+.ly-wcols { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; }
 .ly-wcol { display: grid; gap: .3rem; align-content: start; min-width: 0; }
 .ly-wcol > h6 { margin: 0; font-size: .82rem; font-weight: 600; color: var(--ac-fg-muted); }
 .ly-row.is-cur { background: color-mix(in srgb, var(--ac-accent) 22%, transparent); border-radius: 3px; box-shadow: inset 3px 0 0 var(--ac-accent); }
 .ly-row.is-later { opacity: .38; }
-.ly-row.is-drop .ly-codetxt { text-decoration: line-through; opacity: .55; }
+.ly-row.is-swap { background: color-mix(in srgb, var(--ac-mark) 16%, transparent); border-radius: 3px; box-shadow: inset 3px 0 0 var(--ac-mark); }
 .ly-dropnote { color: var(--ac-mark); font-family: var(--ac-font-sans); font-weight: 600; white-space: nowrap; }
 .ly-alg { border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm); background: var(--ac-surface); padding: .45rem .6rem; display: grid; gap: .15rem; font-size: .95rem; }
 .ly-alg-row { padding: .05rem .3rem; border-radius: 3px; }
@@ -100,8 +103,10 @@ mark.ly-hl { background: color-mix(in srgb, var(--ac-ansi-3) 28%, transparent); 
 .ly-cutq .ac-btn[data-mark="bad"] { border-color: var(--ac-danger); background: var(--ac-danger-soft); color: var(--ac-fg); opacity: 1; }
 `;
 
-// 第 3 層答完之後：「為什麼這三行就是證明？」逐步對照（Lean 第 11–13 行 ↔ 國中代數 ↔ Lean 回報的「還要證什麼」）。
-// 「還要證什麼」來自 runs/proof-steps.json：把 Intro.lean 只取到第 11／12／13 行就交給 Lean 的真實輸出。
+// 第 3 層答完之後：「為什麼這一串等式就是證明？」逐步對照（Lean 第 11–15 行 ↔ 國中代數 ↔ Lean 回報的「還要證什麼」）。
+// 只講概念：一串等式、每個等號附理由（照定義／引用已經證好的規則）、檢查器逐一核對。rfl、rw 的細節放在單元正文的選讀。
+// 「還要證什麼」來自 runs/proof-steps.json：把 Intro.lean 只取到第 11／15 行就交給 Lean 的真實輸出。
+// line 可以是一個行號或陣列（第 2 步標亮整串等式，第 12–15 行）。
 const WHY = [
   {
     title: '寫下主張', line: 11,
@@ -109,53 +114,42 @@ const WHY = [
     alg: ['設 n 是任何一個自然數。', '要證：double(n) = 2 × n'],
     run: /head -n 11 Intro\.lean/, hl: /^⊢ .*$/m,
     runLab: '只寫到第 11 行就交給 Lean，它回報：',
-    read: '`unsolved goals` 是「還有目標沒證」。`n : Nat` 那行是已知：n 是某個自然數；`⊢` 後面是還要證的：`double n = 2 * n`。（最前面的 `6`、`200` 是第 4、5 行的 `#eval` 印的。）',
+    read: '`unsolved goals` 是「還有目標沒證」。`n : Nat` 那行是已知：n 是某個自然數；`⊢` 後面是還要證的：`double n = 2 * n`。（最前面的 6、200 是第 4、5 行算出來的。）',
   },
   {
-    title: '照定義換掉', line: 12,
-    plain: '第 2 行定義了：`double n` 就是 `n + n`。`unfold double` 照這個定義把它換掉。定義對每個 n 都一樣，所以換的時候不用知道 n 是幾。',
-    alg: ['由定義，double(n) = n + n，', '要證的變成：n + n = 2 × n'],
-    run: /head -n 12 Intro\.lean/, hl: /^⊢ .*$/m,
-    runLab: '寫到第 12 行再交給 Lean：',
-    read: '`⊢` 後面變成 `n + n = 2 * n`：`double` 不見了，換成它的定義。n 還是字母，還沒證完，所以 Lean 還是說 `unsolved goals`。',
-  },
-  {
-    title: '整理加法', line: 13,
-    plain: '`omega` 是 Lean 內建的自動工具，專門處理加減和大小比較。剩下的 `n + n = 2 * n` 交給它處理。',
-    alg: ['n + n 是 2 個 n，也就是 2 × n。', '左右兩邊相同。'],
-    run: /head -n 13 Intro\.lean/, hl: /結束碼：0/,
-    runLab: '寫到第 13 行再交給 Lean：',
-    read: '除了 `#eval` 印的 `6`、`200`，什麼都沒有，`結束碼：0`。沒有任何「還要證的」：全部證完，檢查器收下。',
+    title: '一串等式，每個等號都附理由', line: [12, 13, 14, 15],
+    plain: '第 12–15 行和國中代數一樣，是一串等式：從 `double n` 一路換到 `2 * n`，每一行一個等號，右邊寫這個等號的**理由**。理由只有兩種：第 13 行是「**照定義本來就一樣**」（第 2 行說 double n 就是 n + n）；第 14、15 行是「**引用一條已經證好的規則**」（1 × n = n，以及 (1 + 1) × n = 1 × n + n）。',
+    alg: ['double(n) = n + n　（由定義）', '　　　 = 1 × n + n　（因為 1 × n = n）', '　　　 = 2 × n　（因為 (1 + 1) × n = 1 × n + n）'],
     ask: {
-      q: '先猜：`omega` 怎麼確定 `n + n = 2 * n` 對每個 n 都成立？',
+      q: '先猜：檢查器怎麼確認這三個等號對每個 n 都成立？',
       options: [
-        { t: '把 n 從 0 一路試到很大的數，都對就算成立' },
-        { t: '把兩邊都整理成「幾個 n」來比：左邊是 2 個 n，右邊也是 2 個 n，不代入任何數字', ok: true },
+        { t: '把 n 代入 0、1、2……很多個數字，都對就算成立' },
+        { t: '一個等號一個等號核對理由；這些理由本身就對任何數成立，不必代入數字', ok: true },
       ],
-      why: '`omega` 不代入數字。試得再多也只是第 2 層的抽查，抽查不能當證明。它處理的是字母：`n + n` 和 `2 * n` 整理完都是「2 個 n」，兩邊一樣就成立。下面「拿掉一行試試」裡，它證不出來時回報的也是 `2*a - b ≥ 1` 這種關於字母的條件，不是一串試過的數字。',
+      why: '檢查器不代入數字，代入再多也只是第 2 層的抽查。它核對的是理由：double n = n + n 照定義就成立；1 × n = n 和 (1 + 1) × n = 1 × n + n 是早就證好、對任何數都成立的規則。每個等號的理由都成立，整串等式就對每個 n 成立。',
     },
+    run: /head -n 15 Intro\.lean/,
+    runLab: '寫到第 15 行再交給 Lean：',
+    read: '除了第 4、5 行算出的 6、200，什麼都沒有，也沒有任何 error（錯誤）。沒有剩下要證的：三個等號都成立，頭尾接起來就是 `double n = 2 * n`，檢查器收下。',
   },
   {
     title: '為什麼這樣就對「所有 n」成立', line: null,
-    plain: '回頭看這三步：寫下主張、照定義換掉、整理加法。**沒有一步用到「n 是幾」。**所以 n 換成 0、3、一百萬、一百萬零一……這三步都一樣走得通，一個都不漏。',
+    plain: '回頭看三個等號的理由：照定義、1 × n = n、(1 + 1) × n = 1 × n + n。**每一個理由都對任何數成立，沒有一個用到「n 是幾」。**所以 n 換成 0、3、一百萬、一百萬零一……這串等式都一樣成立，一個都不漏。',
     alg: ['證畢。'],
-    after: '人寫代數證明，可能跳步或寫錯，要靠老師批改。Lean 的每一步都由檢查器核對：哪一步沒有根據，它就不收。下面拿掉一行試試。',
+    after: '人寫代數證明，可能跳步或把理由寫錯，要靠老師批改。Lean 的每一個等號都由檢查器核對：哪一個理由不成立，它就不收。下面換掉一個理由試試。',
   },
 ];
 
-// 拿掉一行試試：每一種都在沙盒真的交給 Lean（runs/proof-steps.json）
+// 換掉一個理由試試：每一種都在沙盒真的交給 Lean（runs/proof-steps.json）。
+// 被換掉的那一行從實跑輸出的第一行取出（指令先用 sed -n 印出改過的那一行），畫面和紀錄必然一致。
 const CUTS = [
   {
-    id: 'full', label: '三行都在', drop: null, run: /head -n 13 Intro\.lean/, accept: true, hl: /結束碼：0/,
-    why: '收下。除了 `#eval` 印的 `6`、`200`，沒有任何訊息，`結束碼：0`。',
+    id: 'full', label: '三個理由都在', line: null, run: /head -n 15 Intro\.lean/, accept: true, hl: null,
+    why: '收下。除了第 4、5 行算出的 6、200，沒有任何訊息，也沒有 error。',
   },
   {
-    id: 'no-omega', label: '拿掉第 13 行 omega', drop: 13, run: /head -n 12 Intro\.lean/, accept: false, hl: /error: unsolved goals|^⊢ .*$/gm,
-    why: '不收。證到一半就停：Lean 回報 `unsolved goals`，還列出沒證完的 `n + n = 2 * n`。少一步都不行。',
-  },
-  {
-    id: 'no-unfold', label: '拿掉第 12 行 unfold', drop: 12, run: /sed '12d' Intro\.lean/, accept: false, hl: /omega could not prove the goal|2\*a - b ≥ 1|^ [ab] := .*$/gm,
-    why: '不收。`omega` 只懂加減，不知道 `double` 是什麼。看輸出 `where` 下面那兩行：它把 `n` 叫做 `a`、把 `double n` 叫做 `b`（`↑` 可以先忽略），當成兩個不相干的數；`2*a - b ≥ 1`（b 比 2a 小）這種情況它排除不了。少了「照定義換掉」這一步，推理接不起來。',
+    id: 'rfl', label: '第 14 行理由改成「照定義」', line: 14, run: /sed '14s/, accept: false, hl: /error|is not definitionally equal to|^⊢ .*$/gm,
+    why: '不收。第 14 行的等式 n + n = 1 × n + n 本身沒錯，但 1 × n = n 不是定義，是一條要另外證明的規則；理由改成「照定義本來就一樣」（Lean 寫成 `rfl`），就不成立。Lean 的原文說左右兩邊照定義並不相等（`is not definitionally equal to`），還列出這一步要證的 `n + n = 1 * n + n`。換回引用規則就收下。**被擋下不一定是說法錯，也可能只是理由不對**：這時請 AI 換一個理由再交給 Lean。',
   },
 ];
 
@@ -197,20 +191,20 @@ const LAYERS = [
       { t: 'Lean 跳過了這一段，沒有檢查' },
       { t: '檢查器接受了這個證明：對所有自然數 n 都成立', ok: true },
     ],
-    why: '在 Lean 裡，**沒有錯誤就是通過**。這個 `theorem` 說的是「對所有 n」，檢查器收下了，就是對無限多個 n 一次說完。為什麼這三行就算證明？往下看逐步拆解。',
+    why: '在 Lean 裡，**沒有錯誤就是通過**。這個 `theorem` 說的是「對所有 n」，檢查器收下了，就是對無限多個 n 一次說完。為什麼這一串等式就算證明？往下看逐步拆解。',
     py: null,
     pyNote: 'Python 沒有對應的寫法。`range` 可以改成十億，還是有限個；「對所有 n」不是一個跑得完的迴圈。',
-    lean: { lines: [10, 13], match: /head -n 13 Intro\.lean/ },
+    lean: { lines: [10, 15], match: /head -n 15 Intro\.lean/ },
     take: '這一段對無限多個 n 一次說完，而且被檢查器確認了。這是 Python 做不到的。',
     cover: 'theorem：所有 n（無限多個），被檢查器確認',
   },
 ];
 
 const PY_KW = /\b(def|return|print|assert|all|for|in|range)\b/g;
-const LEAN_KW = /(#eval|#print|\b(?:def|theorem|example|by|unfold|omega|decide|sorry)\b)/g;
+const LEAN_KW = /(#eval|#print|\b(?:def|theorem|example|by|calc|rfl|rw|unfold|omega|decide|sorry)\b)/g;
 
 export async function mount(el, ctx) {
-  const { h, svg, inlineMd, escapeHtml, findStep, termFromStep, choiceGroup, note } = ctx.lib;
+  const { h, svg, inlineMd, escapeHtml, findStep, termFromStep, choiceGroup, note, outputLines } = ctx.lib;
   ctx.css(CSS);
 
   const [runs, pyText, leanText] = await Promise.all([
@@ -231,7 +225,13 @@ export async function mount(el, ctx) {
   }
   const proofStep = (re) => step(runs['proof-steps'], re);
   for (const S of WHY) if (S.run) S.step = proofStep(S.run);
-  for (const C of CUTS) C.step = proofStep(C.run);
+  for (const C of CUTS) {
+    C.step = proofStep(C.run);
+    if (C.line) {
+      C.text = outputLines(C.step.output)[0] ?? '';
+      if (!C.text.trim() || C.text === src.lean[C.line - 1]) throw new Error(`實跑紀錄裡「${C.label}」的第一行不是改過的程式碼`);
+    }
+  }
   const pyVer = runs.python.env?.tools?.python || '3.12';
   const leanVer = runs.lean.env?.tools?.lean || '4.33.1';
 
@@ -261,24 +261,28 @@ export async function mount(el, ctx) {
   const sum = h('div', {});
   const srcNote = h('p', { class: 'ly-src' },
     `輸出來自本課沙盒實跑：Python ${pyVer}（python:3.12-slim）、Lean ${leanVer}（ubuntu:24.04，只有 Lean 核心，沒有 Mathlib）。`);
-  const why = h('section', { class: 'ly-why', 'aria-label': '為什麼這三行就是證明', hidden: true });
+  const why = h('section', { class: 'ly-why', 'aria-label': '為什麼這一串等式就是證明', hidden: true });
   el.append(h('div', { class: 'ly' }, h('div', { class: 'ly-top' }, tabs.el, score), cover, ask, panes, take, why, nav, sum, srcNote));
 
   // ---- 程式碼區塊（行號與原檔一致）
-  // opts：cur（標亮的行）、later（變淡：還沒走到的行）、drop（劃掉：拿掉的行）、skip（是否顯示「前面的層」那一行）
-  function codeBlock(lang, [a, b], { cur = null, drop = null, skip = true } = {}) {
+  // opts：cur（標亮的行，一個行號或陣列；之後的行變淡）、swap（{line, text}：換掉的那一行）、skip（是否顯示「前面的層」那一行）
+  function codeBlock(lang, [a, b], { cur = null, swap = null, skip = true } = {}) {
     const lines = src[lang];
     const box = h('div', { class: 'ly-code', role: 'group', 'aria-label': `${lang === 'py' ? 'intro.py' : 'Intro.lean'} 第 ${a}–${b} 行` });
     const out = [];
     if (a > 1 && skip) out.push(`<div class="ly-row"><span class="ly-ln"></span><span class="ly-skip">${lang === 'py' ? '#' : '--'} 第 1–${a - 1} 行就是前面的層</span></div>`);
+    const curs = cur == null ? null : [].concat(cur);
     for (let i = a; i <= b; i++) {
       const cls = ['ly-row'];
-      if (cur != null && i === cur) cls.push('is-cur');
-      if (cur != null && i > cur) cls.push('is-later');
-      if (drop === i) cls.push('is-drop');
-      const tail = drop === i ? '<span class="ly-dropnote">　← 拿掉這行</span>' : '';
-      const sr = cur != null && i === cur ? '<span class="ac-sr-only">（目前這一步）</span>' : (drop === i ? '<span class="ac-sr-only">（這一行被拿掉）</span>' : '');
-      out.push(`<div class="${cls.join(' ')}"><span class="ly-ln">${i}</span><span>${sr}<span class="ly-codetxt">${hl(lines[i - 1] ?? '', lang) || ' '}</span>${tail}</span></div>`);
+      const isCur = !!curs && curs.includes(i);
+      const isSwap = !!swap && swap.line === i;
+      if (isCur) cls.push('is-cur');
+      if (curs && i > Math.max(...curs)) cls.push('is-later');
+      if (isSwap) cls.push('is-swap');
+      const tail = isSwap ? '<span class="ly-dropnote">　← 改成這樣</span>' : '';
+      const sr = isCur ? '<span class="ac-sr-only">（目前這一步）</span>' : (isSwap ? '<span class="ac-sr-only">（這一行被改過）</span>' : '');
+      const text = isSwap ? swap.text : (lines[i - 1] ?? '');
+      out.push(`<div class="${cls.join(' ')}"><span class="ly-ln">${i}</span><span>${sr}<span class="ly-codetxt">${hl(text, lang) || ' '}</span>${tail}</span></div>`);
     }
     box.innerHTML = out.join('');
     return box;
@@ -335,7 +339,7 @@ export async function mount(el, ctx) {
     const fb = note({ tone: 'info' });
     fb.hidden = true;
     const opts = h('div', { class: 'ly-opts', role: 'group', 'aria-label': '你的預測' }, L.options.map((o, i) => {
-      const b = h('button', { type: 'button', class: 'ac-btn', html: inlineMd(o.t), disabled: answered });
+      const b = h('button', { type: 'button', class: 'ac-btn', disabled: answered }, h('span', { html: inlineMd(o.t) }));
       if (answered && (o.ok || i === pick)) b.dataset.mark = o.ok ? 'ok' : 'bad';
       b.addEventListener('click', () => {
         if (picks[L.id] != null) return;
@@ -368,6 +372,7 @@ export async function mount(el, ctx) {
       codeBlock('lean', L.lean.lines), h('p', { class: 'ly-lab' }, '實跑輸出'));
     leanPane.append(answered ? termFromStep(steps[L.id].lean, { prompt: '$' }) : wait());
     if (answered && L.leanNote) leanPane.append(h('p', { class: 'ly-pane-note', html: inlineMd(L.leanNote) }));
+    panes.classList.toggle('is-lean-wide', L.id === 'all');
     panes.replaceChildren(pyPane, leanPane);
 
     take.textContent = answered ? L.take : '';
@@ -407,7 +412,7 @@ export async function mount(el, ctx) {
   const whyStore = ctx.persist('why', {
     default: { guess: null, cut: 'full', cutPicks: {} },
     validate: (v) => v && CUTS.some((c) => c.id === v.cut) && v.cutPicks && typeof v.cutPicks === 'object',
-    version: 1,
+    version: 3,
   });
   let wst = whyStore.get();
   const wsave = () => whyStore.set(wst);
@@ -422,8 +427,8 @@ export async function mount(el, ctx) {
 
   const card = h('div', { class: 'ly-wcard' });
   why.append(
-    h('h4', {}, '為什麼這三行就是證明？'),
-    h('p', { html: inlineMd('關鍵在 `n`：它是一個**字母**，代表「隨便哪一個自然數」。證明從頭到尾只用對每個數都成立的規則，一步一步把「還要證的」變簡單，直到什麼都不剩。這和國中代數寫證明是同一件事，差別是 Lean 每一步都由檢查器核對。按「下一步」一步一步看。') }),
+    h('h4', {}, '為什麼這一串等式就是證明？'),
+    h('p', { html: inlineMd('關鍵在 `n`：它是一個**字母**，代表「隨便哪一個自然數」。證明寫成一串等式，從 `double n` 一路換到 `2 * n`；每一個等號都附上理由，而且每個理由都對任何數成立。這和國中代數寫證明是同一件事，差別是 Lean 每一個等號都由檢查器核對。按「下一步」一步一步看。') }),
   );
   const player = ctx.stepper({ count: WHY.length, render: (i) => drawWhy(i), keys: why, interval: 7000 });
   why.append(player.el, card);
@@ -431,12 +436,10 @@ export async function mount(el, ctx) {
   function drawWhy(i) {
     const S = WHY[i];
     const kids = [h('h5', {}, h('span', {}, i < WHY.length - 1 ? `第 ${i + 1} 步　` : '結論　'), S.title)];
-    const leanCol = h('div', { class: 'ly-wcol' }, h('h6', {}, 'Lean 寫的（Intro.lean 第 11–13 行）'), codeBlock('lean', [11, 13], { cur: S.line, skip: false }));
+    const leanCol = h('div', { class: 'ly-wcol' }, h('h6', {}, 'Lean 寫的（Intro.lean 第 11–15 行）'), codeBlock('lean', [11, 15], { cur: S.line, skip: false }));
     const alg = [];
     WHY.slice(0, i + 1).forEach((x, k) => {
-      // 這一步有「先猜」而且還沒猜：代數這一列先不揭曉（它就是答案）
-      if (k === i && x.ask && wst.guess == null) alg.push({ t: '？（先回答下面的問題）', cur: true });
-      else x.alg.forEach((t) => alg.push({ t, cur: k === i }));
+        x.alg.forEach((t) => alg.push({ t, cur: k === i }));
     });
     const algCol = h('div', { class: 'ly-wcol' }, h('h6', {}, '國中代數會這樣寫'),
       h('div', { class: 'ly-alg' }, alg.map((a) => h('div', { class: `ly-alg-row${a.t === '證畢。' ? ' is-qed' : (a.cur ? ' is-cur' : '')}` }, a.t))));
@@ -463,7 +466,7 @@ export async function mount(el, ctx) {
     fb.hidden = true;
     const answered = wst.guess != null;
     const opts = h('div', { class: 'ly-opts', role: 'group', 'aria-label': '你的預測' }, A.options.map((o, k) => {
-      const b = h('button', { type: 'button', class: 'ac-btn', html: inlineMd(o.t), disabled: answered });
+      const b = h('button', { type: 'button', class: 'ac-btn', disabled: answered }, h('span', { html: inlineMd(o.t) }));
       if (answered && (o.ok || k === wst.guess)) b.dataset.mark = o.ok ? 'ok' : 'bad';
       b.addEventListener('click', () => { if (wst.guess != null) return; wst.guess = k; wsave(); drawWhy(player.index); card.querySelector('.ly-ask .ac-wnote')?.focus?.(); });
       return b;
@@ -484,7 +487,7 @@ export async function mount(el, ctx) {
     onChange: (id) => { if (id) { wst.cut = id; wsave(); drawCut(); } },
   });
   why.append(h('div', { class: 'ly-cut' },
-    h('h4', {}, '拿掉一行試試：檢查器真的每一步都在看'),
+    h('h4', {}, '換掉一個理由試試：檢查器每一個等號都在看'),
     h('p', {}, '選一個版本，先猜 Lean 收不收，再看沙盒裡真的交給 Lean 的結果。'),
     cutPick.el, cutBody));
 
@@ -501,7 +504,7 @@ export async function mount(el, ctx) {
         b.addEventListener('click', () => { if (wst.cutPicks[C.id] != null) return; wst.cutPicks = { ...wst.cutPicks, [C.id]: v }; wsave(); drawCut(); cutBody.querySelector('.ac-wnote')?.focus?.(); });
         return b;
       }));
-    const kids = [codeBlock('lean', [11, 13], { drop: C.drop, skip: false }), q];
+    const kids = [codeBlock('lean', [11, 15], { swap: C.line ? { line: C.line, text: C.text } : null, skip: false }), q];
     if (answered) {
       const ok = (pick === 'yes') === C.accept;
       const fb = note({ tone: ok ? 'ok' : 'bad' });

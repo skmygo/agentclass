@@ -35,6 +35,9 @@
   `sorry` 只給 warning、網站禁止 `sorry` 與 `native_decide`、三個標準公理、Mathlib 是數學函式庫、oeis-a004642 的逐段意思）。
   擁有者要求：附件沒寫的 Lean 歷史、功能、數字都不寫；不教一般語法或 tactic 細節；比喻只用一個（計算機 vs 改考卷的老師）。
   `Intro.lean`、`intro.py` 原樣放在 `what-is-lean/assets/`（widget 從這裡切行顯示，改檔案要一起重錄 runs）。
+  **2026-12-29（願望 w261229160953713b）改了 `Intro.lean`**：擁有者要求把第 3 層證明裡的 `omega` 拿掉，換成 `calc` 等式串（`rfl`、`rw [Nat.one_mul]`、`rw [Nat.succ_mul 1 n]`），
+  第 11–15 行是新證明，後面全部往下移 2 行（`wrong` 第 18 行、`wrong_general` 第 21–23 行、`owe` 第 26 行、`#print axioms` 第 29 行）。所以現在 `lean.json` 的整份輸出
+  **和附件 `Intro.out` 不再一樣**（行號、最後一行變成 `does not depend on any axioms`）。`wrong_general` 仍然用 `unfold double`＋`omega`（反例線索 `a ≥ 1` 要留著，`tactics` 單元也引用「`double n` 要先 `unfold`」）。
 
 - **第 2 章「Mathlib 與證明工具」（`mathlib`、`tactics`，2026-12-16 願望 w261216113444081b）沒有附件**：事實全部來自本課沙盒的實跑。
   歷史日期與人數用 `git log` 從四個公開 repo（leanprover/lean4、leanprover-community/mathlib、mathlib4、lean-liquid）查（`mathlib/runs/history.json`）；
@@ -67,8 +70,9 @@
 | `solve-and-check/runs/verify.json` | python:3.12-slim | Python 3.12.16 | 驗證附錄 L、M；改壞 M[0][0]；對調 M 兩列 |
 | `solve-and-check/runs/lean-check.json` | ubuntu:24.04 | Lean 4.36.0 | `unfold` 錯誤 → diff → ACCEPTED |
 | `submit-and-track/runs/prooflen.json` | python:3.12-slim | Python 3.12.16 | 更短證明長度：105 vs 5016、加註解仍 105、兩個不合格的例子 |
-| `what-is-lean/runs/lean.json` | ubuntu:24.04 | Lean 4.33.1（elan，只有核心） | `lean --version`；`head -n 5／8／13 Intro.lean` 逐段檢查（結束碼 0）；整份 `lean Intro.lean`（和附件 `Intro.out` 一字不差）；只留 `sorry` 的 `owe.lean`（warning、結束碼 0） |
-| `what-is-lean/runs/proof-steps.json` | ubuntu:24.04 | Lean 4.33.1（elan，只有核心） | 2026-12-16 加：`head -n 11／12／13 Intro.lean` 寫到一半就交卷（`unsolved goals` 的 `⊢ double n = 2 * n` → `⊢ n + n = 2 * n` → 結束碼 0）；`sed '12d'` 拿掉 `unfold double`（omega 把 `double n` 當成未知數 b，證不出來） |
+| `what-is-lean/runs/lean.json` | ubuntu:24.04 | Lean 4.33.1（elan，只有核心） | 2026-12-29 重錄（Intro.lean 換成 calc 版）：`lean --version`；`head -n 5／8／15 Intro.lean` 逐段檢查（結束碼 0）；整份 `lean Intro.lean`（error 在 18:35、23:2，warning 在 26:8，最後一行 `'double_eq_two_mul' does not depend on any axioms`）；只留 `sorry` 的 `owe.lean`（warning、結束碼 0）；第 7 步在 owe.lean 加 `#print axioms owe` → `[sorryAx]`（規則二的「不收」那列） |
+| `what-is-lean/runs/proof-steps.json` | ubuntu:24.04 | Lean 4.33.1（elan，只有核心） | 2026-12-29 重錄：`head -n 11／13／14／15` 等式串寫到一半就交卷（`⊢ double n = 2 * n` → `case calc.step ⊢ n + n = 2 * n` → `⊢ 1 * n + n = 2 * n` → 結束碼 0）；第 5 步第 14 行理由換成 `rfl`（`Tactic rfl failed … not definitionally equal`）；第 6 步第 15 行不寫 `1 n`（rw 先換掉 `1 * n`，剩 `⊢ 0 * n + n + n = 2 * n`）。第 5、6 步的指令先 `sed -n 14p／15p` 印出改過的那一行，widget 從輸出第一行取出來顯示 |
+| `what-is-lean/runs/rules.json` | ubuntu:24.04 | Lean 4.33.1 | 2026-12-29：`#check Nat.one_mul`、`#check Nat.succ_mul` 的原文（`1 * n = n`、`n.succ * m = n * m + m`） |
 | `what-is-lean/runs/python.json` | python:3.12-slim | Python 3.12.16 | `head -n 5／8／11 intro.py` 逐段；整份 `python3 intro.py`（AssertionError，第 13 行） |
 | `what-is-lean/runs/a004642.json` | python:3.12-slim | Python 3.12.16 | `a004642.py`：2⁴、2¹⁵、2¹⁶ 的三進位；n < 3000 沒有 0 的只有 [0, 1, 2, 3, 4, 15] |
 | `open-attempt/runs/a261307.json` | python:3.12-slim | Python 3.12.16 | `a261307.py terms 25`（前 25 步）、`zeros 100000`（零點 n=2、23、113、899、6973、55633；n>2 的 7n+6 全是質數） |
@@ -150,6 +154,36 @@
    測驗 `what-is-lean-quiz` 4 題（答案 1／0／2＋配對）；動手 `what-is-lean-hands-on` 6 項（含 oeis-a004642 的 agent.txt，
    2026-12-15 確認 `THE EXACT LEAN TARGET` 一節就是這行敘述）。
    其他單元只改一處：`concepts` 開頭加一行 tip 連回本單元。
+
+**2026-12-29（願望 w261229160953713b，加深 `what-is-lean`）**：擁有者貼了一份 calc 證明，要把第 3 層的 `omega` 拿掉，並詳細解釋 `by rfl`、`by rw [Nat.one_mul]`、`by rw [Nat.succ_mul]`。
+   - **擁有者原本的第三行在 Lean 4.33.1 不收**：`rw [Nat.succ_mul]` 從左邊找第一個符合「(某數 + 1) × m」的地方，先找到 `1 * n`（1 = 0 的下一個數），換成 `0 * n + n`，
+     剩 `⊢ 0 * n + n + n = 2 * n`。正式證明改用 `rw [Nat.succ_mul 1 n]`（指定），擁有者的寫法留作「換掉一個理由試試」的第三個版本。正文沒有寫是誰的寫法，也沒有說 AI 會這樣錯。
+   - `layers.js`：第 3 層顯示第 10–15 行（右欄放寬 `is-lean-wide`）；逐步拆解 4 → 5 步（寫下主張／第一個等號照定義〔先猜 rfl 是代數字還是照定義，答案位置 1〕／
+     引用 1 × n = n／引用 (1 + 1) × n = 1 × n + n／結論），代數欄改成「每行右邊括號寫理由」；`codeBlock` 的 `cur` 可給陣列（第 2 步同時標亮 calc 那行）、
+     新增 `swap`（換掉的那一行從實跑輸出取，和紀錄必然一致）；「拿掉一行試試」改成「換掉一個理由試試」（三個理由都在／第 14 行改用 rfl／第 15 行不寫 1 n）。
+     `ctx.persist('why')` 的 version 1 → 2（CUT 的 id 和先猜的題目都換了，舊狀態作廢）；`v1`（三層的答案）沒動。逐步拆解改成上下排（等式串一行很長）；
+     折行的程式碼往右縮 5ch；選項按鈕的內容包一層 span（行內程式碼原本會被 flex 拆成直排）。
+   - `unit.md`：新的一節「每一個等號都附理由：`rfl` 與 `rw`」（程式碼、兩種理由的表、`rules.json`、兩種寫錯理由的結果、原本的 key 提示框移到這一節最後並補一句「被擋下不一定是說法錯，請 AI 換一個理由」）。
+     規則二：拿掉 omega 後證明不依賴任何公理，表格改成三列真實輸出（第 3 層 none／swap.json 的三個標準公理／`owe` 的 `sorryAx`，`concepts` 也用同樣的方式教 `sorryAx`）。
+     名詞表把 `unfold double`、`omega` 改成「第 21–23 行的錯誤示範用到」，加 `calc`、`rfl`、`rw` 一列；替代內容的四欄表改成五列。
+     測驗：第 1 題換成「rfl 失敗＝理由不對，不是說法錯」（答案位置 1）、第 3 題換成 `[propext, Classical.choice, Quot.sound]`（位置 2）、配對第 4 組換成 `does not depend on any axioms`；
+     id 都沒改。動手清單第 3 項行號 24 → 26，**最後**加兩項（換掉一個理由試試、請 AI 逐行說理由再對照表）。duration 13 → 16，目標加一條。
+   - 錨點 `#兩條網站規則sorry-與-print-axioms` 被 `tactics` 引用，標題不要改。
+   - **品質關卡第 1 輪退回（同一天）後重寫**：關卡認為逐行拆 `rfl`、`rw`、`1 n`、「rw 從左邊找」是內部機制；整個單元的行內識別字 118 個（上限 5）、新名詞 26 個（上限 12）。
+     程式算識別字的方式大約是「unit.md 正文（含測驗 JSON、widget 替代內容與內嵌 JSON、清單、詞彙表）裡不同的反引號片段」，收合的選讀不算。改法：
+     - 主線只講概念：一串等式、每個等號附理由，理由只有「照定義本來就一樣」「引用一條已經證好的規則」兩種，檢查器逐一核對；判斷是「被擋下不一定是說法錯，可能是理由不對，請 AI 換一個理由」。
+     - **擁有者要的 `rfl`／`rw`／`Nat.succ_mul 1 n` 詳細解釋全部搬進收合的選讀**（「選讀：範例裡的寫法，以及三個理由在 Lean 裡怎麼寫」），連同原本的名詞表、`rules.json`、不寫 `1 n` 的實跑（proof-steps 第 6 步）。
+     - 主線的行內程式碼只剩 `sorry`：數學式、檔名、輸出原文都改成白話或「」引號；`#print axioms`、三個公理的名字、`native_decide`、`omega`、`decide`、Mathlib、OEIS、證明助理、策略、定理、反例、結束碼都不再出現在主線
+       （結束碼只留在原始輸出裡，敘述一律說「沒有 error」）。詞彙表拿掉，公理改用 `ac-term def`。
+     - 「兩條網站規則」標題改成「不准欠著、只收標準公理」，上面放 `<a id="兩條網站規則sorry-與-print-axioms">` 保住 `tactics` 的連結（沒有動 `tactics`）。
+     - `layers.js`：逐步拆解 5 → 3 步（寫下主張／一串等式每個等號都附理由〔先猜：代入數字 vs 核對理由，答案位置 1〕／結論）；「換掉一個理由試試」只留兩個版本（三個理由都在／第 14 行理由改成「照定義」），
+       拿掉「不寫 1 n」；不再標亮「結束碼：0」；`ctx.persist('why')` version 2 → 3。`swap.js` 兩句說明拿掉 `#print axioms`、`interval_cases` 的名字。
+     - 測驗：第 1 題「理由改成照定義被擋下＝理由不對」（位置 1）、第 2 題 sorry 警告（位置 0）、第 3 題換成「檢查器收下後還要確認證的是原題」（位置 2）、配對改成 3 組、第 5 題不變。id 都沒改。
+     - 動手清單 10 項位置不變，只把文字改成白話與「請 Claude Code 跑」（原本第 2、7 項是讀者自己執行）。
+   - **品質關卡第 2 輪退回**：「AI 悄悄改了題目」沒有依據（關卡把任務原樣交給現在的模型跑 5 次，0 次把敘述改弱），而且整節靠這個錯，算主情境。
+     整節改成**「檢查器收下的是哪一句？」**，明說「下面這個改弱的版本是我們故意寫的」，結論不變（檢查器只保證檔案裡那一句）。
+     跟著改：widget 標題與替代內容、`swap.js` 的欄名（我們故意改弱的版本）、題目與找不同的說明、key 提示框的回指、tip 提示框、學習目標第 5 條、測驗第 3 題解說、動手清單第 8 項；
+     `runs/swap.json` 用 `sbx annotate` 改標題與第 2、3 步說明（不在簽章範圍）。**以後不要再寫成「AI 改弱了題目」**，除非附上一年內的一手紀錄或來源。
 
 第 2 章「Mathlib 與證明工具」（2026-12-16 加深，願望 w261216113444081b；放在「先認識 Lean」之後）：
 - 擁有者的願望：「簡單介紹 Mathlib 的歷史、Lean 的 omega 是什麼、Mathlib 可以做更多基礎證明的工具，常用 tactic 給範例」。拆成兩個短單元；
@@ -246,6 +280,8 @@
 - `earn-points`：第三片（24 分）合併後，把「發分」站改成 done、更新總分（見上面「第三片合併時要改」的清單）。
 - `lean-in-industry`：等擁有者提供更多事實後，可以加「Cedar 的差分測試」縮小版（同一組隨機輸入餵給兩份實作比對），或 SymCrypt「Rust 轉 Lean」的極簡示範（需要 Aeneas，沙盒要另外裝）。
 
+- `what-is-lean`：等式串那一節可以再加「跳步」的對照（拿掉第 14 行，直接從 `n + n` 換到 `2 * n`，實測會剩 `⊢ n + n = 1 * n + n`，2026-12-29 在沙盒試過但沒錄進教材）；
+  或用同一個 calc 讓讀者自己挑理由（rfl／rw 規則 A／規則 B），每個組合先實跑再做成選擇題。
 - `what-is-lean`：等擁有者提供 Mathlib 版的紀錄後，實跑 oeis-a004642 的敘述本身（`Nat.digits` 在 Mathlib，本課沙盒只有 Lean 核心，所以沒跑）；
   或補一個「AI 改了題目敘述」的對照（敘述被偷偷改弱，檢查器照樣收），讓「你要看懂敘述」這件事更具體——需要擁有者的事實來源。
 
