@@ -1,6 +1,6 @@
 ---
 title: 從算錯小數點，到黎曼猜想
-summary: 2024 年夏天，好幾個當紅的 AI 說 9.11 比 9.9 大。兩年多後，AI 交出黎曼猜想的證明。一條時間軸、一張圖，看這段路有多快，再看幾道百萬美元難題現在各走到哪一步。
+summary: 2024 年夏天，好幾個當紅的 AI 說 9.11 比 9.9 大。兩年四個月後，AI 交出黎曼猜想的證明。一條時間軸、一張圖，看這段路有多快，再看幾道百萬美元難題現在各走到哪一步。
 duration: 8
 objectives:
   - 看懂 AI 的數學怎麼從「會算錯」跳到「解開百年難題」，中間隔了多久
@@ -19,7 +19,7 @@ objectives:
 >
 > ——**Wu Yiquan**（浙江大學的電腦科學研究者），2024-07-18，[《南華早報》報導](https://sg.finance.yahoo.com/news/maths-test-stumps-ai-models-093000989.html)
 
-兩年四個月後，同一種東西，交出了黎曼猜想的證明。
+兩年四個月後，同一種東西，交出了黎曼猜想的證明。這個難題猜的是質數（2、3、5、7 這種只能被 1 和自己整除的數）怎麼分布，一百多年來沒有人證得出來。
 
 <ac-compare>
 <ac-pane label="2024 年 7 月">
@@ -44,7 +44,7 @@ objectives:
 
 如果把這段路畫成樓梯，每一階都矮矮的，那叫進步。這次比較像有人在樓梯間裝了彈簧。
 
-<ac-timeline title="兩年半，從小數點到黎曼猜想" layout="vertical">
+<ac-timeline title="兩年四個月，從小數點到黎曼猜想" layout="vertical">
 
 <script type="application/json">
 {
@@ -54,20 +54,20 @@ objectives:
     { "time": "2025-07", "group": "第二級：會考試", "title": "隔一年，金牌水準", "text": "六題解出五題，而且[在比賽時間內寫完](https://deepmind.google/discover/blog/advanced-version-of-gemini-with-deep-think-officially-achieves-gold-medal-standard-at-the-international-mathematical-olympiad/)。", "color": 2 },
     { "time": "2026-01", "group": "第三級：會做研究", "title": "開始撿沒人解過的小題目", "text": "陶哲軒說，匈牙利數學家艾狄胥（Erdős）留下的一題，[大致是 AI 自己解出來的](https://mathstodon.xyz/@tao/115855840223258103)。", "color": 3 },
     { "time": "2026-05-20", "group": "第三級：會做研究", "title": "推翻一個 80 年的猜想", "text": "平面上擺很多點，最多能有幾對剛好距離 1？大家相信的答案，[被 OpenAI 的模型推翻](https://arxiv.org/abs/2605.20695)。", "color": 3 },
-    { "time": "2026-07-19", "group": "第三級：會做研究", "title": "世界盃決賽那天，又倒一題", "text": "1939 年留下的雅可比猜想，被 Claude [找到反例](https://lens.monash.edu/hello-there-the-jacobian-conjecture-is-false-thanx-why-a-tiny-social-media-post-has-mathematicians-rethinking-ai/)。宣布的貼文只有一句，大意是「哈囉，雅可比猜想是錯的，謝啦」。", "color": 3 },
+    { "time": "2026-07-19", "group": "第三級：會做研究", "title": "世界盃決賽那天，又倒一題", "text": "1939 年留下的雅可比猜想，被 Claude [找到反例](https://lens.monash.edu/hello-there-the-jacobian-conjecture-is-false-thanx-why-a-tiny-social-media-post-has-mathematicians-rethinking-ai/)，也就是一個讓它不成立的例子。宣布的貼文只有一句，大意是「哈囉，雅可比猜想是錯的，謝啦」。", "color": 3 },
     { "time": "2026-09-08", "group": "第四級：百萬美元難題", "title": "水流的方程式", "text": "OpenAI 宣布解決：約[一萬個 AI 分工、跑了 88 小時](https://www.yahoo.com/news/science/articles/openai-says-solved-1m-math-213834303.html)。", "color": 4 },
     { "time": "2026-10-06", "group": "第四級：百萬美元難題", "title": "一天倒出 722 篇手稿", "text": "OpenAI 說，在 [372 個問題](https://retractionwatch.com/2026/10/08/openai-withdraws-preprints-722-manuscripts-unsolved-math-problems/)上有進展。隔天撤回三篇。", "color": 4 },
-    { "time": "2026-10-26", "group": "第四級：百萬美元難題", "title": "楊－米爾斯，解了前半題", "text": "OpenAI 宣布做出[前半](https://ncatlab.org/nlab/files/YM-Mass-Gap-Status_2026-11-30.pdf)。後半還沒有人解開。", "color": 4 },
+    { "time": "2026-10-26", "group": "第四級：百萬美元難題", "title": "楊－米爾斯，解了前半題", "text": "楊－米爾斯是描述原子核內力量的理論，題目問它在數學上站不站得住。OpenAI 宣布做出[前半](https://ncatlab.org/nlab/files/YM-Mass-Gap-Status_2026-11-30.pdf)。後半還沒有人解開。", "color": 4 },
     { "time": "2026-11-20", "group": "第四級：百萬美元難題", "title": "黎曼猜想", "text": "Anthropic 的數學家 Levent Alpöge 和 Claude [交出證明](https://spectrum.ieee.org/riemann-ai-proof)。", "color": 5, "highlight": true, "tag": "最有名的一題" },
     { "time": "2026-12-12", "group": "第四級：百萬美元難題", "title": "一天 12 個結果", "text": "OpenAI [一次宣布](https://www.quantamagazine.org/updates/transformation/among-a-new-set-of-huge-ai-generated-proofs-evidence-of-intentional-obfuscation/)，連「π 加 e 能不能寫成分數」這種老問題也在裡面。", "color": 4 },
-    { "time": "2026-12-19", "group": "第四級：百萬美元難題", "title": "BSD 猜想", "text": "OpenAI [再宣布一題](https://www.quantamagazine.org/updates/transformation/openai-claims-another-millennium-prize-problem/)，手稿 896 頁。", "color": 4 }
+    { "time": "2026-12-19", "group": "第四級：百萬美元難題", "title": "BSD 猜想", "text": "BSD 猜想問的是：某一類曲線上，藏著多少個分數點？OpenAI [再宣布一題](https://www.quantamagazine.org/updates/transformation/openai-claims-another-millennium-prize-problem/)，手稿 896 頁。", "color": 4 }
   ]
 }
 </script>
 
 </ac-timeline>
 
-從「高中生比賽金牌」到「黎曼猜想」，只隔了一年四個月。YouTube 數學頻道 3Blue1Brown 的主持人 Grant Sanderson，在黎曼猜想倒下之前一個月這樣形容：
+這兩年四個月，第一年還在考高中生的試，2025 年 7 月拿到金牌水準；從那時到黎曼猜想，只用了剩下的一年四個月。YouTube 數學頻道 3Blue1Brown 的主持人 Grant Sanderson，在黎曼猜想倒下之前一個月這樣形容：
 
 > 「四年前，這些東西連加法都不會。」
 >
@@ -105,7 +105,7 @@ objectives:
 
 ## 所以，到底解了沒？
 
-這要分三件事看：**電腦檢查過了嗎**、**有人讀懂了嗎**、**懸賞的單位認定了嗎**。電腦檢查用的是 Lean，就是你在〈[Lean 是什麼](../../lefttosolve-ai/what-is-lean/)〉看過、會一步一步改考卷的那個程式。
+這要分三件事看：**電腦檢查過了嗎**、**有人讀懂了嗎**、**懸賞的單位認定了嗎**。電腦檢查用的是 Lean：一個會把證明一步一步核對的程式，有一步不對就不讓它過，像很嚴格的改考卷老師（想多知道一點，看〈[Lean 是什麼](../../lefttosolve-ai/what-is-lean/)〉）。
 
 四道百萬美元難題，用同一把尺量，截至 **2026-12-30**：
 

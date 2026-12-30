@@ -1,5 +1,5 @@
 title: AI 闖進數學的故事
-summary: 不用動手的故事課。AI 兩年半從算錯小數點走到黎曼猜想；「AI 做不到」的話一句句過期；數學圈網紅和名人怎麼說；還有刻意爆破的爭議與亂象。
+summary: 不用動手的故事課。AI 兩年四個月從算錯小數點走到黎曼猜想；「AI 做不到」的話一句句過期；數學圈網紅和名人怎麼說；還有刻意爆破的爭議與亂象。
 category: ai
 tags: [AI, 數學, 黎曼猜想, 陶哲軒, Lean, 數學創作者]
 level: 入門
@@ -13,5 +13,5 @@ description: |
 chapters:
   - id: stories
     title: AI 闖進數學的故事
-    summary: AI 兩年半從算錯小數點走到黎曼猜想；「AI 做不到」的話一句句過期；數學圈網紅和名人怎麼說；還有刻意爆破的爭議與亂象。
+    summary: AI 兩年四個月從算錯小數點走到黎曼猜想；「AI 做不到」的話一句句過期；數學圈網紅和名人怎麼說；還有刻意爆破的爭議與亂象。
     units: [ai-math-leap, said-cant, math-creators, ai-math-mess]
