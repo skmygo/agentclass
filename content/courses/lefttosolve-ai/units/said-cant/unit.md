@@ -141,6 +141,14 @@ objectives:
 >
 > ——**Richard Borcherds**，2024-12-04 刊出，[Epoch AI 訪談](https://epoch.ai/frontiermath/expert-perspectives)
 
+訪談節目主持人 Dwarkesh Patel 天天和 AI 圈的人聊天，看這種事看到有心得：
+
+> 「要講出一個『AI 做不到某件事』的深刻理由，非常容易。結果往往是你想的方向錯了，沒多久它其實就做到了。」
+>
+> 原文：“It's very easy to come up with some dichotomy of, "here's a deep reason why AI can't do a certain thing", and then it turns out you're just thinking about it the wrong way, and actually it can do it pretty soon thereafter.”
+>
+> ——**Dwarkesh Patel**，2026-06-30，[和 Grant Sanderson 對談的影片 11:46](https://www.youtube.com/watch?v=TfyPshgMbug&t=706s)
+
 也有人很乾脆地認輸。多倫多大學的 Daniel Litt 在 2025 年 3 月和人打賭，AI 到 2030 年還寫不出頂尖水準的論文。不到一年：
 
 > 「我現在預期會輸掉這個賭注。」

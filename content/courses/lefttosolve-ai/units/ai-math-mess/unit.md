@@ -41,7 +41,7 @@ objectives:
 
 **二、砸的錢不像在做功課。** Altman 後來承認，公司花在數學上的錢[超過 1 億美元](https://www.scientificamerican.com/article/who-is-levent-alpoege-the-reclusive-genius-behind-ais-math-conquest/)。同一篇報導說，美國最大的數學研究補助單位，2026 年整年投入數學大約 2 億美元。Anthropic 沒有公布自己花了多少；有數學家估算，光是夏天其中一個成果，就用掉最多 400 萬美元的運算，公司不評論。
 
-**三、公布的時機很會挑。** 據《科學人》報導，Alpöge 在 11 月 16 日告訴執行長 Dario Amodei 黎曼猜想解開了，Amodei 請他[等公司股票上市後再公布](https://www.scientificamerican.com/article/who-is-levent-alpoege-the-reclusive-genius-behind-ais-math-conquest/)。數論學家 Andrew Granville 則認為，選在那天是因為[股價剛跌](https://www.nature.com/articles/d41586-026-03812-7)。Alpöge 在聲明裡先回應了：
+**三、公布的時機，有人起疑。** 據《科學人》報導，Alpöge 在 11 月 16 日告訴執行長 Dario Amodei 黎曼猜想解開了，Amodei 請 Alpöge [等公司股票上市後再公布](https://www.scientificamerican.com/article/who-is-levent-alpoege-the-reclusive-genius-behind-ais-math-conquest/)。數論學家 Andrew Granville 則認為，選在那天是因為[股價剛跌](https://www.nature.com/articles/d41586-026-03812-7)。Alpöge 在聲明裡先回應了：
 
 > 「關於時機，有一種很明顯的、憤世嫉俗的看法，但那不是真的。」
 >
@@ -49,7 +49,7 @@ objectives:
 >
 > ——**Levent Alpöge**（Anthropic），2026-11-20，[《Nature》報導](https://www.nature.com/articles/d41586-026-03812-7)
 
-**四、數學界最有份量的一群人，也是這樣看的。** 水流方程式公布三天後，25 位費爾茲獎得主聯名發表公開信：
+**四、數學界最有份量的一群人，公開批評這種做法。** 水流方程式公布三天後，25 位費爾茲獎得主聯名發表公開信：
 
 > 「AI 公司把解數學題當成跑分，這樣的推進，對數學這門科學、對數學界都有害。」
 >

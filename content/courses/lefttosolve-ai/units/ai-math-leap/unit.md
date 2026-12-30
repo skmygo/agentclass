@@ -109,12 +109,14 @@ objectives:
 
 四道百萬美元難題，用同一把尺量，截至 **2026-12-30**：
 
-| 難題（一句話版） | 誰宣布 | 電腦檢查 | 有人讀懂了嗎 | 懸賞單位 |
-|---|---|---|---|---|
-| **水流的方程式**：水會不會突然轉到無限快？ | OpenAI，09-08 | 通過 | 166 頁，[多數人相信是對的，但很難讀](https://www.npr.org/2026/09/22/nx-s1-5968588/openai-navier-stokes-problem-mathematicians-learn-little) | 還沒認定 |
-| **楊－米爾斯**：描述原子核內力量的理論，數學上站得住嗎？ | OpenAI，10-26 | 前半通過 | [專家小組審過前半](https://ncatlab.org/nlab/files/YM-Mass-Gap-Status_2026-11-30.pdf)；**後半沒解**，OpenAI 也沒說解了 | 還沒認定 |
-| **黎曼猜想**：質數的規律 | Anthropic，11-20 | 通過，[題目也核對過](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/) | 還沒有人完全讀懂 | 還沒認定 |
-| **BSD 猜想**：某一類曲線上，藏著多少個分數點？ | OpenAI，12-19 | [通過](https://www.quantamagazine.org/updates/transformation/openai-claims-another-millennium-prize-problem/) | 896 頁，專家還來不及細讀 | 還沒認定 |
+| 難題（一句話版） | 電腦檢查 | 有人讀懂了嗎 |
+|---|---|---|
+| **水流的方程式**：水會不會突然轉到無限快？<br>OpenAI 宣布，09-08 | 通過 | 166 頁，[多數人相信是對的，但很難讀](https://www.npr.org/2026/09/22/nx-s1-5968588/openai-navier-stokes-problem-mathematicians-learn-little) |
+| **楊－米爾斯**：描述原子核內力量的理論，數學上站得住嗎？<br>OpenAI 宣布，10-26 | 只有前半，通過 | [專家小組審過前半](https://ncatlab.org/nlab/files/YM-Mass-Gap-Status_2026-11-30.pdf)。**後半沒解**，OpenAI 也沒說解了 |
+| **黎曼猜想**：質數的規律會不會失控？<br>Anthropic 宣布，11-20 | 通過，[題目也核對過](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/) | 還沒有人完全讀懂 |
+| **BSD 猜想**：某一類曲線上，藏著多少個分數點？<br>OpenAI 宣布，12-19 | [通過](https://www.quantamagazine.org/updates/transformation/openai-claims-another-millennium-prize-problem/) | 896 頁，專家還來不及細讀 |
+
+第三件事最好記：**四題都還沒有被認定**。
 
 懸賞的是克雷數學研究所，一題 100 萬美元。照[規矩](https://spectrum.ieee.org/riemann-ai-proof)，要先登上期刊（也就是讓同行審查），再等兩年，還要整個數學界普遍接受。所以就算明天就登出來，也要等到 2028 年底。
 

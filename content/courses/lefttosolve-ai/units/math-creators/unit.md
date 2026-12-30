@@ -21,7 +21,7 @@ objectives:
 
 <ac-callout type="note" title="「眩暈癱坐」是哪來的？">
 
-2025 年 7 月，OpenAI 執行長 Sam Altman 在節目上說，GPT-5 答出一題他看不懂的問題，他[往椅背一靠](https://www.youtube.com/watch?v=aYn8VKW6vXA&t=1569s)。隔天，中文標題寫成「[被嚇到眩暈癱坐，那一刻就像看到原子彈爆炸](https://news.qq.com/rain/a/20250724A04U1P00)」。
+2025 年 7 月，OpenAI 執行長 Sam Altman 在節目上說，有一題自己看不太懂的問題，GPT-5 一下就答出來了，當時忍不住[往椅背一靠](https://www.youtube.com/watch?v=aYn8VKW6vXA&t=1569s)。隔天，中文標題寫成「[被嚇到眩暈癱坐，那一刻就像看到原子彈爆炸](https://news.qq.com/rain/a/20250724A04U1P00)」。
 
 「眩暈」是標題加的，但這四個字太好用，就變成了梗。2026 年 5 月，分析學愛好者的影片標題已經是《[數學區 UP 主被 AI 炸的癱坐眩暈，所以他跑路了](https://www.bilibili.com/video/BV1aEVW6sEh2)》。
 
@@ -125,7 +125,7 @@ objectives:
 >
 > ——**丘成桐**，2026-12-22，[《中國教育報》專訪](https://www.thepaper.cn/newsDetail_forward_34760556)
 
-至於 Buzzard，7 月 AI 推翻雅可比猜想那天，部落格的最後一句是：
+至於 Buzzard，7 月 AI 推翻雅可比猜想之後，在部落格上寫的是：
 
 > 「活在這個時代，真是太棒了。」
 >
@@ -135,7 +135,7 @@ objectives:
 
 ## 五、那，還要學數學嗎？
 
-3Blue1Brown 的 **Grant Sanderson** 特地做了一支影片，標題直譯是《現在是進數學系最好的時候》。理由像健身房：
+3Blue1Brown 的 **Grant Sanderson** 10 月有支演講影片，標題直譯是《沒有比現在更適合投入數學的時候了》。為什麼 AI 都會了，還要自己學？就像上健身房：
 
 > 「機器當然能舉起比你重的東西，但這不會抵消你自己舉重得到的好處。」
 >
