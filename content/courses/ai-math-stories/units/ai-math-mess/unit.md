@@ -115,7 +115,7 @@ objectives:
 >
 > ——**Daniel Litt**（多倫多大學），[《Quanta》2026-12-17](https://www.quantamagazine.org/updates/transformation/among-a-new-set-of-huge-ai-generated-proofs-evidence-of-intentional-obfuscation/)（報導說 Anthropic 沒有回覆詢問；負責檢查的 Andrew Sutherland 說，自己的理解是怕洩漏內部模型的資訊，幾天後釋出了比較好讀的版本）
 
-順帶一提，這門課從頭到尾用的都是 Anthropic 的 Claude Code。用誰的工具，和要不要替那家公司說好話，是兩回事。
+順帶一提，〈[AI 形式化驗證入門班](../../lefttosolve-ai/)〉那門課從頭到尾用的都是 Anthropic 的 Claude Code。用誰的工具，和要不要替那家公司說好話，是兩回事。
 
 ## 亂象四：公司放煙火，數學家掃地
 

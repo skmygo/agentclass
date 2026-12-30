@@ -218,3 +218,13 @@
   to: /c/linux-net-debug/debug-map/
 - from: /c/linux-net-debug/tcpdump-drill/
   to: /c/linux-net-debug/http-curl/
+#
+# 2026-12-30 lefttosolve-ai 的第六章「AI 闖進數學的故事」搬成獨立的課 ai-math-stories（願望 w26123016254183c3），單元 id 不變。
+- from: /c/lefttosolve-ai/ai-math-leap/
+  to: /c/ai-math-stories/ai-math-leap/
+- from: /c/lefttosolve-ai/said-cant/
+  to: /c/ai-math-stories/said-cant/
+- from: /c/lefttosolve-ai/math-creators/
+  to: /c/ai-math-stories/math-creators/
+- from: /c/lefttosolve-ai/ai-math-mess/
+  to: /c/ai-math-stories/ai-math-mess/

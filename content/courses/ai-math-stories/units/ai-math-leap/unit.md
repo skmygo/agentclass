@@ -105,7 +105,7 @@ objectives:
 
 ## 所以，到底解了沒？
 
-這要分三件事看：**電腦檢查過了嗎**、**有人讀懂了嗎**、**懸賞的單位認定了嗎**。電腦檢查用的是 Lean，就是你在〈[Lean 是什麼](../what-is-lean/)〉看過、會一步一步改考卷的那個程式。
+這要分三件事看：**電腦檢查過了嗎**、**有人讀懂了嗎**、**懸賞的單位認定了嗎**。電腦檢查用的是 Lean，就是你在〈[Lean 是什麼](../../lefttosolve-ai/what-is-lean/)〉看過、會一步一步改考卷的那個程式。
 
 四道百萬美元難題，用同一把尺量，截至 **2026-12-30**：
 
@@ -140,7 +140,7 @@ objectives:
 
 <ac-callout type="note" title="那我的 AI 也行嗎？">
 
-別急著叫你的 AI 去解百萬美元難題。水流那題用的是沒公開的模型，花了[幾百萬美元](https://www.axios.com/2026/09/08/openai-math-solution-navier-stokes-credit)的運算。一般人的訂閱帳號會遇到什麼，〈[實戰紀錄](../open-attempt/)〉裡有一次真的。
+別急著叫你的 AI 去解百萬美元難題。水流那題用的是沒公開的模型，花了[幾百萬美元](https://www.axios.com/2026/09/08/openai-math-solution-navier-stokes-credit)的運算。一般人的訂閱帳號會遇到什麼，〈[實戰紀錄](../../lefttosolve-ai/open-attempt/)〉裡有一次真的。
 
 </ac-callout>
 
