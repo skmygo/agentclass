@@ -85,7 +85,7 @@ objectives:
 
 一年後的楊－米爾斯也很容易看錯。名字就掛在百萬美元的清單上，但 OpenAI 公布的只有前半，後半「質量間隙」[還是沒有人解開](https://ncatlab.org/nlab/files/YM-Mass-Gap-Status_2026-11-30.pdf)。
 
-## 亂象二：論文像倒垃圾一樣倒出來
+## 亂象二：論文一車一車倒出來
 
 2026 年 10 月 6 日，OpenAI 一天公開 722 篇手稿。隔天[撤回三篇、修正十四篇](https://retractionwatch.com/2026/10/08/openai-withdraws-preprints-722-manuscripts-unsolved-math-problems/)，起因是一個正負號寫錯。公布時，大約一半還沒有用電腦確認過。
 
@@ -151,7 +151,7 @@ OpenAI 的 Sébastien Bubeck 否認：
 
 ## 也有人覺得，是大家搞錯重點
 
-Jacob Tsimerman 是費爾茲獎得主，2026 年 7 月加入 OpenAI。大家吵得最兇的時候，他說：
+Jacob Tsimerman 是費爾茲獎得主，2026 年 7 月加入 OpenAI。大家吵得最兇的時候，Tsimerman 說：
 
 > 「AI 已經解開了一道千禧年大獎難題，我不覺得這件事有達到它該有的效果，至少沒有讓大家明白 AI 有多大的能力。」
 >

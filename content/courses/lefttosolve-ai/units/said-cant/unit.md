@@ -9,9 +9,9 @@ objectives:
 
 2026 年 10 月中，YouTube 數學頻道 Numberphile 訪問陶哲軒。陶哲軒得過費爾茲獎（數學界最高的獎之一），是現在最有名的數學家。主持人問了大家都想問的：黎曼猜想是不是快倒了？
 
-> 「AI 公司私下花在黎曼猜想上的時間，一定比他們公開的多很多……但他們動不了它。需要的東西超出現在的 AI。所以也許到 2050 年左右，人和 AI 某種形式的合作，會再往前推進一點。誰知道呢？」
+> 「（AI 公司）私下花在黎曼猜想上的時間，比他們公開的多很多……動不了它……需要超出現在 AI 的東西……大概 2050 年，靠人和 AI 某種形式的合作吧。」
 >
-> 原文：“they've secretly devoted much more time to the Riemann hypothesis than what they've disclosed … and they couldn't touch it … something beyond current AI is needed. So maybe some combination of humans and AIs in 2050 or something will make a further progress. Who knows?”
+> 原文：“secretly devoted much more time to the Riemann hypothesis than what they've disclosed … couldn't touch it … something beyond current AI … some combination of humans and AIs in 2050 or something”
 >
 > ——**陶哲軒**，2026-10-15，Numberphile〈No More Heroes〉，[OfficeChai 整理](https://officechai.com/ai/terence-tao-had-a-month-ago-that-ai-could-solve-riemann-hypothesis-only-by-2050/)
 
