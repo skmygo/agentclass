@@ -4,7 +4,7 @@ import path from 'node:path';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { build, renderRedirects, normalizeBase, loadRedirects, countRedirectRules, REDIRECT_MAX_DYNAMIC } from '../lib/build.mjs';
+import { build, renderRedirects, normalizeBase, loadRedirects, countRedirectRules, dropRedirectsToUnbuilt, REDIRECT_MAX_DYNAMIC } from '../lib/build.mjs';
 import { makeSite, course, FILLER, ROOT } from './helpers.mjs';
 
 const UNIT = [
@@ -151,6 +151,30 @@ test('_redirects 產生規則', () => {
   assert.equal(normalizeBase('/'), '/');
 });
 
+test('_redirects：目標是草稿課的轉址只在預覽建置輸出，正式建置不輸出（轉過去會是 404）', async () => {
+  const root = await site();
+  await writeFile(path.join(root, 'content/redirects.yaml'), [
+    '- from: /old-course/', '  to: /c/pub/',
+    '- from: /c/pub/moved/', '  to: /c/drafty/intro/',
+    '- from: /gone/', '  to: /c/nosuch/',
+    '- from: /ext/', '  to: https://example.com/c/drafty/',
+  ].join('\n') + '\n');
+  const logs = [];
+  const r = await build({ root, out: 'dist', log: (m) => logs.push(m) });
+  assert.equal(r.ok, true, JSON.stringify(r.errors));
+  const prod = await readFile(path.join(root, 'dist/_redirects'), 'utf8');
+  assert.match(prod, /^\/old-course\/ \/c\/pub\/ 301$/m);
+  assert.doesNotMatch(prod, /drafty\/intro/, '正式建置不該輸出指向草稿課的轉址');
+  // 只部署部分課程時，草稿課可能根本不在建置來源裡：不存在的課一樣不輸出；外部網址不在範圍內，照舊輸出
+  assert.doesNotMatch(prod, /nosuch/);
+  assert.match(prod, /^\/ext\/ https:\/\/example\.com\/c\/drafty\/ 301$/m);
+  assert.ok(logs.some((m) => m.includes('/c/pub/moved/')), logs.join('\n'));
+  const pv = await build({ root, out: 'pv', preview: true });
+  assert.equal(pv.ok, true, JSON.stringify(pv.errors));
+  assert.match(await readFile(path.join(root, 'pv/_redirects'), 'utf8'), /^\/c\/pub\/moved\/ \/c\/drafty\/intro\/ 301$/m);
+  assert.deepEqual(dropRedirectsToUnbuilt([{ from: '/a/', to: '/c/d/u/', status: 301 }, { from: '/b/', to: '/c/p/', status: 301 }], ['p']).dropped.map((x) => x.from), ['/a/']);
+});
+
 test('_redirects：靜態規則全部排在動態規則之前，兩組內維持原順序', () => {
   const s = renderRedirects([
     { from: '/a/', to: '/c/a/', status: 301 },
@@ -176,9 +200,15 @@ test('_redirects：靜態規則全部排在動態規則之前，兩組內維持�
 
 test('_redirects：用 content/redirects.yaml 建置，依 Cloudflare 規則計數沒有被跳過的規則', async () => {
   const yamlText = await readFile(path.join(ROOT, 'content/redirects.yaml'), 'utf8');
-  const root = await site();
-  await writeFile(path.join(root, 'content/redirects.yaml'), yamlText);
+  // 轉址的目標課都要在建置裡（沒建置的課的轉址不輸出）：每門目標課補一門最小的已發布課
+  const targets = [...new Set((await loadRedirects(ROOT, [])).map((x) => /^\/c\/([^/]+)\//.exec(x.to)?.[1]).filter(Boolean))];
+  const stubs = Object.assign({}, ...targets.map((id) => ({
+    ...course(id, { units: ['intro'] }),
+    [`content/courses/${id}/units/intro/unit.md`]: `---\ntitle: 單元\nsummary: s\nobjectives: [x]\n---\n\n正文${FILLER}`,
+  })));
+  const root = await makeSite({ ...stubs, 'content/redirects.yaml': yamlText });
   const r = await build({ root, out: 'dist' });
+  assert.equal(r.courses.length, targets.length, JSON.stringify(r.courses.map((x) => x.id)));
   assert.equal(r.errors.filter((p) => p.file === 'content/redirects.yaml').length, 0, JSON.stringify(r.errors));
   const text = await readFile(path.join(root, 'dist/_redirects'), 'utf8');
   const c = countRedirectRules(text);

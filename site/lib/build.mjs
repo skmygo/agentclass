@@ -54,6 +54,23 @@ export async function loadRedirects(root, problems) {
   return out;
 }
 
+/**
+ * 拿掉目標是「這次沒有建置的課」的轉址（正式建置裡的草稿課、只部署部分課程時根本不在建置來源裡的課）：
+ * 那個網址在這次的輸出裡不存在，轉過去只會是 404。只看站內 `/c/<課程>/…` 的目標；課程發布之後，同一筆轉址自然會再輸出。
+ * 回傳 {kept, dropped}。
+ */
+export function dropRedirectsToUnbuilt(list, builtIds) {
+  const built = new Set(builtIds);
+  const kept = [];
+  const dropped = [];
+  for (const r of list) {
+    const m = /^\/c\/([^/]+)\//.exec(r.to);
+    if (m && !built.has(m[1])) dropped.push(r);
+    else kept.push(r);
+  }
+  return { kept, dropped };
+}
+
 /** Cloudflare Pages _redirects 上限（wrangler parseRedirects） */
 export const REDIRECT_MAX_STATIC = 2000;
 export const REDIRECT_MAX_DYNAMIC = 100;
@@ -261,7 +278,9 @@ export async function build({ root, out, base = '/', preview = false, clean = tr
   await write('robots.txt', preview
     ? 'User-agent: *\nDisallow: /\n'
     : `User-agent: *\nAllow: /\n${origin ? `Sitemap: ${origin}${ctx.url('sitemap.xml')}\n` : ''}`);
-  await write('_redirects', renderRedirects(redirects, base));
+  const { kept: liveRedirects, dropped } = dropRedirectsToUnbuilt(redirects, courses.map((c) => c.id));
+  if (dropped.length) log(`轉址：${dropped.length} 筆的目標是這次沒有建置的課（草稿或不存在），不輸出：${dropped.map((r) => r.from).join('、')}`);
+  await write('_redirects', renderRedirects(liveRedirects, base));
   // Cloudflare Pages：_headers 讓帶版本號的資產長期快取
   await write('_headers', `${base}_ac/*\n  Cache-Control: public, max-age=31536000, immutable\n${base}_ac/search.json\n  Cache-Control: public, max-age=300\n`);
 
