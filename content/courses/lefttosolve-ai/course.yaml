@@ -1,5 +1,5 @@
 title: 用 AI 在 Left to Solve 解數學題（新手入門）
-summary: 不用學 Lean 語法：你負責判斷，AI（Claude Code）負責操作，Lean 檢查器讓 AI 騙不了人。從準備、選題、解題到送出 PR，一步步跟著真實紀錄走一遍；最後一章聽 AI 闖進數學的故事，從「眩暈癱坐」講到黎曼猜想。
+summary: 不用學 Lean 語法：你負責判斷，AI（Claude Code）負責操作，Lean 檢查器讓 AI 騙不了人。從準備、選題、解題到送出 PR，一步步跟著真實紀錄走一遍；最後一章輕鬆聽故事：AI 怎麼從算錯小數點走到黎曼猜想，數學圈網紅和名人又說了什麼。
 category: ai
 tags: [Left to Solve, Lean, Claude Code, AI 代理, 數學證明, GitHub PR]
 level: 入門
@@ -16,8 +16,8 @@ description: |
   第五章「挑戰開放問題」跟著 2026-12-15 的另一份紀錄：一支 AI 隊伍挑戰開放問題，用量 12% 就主動停損。看懂為什麼這麼難，以及你的判斷為什麼最值錢。
   接著跟著 2026-12-17～18 的實戰紀錄看怎麼拿分：分數只給第一個被合併的證明，關鍵是找到「沒人做、自己做得到」的那一片。
 
-  最後一章「AI 闖進數學的故事」不用動手，輕鬆讀：中文網路的「眩暈癱坐」怎麼來的、AI 五十年怎麼從幫忙數地圖走到黎曼猜想、數學家說過的「AI 做不到」後來怎麼了、
-  以及熱鬧背後的亂象。每句引語都附說話的人、日期和連結，內容寫到 2026-12-30 為止。
+  最後一章「AI 闖進數學的故事」不用動手，輕鬆讀：AI 的數學進步得多快、數學家說過的「AI 做不到」後來各撐了多久、
+  中英文數學圈網紅與名人實際說過的話，以及「AI 公司是不是刻意爆破難題」和做研究的亂象。每句引語都附說話的人、日期和連結，內容寫到 2026-12-30 為止。
 chapters:
   - id: lean-intro
     title: 先認識 Lean
@@ -41,5 +41,5 @@ chapters:
     units: [system-map, open-attempt, earn-points]
   - id: ai-math-stories
     title: AI 闖進數學的故事
-    summary: 輕鬆讀的一章：「眩暈癱坐」的梗怎麼來、AI 怎麼一路走到黎曼猜想、「AI 做不到」的話後來怎麼了，還有熱鬧背後的亂象。順便學會查證 AI 新聞。
-    units: [dizzy-slump, ai-math-story, cant-do-list, math-news-mess]
+    summary: 不用動手的一章。AI 兩年半從算錯小數點走到黎曼猜想；「AI 做不到」的話一句句過期；數學圈網紅和名人怎麼說；還有刻意爆破的爭議與亂象。
+    units: [ai-math-leap, said-cant, math-creators, ai-math-mess]
