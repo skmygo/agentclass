@@ -3,6 +3,7 @@
 //   npm run smoke:progress                       預覽建置＋本機伺服器（127.0.0.1:3241–3249）
 //   npm run smoke:progress -- --base <網址>      對已經部署的網站跑（不建置）
 // 每一項用全新的瀏覽器資料；全程檢查沒有頁面錯誤，也沒有把資料送出去的請求。
+// 正式網域會由 Cloudflare 自動插入流量統計（不在這個 repo 的程式裡）：只放行它，而且每一筆都要讀得到內容、內容沒有進度。
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
@@ -205,6 +206,10 @@ const CASES = {
 // ---- 執行
 let failed = 0;
 let requests = 0;
+let rum = 0;
+const isRumScript = (u, r) => r.method() === 'GET' && u.origin === 'https://static.cloudflareinsights.com' && u.pathname.startsWith('/beacon.min.js');
+const isCleanRum = (u, r) => u.origin === base && u.pathname === '/cdn-cgi/rum' && !u.search.slice(1)
+  && !!r.postData() && !/ac:progress|"(units|done|read|pos)"/.test(r.postData().replaceAll('\\', '')); // 夾在字串裡的 JSON，引號前面會有反斜線
 const jobs = Object.keys(DEVICES).flatMap((d) => Object.entries(CASES).map(([name, fn]) => ({ d, name, fn })));
 const total = jobs.length;
 async function worker() {
@@ -212,9 +217,12 @@ async function worker() {
     const ctx = await browser.newContext({ ...DEVICES[job.d], colorScheme: 'light' });
     ctx.setDefaultTimeout(15000);
     const problems = [];
+    // sendBeacon 送出的內容從外面讀不到；拿掉之後流量統計會改用讀得到的 XHR
+    await ctx.addInitScript(() => { navigator.sendBeacon = undefined; });
     ctx.on('request', (r) => {
       requests++;
       const u = new URL(r.url());
+      if (isRumScript(u, r) || isCleanRum(u, r)) { rum++; return; }
       if (u.origin !== base || r.method() !== 'GET' || r.postData() || /progress|done/.test(u.search)) problems.push(`送出資料的請求：${r.method()} ${r.url()}`);
     });
     ctx.on('page', (p) => {
@@ -236,5 +244,5 @@ async function worker() {
 await Promise.all(Array.from({ length: 7 }, worker));
 await browser.close();
 server?.close();
-console.log(`\n${base}：${total - failed}／${total} 項通過；共 ${requests} 個請求，${failed ? '見上方' : '都是同一個網站的 GET，沒有送出資料'}`);
+console.log(`\n${base}：${total - failed}／${total} 項通過；共 ${requests} 個請求，${failed ? '見上方' : `${rum ? `其中 ${rum} 個是 Cloudflare 流量統計（內容沒有進度），其餘` : ''}都是同一個網站的 GET，沒有送出資料`}`);
 process.exit(failed ? 1 : 0);
