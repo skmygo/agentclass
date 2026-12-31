@@ -120,7 +120,7 @@ const CASES = {
     assert.equal(await p.locator('.course-progress__text').innerText(), '尚未開始');
     assert.equal(await p.locator('[data-clear-progress]').isVisible(), false);
     assert.equal(await p.locator('.clear-progress__status').innerText(), '已清除這門課的進度');
-    assert.equal(await p.locator('a.unit-row.is-done, a.unit-row.is-read').count(), 0);
+    assert.equal(await p.locator('a.unit-row[data-unit-progress]').count(), 0);
     assert.match(await p.locator('[data-continue]').innerText(), /開始學習/);
     assert.equal(await p.locator('[data-continue]').evaluate((a) => new URL(a.href).pathname), B.units[0].href);
     const home = async (q, where) => {
@@ -175,6 +175,25 @@ const CASES = {
     await homeWith(p, { [A.id]: record([...a, 'gone-1'], '2026-12-02T00:00:00.000Z'), [B.id]: record([B.units[0].id], '2026-12-01T00:00:00.000Z') });
     assert.equal(await count(p, A), `已完成 ${a.length}／${a.length}`);
     assert.equal(await nextUp(p), null, '上次那門課已全部完成');
+  },
+  '完成與讀到一半看得出來，但元件名稱和沒讀過時一樣（流量統計會送出讀者點到的元件名稱）': async (p) => {
+    const { id } = A.units[0];
+    for (const [href, mark] of [[A.href, '.unit-row__state'], [A.units[1].href, '.unit-nav__dot']]) {
+      const seen = [];
+      for (const rec of [{}, { read: 40 }, { read: 100, done: true }]) {
+        await homeWith(p, { [A.id]: { units: { [id]: rec }, last: id } });
+        await p.goto(base + href);
+        seen.push(await p.locator(`a[data-unit="${id}"] ${mark}`).evaluate((el) => {
+          // 組法和 Cloudflare 的統計程式相同：有 id 用 id，沒有就用標籤加上全部的 class
+          const name = [];
+          for (let n = el; n; n = n.parentElement) name.unshift(n.id ? `#${n.id}` : [n.localName, ...[...n.classList].sort()].join('.'));
+          const s = getComputedStyle(el);
+          return { name: name.join('>'), look: [s.borderColor, s.backgroundColor, s.backgroundImage].join(' ') };
+        }));
+      }
+      assert.deepEqual(seen.map((s) => s.name), Array(3).fill(seen[0].name), '元件名稱帶有進度');
+      assert.equal(new Set(seen.map((s) => s.look)).size, 3, `${href}：沒讀過、讀到一半、已完成要看得出差別`);
+    }
   },
   '存的資料壞掉：網站照常，之後照樣能記': async (p) => {
     for (const bad of ['{', 'null', '[]', '"x"', '{"units":[null]}', `{"units":{"${A.units[0].id}":null,"${A.units[1].id}":3},"last":{}}`]) {

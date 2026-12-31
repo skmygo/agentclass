@@ -17,8 +17,9 @@ function paintBars(course, ids) {
   }
   for (const a of document.querySelectorAll('a[data-unit]')) {
     const st = p.units[a.dataset.unit];
-    a.classList.toggle('is-done', !!st?.done);
-    a.classList.toggle('is-read', !st?.done && st?.read > 0);
+    // 狀態放屬性、不放 class：Cloudflare 流量統計會送出讀者點到的元件名稱（標籤、id、class）
+    const state = st?.done ? 'done' : st?.read > 0 ? 'read' : null;
+    if (state) a.dataset.unitProgress = state; else delete a.dataset.unitProgress;
     if (st?.read) a.style.setProperty('--read', `${Math.max(15, st.read)}%`);
   }
   return { p, started };
