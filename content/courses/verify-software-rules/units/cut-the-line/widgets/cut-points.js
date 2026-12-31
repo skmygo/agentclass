@@ -71,14 +71,14 @@ export function mount(el, ctx) {
   const key = (s, text) => h('span', {}, h('i', { 'data-s': s, 'aria-hidden': 'true' }), text);
 
   el.append(h('div', { class: 'cp' },
-    h('p', {}, h('strong', {}, '先選要出什麼意外'), '，再挑一個時間點。你猜會不會出事？'),
+    h('p', {}, h('strong', {}, '先選要出什麼意外'), '，再挑一個時間點。先在心裡猜會不會出事，再按按鈕。'),
     h('div', { class: 'cp-row', role: 'group', 'aria-label': '出什麼意外' }, modeBtns.map((x) => x.b)),
     h('div', { class: 'cp-pick' }, label, slider, go),
     res, lanes,
     h('div', { class: 'cp-legend' }, key('bad', '永遠卡住'), key('ok', '沒事'), key('', '還沒試')),
     sum,
     h('div', { class: 'cp-row' }, allBtn, reset),
-    h('p', { class: 'cp-legend' }, '結果照實驗紀錄逐點列出，不是現場計算。紀錄裡還有別種意外，這裡只放兩種。')));
+    h('p', { class: 'cp-legend' }, '結果照實驗紀錄逐點列出，不是現場計算。紀錄裡還有別種意外，這裡只放兩種，也只畫到最後一個會卡住的點。')));
 
   const mode = () => MODES.find((m) => m.id === store.get().mode);
   const isStuck = (m, side, k) => m.stuck[side].includes(k);
@@ -126,9 +126,9 @@ export function mount(el, ctx) {
     const mine = s.tried.filter((t) => t.startsWith(`${m.id}:`));
     const hit = mine.filter((t) => { const [, side, i] = t.split(':'); return isStuck(m, side, Number(i)); }).length;
     sum.textContent = s.all[m.id]
-      ? `${total(m)} 個點全部試過：${stuckCount(m)} 個會永遠卡住。${mine.length ? `你自己挑的 ${mine.length} 個點，碰到 ${hit} 個。` : ''}`
-      : `你試了 ${mine.length} 個點，碰到 ${hit} 個會卡住的。總共有 ${total(m)} 個點。`;
-    allBtn.textContent = `${total(m)} 個點全部試一次`;
+      ? `這裡畫出來的 ${total(m)} 個點裡，有 ${stuckCount(m)} 個會永遠卡住。${mine.length ? `你自己挑的 ${mine.length} 個點，碰到 ${hit} 個。` : ''}`
+      : `你試了 ${mine.length} 個點，碰到 ${hit} 個會卡住的。這裡畫出來的有 ${total(m)} 個點。`;
+    allBtn.textContent = `把這 ${total(m)} 個點全部試一次`;
     allBtn.disabled = s.all[m.id];
   }
 
