@@ -60,7 +60,7 @@ export function mount(el, ctx) {
       h('span', { class: 'tb-tag', 'data-top': 'false', style: { left: at(10) } }, '10'),
       h('i', { class: 'tb-line', 'data-kind': 'zero', style: { left: at(0) } }),
       h('i', { class: 'tb-line', style: { left: at(LIMIT) } }), rows),
-    h('div', { class: 'tb-key' }, key, h('span', {}, '● 沒超過 5'), h('span', {}, '◆ 超過 5'), h('span', {}, '單位：百分點')),
+    h('div', { class: 'tb-key' }, key, h('span', {}, '● 沒超過 5'), h('span', {}, '◆ 超過 5'), h('span', {}, '左右：差了幾個百分點'), h('span', {}, '上下：看的先後')),
     h('div', { class: 'tb-acts' }, next, all, reset), say,
     h('p', {}, '每一段跑幾次？換一個次數，看結論會不會變。'),
     h('div', { class: 'tb-sizes', role: 'group', 'aria-label': '每一段跑幾次' }, sizes.map((x) => x.b))));

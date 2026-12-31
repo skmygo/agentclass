@@ -16,7 +16,7 @@ const FIELDS = [
   {
     id: 'license', label: '授權', ask: '別人可以怎麼用這篇論文？',
     options: [
-      { id: 'by', label: 'CC BY 4.0', ok: true, say: '任何人都能轉載、改作，商業用途也可以，但要標明出處。這篇論文選的是這一種。' },
+      { id: 'by', label: 'CC BY 4.0', ok: true, say: '任何人都能轉載、改作，商業用途也可以，但要標明出處。這篇論文選的是這一種。先想好：有人拿去做成付費講義，你能不能接受？' },
       { id: 'nc', label: 'CC BY-NC 4.0', ok: true, say: '也可以選。跟左邊差在不能拿去做商業用途。' },
     ],
     keep: true,
