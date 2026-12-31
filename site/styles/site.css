@@ -187,10 +187,28 @@ a:hover { color: var(--ac-accent-hover); }
 .course-card__bar { flex: 1; height: 4px; border-radius: 2px; background: var(--ac-surface-2); overflow: hidden; }
 .course-card__bar i { display: block; height: 100%; width: var(--p, 0%); background: var(--ac-accent); }
 
+.series-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 1rem; align-items: start; }
+.series-card { position: relative; display: flex; flex-direction: column; gap: .55rem; padding: 1.25rem 1.3rem 1.1rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius-lg); background: var(--ac-bg-elev); min-width: 0; }
+.series-card::before { content: ""; position: absolute; left: -1px; top: 1.3rem; width: 3px; height: 1.6rem; background: var(--ac-mark); border-radius: 0 2px 2px 0; }
+.series-card__tag { margin: 0; font-size: .78rem; font-weight: 600; color: var(--ac-fg-muted); }
+.series-card__title { margin: .1rem 0 0; font-family: var(--ac-font-serif); font-size: 1.4rem; line-height: 1.4; font-weight: 700; letter-spacing: .01em; }
+.series-card__list { list-style: none; margin: .35rem 0 0; padding: 0; }
+.series-card__list li + li { border-top: 1px solid var(--ac-border); }
+.series-card__course { display: flex; align-items: center; gap: .85rem; min-height: 44px; padding: .7rem 0; color: var(--ac-fg); text-decoration: none; }
+.series-card__course > svg { flex: none; color: var(--ac-fg-subtle); }
+.series-card__course:hover { color: var(--ac-fg); }
+.series-card__course:hover .series-card__name, .series-card__course:hover > svg { color: var(--ac-accent); }
+.series-card__no { flex: none; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: var(--ac-radius-sm); background: var(--ac-accent-soft); color: var(--ac-accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+.series-card__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .1rem; }
+.series-card__name { font-weight: 600; line-height: 1.5; }
+.series-card__units { font-size: .8125rem; color: var(--ac-fg-muted); }
+
 /* ------------------------------------------------------------------ 課程頁 */
 .course-hero { border-bottom: 1px solid var(--ac-border); background: var(--ac-surface); }
 .course-hero__inner { max-width: 64rem; margin: 0 auto; padding: 2.5rem 1.25rem 2.25rem; }
 .course-hero__badges { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .8rem; }
+.course-hero__series { margin: 0 0 .5rem; font-size: .95rem; color: var(--ac-fg-muted); }
+.course-hero__series strong { color: var(--ac-accent); }
 .course-hero__title { margin: 0; font-family: var(--ac-font-serif); font-size: clamp(1.9rem, 1.3rem + 2.4vw, 2.75rem); line-height: 1.25; letter-spacing: .02em; font-weight: 700; text-wrap: balance; }
 .course-hero__lead { margin: .9rem 0 0; max-width: 42rem; font-size: 1.08rem; color: var(--ac-fg-muted); line-height: 1.8; }
 .course-hero__meta { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; list-style: none; margin: 1.1rem 0 0; padding: 0; font-size: .875rem; color: var(--ac-fg-muted); }
@@ -314,6 +332,9 @@ a:hover { color: var(--ac-accent-hover); }
 .complete-box__hint { margin: 0; font-size: .8rem; color: var(--ac-fg-subtle); }
 .complete-btn { min-height: 2.6rem; padding: 0 1.1rem; }
 .complete-btn[aria-pressed="true"] { background: var(--ac-accent); border-color: var(--ac-accent); color: var(--ac-accent-fg); }
+.next-course { margin: .5rem 0 .9rem; }
+.next-course .pager__link { border-color: var(--ac-accent); background: var(--ac-accent-soft); }
+.next-course .pager__dir { color: var(--ac-accent); font-weight: 600; }
 .pager { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; margin-top: .5rem; }
 .pager__link { display: flex; flex-direction: column; gap: .25rem; padding: 1rem 1.15rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius); background: var(--ac-bg-elev); color: var(--ac-fg); text-decoration: none; min-width: 0; transition: border-color .15s, box-shadow .15s; }
 .pager__link:hover { border-color: var(--ac-accent); color: var(--ac-fg); box-shadow: var(--ac-shadow-1); }
