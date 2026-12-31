@@ -51,4 +51,7 @@ node site/dev/record-run.mjs --image ubuntu:24.04 --out <runs/x.json> -- "<指�
 - 這台主機是共用的：docker 容器一律帶 `agentclass.sandbox=1` label 並限制資源；不用 sudo、pkill。
   本機伺服器只綁 127.0.0.1 的 3241–3249。
 - 部署由許願工作室做；不要在這個 repo 執行 `wrangler pages deploy`，不要推 `main`。
+- `main` 是正式站現在的內容，只由工作室在正式部署後推進。PR 一律對 `next` 開（GitHub 預設是 `main`，要加 `--base next`），
+  文件與驗收步驟也一樣：直接合進 `main` 的 commit 工作室不認得，之後的正式部署都推不動 `main`。
+  已經發生時，把 `origin/main` 用 merge commit 合併進 `next`（不能 squash），再由工作室完整部署一次。
 - 程式註解與 commit 訊息用中性、專業的繁體中文。
