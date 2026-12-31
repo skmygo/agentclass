@@ -1,0 +1,11 @@
+title: 搬家測試：用 grep 找一行字
+summary: 建立三行的文字檔，再用 grep 找出其中一行。測試課，之後會刪除。
+category: linux
+tags: [grep, 測試]
+level: 入門
+status: draft
+updated: 2026-12-31
+chapters:
+  - id: ch1
+    title: 找一行字
+    units: [find-a-line]
