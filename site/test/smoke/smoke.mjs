@@ -114,6 +114,14 @@ async function interactions(page, url) {
     }
   };
 
+  // 要在其他互動之前：後面的操作會捲動頁面
+  await tryStep('只打開不算完成', async () => {
+    if (!(await page.locator('[data-complete]').count())) return null;
+    await page.waitForTimeout(600); // 元件就緒後還要等高度穩定才判斷（client/progress.js 的 watchEnd）
+    const r = await page.evaluate(() => ({ end: document.querySelector('.unit-foot').getBoundingClientRect().top <= innerHeight, done: document.querySelector('[data-complete]').getAttribute('aria-pressed') === 'true' }));
+    return r.end || !r.done || '還沒看到內容結尾就標成已完成';
+  });
+
   await tryStep('測驗作答', async () => {
     const q = page.locator('ac-quiz').first();
     if (!(await q.count())) return null;
@@ -230,14 +238,17 @@ async function interactions(page, url) {
     return (await page.locator('.search-hit').count()) > 0;
   });
 
-  await tryStep('完成按鈕與進度', async () => {
+  await tryStep('看到結尾自動完成、完成按鈕', async () => {
     const btn = page.locator('[data-complete]');
     if (!(await btn.count())) return null;
     await btn.scrollIntoViewIfNeeded();
+    const pressed = (v) => page.waitForSelector(`[data-complete][aria-pressed="${v}"]`, { timeout: 5000 }).then(() => true, () => false);
+    if (!(await pressed('true'))) return '看到內容結尾後沒有標成已完成';
+    await page.waitForTimeout(1600); // 剛自動完成時的點擊不算取消（client/progress.js 的 JUST_DONE）
     await btn.click();
-    const pressed = await btn.getAttribute('aria-pressed');
+    if (!(await pressed('false'))) return '再按一次沒有取消';
     await btn.click();
-    return pressed === 'true' || '完成按鈕沒有切換狀態';
+    return (await pressed('true')) || '完成按鈕沒有切換狀態';
   });
   return done;
 }
