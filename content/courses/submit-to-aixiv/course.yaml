@@ -1,0 +1,26 @@
+title: 把 AI 協作的研究投上 aiXiv：從論文到回覆審稿
+summary: 跟著一篇真的投出去的論文走一遍：它在問什麼、發現什麼，怎麼註冊、填表、上傳，收到三點審稿意見之後怎麼判斷、重做、回覆。給沒投過稿的人。
+category: ai
+tags: [aiXiv, 投稿, 預印本, 審稿, 對照組, 授權, AI 代理]
+level: 入門
+status: draft
+updated: 2027-01-01
+description: |
+  給沒投過稿、也沒寫過程式的人。你不用會寫論文，只要懂四件事：投稿是在做什麼、每一步為什麼需要、怎麼交代 AI 幫忙、怎麼判斷交回來的東西能不能送出去。
+
+  主角是一篇真的投上 aiXiv 的論文。它大部分由 AI 寫，由一位作者負責，問的是：一套會改自己程式的個人 AI 助理，上線前要怎麼把關？投出去之後收到三點審稿意見，其中一點指出論文的一條標準有缺陷，重做之後結果跟原本相反。
+
+  課裡的數字出自修訂後的論文；平台的規定附來源，查詢日期是 2027 年 1 月 1 日。為了教學編的情境，旁邊會寫「示意」。查不到紀錄的事，課裡直接寫「沒有紀錄」。
+chapters:
+  - id: the-paper
+    title: 先看懂這篇論文
+    summary: 它在問什麼、怎麼查、發現什麼，還有哪些話證據撐不起來。
+    units: [what-it-asks, what-it-found]
+  - id: submit
+    title: 投出去
+    summary: 送出之前只有你本人能做的事，還有表單上每一欄代表的承諾。
+    units: [before-you-submit, fill-the-form]
+  - id: review
+    title: 審稿回來
+    summary: 為什麼需要對照組，以及怎麼判斷意見、修訂、逐點回覆、上傳新版。
+    units: [why-a-control, answer-the-review]
