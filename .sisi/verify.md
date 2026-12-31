@@ -27,7 +27,7 @@ nohup npm run serve -- dist --port 3241 > .tmp/serve.log 2>&1 &
 
 ```bash
 cat .tmp/serve.log        # 要有 serving dist at http://127.0.0.1:3241/  (pid …)
-for u in / /search/ /c/git-branching/rebase/ /does-not-exist/ /c/showcase/; do
+for u in / /search/ /c/git-branching/why-branches/ /does-not-exist/ /c/showcase/; do
   echo "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3241$u) $u"; done
 ```
 
@@ -97,9 +97,9 @@ EOF
 | 網址（本機 `http://127.0.0.1:3241`，正式站 `https://class.itsmygo.uk`） | 看到什麼才算對 |
 |---|---|
 | `/` | 標題「看得到真機輸出、摸得到觀念的資訊技術課」、右側黑底終端機卡片、分類與課程卡片；正式建置沒有「草稿」標籤 |
-| `/search/?q=git rebase` | 「找到 N 筆與「git rebase」相關的結果」，第一筆是「rebase 與 merge 怎麼選」，關鍵字有底色 |
+| `/search/?q=git reset` | 「找到 N 筆與「git reset」相關的結果」，第一筆連到 `/c/git-branching/reset-revert/`，關鍵字有底色 |
 | `/c/git-branching/` | 課程名稱、章節與單元清單、學習進度條 |
-| `/c/git-branching/rebase/` | 左邊單元清單、右邊本頁目錄、中間有上色的程式碼與可操作的元件；測驗點選項會立刻判對錯 |
+| `/c/git-branching/why-branches/` | 左邊單元清單、右邊本頁目錄、中間有程式碼區塊與可操作的元件；測驗點選項會立刻判對錯 |
 | `/genai-tokens/`（只有正式站） | 自動轉到 `/c/genai-intro/genai-tokens/`；本機伺服器不處理轉址，會是 404 |
 
 再加上這次工單改到的那幾頁：1280 與 390 寬、淺色與深色都要看，不能有橫向捲動或文字看不清楚。截圖用冒煙測試產生的就可以，
@@ -126,10 +126,10 @@ p.setDefaultTimeout(8000);
 const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
 const shot = (n) => p.screenshot({ path: `${out}/${n}.png` });
 await p.goto(base + '/'); await shot('1-home');
-await p.fill('#hero-q', 'git rebase'); await p.press('#hero-q', 'Enter'); await p.waitForSelector('.search-hit');
+await p.fill('#hero-q', 'git reset'); await p.press('#hero-q', 'Enter'); await p.waitForSelector('.search-hit');
 console.log('搜尋：', await p.locator('.search-hit').count(), '筆，第一筆', await p.locator('.search-hit__title').first().innerText()); await shot('2-search');
-await p.goto(base + '/c/git-branching/rebase/');
-const q = p.locator('#rebase-quiz .ac-quiz__q').first(); await q.locator('input[type=radio]').first().check({ force: true });
+await p.goto(base + '/c/git-branching/why-branches/');
+const q = p.locator('ac-quiz .ac-quiz__q').first(); await q.locator('input[type=radio]').first().check({ force: true });
 await q.scrollIntoViewIfNeeded(); console.log('測驗：', await q.locator('.ac-quiz__verdict').innerText()); await shot('3-quiz');
 const done = p.locator('[data-complete]'); await done.click(); console.log('完成按鈕：', await done.innerText()); await shot('4-done');
 await p.goto(base + '/c/git-branching/'); console.log('課程頁進度：', (await p.locator('main').innerText()).match(/已完成 \d+／\d+/)?.[0]); await shot('5-course');
@@ -137,7 +137,8 @@ console.log('console 錯誤：', errs.length, errs.join(' | ')); await b.close()
 EOF
 ```
 
-算對：搜尋有結果、測驗顯示「還不對」（故意選第一個錯的選項，而且沒有直接露出正確答案）、按鈕變成「已完成（再按一次取消）」、進度「已完成 1／6」、console 錯誤 0。
+算對：搜尋有結果、測驗顯示「還不對」（故意選第一個錯的選項，而且沒有直接露出正確答案）、按鈕變成「已完成（再按一次取消）」、進度「已完成 1／N」（N 是這門課的單元數）、console 錯誤 0。
+正式站由 `next` 分支建置，課程內容可能比 `main` 新：標題與單元數不同是正常的（2026-12-31 這門課本機 6 個單元、正式站 3 個）。
 
 ### 上線後的確認
 
