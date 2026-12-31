@@ -124,6 +124,12 @@ export function courseStats(course) {
   return course._stats;
 }
 
+const unitIds = (course) => course.orderedUnits.map((u) => u.id).join(' ');
+
+/** 卡片上的「已完成幾／幾」；數字由 client/progress.js 依讀者瀏覽器裡的紀錄填 */
+const cardProgress = (attrs, total) => `<span class="course-card__progress" ${attrs}><span class="course-card__bar"><i></i></span><span class="course-card__pct">已完成 0／${total}</span></span>`;
+const courseProgress = (course) => (course.planned ? '' : cardProgress(`data-course-progress="${e(course.id)}" data-units="${e(unitIds(course))}"`, course.orderedUnits.length));
+
 export function courseCard(ctx, course, { showCategory = true } = {}) {
   const cat = ctx.site.categories.find((c) => c.id === course.category);
   const { units, minutes, interactive, runs } = courseStats(course);
@@ -145,7 +151,7 @@ export function courseCard(ctx, course, { showCategory = true } = {}) {
   <div class="course-card__meta">
     <span>${course.planned ? `規劃中 · ${course.chapters.length} 章` : `${units} 個單元`}</span>${minutes ? `<span>${fmtMinutes(minutes)}</span>` : ''}${d.updated ? `<span>更新 ${e(d.updated)}</span>` : ''}
   </div>
-  <div class="course-card__progress" data-course-progress="${e(course.id)}" data-total="${units}" hidden><span class="course-card__bar"><i></i></span><span class="course-card__pct"></span></div>
+  ${courseProgress(course)}
 </a>`;
 }
 
@@ -170,7 +176,7 @@ function seriesCard(ctx, { id, name, courses }) {
       <span class="series-card__body">
         <span class="series-card__name">${e(c.data.title)}${c.status === 'draft' ? ` <span class="ac-badge ac-badge--warn">${c.planned ? '規劃中' : '草稿'}</span>` : ''}</span>
         <span class="series-card__units">${c.planned ? '單元規劃中' : `${stats[i].units} 個單元`}${stats[i].minutes ? ` · ${fmtMinutes(stats[i].minutes)}` : ''}</span>
-        <span class="course-card__progress" data-course-progress="${e(c.id)}" data-total="${stats[i].units}" hidden><span class="course-card__bar"><i></i></span><span class="course-card__pct"></span></span>
+        ${courseProgress(c)}
       </span>
       ${ICON.arrowR}
     </a></li>`).join('\n    ')}
@@ -178,6 +184,7 @@ function seriesCard(ctx, { id, name, courses }) {
   <div class="course-card__meta">
     <span>共 ${courses.length} 門課</span><span>${sum('units')} 個單元</span>${sum('minutes') ? `<span>${fmtMinutes(sum('minutes'))}</span>` : ''}
   </div>
+  ${sum('units') ? cardProgress('data-series-progress', sum('units')) : ''}
 </article>`;
 }
 
@@ -193,6 +200,24 @@ function heroRun(ctx) {
         <pre class="hero-term__body">${steps.map((st) => `<span class="hero-term__cmd"><span class="hero-term__ps">$</span> ${e(st.cmd)}</span>\n${ansiToHtml(st.output || '')}${st.exit_code ? `<span class="hero-term__exit">exit ${e(st.exit_code)}</span>\n` : ''}`).join('')}</pre>
         <figcaption class="hero-term__cap">${e(r.caption || '每段輸出都來自拋棄式容器裡的實際執行')}${r.href ? ` · <a href="${ctx.url(r.href)}">看完整紀錄</a>` : ''}</figcaption>
       </figure>`;
+}
+
+/** 首頁最上面的「接著學」：讀者的紀錄在瀏覽器裡，這裡只給每門課的單元清單，由 client/next-up.js（行內）決定要不要顯示、連到哪裡 */
+function nextUpCard(ctx, courses) {
+  const list = courses.filter((c) => !c.planned)
+    .map((c) => ({ id: c.id, title: c.data.title, url: ctx.url(`c/${c.id}/`), units: c.orderedUnits.map((u) => [u.id, u.title]) }));
+  return `<section class="next-up" data-next-up hidden aria-label="接著學">
+    <a class="next-up__card" href="${ctx.url('')}">
+      <span class="next-up__body">
+        <span class="next-up__tag">接著學</span>
+        <span class="next-up__unit"></span>
+        <span class="next-up__meta"><span class="next-up__course"></span><span class="next-up__count"></span></span>
+      </span>
+      ${ICON.arrowR}
+    </a>
+    <script type="application/json" data-next-up-courses>${JSON.stringify(list).replace(/</g, '\\u003c')}</script>
+    <script>${ctx.nextUpScript}</script>
+  </section>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -216,6 +241,7 @@ export function homePage(ctx, { courses }) {
     .slice(0, 9);
   const unitCount = courses.reduce((s, c) => s + c.orderedUnits.length, 0);
   const main = `<main id="main" class="home">
+  ${nextUpCard(ctx, courses)}
   <section class="hero">
     <div class="hero__inner">
       <p class="hero__eyebrow">${e(site.eyebrow || '資訊技術 · 互動課程')}</p>
@@ -287,7 +313,7 @@ export function coursePage(ctx, { course }) {
   const { units, minutes } = courseStats(course);
   const first = course.orderedUnits[0];
   const inSeries = seriesOf(ctx, course);
-  const main = `<main id="main" class="page-course" data-course="${e(course.id)}" data-units="${e(course.orderedUnits.map((u) => u.id).join(' '))}">
+  const main = `<main id="main" class="page-course" data-course="${e(course.id)}" data-units="${e(unitIds(course))}">
   <header class="course-hero">
     <div class="course-hero__inner">
       <nav class="crumbs" aria-label="麵包屑"><a href="${ctx.url('')}">首頁</a><span aria-hidden="true">/</span>${cat ? `<a href="${ctx.url(`category/${cat.id}/`)}">${e(cat.name)}</a>` : ''}</nav>
@@ -307,10 +333,12 @@ export function coursePage(ctx, { course }) {
       ${d.tags?.length ? `<ul class="tag-list" aria-label="標籤">${d.tags.map((t) => `<li><a href="${ctx.url(`search/?q=${encodeURIComponent(t)}`)}">${e(t)}</a></li>`).join('')}</ul>` : ''}
       <div class="course-hero__cta">
         ${first ? `<a class="ac-btn ac-btn--primary btn-lg" href="${ctx.url(`c/${course.id}/${first.id}/`)}" data-continue>開始學習 ${ICON.arrowR}</a>` : ''}
-        ${course.planned ? '' : `<div class="course-progress" data-course-progress="${e(course.id)}" data-total="${units}">
+        ${course.planned ? '' : `<div class="course-progress" data-course-progress="${e(course.id)}">
           <span class="course-progress__bar"><i></i></span>
           <span class="course-progress__text">尚未開始</span>
-        </div>`}
+        </div>
+        <button type="button" class="ac-btn clear-progress" data-clear-progress hidden>清除這門課的進度</button>
+        <p class="clear-progress__status" role="status"></p>`}
       </div>
     </div>
   </header>
@@ -354,7 +382,7 @@ function chapterNav(ctx, course, current) {
     <a class="unit-nav__course" href="${ctx.url(`c/${course.id}/`)}">
       <span class="unit-nav__label">課程</span>
       <span class="unit-nav__title">${e(course.data.title)}</span>
-      <span class="unit-nav__progress" data-course-progress="${e(course.id)}" data-total="${course.orderedUnits.length}"><span class="course-progress__bar"><i></i></span><span class="course-progress__text"></span></span>
+      <span class="unit-nav__progress" data-course-progress="${e(course.id)}"><span class="course-progress__bar"><i></i></span><span class="course-progress__text"></span></span>
     </a>
     <ol class="unit-nav__chapters">
       ${course.chapters.map((ch, ci) => `<li>
@@ -416,7 +444,7 @@ export function unitPage(ctx, { course, unit, prev, next }) {
   const inSeries = next ? null : seriesOf(ctx, course);
   const headerExtra = `<button type="button" class="icon-btn drawer-btn" data-drawer-open aria-controls="unit-drawer" aria-expanded="false" aria-label="開啟課程章節">${ICON.menu}</button>`;
   const main = `<div class="reading-progress" aria-hidden="true"><i></i></div>
-<div class="unit-layout" data-course="${e(course.id)}" data-unit="${e(unit.id)}" data-units="${e(course.orderedUnits.map((u) => u.id).join(' '))}">
+<div class="unit-layout" data-course="${e(course.id)}" data-unit="${e(unit.id)}" data-units="${e(unitIds(course))}">
   <aside class="unit-drawer" id="unit-drawer" aria-label="課程章節">
     <div class="unit-drawer__head"><span>課程章節</span><button type="button" class="icon-btn" data-drawer-close aria-label="關閉">${ICON.close}</button></div>
     ${chapterNav(ctx, course, unit)}
@@ -455,7 +483,7 @@ ${unit.rendered.html}
       <footer class="unit-foot">
         <div class="complete-box">
           <button type="button" class="ac-btn complete-btn" data-complete aria-pressed="false">${ICON.check}<span>標記為已完成</span></button>
-          <p class="complete-box__hint">進度只存在這台裝置的瀏覽器裡。</p>
+          <p class="complete-box__hint">看到這裡會自動標成已完成。進度只存在這台裝置的瀏覽器裡。</p>
         </div>
         ${inSeries?.next ? `<nav class="next-course" aria-label="系列的下一門課"><a class="pager__link" href="${ctx.url(`c/${inSeries.next.id}/`)}"><span class="pager__dir">下一門 · ${e(inSeries.series.name)}系列第 ${inSeries.no + 1} 門，共 ${inSeries.total} 門${ICON.arrowR}</span><span class="pager__title">${e(inSeries.next.data.title)}</span></a></nav>` : ''}
         <nav class="pager" aria-label="上一個與下一個單元">

@@ -33,7 +33,8 @@ node site/dev/record-run.mjs --image ubuntu:24.04 --out <runs/x.json> -- "<指�
 - `site/lib/check.mjs`：所有內容規則；build 也會跑（production 只看 published 課）。
 - 元件自動發現：`site/components/<name>/{element.js, meta.mjs, style.css}`；打包成一支 `_ac/ac.js` ＋ `_ac/ac.css`。
 - 網址：`/`、`/category/<id>/`、`/c/<course>/`、`/c/<course>/<unit>/`、`/search/`、`404.html`。站內連結一律經 `ctx.url()` 加 base。
-- 學習進度與元件狀態存在 localStorage（前綴 `ac:`）。
+- 學習進度與元件狀態存在 localStorage（前綴 `ac:`），不送到伺服器。進度在 `site/client/progress-store.js`，鍵是課程 id 與單元 id：
+  單元改名後舊紀錄就不算了；計數與「接著學」一律以頁面給的單元清單（`data-units`）為準。改到這裡跑 `npm run smoke:progress`。
 - 單元 widget 的 `ctx`（`site/components/widget/element.js`）與 `ctx.lib`（`site/components/lib/index.js`＋`widget-kit.js`）
   是給工作室 AI 用的介面：**只增不改**（現有課程的 widget 依賴 `h()`、`ctx.reducedMotion` 是布林、`ctx.runs` 讀不到會丟錯等行為）。
   課程層級共用模組放 `content/courses/<c>/_shared/`，建置發布到 `/c/<c>/_shared/`。
