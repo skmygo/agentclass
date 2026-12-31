@@ -1,0 +1,54 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "short",
+ "title": "Lean v4.33.1：同一個主張，交給 omega 的兩行寫法",
+ "recorded_at": "2026-12-29T17:59:22+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "ubuntu:24.04",
+  "image_digest": "sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {
+   "lean": "4.33.1"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "cat Short.lean",
+   "cwd": "/work/lean",
+   "exit_code": 0,
+   "duration_ms": 75,
+   "output": "-- 第 3 層的另一種寫法：交給 omega（同一個主張，證明只有兩行）\ndef double (n : Nat) : Nat := n + n\n\ntheorem double_eq_two_mul (n : Nat) : double n = 2 * n := by\n  unfold double   -- 把 double n 換成定義：n + n\n  omega           -- 剩下 n + n = 2 * n，交給 omega 自動整理加法\n",
+   "chunks": [
+    [
+     73,
+     "-- 第 3 層的另一種寫法：交給 omega（同一個主張，證明只有兩行）\ndef double (n : Nat) : Nat := n + n\n\ntheorem double_eq_two_mul (n : Nat) : double n = 2 * n := by\n  unfold double   -- 把 double n 換成定義：n + n\n  omega           -- 剩下 n + n = 2 * n，交給 omega 自動整理加法\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "Short.lean：定義 double，再寫同一個主張；證明只有兩行，unfold double 把 double n 換成定義，omega 自動整理加法"
+  },
+  {
+   "cmd": "lean Short.lean",
+   "cwd": "/work/lean",
+   "exit_code": 0,
+   "duration_ms": 191,
+   "output": "",
+   "chunks": [],
+   "truncated": false,
+   "note": "交給 Lean：沒有任何訊息、沒有 error，結束碼 0，檢查器收下"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w2612291755457aae",
+  "signed_at": "2026-12-29T17:59:31+08:00",
+  "sig": "hmac-sha256:19d53b387e99685f65cf7bdc17f3883bb08880720d736c7954b9cccf26800908"
+ }
+}

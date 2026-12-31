@@ -1,0 +1,44 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "rules",
+ "title": "Lean v4.33.1：第 14、15 行引用的兩條規則",
+ "recorded_at": "2026-12-29T16:18:43+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "ubuntu:24.04",
+  "image_digest": "sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0",
+  "arch": "x86_64",
+  "cpus": 2,
+  "memory": "4g",
+  "gpu": null,
+  "tools": {
+   "lean": "4.33.1"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "printf '#check Nat.one_mul\\n#check Nat.succ_mul\\n' > rules.lean && lean rules.lean",
+   "cwd": "/work/lean",
+   "exit_code": 0,
+   "duration_ms": 172,
+   "output": "Nat.one_mul (n : Nat) : 1 * n = n\nNat.succ_mul (n m : Nat) : n.succ * m = n * m + m\n",
+   "chunks": [
+    [
+     168,
+     "Nat.one_mul (n : Nat) : 1 * n = n\nNat.succ_mul (n m : Nat) : n.succ * m = n * m + m\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "#check 查出規則的原文：名字、(佔位的字母 : Nat)、冒號後面是規則的內容。兩條都是 Lean 內建、已經證好的定理"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w261229160953713b",
+  "signed_at": "2026-12-29T16:18:44+08:00",
+  "sig": "hmac-sha256:aeab21adfb4695c3a8405b89f3cf234775d14540a5ec5773c247c11063e7c289"
+ }
+}

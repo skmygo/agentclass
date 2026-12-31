@@ -1,0 +1,89 @@
+{
+ "schema": "agentclass.run/1",
+ "id": "rewrites",
+ "title": "三個寫錯的版本，和一份拿去交原題的證明",
+ "recorded_at": "2026-12-24T00:20:21+08:00",
+ "env": {
+  "kind": "docker-sandbox",
+  "image": "ubuntu:24.04",
+  "image_digest": "sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0",
+  "arch": "x86_64",
+  "cpus": 4,
+  "memory": "6g",
+  "gpu": null,
+  "tools": {
+   "lean": "4.36.0"
+  }
+ },
+ "steps": [
+  {
+   "cmd": "lean 1-two-numbers.lean && echo \"放行\"",
+   "cwd": "/work/lean",
+   "exit_code": 0,
+   "duration_ms": 191,
+   "output": "放行\n",
+   "chunks": [
+    [
+     189,
+     "放行\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "改寫 1：少了「質」。檢查器放行"
+  },
+  {
+   "cmd": "lean 2-up-to-100.lean && echo \"放行\"",
+   "cwd": "/work/lean",
+   "exit_code": 0,
+   "duration_ms": 812,
+   "output": "放行\n",
+   "chunks": [
+    [
+     809,
+     "放行\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "改寫 2：只管到 100。檢查器放行"
+  },
+  {
+   "cmd": "lean 4-at-least-one.lean && echo \"放行\"",
+   "cwd": "/work/lean",
+   "exit_code": 0,
+   "duration_ms": 217,
+   "output": "放行\n",
+   "chunks": [
+    [
+     215,
+     "放行\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "改寫 4：「每個」變成「有一個」。檢查器放行"
+  },
+  {
+   "cmd": "lean original-with-2.lean && echo \"放行\"",
+   "cwd": "/work/lean",
+   "exit_code": 1,
+   "duration_ms": 619,
+   "output": "original-with-2.lean:14:22: error: omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  a ≥ 51\nwhere\n a := ↑n / 2\n",
+   "chunks": [
+    [
+     606,
+     "original-with-2.lean:14:22: error: omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  a ≥ 51\nwhere\n a := ↑n / 2\n"
+    ]
+   ],
+   "truncated": false,
+   "note": "拿改寫 2 的證明去交原題。檢查器不放行：它指出 100 以後的偶數沒有交代"
+  }
+ ],
+ "provenance": {
+  "tool": "sbx",
+  "version": "1.1.0",
+  "wish": "w26122323491335c2",
+  "signed_at": "2026-12-24T00:20:23+08:00",
+  "sig": "hmac-sha256:6db9294efa773e4a1f46ab90fd4a7bdce362b01caa0b2b2f3e3a504769798b11"
+ }
+}

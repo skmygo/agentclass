@@ -100,7 +100,39 @@ export async function loadContent(root, { onlyCourse = null } = {}) {
     const c = await loadCourse(root, path.join(coursesDir, id), id, site, problems);
     if (c) courses.push(c);
   }
+  checkSeries(site, ids, problems);
   return { site, courses, problems };
+}
+
+/**
+ * 課程系列：site.yaml 的 series（[{id, name, courses: [課程 id…]}]），courses 的順序就是第幾門。
+ * 只留 `courses`（這次會輸出的課）裡有的，門數、第幾門與下一門都照這份算；一門都沒有的系列不列。
+ */
+export function resolveSeries(site, courses) {
+  const byId = new Map(courses.map((c) => [c.id, c]));
+  return (Array.isArray(site.series) ? site.series : [])
+    .map((s) => ({ id: s?.id, name: s?.name, courses: (Array.isArray(s?.courses) ? s.courses : []).map((id) => byId.get(id)).filter(Boolean) }))
+    .filter((s) => s.courses.length);
+}
+
+function checkSeries(site, courseIds, problems) {
+  if (site.series == null) return;
+  const add = (message, level = 'error', rule = 'site-schema') => problems.push({ level, rule, file: 'content/site.yaml', message });
+  if (!Array.isArray(site.series)) { add('site.yaml 的 series 必須是陣列：[{id, name, courses: [課程 id…]}]'); return; }
+  const seen = new Set();
+  const owner = new Map();
+  for (const [i, s] of site.series.entries()) {
+    if (!s || !isStr(s.id) || !ID_RE.test(s.id)) { add(`series[${i}] 的 id 缺少或格式不對（小寫英數與 -）`); continue; }
+    if (seen.has(s.id)) add(`系列 id 重複：${s.id}`);
+    seen.add(s.id);
+    if (!isStr(s.name)) add(`系列 ${s.id} 缺少 name`);
+    if (!isStrArr(s.courses) || !s.courses.length) { add(`系列 ${s.id} 的 courses 必須是課程 id 的陣列（依序）`); continue; }
+    for (const c of s.courses) {
+      if (owner.has(c)) add(`課程 ${c} 在系列裡出現兩次（${owner.get(c)}、${s.id}）：一門課只能屬於一個系列`);
+      owner.set(c, s.id);
+      if (!courseIds.includes(c)) add(`系列 ${s.id} 的課程 ${c} 不存在，頁面會略過它`, 'warning', 'series-course-missing');
+    }
+  }
 }
 
 function checkSite(site, problems) {

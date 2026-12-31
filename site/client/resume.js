@@ -67,10 +67,15 @@ function writeTabPos(pos) {
 const INTENT = ['wheel', 'touchmove', 'mousedown', 'keydown'];
 const GIVE_UP = 15000;
 
+/** 回傳一個函式：頁面與內文裡的元件是不是都載入完成了（progress.js 也用） */
+export function partsReady(body) {
+  const parts = Array.from(body.querySelectorAll('*')).filter((el) => el.localName.startsWith('ac-'));
+  return () => document.readyState === 'complete' && parts.every((el) => !el.isConnected || el.hasAttribute('data-ac-ready'));
+}
+
 /** 元件陸續展開時把畫面固定在 apply() 指定的位置，直到元件都就緒且高度穩定；讀者一動手就放手 */
 function hold(body, apply, onEnd) {
-  const parts = Array.from(body.querySelectorAll('*')).filter((el) => el.localName.startsWith('ac-'));
-  const ready = () => document.readyState === 'complete' && parts.every((el) => !el.isConnected || el.hasAttribute('data-ac-ready'));
+  const ready = partsReady(body);
   const t0 = performance.now();
   let timer;
   let height = -1;

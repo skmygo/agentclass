@@ -9,8 +9,10 @@ example : double 3 = 6 := by decide
 
 -- 3. 證明「所有」自然數 n 都成立（Python 做不到）
 theorem double_eq_two_mul (n : Nat) : double n = 2 * n := by
-  unfold double
-  omega
+  calc
+    double n = n + n     := by rfl                   -- 展開 double 的定義
+    _        = 1 * n + n := by rw [Nat.one_mul]      -- 利用 1 * n = n
+    _        = 2 * n     := by rw [Nat.succ_mul 1 n] -- 利用 (1 + 1) * n = 1 * n + n
 
 -- 4. 說錯了：會被擋下
 theorem wrong : double 3 = 7 := by decide

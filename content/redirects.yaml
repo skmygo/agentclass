@@ -4,6 +4,7 @@
 #     to: /c/新課程id/單元id/    # 站內路徑（建置時自動加上 --base）或完整網址
 #     status: 301               # 選填，預設 301
 # 上限 2000 筆。輸出的 _redirects 中動態規則（from 含 * 或 :名稱）上限 100 條；建置時靜態規則一律排在動態規則之前。
+# 目標是這次沒有建置的課（例如正式建置裡的草稿課）的轉址不輸出（轉過去會是 404）：只在預覽生效，那門課發布後正式站自動生效。
 #
 # 以下由 tools/migrate-legacy 產生：舊版（tag legacy-2026-12-10）的主題頁與課程頁。
 - from: /genai-intro/
@@ -202,3 +203,29 @@
   to: /c/mlops/onnx-export/
 - from: /onnx-export/nb/*
   to: /c/mlops/onnx-export/
+#
+# 2026-12-24 git-branching 縮成三課（願望 w2612240019342857、w261224003808727d），拿掉的單元轉到最接近的現有單元。
+- from: /c/git-branching/fast-forward/
+  to: /c/git-branching/conflicts/
+- from: /c/git-branching/rebase/
+  to: /c/git-branching/reset-revert/
+- from: /c/git-branching/reflog/
+  to: /c/git-branching/reset-revert/
+#
+# linux-net-debug 在 2026-12-24 縮成三個單元，拿掉的單元轉到概念最接近的單元。
+- from: /c/linux-net-debug/link-addr-route/
+  to: /c/linux-net-debug/debug-map/
+- from: /c/linux-net-debug/ports-tcp/
+  to: /c/linux-net-debug/debug-map/
+- from: /c/linux-net-debug/tcpdump-drill/
+  to: /c/linux-net-debug/http-curl/
+#
+# 2026-12-30 lefttosolve-ai 的第六章「AI 闖進數學的故事」搬成獨立的課 ai-math-stories（願望 w26123016254183c3），單元 id 不變。
+- from: /c/lefttosolve-ai/ai-math-leap/
+  to: /c/ai-math-stories/ai-math-leap/
+- from: /c/lefttosolve-ai/said-cant/
+  to: /c/ai-math-stories/said-cant/
+- from: /c/lefttosolve-ai/math-creators/
+  to: /c/ai-math-stories/math-creators/
+- from: /c/lefttosolve-ai/ai-math-mess/
+  to: /c/ai-math-stories/ai-math-mess/

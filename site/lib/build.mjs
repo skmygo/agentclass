@@ -4,7 +4,8 @@ import { mkdir, writeFile, readFile, cp, rm, readdir, stat } from 'node:fs/promi
 import { existsSync } from 'node:fs';
 import yaml from 'js-yaml';
 import { analyze, PAGES_MAX_FILES, PAGES_MAX_FILE_BYTES, sortProblems } from './check.mjs';
-import { bundle } from './bundle.mjs';
+import { bundle, inlineScript } from './bundle.mjs';
+import { resolveSeries } from './content.mjs';
 import { homePage, categoryPage, coursePage, unitPage, searchPage, notFoundPage } from './pages.mjs';
 import { buildSearchIndex } from './search-index.mjs';
 import { inlineMd } from '../components/lib/inline-md.js';
@@ -52,6 +53,23 @@ export async function loadRedirects(root, problems) {
   if (c.dynamic > REDIRECT_MAX_DYNAMIC) problems.push({ level: 'error', rule: 'redirect-limit', file: 'content/redirects.yaml', message: `輸出的 _redirects 有 ${c.dynamic} 條動態規則（from 含 * 或 :名稱），超過 Cloudflare Pages 的 ${REDIRECT_MAX_DYNAMIC} 條上限` });
   if (c.static > REDIRECT_MAX_STATIC) problems.push({ level: 'error', rule: 'redirect-limit', file: 'content/redirects.yaml', message: `輸出的 _redirects 有 ${c.static} 條靜態規則，超過 Cloudflare Pages 的 ${REDIRECT_MAX_STATIC} 條上限` });
   return out;
+}
+
+/**
+ * 拿掉目標是「這次沒有建置的課」的轉址（正式建置裡的草稿課、只部署部分課程時根本不在建置來源裡的課）：
+ * 那個網址在這次的輸出裡不存在，轉過去只會是 404。只看站內 `/c/<課程>/…` 的目標；課程發布之後，同一筆轉址自然會再輸出。
+ * 回傳 {kept, dropped}。
+ */
+export function dropRedirectsToUnbuilt(list, builtIds) {
+  const built = new Set(builtIds);
+  const kept = [];
+  const dropped = [];
+  for (const r of list) {
+    const m = /^\/c\/([^/]+)\//.exec(r.to);
+    if (m && !built.has(m[1])) dropped.push(r);
+    else kept.push(r);
+  }
+  return { kept, dropped };
 }
 
 /** Cloudflare Pages _redirects 上限（wrangler parseRedirects） */
@@ -187,6 +205,8 @@ export async function build({ root, out, base = '/', preview = false, clean = tr
     url: (p = '') => base + String(p).replace(/^\//, ''),
     asset: (name) => `${base}_ac/${name}?v=${hash}`,
     inline: (s) => inlineMd(s),
+    nextUpScript: await inlineScript('next-up.js'),
+    series: resolveSeries(site, courses),
     footerCategories: sortedCats.filter((c) => courses.some((x) => x.category === c.id)),
   };
 
@@ -261,7 +281,9 @@ export async function build({ root, out, base = '/', preview = false, clean = tr
   await write('robots.txt', preview
     ? 'User-agent: *\nDisallow: /\n'
     : `User-agent: *\nAllow: /\n${origin ? `Sitemap: ${origin}${ctx.url('sitemap.xml')}\n` : ''}`);
-  await write('_redirects', renderRedirects(redirects, base));
+  const { kept: liveRedirects, dropped } = dropRedirectsToUnbuilt(redirects, courses.map((c) => c.id));
+  if (dropped.length) log(`轉址：${dropped.length} 筆的目標是這次沒有建置的課（草稿或不存在），不輸出：${dropped.map((r) => r.from).join('、')}`);
+  await write('_redirects', renderRedirects(liveRedirects, base));
   // Cloudflare Pages：_headers 讓帶版本號的資產長期快取
   await write('_headers', `${base}_ac/*\n  Cache-Control: public, max-age=31536000, immutable\n${base}_ac/search.json\n  Cache-Control: public, max-age=300\n`);
 

@@ -1,310 +1,307 @@
 ---
-title: DNS：名字換成了哪個 IP
-summary: 從 /etc/resolv.conf、/etc/hosts 到 dig 與 getent：名稱解析走哪條路、四種常見故障長什麼樣，以及為什麼 dig 說沒問題，程式卻連錯地方。
-duration: 25
+title: 名字和位址是兩回事
+summary: 網址是給人記的名字，電腦要查到位址才走得到。看懂網站搬家後，為什麼有人看到新的、有人還走到舊的，也看得出 AI 說的那一句是在講哪一關。
+duration: 7
 objectives:
-  - 說出一般程式解析名稱的路徑：nsswitch → /etc/hosts → resolv.conf 指定的 DNS 伺服器
-  - 讀懂 dig 輸出裡的 `status`、`ANSWER SECTION` 與 `SERVER`
-  - 分辨 NXDOMAIN、連線被拒、逾時三種 DNS 失敗
-  - 知道 dig 不看 /etc/hosts，要看程式實際拿到什麼得用 `getent hosts`
-  - 預測 search 與 ndots 會把名字補成什麼，並解釋為什麼 DNS 服務停了時 curl 會乾等 5 秒
+  - 說出網址（名字）和位址差在哪裡
+  - 判斷網站搬家之後，一個人會走到新的還是舊的伺服器
+  - 看 AI 的一句結論，說出它講的是哪一關；看不出來時，知道要追問
+  - 請 AI 分清楚：是名字帶錯路，還是門沒開
 prereqs:
-  - 讀過[連線與埠](../ports-tcp/)
+  - 看過〈[連不上，先找卡在哪一關](../debug-map/)〉，知道四關是線路、名字、開門、回話
 ---
 
-`curl: (6) Could not resolve host` 大概是最常見的網路錯誤訊息。DNS 是最常出錯的一層，也是最常被冤枉的一層：第一個單元裡，網卡關掉時 curl 怪罪的就是 DNS。這個單元把名稱解析拆開來看：程式到底去哪裡問、問到什麼，以及四種真的會發生的故障。
+麵包店的網站昨天搬到一台新的伺服器。今天早上，你的手機打開是新菜單，店長的手機打開還是上個月的舊菜單。
 
-## 先玩：同一個名字，兩種工具，四種狀況
+兩個人輸入的網址一模一樣，怎麼會走到兩個不同的地方？
 
-`getent hosts` 走的是 curl、瀏覽器這類一般程式解析名稱的同一條路；`dig` 則直接對 DNS 伺服器發查詢。選工具、名字與狀況，看兩者的回答哪裡不一樣。24 種組合全部在 client 上真的跑過。
+## 網址是名字，位址才是地點
 
-<ac-reveal prompt="先猜再點：client 的 /etc/hosts 多了一行過時的 `192.168.88.99 web.lab`。`getent hosts web.lab` 和 `dig +short web.lab` 會給同一個位址嗎？如果名字找不到，getent 會印什麼？" label="看答案，再到下面驗證">
+網址是給人記的**名字**，就像店名。電腦光有名字走不到，要先查出**位址**：一串數字，例如 203.0.113.25，說的是哪一台伺服器。AI 常把位址叫做 **IP**。
 
-不一樣：getent 先查 /etc/hosts，拿到 `192.168.88.99`；dig 不看 /etc/hosts，回答 DNS 上的 `192.168.88.20`。名字找不到時，getent **什麼都不印**，只有結束碼 2——在下面的輸出框裡是一片空白，要看框下方的結束碼與耗時。把狀況切到「/etc/hosts 過時」親眼確認。
+去哪裡查？網路上有一本大家共用的通訊錄，記著每個名字現在對到哪個位址。這本通訊錄叫做 **DNS**。
 
-</ac-reveal>
+店搬家的時候，店名沒變，地址變了。網站也一樣：搬到新伺服器，網址沒變，位址變了。所以搬完還要做一件事，就是把通訊錄上的位址改成新的。
 
-<ac-playground mode="cases" src="./runs/resolve-cases.json" title="getent 與 dig：誰說的才算數？">
+改好了也不會每個人都馬上走到新的地方。手機查過一次，會把位址記一陣子，省得每次都查。記多久是管理這個名字的人設定的，通常是幾分鐘到一天。例如 Cloudflare（一家幫人代管通訊錄的公司）可以設成 1 分鐘到 1 天（[官方說明](https://developers.cloudflare.com/dns/manage-dns-records/reference/ttl/)，2026-12-24 查）。
 
-```bash title="在 client 上"
-# 狀況：{{sit}}
-{{tool}} {{name}}
+## 搬家之後，他會走到哪裡？
+
+舊伺服器還開著，上面是上個月的菜單；新伺服器上是新菜單。先看這支手機記著什麼、通訊錄上寫什麼，再猜他會走到哪一台。
+
+<ac-widget id="dns-move" src="./widgets/move.js" title="同一個網址，會走到哪一台？" height="600">
+<script type="application/json">
+{
+  "old": "203.0.113.10",
+  "new": "203.0.113.25",
+  "places": {
+    "old": { "name": "舊伺服器", "sub": "上個月的菜單" },
+    "new": { "name": "新伺服器", "sub": "新菜單" },
+    "none": { "name": "到不了", "sub": "不知道往哪裡走" }
+  },
+  "cases": [
+    {
+      "id": "not-yet",
+      "who": "新伺服器準備好了，但**還沒有人去改通訊錄**。一位新客人第一次打開這個網址。",
+      "memo": null,
+      "book": "old",
+      "why": "他沒來過，要先查通訊錄；通訊錄寫哪裡，他就去哪裡。新伺服器準備得再好，也沒有人會走到。",
+      "next": "接下來：請 AI 把通訊錄上的位址改成新伺服器的。",
+      "wrong": {
+        "new": "他怎麼會知道新伺服器在哪裡？看看通訊錄上寫的是哪一個。",
+        "none": "通訊錄上有這個名字，查得到一個位址。"
+      }
+    },
+    {
+      "id": "fresh",
+      "who": "**通訊錄改好了**。另一位新客人第一次打開這個網址。",
+      "memo": null,
+      "book": "new",
+      "why": "他沒來過，查通訊錄，查到的就是新的位址。",
+      "next": "接下來：什麼都不用做，這就是搬好的樣子。",
+      "wrong": {
+        "old": "他的手機沒有記過任何位址。通訊錄現在寫的是哪一個？",
+        "none": "通訊錄上有這個名字，查得到一個位址。"
+      }
+    },
+    {
+      "id": "memo",
+      "who": "**通訊錄已經改好了**。店長昨天才開過這個網站，手機還記著昨天查到的位址。",
+      "memo": "old",
+      "book": "new",
+      "why": "手機還記著，就直接照記得的走，這次沒有去查通訊錄。通訊錄沒有錯，是店長的手機還不知道。",
+      "next": "接下來：不用再改一次。等手機記的時間過了，它會重新查，就會走到新的。",
+      "wrong": {
+        "new": "手機還記著位址的時候，會不會再去查通訊錄？",
+        "none": "手機記著一個位址，走得到。會是哪一台？"
+      }
+    },
+    {
+      "id": "gone",
+      "who": "整理通訊錄的時候，**這個名字整筆被刪掉了**。一位新客人第一次打開這個網址。",
+      "memo": null,
+      "book": null,
+      "why": "手機沒記過，通訊錄上也沒有，就不知道要往哪裡走。兩台伺服器都開著，也沒有人走得到。",
+      "next": "接下來：請 AI 把這個名字加回通訊錄，寫上新伺服器的位址。",
+      "wrong": {
+        "old": "他要從哪裡知道舊伺服器的位址？",
+        "new": "他要從哪裡知道新伺服器的位址？"
+      }
+    }
+  ],
+  "done": "**名字從頭到尾都沒變。** 走到哪裡，要看這支手機拿到的是哪一個位址。"
+}
+</script>
+
+（沒有 JavaScript 時的替代內容）
+
+| 情況 | 手機記著 | 通訊錄寫著 | 會走到 | 接下來 |
+|---|---|---|---|---|
+| 新客人，通訊錄還沒改 | 沒記過 | 舊的 | 舊伺服器 | 把通訊錄改成新的位址 |
+| 新客人，通訊錄改好了 | 沒記過 | 新的 | 新伺服器 | 不用做什麼 |
+| 店長，昨天才開過 | 舊的 | 新的 | 舊伺服器 | 不用再改，等手機重新查 |
+| 新客人，名字被刪掉了 | 沒記過 | 沒有這個名字 | 到不了 | 把名字加回去 |
+
+</ac-widget>
+
+## 是名字帶錯路，還是門沒開？
+
+位址找錯了會打不開，位址對了、伺服器關著也會打不開。要分出這兩種，有一個很好用的問法：
+
+**跳過名字，直接去網站現在的那個位址，有沒有人應門？**
+
+- 有人應門：伺服器好好的，是名字帶錯了路。卡在**名字**。
+- 沒有人應門：地方找對了，是伺服器的問題。卡在**開門**。
+
+## AI 這樣說，是在講哪一關？
+
+下面五句，都是你請 AI 幫忙之後，它回你的一句話。按下它說的那一關；如果這句話看不出來，就按最下面那個。
+
+<ac-widget id="dns-gates" src="./widgets/gates.js" title="一句結論，講的是哪一關？" height="620">
+<script type="application/json">
+{
+  "from": "你的裝置",
+  "prompt": "這句話說的是哪一關？",
+  "unsure": "看不出來，要再問",
+  "cases": [
+    {
+      "id": "old-addr",
+      "text": "AI 說：「這個網址查到的，還是**舊伺服器的位址**。」",
+      "answer": "name",
+      "why": "名字查得到，但帶去了舊的地方。通訊錄還沒改，或是手機還記著舊的。",
+      "next": "可以追問：「通訊錄上寫的是新的還是舊的？」還是舊的就要改，已經是新的就等手機重新查。",
+      "wrong": {
+        "line": "查得到位址，表示路通不通？",
+        "door": "它有說舊伺服器或新伺服器沒開嗎？它說的是查到哪一個位址。",
+        "reply": "這句話沒有提到網站說了什麼。",
+        "unsure": "它說得很具體：查到的位址，和網站現在的位址不一樣。"
+      }
+    },
+    {
+      "id": "not-running",
+      "text": "AI 說：「查到的位址是對的，也走得到那台伺服器，但**網站沒有在上面運作**，沒有人回應。」",
+      "answer": "door",
+      "why": "地方找對了，沒有人應門。",
+      "next": "可以追問：「網站為什麼停了？是什麼時候停的？」先知道原因，再決定要不要重開。",
+      "wrong": {
+        "line": "都走到伺服器了。路通不通？",
+        "name": "它說查到的位址是對的。名字這一關過了嗎？",
+        "reply": "有沒有人回應？",
+        "unsure": "它說了兩件事：位址對、沒有人回應。照四關的順序排排看。"
+      }
+    },
+    {
+      "id": "offline",
+      "text": "AI 說：「這台電腦現在**哪個網站都連不上**，所以這個網址也查不到位址。」",
+      "answer": "line",
+      "why": "查不到位址，是因為線路先斷了。前一關沒過，後面的消息不能當真。",
+      "next": "先讓這台電腦連上網路，再請 AI 從頭查一次。",
+      "wrong": {
+        "name": "查不到位址的原因是什麼？句子的前半段說了什麼？",
+        "door": "還沒有走到門口。",
+        "reply": "還沒有連到網站。",
+        "unsure": "它把原因說出來了，看句子的前半段。"
+      }
+    },
+    {
+      "id": "login",
+      "text": "AI 說：「網站有回應。它說**要先登入**，才能看這一頁。」",
+      "answer": "reply",
+      "why": "網站開口說話了，前三關都過了。",
+      "next": "可以想一想：這一頁本來就該登入才能看嗎？是的話，網站沒有壞。",
+      "wrong": {
+        "line": "收得到網站的回應，路通不通？",
+        "name": "找得到網站，還聽得到它說話。名字這一關過了嗎？",
+        "door": "它有回應，門是開還是關？",
+        "unsure": "它說了網站有回應，也說了回應的內容。"
+      }
+    },
+    {
+      "id": "vague",
+      "text": "你只跟 AI 說了一句「網站打不開」。它還沒有開始查，先回你：「可能是**網路或 DNS** 的問題，也可能是伺服器。」",
+      "answer": "unsure",
+      "why": "這句話把好幾關都說進去了，也沒有說看到什麼。你沒有給線索，它只能先列出可能。",
+      "next": "可以說：「先不要動手。請從線路開始一關一關查，告訴我你看到什麼。」",
+      "wrong": {
+        "line": "它說「可能」，而且不只說了一關。",
+        "name": "DNS 是名字那一關，可是它同時也說了別的。",
+        "door": "伺服器只是它列出來的其中一個可能。",
+        "reply": "它還沒有去看網站，不知道網站說了什麼。"
+      }
+    }
+  ],
+  "done": "能信的結論會說清楚兩件事：**哪一關**，和**看到了什麼**。少一件就再問。"
+}
+</script>
+
+（沒有 JavaScript 時的替代內容）
+
+| AI 說的一句話 | 哪一關 | 怎麼看出來 |
+|---|---|---|
+| 「這個網址查到的，還是舊伺服器的位址。」 | 名字 | 查得到，但帶去舊的地方 |
+| 「位址是對的，但網站沒有在上面運作，沒有人回應。」 | 開門 | 地方找對了，沒有人應門 |
+| 「這台電腦哪個網站都連不上，所以也查不到位址。」 | 線路 | 前一關先斷了 |
+| 「網站有回應，它說要先登入。」 | 回話 | 網站開口說話了 |
+| 「可能是網路或 DNS 的問題，也可能是伺服器。」 | 看不出來 | 說了好幾關，也沒說看到什麼 |
+
+</ac-widget>
+
+打不開的常見原因，照四關排起來是這樣：
+
+| 關 | 常見的原因 |
+|---|---|
+| 線路 | 家裡的網路斷了、手機開著飛航模式 |
+| 名字 | 網址打錯一個字、搬家後通訊錄沒改、手機還記著舊的位址 |
+| 開門 | 伺服器關著、網站停了 |
+| 回話 | 這一頁拿掉了、要先登入、網站自己出錯 |
+
+## 怎麼跟 AI 說
+
+網站搬過家，或是有人看到新的、有人看到舊的，就貼這段。〔〕裡換成你自己的；不知道位址沒關係，寫「我不知道，請告訴我去哪裡查」。
+
+<ac-code wrap>
+
+```text title="分清楚是名字，還是門"
+〔麵包店訂購網站的網址〕〔打不開／看到的是舊的內容〕。
+網站最近搬過家，新伺服器的位址是〔203.0.113.25〕。
+先不要改任何設定，幫我查三件事：
+1. 這個網址現在查到哪個位址？是新的還是舊的？
+2. 跳過名字，直接去新伺服器的位址，有沒有人回應？
+3. 通訊錄（DNS）上寫的位址，和這台電腦記著的位址，一樣嗎？
+最後用一句話說：卡在名字，還是卡在開門？你看到什麼，才這樣判斷？
+如果要改通訊錄，先寫給我看：哪個名字，從哪個位址改成哪個位址。
 ```
 
-<script type="application/json">
-{
-  "params": [
-    { "name": "sit", "label": "狀況", "values": [
-      { "value": "一切正常", "label": "一切正常" },
-      { "value": "/etc/hosts 有一行過時的 web.lab", "label": "/etc/hosts 過時" },
-      { "value": "resolv.conf 指向不存在的 192.168.77.53", "label": "DNS 伺服器指錯" },
-      { "value": "router 上的 dnsmasq 停了", "label": "DNS 服務停了" }
-    ] },
-    { "name": "tool", "label": "工具", "values": ["getent hosts", "dig +short"] },
-    { "name": "name", "label": "名字", "values": ["web.lab", "web", "wbe.lab"] }
-  ],
-  "cases": [
-    { "when": { "sit": "一切正常", "tool": "getent hosts", "name": "web.lab" }, "step": 1 },
-    { "when": { "sit": "一切正常", "tool": "getent hosts", "name": "web" }, "step": 2 },
-    { "when": { "sit": "一切正常", "tool": "getent hosts", "name": "wbe.lab" }, "step": 3 },
-    { "when": { "sit": "一切正常", "tool": "dig +short", "name": "web.lab" }, "step": 4 },
-    { "when": { "sit": "一切正常", "tool": "dig +short", "name": "web" }, "step": 5 },
-    { "when": { "sit": "一切正常", "tool": "dig +short", "name": "wbe.lab" }, "step": 6 },
-    { "when": { "sit": "/etc/hosts 有一行過時的 web.lab", "tool": "getent hosts", "name": "web.lab" }, "step": 7 },
-    { "when": { "sit": "/etc/hosts 有一行過時的 web.lab", "tool": "getent hosts", "name": "web" }, "step": 8 },
-    { "when": { "sit": "/etc/hosts 有一行過時的 web.lab", "tool": "getent hosts", "name": "wbe.lab" }, "step": 9 },
-    { "when": { "sit": "/etc/hosts 有一行過時的 web.lab", "tool": "dig +short", "name": "web.lab" }, "step": 10 },
-    { "when": { "sit": "/etc/hosts 有一行過時的 web.lab", "tool": "dig +short", "name": "web" }, "step": 11 },
-    { "when": { "sit": "/etc/hosts 有一行過時的 web.lab", "tool": "dig +short", "name": "wbe.lab" }, "step": 12 },
-    { "when": { "sit": "resolv.conf 指向不存在的 192.168.77.53", "tool": "getent hosts", "name": "web.lab" }, "step": 13 },
-    { "when": { "sit": "resolv.conf 指向不存在的 192.168.77.53", "tool": "getent hosts", "name": "web" }, "step": 14 },
-    { "when": { "sit": "resolv.conf 指向不存在的 192.168.77.53", "tool": "getent hosts", "name": "wbe.lab" }, "step": 15 },
-    { "when": { "sit": "resolv.conf 指向不存在的 192.168.77.53", "tool": "dig +short", "name": "web.lab" }, "step": 16 },
-    { "when": { "sit": "resolv.conf 指向不存在的 192.168.77.53", "tool": "dig +short", "name": "web" }, "step": 17 },
-    { "when": { "sit": "resolv.conf 指向不存在的 192.168.77.53", "tool": "dig +short", "name": "wbe.lab" }, "step": 18 },
-    { "when": { "sit": "router 上的 dnsmasq 停了", "tool": "getent hosts", "name": "web.lab" }, "step": 19 },
-    { "when": { "sit": "router 上的 dnsmasq 停了", "tool": "getent hosts", "name": "web" }, "step": 20 },
-    { "when": { "sit": "router 上的 dnsmasq 停了", "tool": "getent hosts", "name": "wbe.lab" }, "step": 21 },
-    { "when": { "sit": "router 上的 dnsmasq 停了", "tool": "dig +short", "name": "web.lab" }, "step": 22 },
-    { "when": { "sit": "router 上的 dnsmasq 停了", "tool": "dig +short", "name": "web" }, "step": 23 },
-    { "when": { "sit": "router 上的 dnsmasq 停了", "tool": "dig +short", "name": "wbe.lab" }, "step": 24 }
-  ]
-}
-</script>
+</ac-code>
 
-</ac-playground>
-
-幾個值得停下來看的組合：
-
-- **/etc/hosts 過時＋web.lab**：getent 說 `192.168.88.99`，dig 說 `192.168.88.20`。程式用的是 getent 這一個。
-- **一切正常＋web**：getent 自動補成 `web.lab` 找到了，dig 什麼都沒印——dig 預設不套用搜尋網域。
-- **DNS 伺服器指錯**：getent 安靜地等了 12～25 秒才放棄（結束碼 2、沒有任何訊息），dig 至少會說 `timed out`。
-- getent 找不到名字時**不印任何東西**，只有結束碼 2。看結束碼與耗時，才知道它是「沒這個名字」還是「等到逾時」。
-- **DNS 服務停了**：耗時忽快忽慢——`getent hosts web` 51 ms，`getent hosts web.lab` 卻 5054 ms，`dig +short web` 甚至混著 `connection refused` 與 `timed out`。這不是隨機，原因在[後面那一節](#為什麼-dns-服務停了有時立刻有時乾等-5-秒)用封包查清楚。
-
-## 名稱解析走哪條路
-
-<ac-diagram title="curl 解析 web.lab 的路徑" layout="tb">
-<script type="application/json">
-{
-  "nodes": [
-    { "id": "app", "label": "curl、瀏覽器", "sub": "getent 也走這條", "kind": "client", "detail": "程式呼叫 C 函式庫的 `getaddrinfo()`，自己不直接發 DNS 查詢。" },
-    { "id": "nss", "label": "nsswitch", "sub": "/etc/nsswitch.conf", "kind": "box", "detail": "`hosts: files dns`：先查檔案（/etc/hosts），找不到才問 DNS。" },
-    { "id": "hosts", "label": "/etc/hosts", "sub": "files", "kind": "box", "detail": "本機的名稱對照表。**有寫就直接用**，不會再問 DNS。" },
-    { "id": "resolv", "label": "resolv.conf", "sub": "nameserver、search", "kind": "box", "detail": "`nameserver` 決定問哪台 DNS 伺服器；`search lab` 讓 `web` 自動補成 `web.lab` 再試。" },
-    { "id": "dns", "label": "dnsmasq", "sub": "router 192.168.77.254:53", "kind": "server", "detail": "實驗室的 DNS 伺服器，負責 `.lab` 網域。" },
-    { "id": "dig", "label": "dig", "sub": "直接發 DNS 查詢", "kind": "client", "detail": "dig 讀 resolv.conf 找伺服器，但**不經過 nsswitch 與 /etc/hosts**，也預設不套 search。它回答的是「DNS 伺服器怎麼說」。" }
-  ],
-  "edges": [
-    { "from": "app", "to": "nss", "label": "getaddrinfo" },
-    { "from": "nss", "to": "hosts", "label": "① files" },
-    { "from": "nss", "to": "resolv", "label": "② dns" },
-    { "from": "resolv", "to": "dns", "label": "UDP 53" },
-    { "from": "dig", "to": "dns", "label": "直接問", "dashed": true }
-  ],
-  "steps": [
-    { "title": "程式不自己問 DNS", "text": "curl 呼叫 `getaddrinfo(\"web.lab\")`，交給 C 函式庫處理。", "edges": ["app->nss"] },
-    { "title": "先查 /etc/hosts", "text": "nsswitch 的順序是 `files dns`。/etc/hosts 有 `web.lab` 的話，答案就是它，後面都不會發生。", "edges": ["nss->hosts"] },
-    { "title": "再問 DNS 伺服器", "text": "/etc/hosts 沒有，才照 resolv.conf 的 `nameserver` 送 DNS 查詢到 UDP 53 埠。", "edges": ["nss->resolv", "resolv->dns"] },
-    { "title": "dig 走捷徑", "text": "dig 直接問 DNS 伺服器，完全不看 /etc/hosts。所以 dig 的答案正確，不代表程式拿到的也正確。", "edges": ["dig->dns"] }
-  ]
-}
-</script>
-</ac-diagram>
-
-client 上的實際設定：
-
-<ac-run src="./runs/dig.json" step="1-2"></ac-run>
-
-## 名字怎麼補全：search 與 ndots
-
-resolv.conf 的 `search lab` 讓你只打 `web` 也找得到 `web.lab`。但補全有規則，而且**只發生在問 DNS 的那一段**：
-
-- 名字的點數少於 `ndots`（預設 1，`web` 是 0 個點）：先試補上 search 的 `web.lab`，最後才照原樣試 `web`。
-- 點數夠（`web.lab` 有 1 個點）：先照原樣查，查不到才補成 `web.lab.lab`。
-- 結尾有點（`web.lab.`）是絕對名稱，完全不補。
-- resolv.conf 加 `options ndots:2` 會改變門檻：`web.lab` 只有 1 個點，變成先試 `web.lab.lab`，才照原樣查（模擬器的「options ndots:2」範例有真機封包）。
-- /etc/hosts 只比對**一字不差**的名字，不套 search。
-
-下面的模擬器照 glibc 的規則與實驗室 DNS 伺服器的實際反應來算。改 /etc/hosts、resolv.conf 或名字，按 `getent hosts` 或 `dig +short`，先猜結果，再一關一關看名字在哪裡被決定。範例都在實驗室跑過，揭曉時附真機輸出（`watch53` 是一邊跑指令、一邊用 tcpdump 錄 DNS 封包的小腳本，內容在[下面](#為什麼-dns-服務停了有時立刻有時乾等-5-秒)）。
-
-<ac-widget src="./widgets/resolve-sim.js" height="640" title="解析順序模擬器：nsswitch → /etc/hosts → search → DNS">
-
-模擬器的規則與真機結果：`getent hosts web` 會先查 /etc/hosts 有沒有一字不差的 `web`，沒有就照 search 補成 `web.lab` 問 DNS，得到 192.168.88.20。/etc/hosts 寫 `192.168.88.99 web` 時，`getent hosts web` 拿到 .99，`getent hosts web.lab` 卻照樣問 DNS 拿到 .20。resolv.conf 沒有 search 時，`getent hosts web` 只會問 `web.`，被伺服器拒絕，結束碼 2。search 寫成 `example.com lab` 時，`web.example.com` 被拒絕後 glibc 放棄剩下的網域，`web.lab` 根本沒問到，一樣失敗。
-
-</ac-widget>
-
-<ac-reveal prompt="VPN 連上之後，resolv.conf 的 search 從 `lab` 變成 `example.com lab`。`getent hosts web` 還找得到 `web.lab` 嗎？">
-
-找不到。glibc 先試 `web.example.com`，實驗室的 DNS 伺服器只管 `.lab`，回答 **Refused**。Refused 不是「沒有這個名字」（NXDOMAIN），glibc 把它當成錯誤，放棄剩下的 search 網域，只再照原樣試一次 `web.`（一樣被拒），所以 `web.lab` 從頭到尾沒被問過：
-
-<ac-run src="./runs/search.json" step="9-10" focus='["web.example.com", "== 結束碼 2"]'></ac-run>
-
-如果第一個網域回的是 NXDOMAIN，glibc 就會繼續試 `web.lab`。同一份設定在別的 DNS 伺服器上可能正常，這種「換了網路，短名字就壞掉」的問題，看 tcpdump 裡實際問了哪些名字最快。
-
-</ac-reveal>
-
-<ac-quiz id="dns-search-quiz" title="search 與 /etc/hosts">
-<script type="application/json">
-{"questions": [
-  {"type": "single", "q": "/etc/hosts 有 `192.168.88.99 web`，resolv.conf 有 `search lab`。`getent hosts web.lab` 會拿到什麼？", "options": ["192.168.88.99，因為 web 補上 lab 就是 web.lab", "192.168.88.20，/etc/hosts 只比對一字不差的名字，web.lab 要去問 DNS", "什麼都沒有，結束碼 2"], "answer": 1, "explain": "search 補全只發生在問 DNS 的那一段。實驗室實跑：`getent hosts web` 拿到 `192.168.88.99   web`，`getent hosts web.lab` 拿到 `192.168.88.20   web.lab`。"},
-  {"type": "order", "q": "resolv.conf 是 `search lab`。`getent hosts wbe.lab`（打錯字）會依序問 DNS 哪些名字？", "items": ["`wbe.lab.`（有 1 個點，先照原樣）", "`wbe.lab.lab.`（補上 search）", "兩個都 NXDOMAIN：沒有輸出、結束碼 2"], "explain": "點數 ≥ ndots（預設 1）時先照原樣查，查不到才補 search。兩個都是明確的 NXDOMAIN，所以很快（實測 60 ms）就結束。"},
-  {"type": "single", "q": "想確定只查 `web.lab`、不要被任何 search 網域干擾，名字該怎麼寫？", "options": ["`web`", "`web.lab`", "`web.lab.`（結尾加點）"], "answer": 2, "explain": "結尾的點表示絕對名稱，glibc 不會再補 search。實跑 `getent hosts web.lab.` 只問了 `web.lab.` 一個名字。"}
-]}
-</script>
-</ac-quiz>
-
-## 讀懂 dig 的輸出
-
-<ac-run src="./runs/dig.json" step="3" max-lines="0"></ac-run>
-
-從上往下看這五個地方：
-
-- **`status:`** 是 `NOERROR`——查詢成功。名字不存在是 `NXDOMAIN`，伺服器出錯是 `SERVFAIL`。
-- **`flags:` 裡的 `aa`**——權威回答：這台伺服器自己就管這個網域，不是轉問來的。
-- **`ANSWER SECTION`** 的 `web.lab. 0 IN A 192.168.88.20`——依序是名字、TTL（可快取幾秒）、類別、紀錄類型、值。
-- **`SERVER:`** 的 `192.168.77.254#53 … (UDP)`——**是哪台伺服器回答的**，確認問對了地方。
-- **`Query time:`** 的 `0 msec`——查詢花了多久。
-
-TTL 是 0，是因為 dnsmasq 對 hosts 檔裡的紀錄預設不讓人快取。正式環境的紀錄通常是幾分鐘到幾小時，改了 DNS 之後「有些人看得到、有些人看不到」，多半就是舊答案還在快取裡。
-
-其他常用寫法：
-
-<ac-run src="./runs/dig.json" step="4-8"></ac-run>
-
-`-x` 是反查（IP 換名字）。`dig +short web` 什麼都沒印，因為 dig 真的去問了一個叫 `web.` 的名字；加 `+search` 才會照 resolv.conf 的 `search lab` 補成 `web.lab`。getent 則一律套用 search。
-
-## 四種 DNS 故障
-
-<ac-terminal src="./runs/faults.json" rows="14">
-</ac-terminal>
-
-四種故障，curl 與 dig 各說了什麼：
-
-- **名字打錯**：curl 立刻 `(6) Could not resolve host`；dig 說 `status: NXDOMAIN`。伺服器明確回答「沒有這個名字」，檢查拼字與 DNS 紀錄。
-- **DNS 服務停了**：curl 等 5 秒 `(28) Resolving timed out`；dig 立刻 `connection refused` ×3。伺服器那台機器在、53 埠沒人聽，到伺服器上 `ss -ulnp`。
-- **resolv.conf 指錯**：curl 等 5 秒 `(28) Resolving timed out`；dig `timed out` ×3，約 15 秒。`dig @正確的伺服器 名字` 有答案，就是 resolv.conf 寫錯。
-- **/etc/hosts 過時**：curl `(7) … after 3053 ms`；dig 一切正常。用 `getent hosts 名字` 與 `grep 名字 /etc/hosts` 確認。
-
-## 為什麼 DNS 服務停了，有時立刻、有時乾等 5 秒
-
-第二種故障有個怪地方：dig 立刻就說 53 埠拒絕連線，curl 卻等滿 5 秒才放棄；上面 playground 裡的耗時更是忽快忽慢。直接問不出原因，所以在 client 上一邊錄封包一邊跑（`watch53` 是錄製用的小腳本，第 2 步印出了它的內容），router 上再看核心的 ICMP 計數器：
-
-<ac-run src="./runs/dns-stopped.json" step="1-2"></ac-run>
-
-先猜三個工具各花多久，再照真實時間播放：
-
-<ac-widget src="./widgets/dns-race.js" height="620" title="DNS 服務停了：dig、getent、curl 各等了多久">
-
-真機結果（每個工具之間隔 8 秒）：`dig +short web.lab` 送 3 個查詢、收到 3 個 ICMP「port unreachable」，29 ms 結束；`getent hosts web.lab` 送 8 個查詢，第 7 個沒有收到 ICMP，等了 5 秒才重送，5010 ms 結束；`curl` 送 8 個查詢，最後 2 個沒有回音，5016 ms 時 curl 自己的 5 秒上限先到。router 的 `IcmpOutRateLimitHost` 計數器分別是 0、1、2。
-
-</ac-widget>
-
-把封包和計數器對起來，原因有三層。
-
-**第一層，伺服器端：拒絕要靠 ICMP，而 ICMP 有限速。** 53 埠沒人聽時，router 的核心回 ICMP「port unreachable」。但 Linux 對同一台主機的這類 ICMP 有限速（`net.ipv4.icmp_ratelimit`，預設約每秒 1 個、可以先累積幾個）：實測一口氣最多回 6 個，之後的查詢**什麼都收不到**。router 上的 `IcmpOutRateLimitHost` 就是被省略的次數：
-
-<ac-run src="./runs/dns-stopped.json" step="6" focus="IcmpOutRateLimitHost            1"></ac-run>
-
-這個「一口氣 6 個、每秒補 1 個」的額度可以自己算算看。選上一個指令、隔了幾秒、這次的指令，先猜這次要多久，再一個查詢一個查詢看額度怎麼被用掉：
-
-<ac-widget src="./widgets/icmp-bucket.js" height="560" title="ICMP 額度：哪些查詢拿得到「拒絕」">
-
-規則：額度最多 6 個，每個 ICMP 用掉 1 個，每秒補回 1 個；沒有額度的查詢收不到任何回應，工具只能等 5 秒。額度全滿時，dig（3 個查詢）幾毫秒結束；getent hosts web.lab（8 個）第 7 個沒有回音，約 5 秒；curl（8 個）最後 2 個沒有回音，撐到自己的 5 秒上限。先跑 getent hosts web 用掉 4 個、立刻再跑 getent hosts web.lab，只剩 2 個額度，一樣要 5 秒（實測 5.007 秒）。
-
-</ac-widget>
-
-**第二層，用戶端：每個工具送出的查詢數不同。** dig 只問一個名字（最多 3 次）。getent 與 curl 走 glibc：A 與 AAAA 各問、收到拒絕再送一次；名字有點時還會照 search 試 `web.lab.lab`，所以是 8 個。只打 `web` 時，glibc 在 search 清單裡收到拒絕就放棄整個解析，連 `web.` 都不問，只有 4 個：
-
-<ac-run src="./runs/dns-stopped.json" step="12" focus="== 結束碼 2，耗時 6 ms"></ac-run>
-
-**第三層，等的上限不同。** glibc 等一個沒回音的查詢 5 秒；curl 的 `--connect-timeout 5` 把解析也算在內，同樣 5 秒一到就自己放棄，所以印的是 curl 的 `Resolving timed out`。把 curl 的上限放寬到 10 秒，耗時還是約 5 秒，訊息卻換成 glibc 的解析失敗——同樣的 5 秒，誰先到決定了你看到哪一句：
-
-<ac-run src="./runs/dns-stopped.json" step="17" focus='["Could not resolve host", "耗時 5021 ms"]'></ac-run>
-
-上面 playground 的 24 個組合是一個接一個連續跑的，額度常常還沒補回來，所以 `getent hosts web` 51 ms、`getent hosts web.lab` 卻 5054 ms。緊接著上面那個 `getent hosts web` 再量一次 `web.lab`，就重現了：
-
-<ac-run src="./runs/dns-stopped.json" step="13-14" focus='["real\t0m5.007s", "timed out"]'></ac-run>
-
-`dig` 這次也先等了 5 秒（第一次嘗試 `timed out`），後兩次才拿到 `connection refused`——playground 裡 `dig +short web` 混著兩種訊息，就是這個原因。
-
-<ac-quiz id="dns-icmp-quiz" title="ICMP 限速與逾時">
-<script type="application/json">
-{"questions": [
-  {"type": "single", "q": "DNS 服務停了。`dig web.lab` 29 ms 就印出 3 行 `connection refused`，`curl --connect-timeout 5 http://web.lab/` 卻 5 秒後才 `Resolving timed out`。最能解釋的是？", "options": ["curl 用的 DNS 伺服器和 dig 不同", "curl 送出的查詢比較多，超過 router 一口氣肯回的 ICMP 數量，沒回音的查詢只能等", "curl 不認得 ICMP port unreachable", "dig 有快取"], "answer": 1, "explain": "實測 dig 送 3 個查詢、收到 3 個 ICMP；curl 送 8 個，只收到 6 個，router 的 `IcmpOutRateLimitHost` 加了 2。沒收到 ICMP 的查詢，對 glibc 來說和逾時一樣。"},
-  {"type": "single", "q": "同樣的故障、額度全滿，把 curl 改成 `--connect-timeout 10`。實驗室實跑的結果是？", "options": ["一樣約 5 秒結束，但訊息變成 `(6) Could not resolve host`", "等滿 10 秒，`Resolving timed out after 10000 milliseconds`", "立刻結束", "解析成功"], "answer": 0, "explain": "沒回音的查詢讓 glibc 等滿自己的 5 秒，然後回報解析失敗；這次 glibc 比 curl 的 10 秒上限先到，所以訊息是 `(6) Could not resolve host`，耗時 5021 ms（dns-stopped 紀錄第 17 步）。同樣的 5 秒，誰先到決定了訊息。"},
-  {"type": "single", "q": "為什麼連續跑好幾次 `getent hosts web.lab`，耗時會從幾毫秒變成 5 秒、甚至 10 秒？", "options": ["dnsmasq 越跑越慢", "router 的 ICMP 額度被前面的指令用掉，還沒補回來", "client 的 ARP 快取過期", "glibc 會越等越久"], "answer": 1, "explain": "額度每秒只補 1 個。前一個指令用掉的額度沒補滿，下一個指令就有更多查詢收不到 ICMP，每一個都多等 5 秒。"}
-]}
-</script>
-</ac-quiz>
-
-<ac-callout type="key" title="這些耗時要怎麼用">
-
-5 秒、6 個這些數字是**這個實驗室這次實測**的結果，換一台機器、換一版 glibc 或核心都可能不同，不要背。要記的是方法：同一個故障，**經過 glibc 的工具（curl、getent、瀏覽器）會把「拒絕」包裝成等待或逾時**；懷疑 DNS 時，用 `dig` 直接問伺服器，`connection refused`、`timed out`、`NXDOMAIN` 才是伺服器那一端的真實狀況。
-
-</ac-callout>
-
-<ac-callout type="pitfall" title="dig 說沒問題，程式卻連錯地方">
-
-第四種故障最難抓：curl 的錯誤（3 秒後連不上）看起來像網路問題，`dig web.lab` 又回答了正確的 192.168.88.20，很容易就去查路由和防火牆了。真正的原因是 /etc/hosts 裡一行過時的紀錄，它比 DNS 優先，而 dig 根本不看它。**要知道程式實際拿到哪個 IP，用 `getent hosts`**；或看 `curl -v` 的 `Trying` 那一行、`ping` 第一行括號裡的位址。
-
-</ac-callout>
-
-<ac-compare>
-<ac-pane label="`dig`">
-
-直接對 DNS 伺服器發查詢，印出完整的回答（狀態碼、TTL、是哪台伺服器回的）。不看 /etc/hosts、預設不套 search。
-
-**用來問：DNS 伺服器怎麼回答？**
-
-</ac-pane>
-<ac-pane label="`getent hosts`">
-
-走 nsswitch，和 curl、瀏覽器、大部分程式同一條路：先 /etc/hosts、再 DNS，會套 search。找不到時什麼都不印，只有結束碼 2。
-
-**用來問：程式實際拿到哪個 IP？**
-
-</ac-pane>
-</ac-compare>
-
-<ac-callout type="note" title="你的機器上可能多一層 systemd-resolved">
-
-很多桌面版與雲端的 Linux 會跑 systemd-resolved：`/etc/resolv.conf` 裡寫的是 `nameserver 127.0.0.53`，那是本機的轉送程式，真正的上游伺服器要用 `resolvectl status` 看。實驗室的容器沒有這一層，resolv.conf 直接指向 router。
-
-</ac-callout>
+看回報的時候，找兩個位址：**查到的是哪一個、應該是哪一個**。兩個都寫出來，你自己就比得出來。只說「DNS 有問題」還不夠，因為要做的事不一樣：名字不見了要加回去，寫著舊的要改掉，只是手機還記著舊的，等一等就好。
 
 ## 小測驗
 
-<ac-quiz id="dns-quiz">
+<ac-quiz id="dns-name-quiz">
 <script type="application/json">
-{"questions": [
-  {"type": "single", "q": "`dig web.lab` 回答 192.168.88.20，但 `curl http://web.lab/` 連到了 192.168.88.99。最可能的原因是？", "options": ["DNS 伺服器的快取過期", "/etc/hosts 裡有一行 `192.168.88.99 web.lab`", "curl 有 bug", "路由表錯誤"], "answer": 1, "explain": "nsswitch 先查 /etc/hosts，而 dig 不看它。用 `getent hosts web.lab` 就能看到程式實際拿到的 192.168.88.99。"},
-  {"type": "match", "q": "把 dig 的結果配對到原因：", "pairs": [["`status: NXDOMAIN`", "名字不存在（例如打錯字）"], ["`communications error … connection refused`", "伺服器那台在，但 53 埠沒有程式在聽"], ["`communications error … timed out`", "問的位址沒有任何回應"]], "explain": "NXDOMAIN 是伺服器給的明確答案；refused 表示有機器、沒服務；timed out 表示什麼都沒回來。"},
-  {"type": "single", "q": "resolv.conf 有 `search lab`。為什麼 `dig +short web` 沒有輸出，`getent hosts web` 卻找得到？", "options": ["dig 預設不套用 search，真的去查了 `web.`", "dig 不讀 resolv.conf", "getent 會自動猜網域", "`web` 不是合法名稱"], "answer": 0, "explain": "dig 要加 `+search` 才會補上搜尋網域；getent 走 C 函式庫，一律套用。"},
-  {"type": "fill", "q": "想跳過 resolv.conf、直接問 192.168.77.254 這台 DNS 伺服器：`dig ___192.168.77.254 web.lab`", "answer": ["@"], "explain": "`dig @伺服器 名字`。用來確認「伺服器本身好不好」與「resolv.conf 有沒有寫錯」。"},
-  {"type": "single", "q": "`getent hosts wbe.lab` 什麼都沒印，花了 60 ms。這代表什麼？", "options": ["解析成功，只是沒有輸出", "很快得到「沒有這個名字」的答案", "DNS 伺服器沒有回應", "網卡沒開"], "answer": 1, "explain": "getent 失敗時只回結束碼 2、不印訊息。60 ms 就結束，表示很快拿到了否定的答案；如果是等到逾時，會花好幾秒。"}
-]}
+{
+  "questions": [
+    {
+      "type": "single",
+      "q": "網站搬到另一台伺服器。通常會變的是哪一個？",
+      "options": [
+        "網址（名字）",
+        "位址",
+        "兩個都會變"
+      ],
+      "answer": 1,
+      "hint": "回想店搬家的時候：店名和地址，哪一個變了？",
+      "explain": "網址是給人記的名字，可以一直用同一個。位址說的是哪一台伺服器，換了伺服器就變了，所以要去改通訊錄。"
+    },
+    {
+      "type": "single",
+      "q": "一個小時前，AI 把通訊錄改成新的位址。你的手機看到新菜單，昨天開過網站的店長還是看到舊菜單。最可能的原因是？",
+      "options": [
+        "通訊錄改錯了，要再改一次",
+        "新伺服器沒有開",
+        "店長的手機還記著舊的位址"
+      ],
+      "answer": 2,
+      "hint": "你的手機已經看到新菜單了，這說明通訊錄和新伺服器怎麼樣？",
+      "explain": "你走得到新的，表示通訊錄改對了，新伺服器也開著。店長的手機還照昨天記的位址走，等它重新查就好。"
+    },
+    {
+      "type": "single",
+      "q": "AI 說：「直接去新伺服器的位址，網站正常。輸入網址卻打不開。」卡在哪一關？",
+      "options": ["線路", "名字", "開門", "回話"],
+      "answer": 1,
+      "hint": "跳過了哪一關，就好了？",
+      "explain": "跳過名字就走得到，表示線路通、門也開著，是名字帶錯了路。"
+    },
+    {
+      "type": "single",
+      "q": "AI 只回你一句：「是 DNS 的問題。」接下來先問哪一句最有用？",
+      "options": [
+        "「查到的是哪個位址？應該是哪個位址？」",
+        "「你確定嗎？」",
+        "「可以快一點修好嗎？」"
+      ],
+      "answer": 0,
+      "hint": "名字這一關有好幾種問題，要做的事不一樣。哪一句問得出是哪一種？",
+      "explain": "把兩個位址放在一起，就看得出是名字不見了、寫著舊的，還是手機記著舊的。問「你確定嗎」，只會多得到一句保證。"
+    }
+  ]
+}
 </script>
 </ac-quiz>
 
-## 動手練習
+## 現在換你做一次
 
-<ac-checklist id="dns-practice" title="在自己的實驗室做一次">
+請 AI 去查一個不存在的名字，看它停在哪一關。結尾是 .example 的名字保留給舉例用，不會有真的網站。
 
-- [ ] `docker exec client dig web.lab`：`status` 應該是 `NOERROR`、`SERVER` 是 `192.168.77.254#53`
-- [ ] `docker exec client dig +short web` 應該沒有輸出；`dig +short +search web` 應該是 `192.168.88.20`
-- [ ] `docker exec client sh -c "echo '192.168.88.99 web.lab' >> /etc/hosts"`，再分別執行 `dig +short web.lab` 與 `getent hosts web.lab`，兩者應該不同
-- [ ] 把剛剛那一行刪掉：`docker exec client sh -c "grep -v 192.168.88.99 /etc/hosts > /tmp/h && cat /tmp/h > /etc/hosts"`（Docker 管理的 /etc/hosts 不能用 `sed -i` 直接改）
-- [ ] `docker exec router sh -c 'kill $(pidof dnsmasq)'`，在 client 上 `dig web.lab` 應該看到 `connection refused`
-- [ ] 量量看：`docker exec client bash -c 'time getent hosts web.lab; echo "結束碼 $?"'` 連跑兩三次。結束碼都是 2，耗時應該有時幾毫秒、有時約 5 秒（看 router 的 ICMP 額度還剩多少）；再跑一次 `dig web.lab` 比較
-- [ ] 把 dnsmasq 開回來：`docker exec router dnsmasq --no-resolv --no-hosts --addn-hosts=/etc/lab.hosts --local=/lab/ --domain=lab --listen-address=192.168.77.254 --bind-interfaces`，`docker exec client dig +short web.lab` 應該又是 `192.168.88.20`
+<ac-checklist id="dns-name-practice" title="看一次「名字不通」長什麼樣">
+
+- [ ] 對 AI 說：「請查 mianbaodian.example 這個網址在哪個位址。查到什麼就說什麼，不要猜。」應該看到：它說查不到位址。
+- [ ] 先別問它，自己說說看：這個網址卡在哪一關？再問 AI：「照線路、名字、開門、回話四關，它卡在哪一關？」應該看到：答案是名字，和你想的一樣。
+- [ ] 接著問：「那它的門有沒有開？」應該看到：它說還不知道，因為沒有位址可以去。
+- [ ] 換成一個你常用的網站，請它說出查到的位址。應該看到：至少一個位址。大網站常常有好幾個，都算正常。
 
 </ac-checklist>
 
-## 小結
-
-- 一般程式照 nsswitch 的順序解析：先 /etc/hosts，再問 resolv.conf 的 DNS 伺服器；dig 只問 DNS 伺服器。
-- dig 的 `status` 與 `SERVER` 告訴你「誰回答了什麼」：NXDOMAIN（沒這個名字）、refused（沒服務）、timed out（沒回應）是三種不同的故障。
-- 程式實際拿到哪個 IP，用 `getent hosts` 看；dig 正確不代表程式正確。
-
-下一個單元：名字解析好了、連線建立了，[HTTP 回了什麼](../http-curl/)。
+名字對了，門也開了，網站卻跟你說「不行」，又是另一回事。下一個單元：〈[連到了，但對方說不行](../http-curl/)〉。

@@ -1,20 +1,17 @@
-title: Git 分支與合併
-summary: 從「分支只是一個指標」出發，看懂 fast-forward 與三方合併、親手解衝突、分清 rebase 與 merge，最後學會用 reset、revert、reflog 把東西救回來。
+title: Git 分支與合併：讓 AI 放手改，也回得來
+summary: 不用會寫程式、不用自己打指令：沒做完的東西放在旁邊做，兩邊意見不同由你決定，改壞了回得去。三課都教你怎麼跟 AI 說、打開哪裡看它做對了沒。
 category: git
-tags: [git, 分支, merge, rebase, 衝突, reflog]
-level: 基礎
+tags: [git, 分支, 合併, 衝突, 還原, AI 代理]
+level: 入門
 status: published
-updated: 2026-12-11
+updated: 2026-12-24
 description: |
-  給已經會 `git add`、`git commit` 的人。整門課跟著一家小咖啡店的菜單 repo 走：開分支做新品、合併、撞上衝突、
-  和同事協作時 rebase 出事，再把誤刪的東西找回來。所有指令與輸出都是在拋棄式容器（Alpine 3.22、git 2.49.1）裡真的跑出來的；
-  每個關鍵觀念都配一個可以操作的 commit 圖模擬器或實驗台。
+  給沒寫過程式、做事都請 AI 動手的人。用過 AI 就好，不必先會 Git。
+
+  整門課跟著一家小咖啡店的網頁菜單走：新品做到一半要先改價、店長和老闆寫的價錢不一樣、想拿掉一件事卻全部退回去。
+  每一課都有一個先猜再看的互動、一段可以直接貼給 AI 的話，和一份交給 AI 動手的小練習。三課加起來大約 25 分鐘。
 chapters:
   - id: branching
-    title: 分支與合併
-    summary: 分支是什麼、兩種合併方式、衝突怎麼解。
-    units: [why-branches, fast-forward, conflicts]
-  - id: history
-    title: 整理與救回歷史
-    summary: rebase 和 merge 怎麼選，以及 reset、revert、reflog 各自能救什麼。
-    units: [rebase, reset-revert, reflog]
+    title: 放手讓 AI 改，正式版不出事
+    summary: 另開一條線做、合併時意見不同怎麼辦、改壞了怎麼回去。
+    units: [why-branches, conflicts, reset-revert]

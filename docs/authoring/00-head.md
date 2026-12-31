@@ -14,7 +14,7 @@
 
 1. `npm run check -- --course <id>` 沒有 error（warning 也盡量清掉）。
 2. 指令與輸出全部來自**真機實跑紀錄**（`runs/*.json`），不是憑記憶寫的。
-3. 每個重要觀念都有一個讀者可以操作的互動，而不只是文字與程式碼區塊。
+3. 每個單元至少有一個要讀者下判斷的互動，而不只是文字；內容只教概念與判斷（見第 7 節）。
 4. 單元結尾有小測驗與動手練習。
 5. `NOTES.md` 記下之後接手的人需要知道的事。
 
@@ -22,7 +22,7 @@
 
 ```text
 content/
-  site.yaml                         網站設定與分類清單（通常不用動）
+  site.yaml                         網站設定、分類清單與課程系列（通常不用動）
   redirects.yaml                    舊網址轉址（通常不用動）
   courses/<course-id>/
     course.yaml                     課程中繼資料與章節
@@ -62,6 +62,8 @@ chapters:                             # 必填，至少一章（draft 課可以�
 
 沒有列在任何章節的單元目錄**不會被建置**（check 會給 warning）。
 
+- **課程系列**不寫在 course.yaml，寫在 `site.yaml` 的 `series`：`- {id, name, courses: [課程 id…]}`，`courses` 的順序就是第幾門，一門課只能屬於一個系列。
+  首頁把同系列的課合成一張系列卡，課程頁顯示第幾門，最後一個單元接到同系列的下一門；門數與下一門只算這次建置有輸出的課（正式站不含草稿）。
 - **還沒寫的單元不要先建佔位檔**（「製作中」之類）：正文少於 400 字元的單元，published 課是 error、draft 課是 warning（`unit-placeholder`）。
 - 剛開始規劃的課可以**只有課綱**：`status: draft`、`chapters` 只寫 `title`／`summary`（`units` 省略或空陣列），甚至 `chapters: []`。
   預覽的課程頁會顯示「規劃中」與章節摘要；課程目錄下有 `PLAN.md` 就一併顯示（不發布到正式站）。單元寫好再加進 `units`。
