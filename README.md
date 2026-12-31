@@ -28,7 +28,7 @@ npm run smoke -- --only /c/x/y/ --all-shots      # 每頁的 1280／390 × 淺�
 
 ```text
 content/                 內容（見 docs/AUTHORING.md）
-  site.yaml              網站名稱、說明、分類
+  site.yaml              網站名稱、說明、分類、精選課程、課程系列
   redirects.yaml         舊網址轉址 → _redirects
   static/                favicon、OG 圖等原樣複製的檔案
   courses/<id>/          course.yaml、NOTES.md、units/<id>/{unit.md, assets/, runs/, widgets/}

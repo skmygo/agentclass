@@ -11,6 +11,15 @@ url: https://class.itsmygo.uk
 lang: zh-Hant
 # 首頁「精選課程」：課程 id 清單（依序，最多 6 門；未發布的課在正式站自動略過）。有這個欄位時 course.yaml 的 featured 不作用
 featured: [git-branching, linux-net-debug, docker-basics, pg-query-plans]
+# 課程系列：courses 是課程 id 清單，順序就是第幾門（未發布的課在正式站自動略過）。一門課只能屬於一個系列。
+# 首頁把同系列的課合成一張系列卡；課程頁顯示第幾門；每門課最後一個單元接到下一門
+series:
+  - id: ai-security
+    name: AI 資安
+    courses: [ai-security-chat, ai-security-agents, ai-security-guardrails, ai-security-2026q4]
+  - id: ai-formal-verification
+    name: AI 形式化驗證入門班
+    courses: [lefttosolve-ai, verify-software-rules]
 # 首頁右側的實跑紀錄卡（必須是已發布課程的紀錄）
 hero_run:
   course: how-to-use

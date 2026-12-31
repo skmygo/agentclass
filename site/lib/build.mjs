@@ -5,6 +5,7 @@ import { existsSync } from 'node:fs';
 import yaml from 'js-yaml';
 import { analyze, PAGES_MAX_FILES, PAGES_MAX_FILE_BYTES, sortProblems } from './check.mjs';
 import { bundle } from './bundle.mjs';
+import { resolveSeries } from './content.mjs';
 import { homePage, categoryPage, coursePage, unitPage, searchPage, notFoundPage } from './pages.mjs';
 import { buildSearchIndex } from './search-index.mjs';
 import { inlineMd } from '../components/lib/inline-md.js';
@@ -204,6 +205,7 @@ export async function build({ root, out, base = '/', preview = false, clean = tr
     url: (p = '') => base + String(p).replace(/^\//, ''),
     asset: (name) => `${base}_ac/${name}?v=${hash}`,
     inline: (s) => inlineMd(s),
+    series: resolveSeries(site, courses),
     footerCategories: sortedCats.filter((c) => courses.some((x) => x.category === c.id)),
   };
 
