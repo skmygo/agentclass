@@ -19,7 +19,7 @@ series:
     courses: [ai-security-chat, ai-security-agents, ai-security-guardrails, ai-security-2026q4]
   - id: ai-formal-verification
     name: AI 形式化驗證入門班
-    courses: [lefttosolve-ai]
+    courses: [lefttosolve-ai, verify-software-rules]
 # 首頁右側的實跑紀錄卡（必須是已發布課程的紀錄）
 hero_run:
   course: how-to-use
