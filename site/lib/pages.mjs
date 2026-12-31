@@ -189,7 +189,7 @@ export function homePage(ctx, { courses }) {
       <form class="hero-search" action="${ctx.url('search/')}" method="get" role="search">
         <label class="visually-hidden" for="hero-q">搜尋</label>
         ${ICON.search}
-        <input id="hero-q" name="q" type="search" placeholder="想學什麼？例如：docker volume、子網路、git rebase" autocomplete="off" enterkeyhint="search">
+        <input id="hero-q" name="q" type="search" placeholder="想學什麼？例如：docker volume、網路除錯、git reset" autocomplete="off" enterkeyhint="search">
         <button class="ac-btn ac-btn--primary" type="submit">搜尋</button>
       </form>
       <dl class="hero__stats">
@@ -440,7 +440,7 @@ export function searchPage(ctx) {
   <form class="search-box" action="" method="get" role="search" data-search-form>
     <label class="visually-hidden" for="search-q">搜尋課程、單元與內文</label>
     ${ICON.search}
-    <input id="search-q" name="q" type="search" placeholder="輸入關鍵字，例如：容器、DNS、git rebase" autocomplete="off" enterkeyhint="search" autofocus>
+    <input id="search-q" name="q" type="search" placeholder="輸入關鍵字，例如：容器、DNS、git reset" autocomplete="off" enterkeyhint="search" autofocus>
   </form>
   <p class="search-status" data-search-status aria-live="polite">${'輸入關鍵字開始搜尋。中文可以只打部分詞，例如「網路」。'}</p>
   <ol class="search-results" data-search-results></ol>
