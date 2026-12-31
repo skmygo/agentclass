@@ -45,8 +45,8 @@ export function initCourseProgress() {
       }
     }
   }
-  // 卡片
-  for (const card of document.querySelectorAll('.course-card[data-course]')) {
+  // 首頁與分類頁的課程卡、系列卡裡的每一門課
+  for (const card of document.querySelectorAll('.course-card[data-course], .series-card__course[data-course]')) {
     const prog = card.querySelector('[data-course-progress]');
     const p = getProgress(card.dataset.course);
     const total = Number(prog?.dataset.total || 0);
