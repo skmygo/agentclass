@@ -1,7 +1,6 @@
 ---
 title: 把規則交代給代理，整套重跑
 summary: 把會計年度和退款兩條規則交代給代理，六題整套重跑；全過之後再問一句：這套題目，分得出代理有沒有照規則嗎？
-video: https://youtu.be/jWhklgYvdts
 duration: 15
 objectives:
   - 交代公司規則時，把起訖日期和「哪些不算」講成代理照做得出來的句子
