@@ -89,9 +89,9 @@ const TRACES = {
   retry_loop: { label: '④ 卡在重試迴圈', spans: [
     [0, 'agent_run', '整次請求', 0, 8600, true],
     [1, 'llm_plan #1', '模型想下一步（第 1 輪）', 0, 1180, false],
-    [1, 'list_allowed_directraries', '呼叫工具，工具名拼錯', 1190, 1260, false],
+    [1, 'list_allowed_directories', '呼叫工具：列出能讀的資料夾，那頭暫時連不上，回了錯誤', 1190, 1260, false],
     [1, 'llm_plan #2', '模型想下一步（第 2 輪）', 1270, 2560, false],
-    [1, 'list_allowed_directraries', '呼叫工具，工具名拼錯', 2570, 2640, false],
+    [1, 'list_allowed_directories', '呼叫工具：列出能讀的資料夾，那頭暫時連不上，回了錯誤', 2570, 2640, false],
     [1, 'llm_plan #3', '模型想下一步（第 3 輪）', 2650, 4090, true],
     [1, 'list_allowed_directories', '呼叫工具：列出能讀的資料夾', 4100, 4230, true],
     [1, 'llm_plan #4', '模型想下一步（第 4 輪）', 4240, 5860, true],
@@ -224,7 +224,7 @@ export function mount(el, ctx) {
       `自身時間最大的一步是 ${spans[top][1]}（${spans[top][2]}）：${fmt(st[top])} ms，佔總時長 ${Math.round((st[top] / total) * 100)}%。`,
       `檢查：所有步驟的自身時間加起來 = ${fmt(sum)} ms，${sum === total ? '剛好等於' : '不等於'}整次請求的總時長 ${fmt(total)} ms。`,
     ];
-    if (wasted) lines.push(`失敗的步驟共 ${fmt(wasted)} ms，佔 ${Math.round((wasted / total) * 100)}%：前兩輪因為工具名拼錯全部作廢，時間與 token 白燒。`);
+    if (wasted) lines.push(`失敗的步驟共 ${fmt(wasted)} ms，佔 ${Math.round((wasted / total) * 100)}%：前兩輪呼叫的外部工具暫時連不上、回了錯誤，模型只好整輪重來；這兩輪的時間與 token 都白燒了。`);
     if (spans[top][1] === 'queue_wait') lines.push('trace 只告訴你「等了很久」，為什麼要等得回機器層的儀表板看（例如排隊數），這就是第 02 節說的兩層缺一不可。');
     sumB.replaceChildren(...lines.map((t) => h('p', {}, t)));
   }
