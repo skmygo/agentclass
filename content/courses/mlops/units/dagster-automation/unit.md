@@ -208,22 +208,27 @@ $ dagster dev -f pipeline.py      # 開 http://localhost:3000，同時起 webser
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/dagster-automation/dagster-automation_ext.py" target="_blank" rel="noopener">到 notebook 的 7️⃣–8️⃣ 節：重試事件、失敗通知、Definitions 全景圖</a>
 
-## 07 · 換你動手
+## 07 · 三個判斷：新排程要不要接受、限量的感測器怎麼驗、3 點過了為什麼沒動靜
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>寫一個「每週一早上 9 點」的排程，帶 <span class="kbd">run_config</span> 把 <span class="kbd">n_rows</span> 設成 1000，用 <span class="kbd">evaluate_tick</span> 確認送出的 <span class="kbd">run_key</span> 與參數是你要的。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>把檔案感測器的 cursor 從「檔名清單」改成「上次看到的最大 mtime」，並限制一次最多送 2 張單子。丟 5 個檔案、連跑三次 tick 驗證行為。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>把分割資產接上 <span class="kbd">AutomationCondition.on_cron("0 3 * * *")</span>，再加一個吃它的下游用 <span class="kbd">eager()</span>，串著 cursor 評估，觀察<b>哪幾片</b>被請求（<span class="kbd">get_requested_partitions</span>）。</p>
-</div>
-</ac-legacy>
+把前面六節放在一起用一次。三題各是一個你會碰到的選擇：
 
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
+1. 請人寫一個每週一早上 9 點、帶參數的排程，交回來時要看到什麼才接受。
+2. 請人把檔案感測器改成一次最多送 2 張單子，要怎麼驗才算數。
+3. 每日那一片掛了 on_cron、下游掛了 eager，3 點過了卻沒有任何請求，這代表什麼。
+
+先選你會怎麼做。選完馬上告訴你對不對、為什麼，並在下面放一個可以點點看的結果。
+
+<ac-widget src="./widgets/auto-judge.js" title="三個判斷：排程要不要接受、感測器怎麼驗、為什麼沒動靜" height="640">
+
+（互動載入不了時的文字版。交件的版本、檔名、上游到達的時刻都是假設的情況；規則照第 02、04、05 節。）
+
+- **新排程要不要接受**：要求是每週一早上 9 點（台北時間）跑、每次抓 1000 筆、同一天只跑一次。接受之前要親眼看到四樣：時區那一欄寫台北；接下來的觸發落在週一 9 點；問一次 tick，單子帶著 1000 筆；單子的 run_key 是那天的日期。「dagster dev 一開沒報錯」只證明 cron 寫得合法：沒寫時區的版本同樣不報錯，卻會在台北時間週一下午 5 點才跑；沒帶參數的版本照預設只抓 500 筆；沒給 run_key 的版本，同一天重評估時可能再開一次 run。對方說明裡寫「設好了」也不算，那是說法，不是你看到的結果。
+- **限量的感測器怎麼驗**：要丟超過上限的檔案（例如 5 個），連問幾次 tick：每次不超過 2 張，每個檔案都剛好送過一張單子，最後是 skip。只丟 2 個檔案沒超過上限，「多的留到下一次」根本沒被用到。假設有一個版本把看到的 5 個檔案全記進 cursor、卻只送了 2 張：只丟 2 個檔案時它看起來完全正常，丟 5 個時，第二次起就一直 skip，剩下 3 個檔案永遠不會被處理，也沒有任何錯誤訊息。
+- **3 點過了為什麼沒動靜**：這是正常的。on_cron 不是「3 點跑我」，而是「3 點之後、等上游這個週期更新過了才跑我」。上游一到，下一次評估就請求每日那一片，再下一次輪到下游（eager 是下游跟著上游，不會反過來擋住上游）。如果改成每天 3 點的排程，上游 4 點才到的日子，它會在 3 點準時用前一天的舊資料跑，下游也跟著，看起來一切正常。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/dagster-automation/dagster-automation_ext.py" target="_blank" rel="noopener">到 notebook 末節的三個挑戰（附折疊解答）</a>
 
 ## 08 · 情境測驗
 
