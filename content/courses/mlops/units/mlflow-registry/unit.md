@@ -131,22 +131,27 @@ wrapper.predict(X, params={"threshold": 0.9})              # 門檻由呼叫端�
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/mlflow-registry/mlflow-registry_ext.py" target="_blank" rel="noopener">到 notebook 的 5️⃣–7️⃣ 節：ChurnWrapper、log_input、切版本拉門檻</a>
 
-## 06 · 換你動手
+## 06 · 三個判斷：用哪種方式載、要不要晉升、改好的包裝要不要接受
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>用 <span class="kbd">mlflow.sklearn.load_model("models:/churn-clf/2")</span> 以原生 flavor 載回 v2，印出 <span class="kbd">feature_importances_</span> 最高的三個特徵——pyfunc 做不到，想想為什麼還需要它。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>訓一個 GradientBoosting 當 v3 註冊，<span class="kbd">evaluate</span> 之後寫「自動晉升」：只有 roc_auc 高於目前 champion 才移 alias，否則貼 <span class="kbd">rejected=true</span>。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>把 <span class="kbd">ChurnWrapper</span> 改成能吃缺欄位、多欄位、亂序的輸入，仍保有 signature。驗證：三種輸入的 prob 都跟原始輸入一致。</p>
-</div>
-</ac-legacy>
+把前面五節放在一起用一次。三題各是一個你會碰到的選擇：
 
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
+1. 同一個版本要做兩件不同的事，各該用哪一種方式載入。
+2. 新版本量完了，要照什麼規則決定 champion 移不移過去。
+3. 別人交回改好的包裝（第 05 節那種把前後處理跟模型包在一起的部署單位），看到什麼才接受。
+
+先選你會怎麼做。選完馬上告訴你對不對、為什麼，並在下面放一個可以點點看的結果。
+
+<ac-widget src="./widgets/registry-judge.js" title="三個判斷：怎麼載、怎麼晉升、要不要接受" height="640">
+
+（互動載入不了時的文字版。數字是本課前面各節的實測結果。）
+
+- **用哪種方式載**：要看 v2 哪幾欄資料對預測影響最大，就用 sklearn flavor 載回原生物件，每一欄有多重要的那份數字就在上面；pyfunc 是統一介面，只會推論，看不到那份數字。要交給服務程式上線、以後底層換成別種模型也不改服務程式，就用 pyfunc 載：不管底層是哪種模型都是同一行推論，部署工具也只認 pyfunc。同一個版本兩種方式都拿得到，看這次要做哪件事來挑。
+- **要不要晉升**：規則是「用第 04 節那一行評估在同一份 test 上量，roc_auc 高過目前 champion 才把 champion 移過去；沒高過就不動，在那個版本貼 tag 記下沒過」。champion 是 v1（roc_auc 0.951）、候選 v2（0.968）時，champion 移到 v2，服務端那一行不用改就拿到 v2。假設之後的 v3 沒高過 v2，champion 留在 v2，v3 留下「沒過」的紀錄。如果規則是「新版本一律晉升」，這時線上就會換成沒比較好的 v3，而且沒有紀錄說它沒過。憑同事看圖「覺得不錯」也不行：沒有一條說得清楚的線。
+- **改好的包裝要不要接受**：同事說改好的包裝能吃多一欄、欄位順序換過的輸入。接受之前要親眼看到四件事：signature 還在（型別錯照樣在進模型之前被擋下、說出是哪一欄）；同一批客戶，欄位順序換過的輸入算出的機率跟原始輸入一模一樣；多一欄的輸入也一樣；門檻還是由呼叫端決定（0.5 和 0.9 判出的流失筆數不同）。把 signature 拿掉換來「什麼都吃」不接受；「都跑得出來、沒報錯」或一段「測過了」的說明也不算證據。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/mlflow-registry/mlflow-registry_ext.py" target="_blank" rel="noopener">到 notebook 末節的三個挑戰（附折疊解答）</a>
 
 ## 07 · 情境測驗
 
