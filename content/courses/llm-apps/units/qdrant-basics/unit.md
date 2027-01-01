@@ -81,22 +81,17 @@ hits = qdrant.query_points("dishes", query=[0.2, 0.7, 0.9], limit=3).points   # 
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/qdrant-basics/qdrant-basics_ext.py" target="_blank" rel="noopener">到 notebook 的 6️⃣ 節：真 embedding、打你自己的句子</a>
 
-## 04 · 換你動手
+## 04 · 選哪個、代表什麼、能不能收
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>加兩道你喜歡的菜（自己填口味向量），看拉桿拉到哪裡它們會被推薦。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>複合條件：<span class="kbd">kind == "food"</span> 而且 <span class="kbd">price &lt;= 150</span>，再試 <span class="kbd">should</span> 與 <span class="kbd">must_not</span>。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>把 kind 與 price 也存進真向量的 collection，做「100 元以內、跟『提神』最相關的東西」。想一想：為什麼查詢與資料必須用同一個 embedding 模型？</p>
-</div>
-</ac-legacy>
+前面三節講了向量資料庫找「最像」、條件過濾怎麼跟相似度一起用、真 embedding 的分數尺度。下面十張情境卡把它們拿來用：每張選一個你認為對的，選了馬上看到為什麼；選錯可以再選。
 
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
+<ac-widget src="./widgets/judge.js" title="十張情境卡：先判斷，再看為什麼" height="480">
+
+這裡是十張可以點選的情境卡，需要 JavaScript 才能操作。十個情境與答案：依訂單編號找一筆訂單是「等於」的問題，交給一般資料庫；一句「想吃暖暖的、有點辣的」要找最接近的菜，才交給向量資料庫。加兩道新菜要給還沒用過的 id，因為同 id 會覆蓋原本那道菜。真 embedding 的菜單要回答「100 元以內」，價格放進 payload、查詢時用過濾，向量只負責像不像。之後加的新菜，要用當初建庫的同一個模型算向量，查詢也一樣。查「想喝冰冰甜甜的飲料」第一名是名字裡沒有這些字的珍珠奶茶，代表比的是意思，不是字面。口味向量第一名 0.995、真 embedding 第一名 0.78，是兩種向量的分數尺度不同，不能直接比。加上「只看飲料」後分數變低是正常的：飲料裡本來就沒有真的辣的，第一名仍是飲料裡最接近的。加了新菜，要用口味很接近它的查詢去查、看它出現在前幾名，才算確認。要收「150 元以內的食物」這種結果，每一筆都要附上 payload 裡的類別和價格，而且都合條件、照分數排。改成連正式伺服器後，要看同一句查詢在正式伺服器上得到和原本一樣的前幾名與分數。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/qdrant-basics/qdrant-basics_ext.py" target="_blank" rel="noopener">notebook 末節有原本的三道挑戰與折疊解答</a>
 
 ## 05 · 情境測驗
 
