@@ -181,24 +181,26 @@ LLM_URL=http://localhost:11434/v1 LLM_MODEL=qwen3.5:2b RUNS=2 \
 - **Slopsquatting**：攻擊者搶註 AI 常幻覺出的套件名。裝之前先查 PyPI、用 lock 檔。
 - **Hook**：在固定時機自動執行的檢查（改檔後跑測試、收工前擋紅燈）——把「記得提醒」變成「一定發生」。
 
-## 07 · 換你動手
+## 07 · 六個情境：下一步怎麼走、怎麼交代、能不能收
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>在實驗場 1️⃣ 的表格比較「只說不對」「貼回錯誤原文」「錯誤原文＋一句診斷」「開新對話重抽」的<b>一字不差</b>比例，排出順序並說出原因。再到 2️⃣ 選 <span class="kbd">round_half_up</span>、第 5 次重跑，切換「只說不對」與「貼回 pytest 錯誤原文」——同一份第一版，為什麼一個原地打轉、一個改對了？換幾次重跑看看，這種幸運常見嗎？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>在 3️⃣ 選 <span class="kbd">format_bytes</span>，只留基本測試，記下「放行但錯」有幾份；接著<b>一次只加一個</b>邊界案例，找出哪一個案例一口氣擋下最多錯誤版本。換 <span class="kbd">split_bill</span> 再做一次。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>在 5️⃣ 把每種策略從 1 次拉到 4 次，看「每多花一個 token 換到幾題」。寫下你會怎麼設計自己的 vibe coding 流程：第一版沒過時先做什麼、第幾次就該換招、哪一步一定要人來？</p>
-</div>
-</ac-legacy>
+下面六個小情境，都是自己 vibe coding、或請 AI 幫你寫程式時會碰到的判斷：看到什麼代表什麼、該選哪種做法、怎麼交代、交回來的東西能不能收。每題先想一下再點選項，點了就看得到為什麼；選錯可以直接改選。
 
-卡住了？三題在實驗場最後一格都有折疊解答——先自己做，再打開對照。
+<ac-widget src="./widgets/situations.js" title="六個情境，各選一個" height="1400">
 
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/genai-intro/genai-vibecoding/lesson.py" target="_blank" rel="noopener">到實驗場 5️⃣ 的實驗區開工</a>
+（互動載入失敗時的文字版）
+
+1. **同一段對話裡修了兩次還沒過，怎麼看出它是不是在原地打轉？** 把新版跟上一版並排比一比（看 diff），看有沒有真的改、改的是不是失敗的那幾個案例。回覆的語氣和長度都不是證據。如果一字不差，代表它沒拿錯誤訊息去改：加一句你的診斷，或開新對話重來。
+2. **需求只寫一句、細節只在測試裡，第一版沒過。失敗全是負數（缺一條你沒講的規則），和失敗散在各處、你說不出共同原因，各選哪種下一步？** 前者貼錯誤原文再加一句診斷，因為重抽每次都缺同一條規則；後者開新對話重抽，讓測試挑出過關的那一版。只說「不對，再修」兩種都救不了。
+3. **AI 回報「測試全部通過」，收之前先看什麼？** 打開測試看寫了哪些案例，你在意的負數、剛好一半、錯誤輸入有沒有在裡面。測試寫到哪，AI 就看到哪；請它自己再確認一次，沒有多一雙眼睛。
+4. **怎麼交代 round_half_up？** 先把心裡的規則寫成測試給你看過，再開始寫；每改一次就跑，跑到全過；同一個錯修兩次還沒過就停下來回報；交回時附上測試結果。「非常仔細」這類語氣沒有加資訊。
+5. **要「改完就跑測試、沒過不能收工」一定會發生，怎麼做？** 設 hook。CLAUDE.md 是建議，hook 是保證；每次在第一句提醒，總有一天會忘。
+6. **測試全過、還建議你裝一個沒聽過的套件，收之前還要看什麼？** 套件名字先到 PyPI 查，確認存在、也真的是做這件事的，查不到就問它官方文件在哪，別猜相近的名字；金鑰要從環境變數讀，不能寫在程式碼裡。這兩件測試都驗不到。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場。
+
+<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/genai-intro/genai-vibecoding/lesson.py" target="_blank" rel="noopener">到實驗場 5️⃣ 自己跑一次</a>
 
 ## 08 · 情境測驗
 
