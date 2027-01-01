@@ -200,22 +200,27 @@ defs = dg.Definitions(
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/dagster-assets/dagster-assets_ext.py" target="_blank" rel="noopener">到 notebook 的 7️⃣ 節：Definitions 與撞名</a>
 
-## 08 · 換你動手
+## 08 · 三個判斷：新資產接上了沒、檢查擋不擋得住、報表為什麼沒有檔案
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>加一個資產 <span class="kbd">top_customers</span>：吃 <span class="kbd">customer_features</span>，回傳 <span class="kbd">total</span> 最高的 5 位。實體化整條線，確認它出現在血緣圖上、中繼資料記了 5 列。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>幫 <span class="kbd">customer_features</span> 加一個 <span class="kbd">blocking=True</span> 的檢查：<span class="kbd">return_rate</span> 必須在 0–1 之間且沒有 NaN。故意弄壞一筆資料，看它擋不擋得住下游。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>把 <span class="kbd">CsvIOManager</span> 改成依型別決定格式：DataFrame 存 CSV、其他型別存 pickle。驗證：回傳 <span class="kbd">MaterializeResult</span> 的 <span class="kbd">feature_report</span> 根本不會經過 IO manager。</p>
-</div>
-</ac-legacy>
+把前面七節放在一起用一次。三題各是一個你會碰到的選擇：
 
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
+1. 請人幫管線加一份新資產，交回來時要看到什麼才接受。
+2. 想讓不合理的資料擋住下游，資產檢查要怎麼交代、怎麼確認它真的擋得住。
+3. 換了儲存方式之後，有一個資產在儲存目錄裡找不到檔案，這代表什麼。
+
+先選你會怎麼做。選完馬上告訴你對不對、為什麼，並在下面放一個可以點點看的結果。
+
+<ac-widget src="./widgets/asset-judge.js" title="三個判斷：接上了沒、擋不擋得住、為什麼沒有檔案" height="640">
+
+（互動載入不了時的文字版。檔名與報表的紀錄照抄第 04、05 節；交件的版本與「弄壞一筆」都是假設的情況。）
+
+- **新資產接上了沒**：新資產要從客戶特徵表挑出消費最高的 5 位客戶。接受之前要看到兩件事：圖上它接在客戶特徵表下游；這次實體化的中繼資料記著 5 列。「執行成功、沒有錯誤訊息」不夠：第 04 節那個名字打錯的報表，執行一樣成功，卻根本沒有等上游。對方說明裡寫「已經接好、確認過」也不算，那是說法，不是你看到的結果。
+- **檢查擋不擋得住**：客戶特徵表有一欄比例，只能在 0 到 1 之間、不能是空的。要在客戶特徵表掛一個 blocking 的資產檢查；只把嚴重程度設成 ERROR 不會擋，檢查失敗時下游照樣跑；用日誌印出範圍也不會擋。資料正常時三種做法看起來一模一樣，所以要刻意弄壞一筆資料，親眼看到下游沒跑，才知道它真的擋得住。
+- **報表為什麼沒有檔案**：換成第 05 節的 CSV 版後，三張表都成了 CSV 檔，第 04 節的報表資產沒有檔案。這是正常的：報表只回傳「我做完了」的紀錄、不傳資料，本來就沒有東西交給 IO manager 存，換回預設存法也一樣。它有沒有跑，看它這次實體化的紀錄；改動範圍對不對，看三個資產函式一個字都沒動。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/dagster-assets/dagster-assets_ext.py" target="_blank" rel="noopener">到 notebook 末節的三個挑戰（附折疊解答）</a>
 
 ## 09 · 情境測驗
 
