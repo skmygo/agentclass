@@ -186,26 +186,27 @@ legacy_assets: [legacy.css, legacy.js]
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/mlops-why/lesson.py" target="_blank" rel="noopener">到實驗場看這張對照表</a>
 
-## 06 · 換你動手
+## 06 · 三個判斷：世界沒變、門檻調高、標籤晚到
 
-實驗場的 6️⃣ 節有四根滑桿，把前面所有旋鈕放在一起：世界變化速度、定期重訓的週期、監控觸發的門檻、標籤延遲。三個挑戰，全部都是「拉到某個值，看表格怎麼變」：
+把前面三節放在一起用一次。三題各是一個你會碰到的選擇：
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>把「<b>世界變得多快</b>」拉到 <span class="kbd">0</span>（世界完全不變），其他不動。三條線會變成什麼樣子？三種策略各重訓了幾次、平均準確率是多少？誰做了白工？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>世界變化速度放回 <span class="kbd">0.12</span>、標籤延遲 <span class="kbd">0</span>，把「監控觸發門檻」從 <span class="kbd">0.95</span> 一格一格拉到 <span class="kbd">0.70</span>，記下每一格的平均準確率與重訓次數。多花 19 次重訓，平均準確率買到幾個百分點？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>把「標籤晚幾個月」拉到 <span class="kbd">6</span>，然後<b>只調「每幾個月定期重訓」</b>，找出一個能贏過這個監控觸發的設定。怎麼知道你贏了？看表格的兩欄——平均準確率更高、重訓次數更少，兩件事要同時成立。做完再回答自己一個問題：你手上的專案，標籤多久會到？</p>
-</div>
-</ac-legacy>
+1. 世界沒變時，選哪一種重訓做法。
+2. 有人提議把門檻調高，要不要接受。
+3. 標籤晚到時，哪個定期重訓設定才算真的贏。
 
-卡住了？每一題在實驗場末節都有折疊解答——先自己拉一遍，再打開對照。
+先選你會怎麼做。選完馬上告訴你對不對、為什麼，並把那個情況的模擬結果放在下面；第 2、3 題的結果還可以自己拉拉看、換換看。
 
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/mlops-why/lesson.py" target="_blank" rel="noopener">到實驗場的實驗區開工</a>
+<ac-widget src="./widgets/retrain-judge.js" title="三個判斷：什麼時候該重訓" height="640">
+
+（互動載入不了時的文字版。數字出處：實驗場同一份模擬（2026-12-10 版）的參考解答。）
+
+- **世界沒變**：確定客戶的組成和「什麼樣的人會走」都沒變時，選監控觸發。世界完全不變的模擬裡，不重訓平均 0.926、重訓 0 次；每 3 個月定期重訓平均 0.922、重訓 7 次，是白工；監控觸發（門檻 0.85）一次都沒被觸發，平均 0.926，而且一直在量準確率，世界真的變了才動手。不重訓也不量不行：模型會安靜地爛掉，不量就無從確認世界沒變。
+- **門檻調高**：有人提議把門檻從 0.85 調到 0.95，要把兩欄並排看，再拿自己的成本表決定。門檻 0.85 平均 0.889、重訓 4 次；0.95 平均 0.916、重訓 23 次（等於每個月都重訓）；反過來調到 0.70，重訓 2 次，平均掉到 0.829。
+- **標籤晚到**：這裡說的「贏」，是平均準確率更高、而且重訓次數更少。標籤晚 6 個月的監控觸發平均 0.796、重訓 14 次。每 3 個月定期重訓（0.900、7 次）和每 6 個月（0.867、3 次）都是兩欄同時贏，算贏；每 1 個月（0.916、23 次）準確率高但重訓更多，只贏一欄，不算贏。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/mlops-why/lesson.py" target="_blank" rel="noopener">到實驗場的實驗區開工</a>
 
 ## 07 · 情境測驗
 
