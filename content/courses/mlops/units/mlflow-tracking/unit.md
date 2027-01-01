@@ -135,22 +135,27 @@ mlflow ui --backend-store-uri sqlite:///mlflow.db --port 5000    # 讀同一個 
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/mlflow-tracking/mlflow-tracking_ext.py" target="_blank" rel="noopener">到 notebook 的 8️⃣ 節：自動標籤、刪除與還原</a>
 
-## 05 · 換你動手
+## 05 · 三個判斷：比新設定、挑出候選、驗收一個 run
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>再跑一個 <span class="kbd">class_weight="balanced"</span> 的 LogisticRegression，補記 <span class="kbd">recall</span>，用 <span class="kbd">search_runs</span> 把兩個 logreg run 並排比。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>把「AUC &gt; 0.96 且 model = rf」的 run 全部貼上 <span class="kbd">candidate=true</span>，再用 <span class="kbd">tags.candidate = 'true'</span> 查回來確認。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>把你手上任何一支訓練腳本包成 run：至少一個 param、一個 metric、一個 artifact。驗證：新開一個直譯器 <span class="kbd">search_runs</span> 找得到、<span class="kbd">download_artifacts</span> 拿得到。</p>
-</div>
-</ac-legacy>
+把前面四節放在一起用一次。三題各是一個你會碰到的選擇：
 
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
+1. 想試另一組設定時，該怎麼記、怎麼比。
+2. 想把挑出來的幾個 run 之後找回來，該記成什麼。
+3. 別人說「已經包成 run 了」，看到什麼才收。
+
+先選你會怎麼做。選完馬上告訴你對不對、為什麼，並在下面放一個可以點點看的結果。
+
+<ac-widget src="./widgets/run-judge.js" title="三個判斷：怎麼記、怎麼找、怎麼收" height="620">
+
+（互動載入不了時的文字版。數字是本課前面各節的實測結果。）
+
+- **比新設定**：想知道另一組設定的 LogisticRegression 會不會比 baseline（測試集 AUC 0.9508）好，就另開一個 run，兩個 run 都記同一份測試集算的 AUC，再用 search_runs 把兩列並排。不要回到 baseline 那個 run 改設定：同一個 run 裡 params 同名只能記一次。也不要拿 autolog 記的訓練集分數去比 baseline 的測試集 AUC：rf-autolog 的訓練集分數是 0.992、測試集 AUC 是 0.966，拿哪一個比，結論就不一樣。
+- **挑出候選**：想把 max_depth 掃描裡「model 是 rf、AUC 高於 0.96」的 run（depth=8、depth=16）標成候選、之後一查就找回來，就貼 tag、用 tags 查。tags 是拿來篩選的標籤，run 結束後還能改，改主意時撤下就好。記成 param 不對：params 是訓練設定，同名只能記一次；把名字貼進聊天群組也不對：紀錄簿查不到它。
+- **驗收一個 run**：看的是紀錄簿裡找得到什麼，不是程式裡寫了什麼。從網頁 UI 或另一支程式查得到這個 run、params 裡有設定、metrics 裡有指標、artifacts 下載得回來，四件都驗到才收。只看腳本寫了那幾行，或只看訓練時印在畫面上的數字，都不算。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/mlflow-tracking/mlflow-tracking_ext.py" target="_blank" rel="noopener">到 notebook 末節的三個挑戰（附折疊解答）</a>
 
 ## 06 · 情境測驗
 
