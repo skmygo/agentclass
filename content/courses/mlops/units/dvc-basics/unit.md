@@ -296,24 +296,21 @@ with mlflow.start_run():
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/dvc-basics/dvc-basics_ext.py" target="_blank" rel="noopener">到 notebook 的 8️⃣ 節：把 md5 記進 MLflow run</a>
 
-## 09 · 換你動手
+## 09 · 三個判斷：新參數、新 stage、半年後的 run
 
-notebook 的 9️⃣ 節有一個小工具：選一種改動、按下去，它會先把工作區還原、套用改動、真的執行一次 `dvc repro`。**按之前先自己猜**：哪些 stage 會重跑、哪些會 skip？猜完再看三個挑戰：
+把前面八節放在一起用一次：下面三題各是一件請人做完、交回來給你看的事，選完就看得到結果。
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>把 <span class="kbd">n_estimators</span> 從 50 改成 200，用 <span class="kbd">dvc params diff</span> 與 <span class="kbd">dvc metrics diff</span> 看多花的時間換到多少 AUC。進階：<b>加一個全新的參數</b> <span class="kbd">min_samples_leaf</span>——想清楚要改幾個地方，少改一個會怎樣。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>加第三個 stage <span class="kbd">evaluate</span>：讀 <span class="kbd">model.pkl</span> 與 <span class="kbd">data/test.csv</span>，把 ROC 曲線寫成 <span class="kbd">plots/roc.csv</span>，並在 <span class="kbd">dvc.yaml</span> 用 <span class="kbd">plots:</span> 宣告它。跑完看 <span class="kbd">dvc dag</span> 多了什麼、<span class="kbd">dvc plots show</span> 產出什麼。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>不用自己 clone，直接從別人的 repo 拿一份 DVC 管的資料：研究 <span class="kbd">dvc get</span> 與 <span class="kbd">dvc import</span> 的差別，說明什麼情況該用哪一個，並找出 <span class="kbd">import</span> 產生的檔案裡「記住來源版本」的是哪一個欄位。</p>
-</div>
-</ac-legacy>
+<ac-widget src="./widgets/dvc-judge.js" title="三個判斷：新參數、新 stage、半年後的 run" height="640">
 
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
+（互動載入不了時的文字版。三題裡交回來的寫法與紀錄都是假設的情況，判準照第 02、04、05、08 節的說明。）
+
+- **新參數有沒有生效**：你請人在訓練裡加一個新的參數，交回來說程式讀了它、params.yaml 也寫了。你換了它的值再 dvc repro，train 這一步卻寫著 didn't change, skipping。這代表 dvc.yaml 的 params 沒宣告它，DVC 看不見它變了（第 04 節），模型還是舊的，dvc.lock 也沒記到它；請他補上宣告再重跑。反過來，宣告了但程式沒讀，train 會重跑，可是程式沒用到這個值，模型不會因為它而不同，重跑了不代表換值有作用。兩處都做到，換值才會重跑、模型才會換。
+- **新的 stage 接好了沒**：你請人在 train 後面加一個讀 model.pkl 和 data/test.csv 的評估 stage，交回來說 dvc repro 有跑到、沒報錯。新的 stage 第一次一定會跑，兩種寫法的 dvc repro 結果一樣，分不出好壞。要看 dvc dag 裡它接在 train 下面（第 05 節：DVC 照誰吃誰的產物推出順序，不用另外寫順序），再改一次 max_depth 重跑，它要跟著 train 重跑。若它只宣告了評估程式，改參數時 train 重跑、評估卻被跳過，留下的評估結果是上一個模型的，而且沒有任何錯誤訊息。
+- **這個 run 半年後重現得出來嗎**：交回來的 MLflow run 記了 auc、資料檔名、訓練日期。先不接受，請他補上資料的 md5 和當時的 git commit。檔名不算證據：改一格，檔名沒變、內容已經是另一份，DVC 只認 md5（第 02 節）。commit 讓你找得到程式、參數和記著模型 md5 的 dvc.lock；資料的 md5 讓你當場比對用的是不是同一份資料，不必靠「當時工作區應該是對的」。auc 只是拿來對照的：重跑出來數字一樣，不代表用的是同一份資料和程式。程式、資料、參數、產物四樣都能指名道姓，加上 auc 可以對照，才叫可重現（第 08 節）。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/dvc-basics/dvc-basics_ext.py" target="_blank" rel="noopener">到 notebook 的 9️⃣ 節與末節的三個挑戰（附折疊解答）</a>
 
 ## 10 · 情境測驗
 
