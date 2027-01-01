@@ -246,3 +246,24 @@
   「8 欄＝第 02 節那 5 欄再加 refund、sku、ordered_at」；節首的三題清單縮成一句，題幹只留在互動裡（文字版保留）。
   審稿建議的「把退貨率 15%／沒寫錯誤說明兩種訊息實跑錄成 runs」這次沒做：放原文訊息會帶進 validator 編號、lambda 這類前文沒有的字，
   和願望「不引入新名詞」衝突；面板上已標明是假設、規則照第 03、04 節。
+
+## mlflow-tracing 第 10 節改成頁面上的判斷互動（2027-01-02，願望 w2701020556204496）
+
+- 原本的「10 · 換你動手」是三個要到 notebook 做的 LEVEL 1–3 挑戰（`<ac-legacy>` 區塊），頁面上不能操作。改成
+  「10 · 三個判斷：新加的一步記到了沒、新 scorer 能不能用、換了真模型算不算接上」＋ `units/mlflow-tracing/widgets/trace-judge.js`，編號不變；
+  原節沒有實驗場連結（只說 notebook 末節有折疊解答），所以在互動後面補一行「想自己動手跑，可以到實驗場」連到同一份 notebook。
+  單元其他章節、開頭的舊示範、11 情境測驗（`id="quiz"`）都沒動。
+- 三題沿用原本三個挑戰想練的東西（正解分別在第 2、3、1 個選項），作答後才亮出結果面板：
+  1. LEVEL 1（加一個標成 TOOL 的查訂單步驟）→ 交回來說「問訂單的都答對了」要看到什麼才接受：拿有訂單編號的問題打開 span 樹，
+     看到 TOOL 節點與 inputs／outputs。面板：三種假設寫法（標成 TOOL／沒加記錄／TOOL 打錯字）× 有沒有訂單編號的問題；
+     沒有訂單編號的問題三種寫法的樹一樣。原題的函式名 order_status 沒放進來，畫面上只說「查訂單」。
+  2. LEVEL 2（「回答要根據檢索到的文件」的 scorer）→ 交回來說 v2 三題全過：再要 v1 的結果（分期那句編的要不通過）。
+     面板：三種假設規則（有例外／沒有例外／沒文件一律放行）× v1／v2，每格照第 08 節的回答原文套規則。原題的 grounded 這個名字沒用。
+  3. LEVEL 3（加一行 autolog 換真模型）→ 交回來說問了一題有回答：打開 span 樹要看到同一棵樹裡多一個沒標過的 CHAT_MODEL。
+     面板：兩個假設版本（有／沒加那一行）× 只看回答／打開 span 樹。
+- 只用單元前面出現過的名詞（trace、span、span 樹、CHAIN／RETRIEVER／LLM／TOOL／CHAT_MODEL、inputs／outputs、UI、scorer、
+  code-based scorer、拒答、v1／v2、autolog、token、tag、assessment、Prompt Registry）。這一節正文沒有行內程式碼。
+  情境都寫成「你請人做、交回來」，交件版本都標成假設。
+- 沒有新的 runs 紀錄（判斷題，回答原文照第 08 節實測表）。作答狀態用 `ctx.persist('judge')`（version 1）；面板的操作不存。
+- 瀏覽器（390px 深色、1280px 淺色）三題每個選項、每個面板按鈕都點過，沒有 console 錯誤、沒有橫向捲動。
+- 還能加深：有 sbx 時把 LEVEL 1 的 TOOL 節點與 LEVEL 3 的 CHAT_MODEL（需要金鑰，可用假端點）實跑錄成 runs，讓面板顯示真的 span 樹。

@@ -336,22 +336,21 @@ LangChain、LlamaIndex、Anthropic、Gemini、DSPy 等等都有各自的 `autolo
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/mlflow-tracing/mlflow-tracing_ext.py" target="_blank" rel="noopener">到 notebook 的 🔟 節：自己問一題，看它的 span 樹</a>
 
-## 10 · 換你動手
+## 10 · 三個判斷：新加的一步記到了沒、新 scorer 能不能用、換了真模型算不算接上
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>客服還要能查訂單。加一個 <span class="kbd">@mlflow.trace(span_type="TOOL")</span> 的 <span class="kbd">order_status(order_id)</span>（假資料就好），讓流程在問題含訂單編號時呼叫它，然後在 span 樹裡看到那個 TOOL 節點。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>寫一個 scorer <span class="kbd">grounded</span>：回答必須引用檢索到的文件。難的不是規則，是<b>例外</b>——正確的拒答要放行，憑空生出來的答案要被抓到。用它去評 v1 與 v2。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>把這一課接到真模型上：裝 <span class="kbd">openai</span>、加一行 <span class="kbd">mlflow.openai.autolog()</span>、把假 LLM 換成真的 API 呼叫，其他一行都不改。怎麼確認自己做對了？span 樹裡會多出一個你沒有標過的 <span class="kbd">CHAT_MODEL</span> span。</p>
-</div>
-</ac-legacy>
+把前面九節放在一起用一次：下面三題各是一個你會碰到的選擇，選完就看得到結果。
 
-卡住了？每一題在 notebook 末節都有折疊解答（含實測輸出）——先自己做，再打開對照。
+<ac-widget src="./widgets/trace-judge.js" title="三個判斷：新加的一步記到了沒、新 scorer 能不能用、換了真模型算不算接上" height="640">
+
+（互動載入不了時的文字版。三題裡交回來的寫法、規則與版本都是假設的情況；回答原文照第 08 節的實測，其餘照第 01、03、06、09 節的說明。）
+
+- **新加的一步記到了沒**：你請人加一個查訂單的步驟、標成 TOOL，交回來說問訂單的都答對了。答對只說明最後那句話；要拿一題有訂單編號的問題，打開它的 span 樹，看到查訂單那一步標成 TOOL，inputs 是那個編號、outputs 是查到的狀態，才接受。沒加上記錄時，回答照樣是對的，樹裡卻看不到這一步；TOOL 打錯字時程式照跑、不報錯，只是 UI 畫不出來、統計分不到它（第 03 節）。拿不會查訂單的問題看，三種寫法的樹一模一樣。查訂單是一次工具呼叫，不要標成 RETRIEVER。
+- **新 scorer 能不能用**：你請人寫一個「回答要根據檢索到的文件」的 scorer，交回來說拿 v2 三題評過、全部通過。再要 v1 的結果：v1 分期那句憑空編的答案要被判不通過，v2 那句「手冊裡沒有寫。」要通過。一條「沒有文件就一律放行」的規則在 v2 上也是三題全過，卻抓不到 v1 編的答案；一條沒有例外的規則抓得到，卻會誤殺 v2 的正確拒答。這是寫得出規則的事，不必改用另一個模型當評審（第 06 節）。
+- **換了真模型算不算接上**：你請人把假的模型換成真模型、加上那一行 autolog，交回來說問了一題有回答。有回答、答得跟假模型不一樣，只證明模型換掉了；要打開那一題的 span 樹，看到原本的那幾步都在，同一棵樹裡多了一個沒標過的 CHAT_MODEL，記著模型名與 token 用量，才接受。沒加那一行時，樹跟換模型之前一模一樣。scorer、tag、Prompt Registry 都不用跟著重寫（第 09 節）。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/mlflow-tracing/mlflow-tracing_ext.py" target="_blank" rel="noopener">到 notebook 末節的三個挑戰（附折疊解答）</a>
 
 ## 11 · 情境測驗
 
