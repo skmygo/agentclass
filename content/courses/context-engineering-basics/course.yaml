@@ -1,0 +1,26 @@
+title: 上下文工程入門：AI 只看得到你這一次給它的東西
+summary: 會用 ChatGPT、Claude 聊天就夠。看懂 AI 每次回答手上有什麼；東西缺了、錯了、打架、太多時，答案為什麼不能信；交代事情前，怎麼決定給它看什麼。
+category: ai
+tags: [上下文工程, context engineering, ChatGPT, Claude, 交代 AI, 驗收]
+level: 入門
+status: draft
+updated: 2027-01-02
+description: |
+  給會用 ChatGPT、Claude 聊天，但沒聽過「上下文工程」的人。三個短單元，每個 6 到 10 分鐘，不用寫程式。
+
+  你會先弄懂一件事：AI 每次回答，能用的只有「這一次交給它的東西」，也就是上下文。
+  接著看交給它的東西缺了、錯了、互相打架、太多的時候，答案為什麼不能直接信。
+  最後把學到的用在一件真的會碰到的事：回一封客人的信之前，決定哪些東西該給它、哪些不該給，再照它交回的根據對一遍。
+
+  課裡的觀念整理自三份公開材料：IBM Technology 的影片、史丹佛 CS329Z 第 2 講、Drew Breunig 的文章，
+  另外引用 Anthropic、OpenAI 的說明頁。每一處都附原站連結，查閱日期 2027-01-02。
+  課裡的公司、規定、客人都是我們編的例子。
+chapters:
+  - id: basics
+    title: 先看懂
+    summary: AI 手上有什麼、沒有什麼；東西出問題時，答案為什麼不能信。
+    units: [what-ai-sees, how-it-goes-wrong]
+  - id: practice
+    title: 會交代
+    summary: 交代之前先決定給它看什麼，交回來之後照它列的根據對一遍。
+    units: [what-to-give]
