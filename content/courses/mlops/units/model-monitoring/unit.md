@@ -233,22 +233,25 @@ notebook 不起伺服器，直接量模型本身的延遲（這是 API 延遲的
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/model-monitoring/model-monitoring_ext.py" target="_blank" rel="noopener">到 notebook 的 7️⃣ 節：量延遲、組出一列監控紀錄</a>
 
-## 08 · 換你動手
+## 08 · 三個判斷：哪一批先查、重訓規則要不要換、換了方法的報告要不要接受
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>換一欄注入漂移：把 <span class="kbd">f7</span> 乘 0.4（把變異壓扁），重算整張漂移表。<span class="kbd">f7</span> 會被指出來嗎？accuracy 掉多少？跟動 <span class="kbd">f0</span>／<span class="kbd">f3</span> 比，哪一欄比較「重要」？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>把「連續 3 次」換成「最近 4 個視窗裡有 3 次超標」（k-of-n），用 8 週模擬比較兩種規則各在第幾週觸發。在 0.25 門檻下結果一樣，把門檻降到 0.1 再比一次——差別就出來了。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>換掉 Evidently 的預設：用 <span class="kbd">ValueDrift(method="psi")</span> 自組一份 12 欄報告、門檻用你從對照組校準出來的數字；或加一個 <span class="kbd">ClassificationPreset()</span> 產生「有標籤之後」的品質報告。</p>
-</div>
-</ac-legacy>
+把前面七節放在一起用一次。三題各是一個你會碰到的選擇：
 
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
+1. 兩批練習用的生產資料都有欄位漂移，人手只夠先查一批，你怎麼排。
+2. 有人提議把重訓規則從「連續 3 週超標」改成「最近 4 週有 3 週超標」，你要不要接受。
+3. 請人把 Evidently 報告的方法換成 PSI、門檻自己訂，交回來要看到什麼你才接受。
+
+<ac-widget src="./widgets/monitor-judge.js" title="三個判斷：哪一批先查、重訓規則要不要換、換了方法的報告要不要接受" height="640">
+
+（互動載入不了時的文字版。甲批的數字照第 02、03 節；乙批的 PSI 2.083、準確率 0.914 是實驗場末節參考解答的實測數字（2026-12-10 版）；8 週的分數照第 05 節的表；交件內容是假設的情況。）
+
+- **哪一批先查**：先比兩批的預測漂移，模型輸出變得多的那批先查，標籤回來再用準確率確認。乙批只有 f7 被壓扁，最大 PSI 2.083，是甲批（0.558）的好幾倍，準確率卻只從 0.916 變成 0.914；甲批 PSI 比較小，準確率卻掉到 0.864，而且不用等標籤，它的預測漂移（0.166、判正率 0.520 → 0.444）就已經看得到。PSI 量的是那一欄變了多少，不是模型受到多少影響；f7 是模型算機率時幾乎用不到的一欄。兩批都超過 0.25 也不等於都該重訓：重訓要連續超標、要有人確認。
+- **重訓規則要不要換**：拿第 05 節那 8 週的紀錄，在打算用的門檻下把兩種規則各套一遍再決定。門檻 0.25 時兩種規則都在第 8 週觸發（第 6、7、8 週本來就連在一起），看不出差別；門檻 0.1 時，「連續 3 週」因為第 3 週掉回門檻下而歸零，第 6 週才觸發，「最近 4 週有 3 週」第 4 週就觸發，但那週最吵的是從頭到尾沒碰過的 f4，是抽樣雜訊推出來的。「越早越好，直接接受」只看了靈敏度；「在 0.25 下一樣，換不換都一樣」忘了門檻之後還要重新校準。
+- **換了方法的報告要不要接受**：要看到同一份設定也跑了對照組，門檻訂在對照組的分數之上、對照組一欄都沒被判漂移，而且漂移資料被判漂移的正好是動過的 f0 與 f3。「門檻用 0.25，是慣例、也跟自己算的 PSI 一樣」不算：同一份資料的 f3，自己算是 0.558，Evidently 的 PSI 是 0.973，門檻綁在實作上。「報告順利產出、圖表都在」也不算：預設設定一樣產得出完整的報告，對照組照樣被判 3 欄漂移。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/model-monitoring/model-monitoring_ext.py" target="_blank" rel="noopener">到 notebook 末節的三個挑戰（附折疊解答）</a>
 
 ## 09 · 情境測驗
 
