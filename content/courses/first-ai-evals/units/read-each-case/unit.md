@@ -1,6 +1,7 @@
 ---
 title: 先讀每一題，再相信分數
 summary: 沒過的題一題一題讀：q3 是評分程式判錯，q5、q6 才是代理答錯。先修評分程式，再確認沒有改過頭。
+video: https://youtu.be/p0Ywk98XJP0
 duration: 15
 objectives:
   - 分辨一題沒過，是代理答錯還是評分程式判錯
