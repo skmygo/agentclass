@@ -373,23 +373,21 @@ expected_value = −0.04768
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/model-explainability/model-explainability_ext.py" target="_blank" rel="noopener">到 notebook 的 9️⃣ 節：三種 explainer 實測與計時</a>
 
-## 10 · 換你動手
+## 10 · 三個判斷：三句話的模板、係數當重要度、禁用欄位沒過
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>找出測試集裡「SHAP 貢獻總和最負」的那位客戶（模型最確定不會流失的人），印出他的前三大原因並產出三句說明。想一下：他跟「機率最低」的那位是同一個人嗎？為什麼？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>用 <span class="kbd">LinearExplainer</span> 解釋 logistic regression，把 mean|SHAP| 排名、|coef| 排名、
-     |coef|×標準差 排名三者並排印出來，找出排名不一致的那一對特徵，並解釋為什麼。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>寫一個「禁用欄位檢查」的<b>失敗案例</b>：把 <span class="kbd">f2</span> 改名成 <span class="kbd">is_vip</span> 訓練，斷言它的 mean|SHAP| &lt; 0.01——這個斷言<b>應該要失敗</b>。接著把它修好（提示：修的方法不是調門檻），並回答「修好之後模型損失多少 AUC」。</p>
-</div>
-</ac-legacy>
+把前面幾節放在一起用一次：下面三題各是一件請人做完、交回來給你看的事，選完就看得到結果。
 
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
+<ac-widget src="./widgets/xj-judge.js" title="三個判斷：三句話的模板、係數當重要度、禁用欄位沒過" height="640">
+
+（互動載入不了時的文字版。三題裡交回來的寫法都是假設的情況，判準照第 07、08、09 節的說明。）
+
+- **三句話只拿高風險客戶試過**：你請人把第 08 節的三句話做成自動產生，交回來說拿 #1340 試過、三句都很通順。先不接受，請他再拿十二項全是負的 #775 跑一次，要看到「沒有任何一項在推高流失機率」那句。#1340 有好幾項在推高，模板有沒有處理「一項都沒有」的情況，印出來都一樣；少了「沒有」分支的模板，遇到 #775 就只印出「把機率推高最多的是」半句話（第 08 節）。
+- **照係數大小排的重要度報告**：你請人用 logistic regression 做一份「哪幾欄最影響預測」的報告，交回來是照係數大小排的。先不接受，請他改照 mean\|SHAP\| 排。第 09 節：一個係數再大，如果那一欄在資料裡幾乎不變動，它對實際預測就沒有影響力。照係數排，可能把「係數大、客戶之間幾乎都一樣」的欄位排在第一；照 mean\|SHAP\| 排，它就掉到後面。前三名「看起來合理」也不能當成證據。
+- **禁用欄位檢查沒過，門檻改一改**：f6 沒過（0.0130，門檻 0.01），交回來說門檻改成 0.02 就 PASS 了。先不接受：門檻改回 0.01，請他拿掉 f6 重訓、回報 AUC 差多少，並看有沒有別的欄位頂上來。調門檻、拿掉 f6 但特徵表裡留著一欄跟它高度相關的、拿掉 f6 並確認沒有相關欄位接手，三種做法檢查都會 PASS，只有最後一種是真的不用 f6 的資訊了；實測拿掉 f6 之後 AUC 是 0.9699，比原本的 0.9684 還高一點點。留著相關欄位的，就像第 07 節 region_score 接手 f2 那樣：模型照樣在用那個資訊，只是換了個名字。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/model-explainability/model-explainability_ext.py" target="_blank" rel="noopener">到 notebook 末節的三個延伸挑戰（附參考解答）</a>
 
 ## 11 · 情境測驗
 
