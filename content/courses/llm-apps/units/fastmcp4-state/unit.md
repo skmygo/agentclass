@@ -111,22 +111,27 @@ notebook 證明：共用金鑰的副本 C 發的 token，到副本 D 照樣完�
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/fastmcp4-state/fastmcp4-state_ext.py" target="_blank" rel="noopener">到 notebook 的 6️⃣–7️⃣ 節：跨副本、金鑰環、該用哪一種記憶</a>
 
-## 06 · 換你動手
+## 06 · 選哪個、代表什麼、能不能收
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>把 <span class="kbd">ttl=2</span> 改成 60 再等 2.5 秒——這次應該成功；再把副本 C 接上 <span class="kbd">shared_store</span>。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>給 <span class="kbd">book_table</span> 加第三回合「要不要靠窗？」，人數與日期都放進 <span class="kbd">request_state</span>；用裸 POST 看每回合的 token 都不一樣（nonce 重抽）。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>做金鑰輪替：一台 <span class="kbd">keys=[新, 舊]</span>、一台 <span class="kbd">keys=[舊]</span>，證明舊發新收 ✅、新發舊收 🛑，並說出三階段為什麼不能跳。</p>
-</div>
-</ac-legacy>
+下面九張卡是你用這幾節內容時會遇到的選擇。每張選一個你認為對的，選了馬上看到為什麼，選錯可以再選。
 
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
+<ac-widget src="./widgets/judge.js" title="九張情境卡：先判斷，再看為什麼" height="480">
+
+這裡是九張可以點選的情境卡，需要 JavaScript 才能操作。九個情境與答案：
+
+- 訂位工具多問一回合「要不要靠窗？」，前面問到的人數和日期要留到最後 → 放進請求狀態，跟著回應發給客戶端、下一回合帶回來。
+- 三台副本共用的金鑰要換新、不能中斷訂到一半的客人 → 先讓每台都多認得新的、仍用舊的加密；全部認得了才改用新的加密；等舊的封出去的都過期了才拿掉舊的。
+- 同一台購物車服務給好幾家店用，每家只能看自己的 → 光靠 session id 不夠，它是不記名票，要再加上認證。
+- 把有效期限設很短時失敗、只把期限調長就成功 → 上一次的原因就是過期；五種原因回的都是同一句，要靠只改一件事來分辨。
+- 同樣 4 位的兩次訂位，截下來的請求狀態完全不一樣 → 正常，每次加密都重抽，同樣內容封出來也不同。
+- 購物車在副本 B 讀得到、到副本 C 回「Invalid or unknown session」 → C 沒接上和 B 同一個 store。
+- 請 AI 加上第三回合後 → 從頭訂一次，被依序問三件事，最後結果裡三樣都和你答的一樣。
+- 請 AI 讓三台副本共用金鑰後 → 一段訂位中間換到另一台副本繼續，最後照樣訂好。
+- 請 AI 照三個階段換金鑰後 → 一段在換之前開始的訂位，在換的途中答完照樣訂好；換完之後新的訂位也照常完成。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/fastmcp4-state/fastmcp4-state_ext.py" target="_blank" rel="noopener">notebook 末節有原本的三道挑戰與折疊解答</a>
 
 ## 07 · 情境測驗
 
