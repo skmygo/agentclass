@@ -100,22 +100,28 @@ Claude Code 會看到 `search_handbook` 與 `list_sections`，問它山茶屋的
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/rag-mcp-agent/rag-mcp-agent_ext.py" target="_blank" rel="noopener">到 notebook 的 6️⃣ 節：部署與 4.0 的兌現</a>
 
-## 05 · 換你動手
+## 05 · 選哪個、代表什麼、能不能收
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>加第三個工具 <span class="kbd">get_section(title)</span> 回傳整段原文，問「把會員制度完整念給我聽」——模型會改用它嗎？說明書的措辭會影響它的選擇。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>給 <span class="kbd">search_handbook</span> 加門檻：最高分低於 0.4 回傳「手冊裡沒有相關內容」而不是硬湊三段。問「有賣牛排嗎」驗證。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>刪掉 system prompt 裡「先用工具查手冊」那句重跑——模型還會主動查嗎？比較 <span class="kbd">mcp.instructions</span>（伺服器方）與 system prompt（客戶端方）誰該負責提醒，想想在 Claude Code 那條路線上你能控制哪一個。</p>
-</div>
-</ac-legacy>
+前面四節講了把檢索包成工具、說明書寫給模型看、模型自己決定查不查、接給 Claude Code。下面十張情境卡把它們拿來用：每張選一個你認為對的，選了馬上看到為什麼；選錯可以再選。
 
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
+<ac-widget src="./widgets/judge.js" title="十張情境卡：先判斷，再看為什麼" height="480">
+
+這裡是十張可以點選的情境卡，需要 JavaScript 才能操作。十個情境與答案：
+
+- 「先查手冊」的提醒要兩種用法都看得到 → 寫在伺服器這一邊：伺服器說明和搜尋工具的說明書。
+- 只想在自己電腦上用 Claude Code 問山茶屋 → 把伺服器接給 Claude Code，不用自己寫 agent 迴圈。
+- 手冊沒提的問題搜尋分數都很低 → 在搜尋工具裡加判斷：最高分太低就回「手冊裡沒有相關內容」。
+- 問 1+1 時零次工具呼叫 → 正常，模型判斷跟店務無關、不用翻手冊。
+- 問有哪些章節時改用列出章節的工具 → 模型讀了兩個說明書，挑了比較合適的那個。
+- 只搜一次卻引了兩個章節 → 一次搜尋回了好幾段，兩個章節都在裡面。
+- 刪掉 system prompt 的提醒後它照樣先查 → 伺服器說明和說明書還寫著要先查。
+- 請 AI 加了念整節的工具 → 要看時間軸：該念整節時用新工具、問停車時照樣用搜尋。
+- 請 AI 加了「分數太低就說沒有」→ 除了手冊沒有的問題，也要試手冊有寫的問題照樣答得對。
+- 客服回答「週二公休」並附來源 → 到時間軸上對照那段原文有沒有寫。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/rag-mcp-agent/rag-mcp-agent_ext.py" target="_blank" rel="noopener">notebook 末節有原本的三道挑戰與折疊解答</a>
 
 <ac-callout type="note">
 
