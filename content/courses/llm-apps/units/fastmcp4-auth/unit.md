@@ -129,22 +129,28 @@ Client(url, auth=ClientCredentialsOAuthProvider(client_id=..., client_secret=...
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/fastmcp4-auth/fastmcp4-auth_ext.py" target="_blank" rel="noopener">到 notebook 的 8️⃣ 節：決策表與各家 provider 的寫法</a>
 
-## 06 · 換你動手
+## 06 · 選哪個、代表什麼、能不能收
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>加一把 <span class="kbd">bob-token</span>（只有 <span class="kbd">write</span>），重跑授權表：bob 看得到哪些工具？<span class="kbd">remember</span> 呢？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>把「隱形」改成「明確拒絕」：<span class="kbd">FastMCP(middleware=[AuthMiddleware(auth=require_scopes("read"))])</span> ＋ 一個要 <span class="kbd">read</span> 與 <span class="kbd">write</span> 的工具，用三把 token 比較清單與錯誤訊息。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>用 <span class="kbd">grant_type=refresh_token</span> 換一組新 token：新的能用嗎？<b>舊的</b>還能用嗎？舊 refresh_token 再用一次會怎樣？</p>
-</div>
-</ac-legacy>
+下面十張卡是你用這幾節內容時會遇到的選擇。每張選一個你認為對的，選了馬上看到為什麼，選錯可以再選。
 
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
+<ac-widget src="./widgets/judge.js" title="十張情境卡：先判斷，再看為什麼" height="480">
+
+這裡是十張可以點選的情境卡，需要 JavaScript 才能操作。十個情境與答案：
+
+- 想讓 scope 不夠的人被擋時知道缺哪個 scope → 改用伺服器層的做法，不再讓工具隱形；隱形的工具連說明都看不到。
+- 伺服器改驗公司 SSO 簽的 JWT → 伺服器只拿公鑰，私鑰留在 SSO。
+- 有人想把會員手機和生日放進 JWT → 不要放，JWT 的內容不是加密，拿到的人都能解開看。
+- 從寫死的 token 清單改成讓客人用 GitHub 登入 → 只換伺服器掛認證的那一行，工具程式不用動。
+- bob 的 token 只有 write → 跟 guest 一樣，看得到記事和查自己是誰、看不到打烊，記事時有自己的桶。
+- guest 的清單上沒有打烊、alice 的清單上有 → 權限在運作，guest 沒有 admin，對他來說這個工具不存在。
+- SDK 版連線在 token 到期後照常能用、沒再跳出登入 → 正常，SDK 到期自動 refresh。
+- 請 AI 加上認證後 → 要看到沒 token 和亂掰的都是 401、alice 能打烊、guest 清單上沒有打烊。
+- 請 AI 查 401 的原因 → 要附上伺服器 log 裡寫著真正原因的那一行。
+- 請 AI 接上完整登入流程後 → 要親眼看到客戶端跳出瀏覽器讓你同意、之後工具能用，而且不帶 token 照樣被拒。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/fastmcp4-auth/fastmcp4-auth_ext.py" target="_blank" rel="noopener">notebook 末節有原本的三道挑戰與折疊解答</a>
 
 ## 07 · 情境測驗
 
