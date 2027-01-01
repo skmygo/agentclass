@@ -321,24 +321,26 @@ options = ClaudeAgentOptions(
 </table></div>
 </ac-legacy>
 
-## 08 · 換你動手
+## 08 · 六個情境：怎麼選、怎麼交代、能不能收
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>在實驗場 1️⃣ 選「③ 放行＋PreToolUse hook」播到底：hook 擋了幾次、擋的是哪些指令？明明只想管「跑什麼測試」，為什麼連找檔案都被擋？模型怎麼繞過去的？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>在 2️⃣ 模擬器選「Bash：rm -rf build」＋ <span class="kbd">bypassPermissions</span>：找出兩種還擋得住它的設定，再找出一種「看起來會擋、其實擋不住」的。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>幫 CI 設計一組設定：可以讀檔、可以改 <span class="kbd">shop/cart.py</span>、可以跑 <span class="kbd">python3 -m unittest</span>，但 <span class="kbd">rm -rf build</span> 一定要被擋，而且沒有人在旁邊按「允許」。用 2️⃣ 把五個呼叫逐一驗過。</p>
-</div>
-</ac-legacy>
+下面六個小情境，都是自己寫 agent 或請 AI 幫你寫時會碰到的判斷：該選哪種做法、怎麼交代、交回來的東西能不能收。每題先想一下再點選項，點了就看得到為什麼；選錯可以直接改選。
 
-卡住了？三題在實驗場最後一格都有折疊解答——先自己做，再打開對照。
+<ac-widget src="./widgets/situations.js" title="六個情境，各選一個" height="1400">
 
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/genai-intro/genai-agent-sdk/lesson.py" target="_blank" rel="noopener">到實驗場 6️⃣ 看挑戰與解答</a>
+（互動載入失敗時的文字版）
+
+1. **hook 規定 Bash 只准跑單元測試，紀錄裡它擋了兩次 find、一次 ls，模型改用 Read 讀檔，最後測試全過。這代表什麼？** 正常：找檔案在這裡也是走 Bash，所以同樣歸你的護欄管；擋下的理由會回給模型，它就改用放行的 Read。hook 沒有寫錯，被擋的指令也一個都沒執行；收不收看測試結果。
+2. **用 bypassPermissions（全部放行）跑，但 rm -rf build 一定要擋，怎麼做？** 在禁止清單加一條擋 rm 的規則，或加一個 hook：它們排在權限模式前面，全部放行也擋得住。放行清單只寫 Read「看起來會擋、其實擋不住」；寫在 prompt 裡也不是護欄。
+3. **第一次說「專案代號是藍鯨」，第二次沒有接續同一個 session 就問代號，會怎樣？** 它不記得：記憶在 session，不在模型，也不會因為在同一個資料夾就自動接上；答不出或答成別的，都不是記得。要它記得，就接續同一個 session。
+4. **只查訂單的客服 agent，內建工具怎麼處理？** 不給任何內建工具，只開查訂單的自訂工具：說明書少，每一輪送出的內容就小，用不到的能力也不給。全部開著、再用 prompt 叫它別用，擋不住也省不了錢。
+5. **怎麼請 AI 設定一個旁邊沒人按「允許」、每晚自動修測試的 agent？** 說清楚沒人在場、准做哪些事（讀檔、改 shop/cart.py、跑單元測試）、哪件事一定要擋（rm -rf build），並請它把每種呼叫逐一試一次，列出哪個放行、哪個被擋。不要只說「權限全開、prompt 提醒」，也不要拿收據上的 success 當驗收。
+6. **AI 加好查訂單的自訂工具，試跑回答 A1023 的狀態、B77「查無訂單」，怎麼收？** 拿訂單資料對：A1023 對得上、B77 確實不在資料裡，訊息串裡也真的有兩次查訂單的呼叫。「查無」本身不是錯，語氣明確和 success 也不等於答案對。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場。
+
+<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/genai-intro/genai-agent-sdk/lesson.py" target="_blank" rel="noopener">到實驗場 6️⃣ 自己跑一次</a>
 
 ## 09 · 情境測驗
 
