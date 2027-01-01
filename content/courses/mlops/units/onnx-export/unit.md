@@ -181,22 +181,21 @@ def predict_proba_onnx(session, in_name, rows):
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/onnx-export/onnx-export_ext.py" target="_blank" rel="noopener">到 notebook 的 5️⃣ 節：MLflow、推論函式與合約錯誤</a>
 
-## 06 · 換你動手
+## 06 · 三個判斷：倍數小算不算壞、一個節點對不對、推論函式選哪種
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>把 <span class="kbd">logreg</span> 也轉成 ONNX，建 session 後呼叫本課的 <span class="kbd">assert_same()</span>。它的 <span class="kbd">.onnx</span> 只有幾百 bytes，RandomForest 是 548 KB——想清楚為什麼，順便解釋它的加速倍數為何小這麼多。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>拿到一個陌生的 <span class="kbd">.onnx</span>：用 <span class="kbd">onnx.load()</span> 讀進來、<span class="kbd">onnx.checker.check_model()</span> 驗一次，再列出 graph 裡每種節點型別各有幾個、以及 opset 版本。100 棵樹的森林有幾個節點？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p><span class="kbd">ort.SessionOptions()</span> 的 <span class="kbd">intra_op_num_threads</span> 控制單一算子用幾條執行緒。建 1／2／預設三個 session，量單筆與 500 列的延遲。先猜：單筆時執行緒開多會變快還是變慢？</p>
-</div>
-</ac-legacy>
+把前面幾節放在一起用一次：下面三題各是一件請人做完、交回來給你看的事，選完就看得到結果。
 
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
+<ac-widget src="./widgets/oj-judge.js" title="三個判斷：倍數小算不算壞、一個節點對不對、推論函式選哪種" height="640">
+
+（互動載入不了時的文字版。第 1、3 題交回來的寫法是假設的情況，判準照第 01–05 節的說明。）
+
+- **LogisticRegression 只快十幾倍**：你請人把 LogisticRegression 也轉成 ONNX，交回來說單筆只快十幾倍，RandomForest 快了幾百倍，是不是轉壞了？倍數小是正常的：第 04 節說它在 scikit-learn 裡本來就只是一次矩陣乘法，能省的固定成本少（開頭互動的實測：一筆 0.130 ms 對 0.0072 ms；RandomForest 是 6.364 ms 對 0.0106 ms）。倍數說的是「能省多少」，不是「轉得對不對」；轉得對不對，另外看第 03 節的答案比對。
+- **100 棵樹只有一個節點**：交回來的圖只有 1 個 TreeEnsembleClassifier 節點、檔案 548 KB。這是正常的，第 02 節：整座森林就放在那一個節點裡。可是節點數、檔案大小、轉換時沒有錯誤訊息，說明的都只是「怎麼存」或「轉換跑完了」；第 03 節說翻譯出錯時也沒有錯誤訊息。四樣證據裡只有「同一批資料兩邊答案比對」說明答案一樣（實測是機率最大差異 1.91e-07、類別一致率 100%），所以請他附上比對結果。
+- **推論函式選哪一種**：甲是收到什麼就直接送進模型，乙是第 05 節那個先一律轉 float32、單筆整理成二維的函式；對方說兩種拿 test set 測過都正常。選乙，並請他拿一筆資料、拿 float64 的資料各再測一次。test set 一次 500 列、又是 float32，碰不到這兩種情況；線上一次一筆，甲會當場報錯「Invalid rank」，送進 float64 會當場報錯「Unexpected input data type」，每一筆請求都失敗。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/onnx-export/onnx-export_ext.py" target="_blank" rel="noopener">到 notebook 末節的三個延伸挑戰（附參考解答）</a>
 
 ## 07 · 情境測驗
 
