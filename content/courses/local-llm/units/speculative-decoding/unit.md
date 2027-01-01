@@ -299,25 +299,21 @@ done
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/local-llm/speculative-decoding/lesson.py" target="_blank" rel="noopener">到實驗場看「甜蜜點」在模型裡長什麼樣</a>
 
-## 09 · 換你動手
+## 09 · 先猜再算：接受率、猜幾個字、換一張卡
 
-實驗場最下面有一格「你的實驗區」。三個挑戰，由易到難（notebook 裡都附折疊解答）：
+三題各對應一個判斷：哪個旋鈕最能讓投機解碼變快、一次猜幾個字最划算、換一張算力更強的卡之後，人多時開著還划不划算。先選你覺得會怎樣，選完馬上告訴你對不對，並用實驗場同一套算法把那個情況算出來；每題下面的試算工具也可以自己拉。
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>把 1️⃣ 的 α 從 0.40 一路拉到 0.95（K 固定 5），記下每輪期望產出。體會一件事：<b>接受率才是主旋鈕</b>。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>α = 0.85、草稿成本 6% 時，<b>最佳 K 是多少</b>？實驗場的實驗區會替你掃過 K = 1…20。找到之後想一想：你會選最高點那個 K，還是曲線開始變平的那個？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>4️⃣ 那根「每個序列每個位置的計算時間」拉到 0.01——換一張算力更強的卡之後，「投機解碼開始拖垮總吞吐」的交叉點會往左還是往右？
-     <b>先猜，再拉拉看。</b></p>
-</div>
-</ac-legacy>
+<ac-widget src="./widgets/spec-judge.js" title="先猜再算：投機解碼的三個判斷" height="640">
 
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/local-llm/speculative-decoding/lesson.py" target="_blank" rel="noopener">到實驗場的實驗區開工</a>
+（互動載入不了時的文字版）
+
+- **哪個旋鈕最有用**：一次猜 5 個字時，接受率 0.40、0.60、0.85、0.95，大模型每驗一次平均推進 1.66、2.38、4.15、5.30 個字；接受率留在 0.40、改成一次猜 12 個，只有 1.67 個。接受率才是主旋鈕：接受率低，就換猜得更準的草稿，而不是多猜。
+- **一次猜幾個最好**：接受率 0.85、草稿猜一個字的時間是大模型跑一次的 6%：猜 1 個快 1.75 倍、6 個快 3.33 倍、9 個是最高點 3.48 倍、20 個掉回 2.93 倍。從 6 個到 9 個只多快約 4%，卻每輪多花 3 次草稿的時間，所以挑曲線開始變平的 6 個左右，不挑最高點。
+- **換一張更強的卡**：接受率 0.85、一次猜 5 個，照第 05 節那個教學用的簡化模型：每服務一個人、每算一個字的時間是 0.04 時，同時服務 64 人起，開著的總產能就比關掉少；換成算力強 4 倍的卡（0.01），一路到 128 人開著都不虧（還是關掉的 1.05 倍）。換一張卡結論就會變，要在自己的卡上、照預期的人數，開和關各測一次。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/local-llm/speculative-decoding/lesson.py" target="_blank" rel="noopener">到實驗場的實驗區開工</a>
 
 ## 10 · 情境測驗
 

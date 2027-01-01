@@ -192,24 +192,21 @@ Inference Engine computed tokens: 0, LMCache hit tokens: 1280, need to load: 128
 </p>
 </ac-legacy>
 
-## 07 · 換你動手
+## 07 · 先猜再算：放哪一層、上限多少、划不划算
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>把 1️⃣ 的 KV 型別改成 fp8，看 128k 上下文的需求掉到多少——4️⃣ 的判斷器會不會從「開 CPU 層」翻回「VRAM 就裝得下」？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>算出<b>損益平衡的 prefill 吞吐</b>（頻寬 ÷ 每 token 的 KV）。為什麼這個純頻寬上限幾乎永遠大於 1，實測卻只有 1.1–2.3x？差額跑到哪裡去了？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>換成你自己服務的真實數字（層數與 KV head 數看模型 <span class="kbd">config.json</span>、prefill 吞吐壓一次長 prompt、SSD 頻寬用 <span class="kbd">fio</span> 量），重跑判斷器；再用你量到的加速比回推「你真正吃到了標稱頻寬的幾成」。</p>
-</div>
-</ac-legacy>
+三題各對應一個判斷：KV 壓成一半之後該放哪一層、算出來的加速比和實測差很多時怎麼看、給你一組重算速度與 SSD 速度時往 SSD 丟划不划算。先選你覺得會怎樣，選完馬上告訴你對不對，並把那個情況算出來；每題下面的試算工具也可以自己拉。
 
-卡住了？三題在 notebook 最後一格都有折疊解答——先自己做，再打開對照。
+<ac-widget src="./widgets/offload-judge.js" title="先猜再算：KV 該放哪、撈回來划不划算" height="680">
 
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/local-llm/kv-offload/lesson.py" target="_blank" rel="noopener">到實驗場 5️⃣ 的實驗區開工</a>
+（互動載入不了時的文字版）三題都用 8B 級模型（每 token 的 KV 128 KB），顯示卡扣掉模型後剩 10 GB 能放 KV、CPU RAM 64 GB：
+
+- **KV 壓成一半**：單人 128k 上下文原樣要 16 GB，要開 CPU RAM 層；每 token 壓成 64 KB 後只要 8 GB，顯示卡就放得下，什麼卸載層都不用開。10 個人各 8k 也從 10 GB 變 5 GB，1M 從 122 GB 變 61 GB（從 SSD 層回到 CPU RAM 層）。規劃卸載之前，先請 AI 算 KV 一共多大、能不能先把 KV 變小或把上下文縮短。
+- **上限與實測**：每秒能 prefill 2,000 token、SSD 每秒 6 GB 時，10k 前綴重算要 5.00 秒、從 SSD 搬回只要 0.20 秒，上限約 24.6 倍；重算要快到每秒 49,152 token 才會打平，所以上限幾乎總是大於 1。實測只快 1.2 倍，代表一次撈回其實花了約 4.17 秒，多出來的時間都不在搬資料。上限只說明 SSD 有機會贏，驗收時要看實測的 TTFT。
+- **這組數字划不划算**：每秒能 prefill 20,000 token、SSD 實際每秒只讀 2 GB 時，打平點是每秒 16,384 token，重算比它快，上限只有 0.82 倍：從 SSD 搬回來比重算還慢，不值得。換成每秒 6 GB 的 SSD 是 2.46 倍、KV 壓成一半是 1.64 倍、改放 CPU RAM 層是 20.5 倍。請 AI 用實際量到的重算速度與 SSD 讀取速度算出打平點再決定。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/local-llm/kv-offload/lesson.py" target="_blank" rel="noopener">到實驗場 5️⃣ 的實驗區開工</a>
 
 ## 08 · 情境測驗
 

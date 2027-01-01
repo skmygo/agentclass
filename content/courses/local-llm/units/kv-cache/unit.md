@@ -147,7 +147,7 @@ KV Cache 做的事簡單得有點無趣：Prefill 算好的 K、V 放進顯示�
                 = 131,072 bytes = 128 KiB ≈ 0.13 MB
 ```
 
-這是 Llama 3 8B（GQA）的配置。`0.13 MB` 聽起來很小，但它是**每個 token**、而且要**乘上同時上線的人數**：
+公式裡的 **KV 頭數**是模型規格表上的一個數字，代表每一層要為每個 token 存幾組 K、V：數字越大，每個 token 吃的記憶體越多。層數、每頭維度也都寫在規格表上，不用背，要算的時候請 AI 照規格表代進去就好。上面這組是 Llama 3 8B 的配置。`0.13 MB` 聽起來很小，但它是**每個 token**、而且要**乘上同時上線的人數**：
 
 <ac-legacy>
 <table class="cmp" id="kv-mem-table">
@@ -167,24 +167,21 @@ KV Cache 做的事簡單得有點無趣：Prefill 算好的 K、V 放進顯示�
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/local-llm/kv-cache/lesson.py" target="_blank" rel="noopener">到實驗場算你自己那台機器</a>
 
-## 07 · 換你動手
+## 07 · 先猜再算：放得下、省多少、怎麼排
 
-實驗場最下面有一格「你的實驗區」。三個挑戰，由易到難（notebook 裡都附了折疊解答）：
+三題各對應一個判斷：這張卡放得下幾個人、KV Cache 在哪種工作最省、一段提示怎麼排才能讓下一個請求重用。先選你覺得會怎樣，選完馬上告訴你對不對，並用前面的算法把那個情況算出來；每題下面的試算工具也可以自己拉。
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>回到 6️⃣ 把「KV 頭數」從 8 拉到 32（等於不共用 KV 頭），看 <code>1M x1</code> 那根柱子從 131 GB 變成幾 GB。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>回到 3️⃣ 試兩組設定：提示 2000／生成 100，和提示 100／生成 2000。兩組的 token 總數差不多，但「省下的倍數」差了十倍以上。哪一種情況快取更划算？為什麼？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>在實驗區換一組你自己的 A／B 句子，找出「從第幾個字開始 K 就不一樣了」。試著讓兩句共用越長越好的前綴——然後想想：這件事對你寫 prompt 的<b>順序</b>有什麼啟示？</p>
-</div>
-</ac-legacy>
+<ac-widget src="./widgets/kv-judge.js" title="先猜再算：KV Cache 的三個判斷" height="640">
 
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/local-llm/kv-cache/lesson.py" target="_blank" rel="noopener">到實驗場的實驗區開工</a>
+（互動載入不了時的文字版）
+
+- **放得下幾個人**：兩顆都是 32 層，KV 頭數一顆 8、一顆 32。卡上剩 10 GB、每人 8k 上下文：KV 頭數 8 那顆每人約 1.05 GB，最多 9 人；32 那顆每 token 吃 4 倍，每人約 4.19 GB，最多 2 人。問 AI 撐得住幾人時，要它拿這顆模型的規格算每個 token 吃多少。
+- **哪種工作最省**：提示 2,000、生成 100 時，沒有快取要多做約 99 倍的工；提示 100、生成 2,000 時要多做約 1,048 倍。每多生一個字就多一整輪重算，所以生成越長，KV Cache 越划算。
+- **開頭怎麼排**：規則 2,000 token、文件 3,000 token 每次一樣，時間與問題每次不同。一樣的放前面，第二個請求能重用 5,000 token；時間放最前面，一個 token 都不能重用。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/local-llm/kv-cache/lesson.py" target="_blank" rel="noopener">到實驗場的實驗區開工</a>
 
 ## 08 · 情境測驗
 

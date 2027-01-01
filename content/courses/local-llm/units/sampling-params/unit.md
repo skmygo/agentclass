@@ -87,7 +87,7 @@ temperature 是把爛選項的機率**壓小**，但永遠壓不到 0。`top_p`�
 1. 候選字照機率**由大到小排序**
 2. 一路**累加**，累積機率**第一次跨過 p** 的那個字為止都留著
 3. 名單外的字**丟棄**——機率變成 0，不是變小，是**抽不到了**
-4. 留下來的重新歸一化，只在這個「核」裡面擲骰子
+4. 留下來的字把機率重新分配、加起來剛好 100%，只在這個「核」裡面擲骰子
 
 T=1 的五個候選，累積起來是這樣（`top_p = 0.9`）：
 
@@ -167,26 +167,21 @@ T=1 的五個候選，累積起來是這樣（`top_p = 0.9`）：
 
 調參的順序也是這張表的順序：**先動 temperature，其餘遇到問題再調**。如果四個都調過還是不對，那通常不是取樣參數的問題——換模型的差異會比調參大得多。
 
-## 06 · 換你動手
+## 06 · 先猜再算：三顆參數各動一下
 
-挑戰在實驗場 notebook 的第 6 節，由淺到深：
+三題各動一顆參數：temperature、top\_p、penalty。先選你覺得會怎樣，選完馬上告訴你對不對，並照前面那幾條公式把結果算出來；試算工具的拉桿也可以自己拉。
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>把 2️⃣ 的 <span class="kbd">temperature</span> 拉到 <span class="kbd">0.05</span>，再拉到 <span class="kbd">2.00</span>，各記下「量子」的機率。從「幾乎不可能」變成多少？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>自己寫一個 <span class="kbd">nucleus(probs, p)</span> 函式做 top_p 截斷＋重新歸一化。驗證條件：<span class="kbd">top_p=0.9</span> 時「量子」要<b>恰好是 0</b>，其餘四個相加為 1。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>驗證「presence penalty 寫越長越無效」：把生成長度從 20 拉到 80，分別算前 20 步與後 60 步的最常出現字佔比。先猜，哪一種 penalty 的兩個數字會幾乎一樣？</p>
-</div>
-</ac-legacy>
+<ac-widget src="./widgets/dice-judge.js" title="先猜再算：這樣調，骰子會變怎樣？" height="640">
 
-卡住了？每一題在 notebook 末節都有折疊解答（含預期輸出）——先自己做，再打開對照。
+（互動載入不了時的文字版）三題都用課文裡同一組候選字與公式：
 
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/local-llm/sampling-params/lesson.py" target="_blank" rel="noopener">到實驗場的實驗區開工</a>
+- **temperature 拉到兩端**：「量子」在 T=0.05 時幾乎是 0，T=1 是 0.52%，T=2 變成 3.64%。T 在分母，T 大就把差距抹平、冷門字的機率被放大。要每次都一樣的工作，就請 AI 把 temperature 設低。
+- **top\_p = 0.9**：「量子」變成剛好 0，其他四個重新分配、加起來 100%。top\_p 是改名單，不是把機率壓小；拉到 0.88 連「冷」也會被砍掉。
+- **寫長了誰失效**：連寫 80 步，presence 0.5 的後 60 步最常出現字佔比約 0.42，幾乎等於完全不開（約 0.42）；frequency 0.5 後段壓到約 0.16。長文跳針要開 frequency\_penalty。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/local-llm/sampling-params/lesson.py" target="_blank" rel="noopener">到實驗場的實驗區開工</a>
 
 <ac-callout type="note">
 
@@ -237,7 +232,7 @@ T=1 的五個候選，累積起來是這樣（`top_p = 0.9`）：
    ],
    "answer": 3,
    "code": "T = 1.0                P(量子) = 0.0052   排序累積 0.471 0.733 0.890 0.995 1.000\nT = 2.0                P(量子) = 0.0364   排序累積 0.345 0.602 0.801 0.964 1.000\nT = 2.0, top_p = 0.9   P(量子) = 0.0000   ← 累積到「冷」已是 0.964，跨過 0.9 就截斷",
-   "explain": "關鍵在 **top_p 砍的是名單不是機率**：被排除的字機率**歸零**，不是變小，所以「多跑幾次」永遠不會出現——C 因此不成立。實算確實如表：T=2.0 讓量子從 0.52% 升到 3.64%（七倍），但排序累積到「冷」就已經是 0.964、跨過 0.9 門檻，量子落在核外，重新歸一化後恰好是 0。這正是「temperature 與 top_p 擇一調」的理由：兩者都在控隨機性、方向相反，同時大改就互相抵銷。修法：想放行長尾就把 `top_p` 留在 1.0 只調 temperature；或固定 T=1 只調 top_p。A 錯——T 拉更高只是讓量子的機率再大一點，照樣被同一條門檻砍掉。B 是杜撰的規則，top_p 永遠作用在當下那組分佈上。"
+   "explain": "關鍵在 **top_p 砍的是名單不是機率**：被排除的字機率**歸零**，不是變小，所以「多跑幾次」永遠不會出現——C 因此不成立。實算確實如表：T=2.0 讓量子從 0.52% 升到 3.64%（七倍），但排序累積到「冷」就已經是 0.964、跨過 0.9 門檻，量子落在核外，重新分配後恰好是 0。這正是「temperature 與 top_p 擇一調」的理由：兩者都在控隨機性、方向相反，同時大改就互相抵銷。修法：想放行長尾就把 `top_p` 留在 1.0 只調 temperature；或固定 T=1 只調 top_p。A 錯——T 拉更高只是讓量子的機率再大一點，照樣被同一條門檻砍掉。B 是杜撰的規則，top_p 永遠作用在當下那組分佈上。"
   }
  ]
 }

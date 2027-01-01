@@ -377,31 +377,21 @@ Prometheus 只負責「判斷」，送出去是 Alertmanager 的事。這四個�
 
 <strong>觀測（①④）→ 發現問題（⑤③）→ 改進 → 評估驗證（②）→ 再觀測。</strong>少了任何一段，它就只是儀表板，不是 Ops。
 
-## 08 · 換你動手
+## 08 · 先猜再算：持續多久才叫、慢在哪一步
 
-實驗場裡三個函式都可以直接呼叫：`make_vram_series()` 造時序、`evaluate_rule()` 評一組規則、`self_times()` 算 trace 的自身時間。
+三題各對應一個判斷：告警要持續低於門檻幾分鐘才叫人、抖動比較長的機器該設多久、一條變慢的 trace 到底慢在哪一步。先選你覺得會怎樣，選完馬上告訴你對不對，並用前面的算法把那個情況算出來；每題下面的試算工具也可以自己拉。
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>
-    用 <span class="kbd">evaluate_rule</span> 印出「<span class="kbd">for:</span> = 0／2／5／13 分鐘」四種設定的誤報數與偵測延遲，親手確認你在旋鈕上看到的行為。注意 13 分鐘那一組發生了什麼事。
-  </p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>
-    你的機器抖動比較長：把抖動改成 <span class="kbd">(2, 5, 8)</span> 分鐘、真事件仍是 12 分鐘，找出「誤報歸零又不漏報」的最小 <span class="kbd">for:</span>。然後想想這個數字對 on-call 的人意味著什麼。
-  </p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>
-    把你自己遇過的一次慢請求寫成 spans 加進 <span class="kbd">TRACES</span>，算出 self time 最大的那一步。自我驗證的方法在 notebook 裡：
-    <b>所有 span 的 self time 加總必須剛好等於根 span 的總時長</b>，對不上就是你的層級或起訖寫錯了。
-  </p>
-</div>
-</ac-legacy>
+<ac-widget src="./widgets/alert-judge.js" title="先猜再算：告警與 trace 的三個判斷" height="720">
 
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/local-llm/llm-observability/lesson.py" target="_blank" rel="noopener">到實驗場的實驗區開工</a>
+（互動載入不了時的文字版）
+
+- **持續 13 分鐘才叫**：門檻固定在剩餘 VRAM 低於 1.5 GB，24 小時裡有 1、2、4 分鐘三次無害抖動和一次連續 12 分鐘的真事件。設 0 分鐘叫 4 次、誤報 3 次；2 分鐘叫 3 次、誤報 2 次；5 分鐘叫 1 次、誤報 0 次、出事後 4.75 分鐘才叫；13 分鐘一次都不叫，真事件也漏掉，因為它從來沒有連續低於門檻 13 分鐘。
+- **抖動比較長的機器**：抖動改成 2、5、8 分鐘，真事件仍是 12 分鐘。設 5 分鐘還會誤報 2 次；誤報歸零又抓得到的最小值是比最長抖動稍長的 8.25 分鐘，代價是出事後 8 分鐘才叫。值班的人最快也要 8 分鐘後才知道出事；延遲太久就請 AI 找出抖動的原因，不要只是一直拉長。
+- **慢在哪一步**：一次 3,210 ms 的問答，「查資料」總時長 1,860 ms，裡面包著 270 ms 和 1,560 ms 兩步。扣掉子步驟後，自身時間是：整次請求 50、查資料 30、把問題轉成方便比對的格式 270、在資料庫裡找相近的段落 1,560、模型寫回答 1,300 ms，最大的是找相近段落那一步；五個數字加起來剛好 3,210 ms，等於總時長。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/local-llm/llm-observability/lesson.py" target="_blank" rel="noopener">到實驗場的實驗區開工</a>
 
 ## 09 · 情境測驗
 

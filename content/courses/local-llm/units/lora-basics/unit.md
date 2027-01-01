@@ -195,24 +195,21 @@ trainer.train()   # 沒指定 ref model 時，TRL 會自動複製一份當參考
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/local-llm/lora-basics/lesson.py" target="_blank" rel="noopener">到實驗場看兩種資料與 β 的效果</a>
 
-## 06 · 換你動手
+## 06 · 先猜再算：卡裝不下、你要它加寬、兩種任務
 
-實驗場最下面有一格「你的實驗區」。三個挑戰，由易到難（每題都有折疊解答）：
+三題各對應一個交代或收貨的判斷：卡裝不下時怎麼跟 AI 說、你請 AI 把便利貼加寬之後要它補什麼證據、兩種不同的微調任務交代時哪一句不能少。先選你會怎麼做，選完馬上告訴你對不對，並用前面的算法把背後的數字算出來；每題下面的試算工具也可以自己拉。
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>把 1️⃣ 的 <code>r</code> 從 16 拉到 8，看縮小倍數變成幾倍；再把 <code>d</code> 拉到 8192，看全參數微調那根柱子跑到哪裡去。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>在 2️⃣ 找出一組 <code>(α, r)</code>，讓<b>力道跟基準（α=16, r=16）幾乎一樣</b>，但<b>可訓練參數是基準的 4 倍</b>。這題做完，你就真的懂 α/r 了。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>把 3️⃣ 那個「有結構的更新」改得更難壓縮（權重全改成 1.0，或把雜訊加大十倍），再看 r=4 的誤差怎麼變——這對「該用多大的 r」意味著什麼？先猜，再驗證。</p>
-</div>
-</ac-legacy>
+<ac-widget src="./widgets/lora-judge.js" title="先猜再算：交代與驗收 LoRA 的三個判斷" height="720">
 
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/local-llm/lora-basics/lesson.py" target="_blank" rel="noopener">到實驗場的實驗區開工</a>
+（互動載入不了時的文字版）
+
+- **卡裝不下**：24GB 的卡裝不下全參數微調時，請 AI 改用 LoRA、把 r 調到這張卡裝得下，並回報訓練時實際用了多少記憶體。背後的數字：d = 4,096、r = 16 時，一個矩陣的可訓練參數從 16,777,216 個變成 131,072 個，小 128 倍（192 MiB 對 1.5 MiB）；模型更大時差距更大。
+- **你要它加寬**：你請 AI 把 r 從 16 改成 64，它照做、回報參數變 4 倍，不代表改得更用力。請它把新舊設定的更新力道比給你看：α 不動時力道只剩 0.50 倍，α 改 32 才回到約 1 倍（實驗場實算 0.99 倍），α 改 64 是 2 倍。想更用力，要調的是 α；下次交代時說目標（「語氣要更明顯」），不要指定旋鈕。
+- **兩種任務**：交代時要講清楚哪件只是調語氣、哪件要學一整套新知識，並請 AI 各試幾個 r、把結果比給你看。背後的數字：只留 4 個方向拼回去，更新集中在少數方向時約 5% 拼不回來，加上十倍雜訊時約 41%；要學的東西越多越雜，同樣的 r 就越不夠。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/local-llm/lora-basics/lesson.py" target="_blank" rel="noopener">到實驗場的實驗區開工</a>
 
 ## 07 · 情境測驗
 
