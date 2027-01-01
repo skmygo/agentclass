@@ -230,22 +230,25 @@ production_defs = dg.Definitions(assets=[...], asset_checks=[quality_gate], reso
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/mlops-pipeline/mlops-pipeline_ext.py" target="_blank" rel="noopener">到 notebook 的 9️⃣ 節：job、排程、感測器、Definitions</a>
 
-## 09 · 換你動手
+## 09 · 三個判斷：門檻要不要調高、調高了怎麼驗、第二道檢查跑了沒
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>把 <span class="kbd">MIN_AUC</span> 改成 <span class="kbd">0.97</span>、換一個乾淨的模型名字，再跑一次 rf depth 8（AUC 約 0.968）。它應該再也上不了線——確認 <span class="kbd">registered_champion</span> 從實體化清單裡消失了。門檻是一個決策，不是一個常識。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>再加一道 blocking 檢查 <span class="kbd">recall_gate</span>（recall ≥ 0.9），跟品質閘掛在同一個資產上，用 LogisticRegression（recall 約 0.86）跑一次看它被哪一道擋下來。順便把其中一個檢查從清單裡拿掉再跑一次，體會「執行成功，但閘門根本沒跑」。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>把 <span class="kbd">churn_data</span> 改成 <span class="kbd">DailyPartitionsDefinition</span> 的分割資產，讓每天只訓當天的資料，再用 <span class="kbd">build_schedule_from_partitioned_job</span> 產生排程。順便想一個沒有標準答案的問題：分割之後，每一片各自要跟誰比？</p>
-</div>
-</ac-legacy>
+把前面八節放在一起用一次。三題各是一個你會碰到的選擇：
 
-卡住了？三題在 notebook 末節都有折疊解答與驗證方式——先自己做，再打開對照。
+1. 有人提議把品質閘的絕對門檻從 0.95 調到 0.97，你要不要接受。
+2. 決定調高之後請人改好交回來，要看到什麼才接受。
+3. 在品質閘旁邊再加一道檢查，跑完卻只看到品質閘那一筆紀錄，這代表什麼。
+
+<ac-widget src="./widgets/pipeline-judge.js" title="三個判斷：門檻要不要調高、調高了怎麼驗、第二道檢查跑了沒" height="640">
+
+（互動載入不了時的文字版。四次執行的 AUC 照第 06 節；交件版本與「模型甲、乙」都是假設的情況。）
+
+- **門檻要不要調高**：先把第 06 節那四次放到新門檻下重看，再決定。原本的 0.95 下，四次裡有兩次上線；調到 0.97 後四次全部被擋，連最好的 run 3（AUC 0.9698）也過不了，Registry 一直是空的。門檻是一個有後果的決策，這個後果可能正是你要的，也可能不是。「多擋幾個總比放錯一個好，直接接受」和「怕很久沒有新版，直接不接受」都是還沒看後果就下結論；門檻是這條管線自己選的數字，可以調，也可以不調。
+- **調高了怎麼驗**：拿舊門檻會過、新門檻該擋的那組設定（run 1 那組，AUC 0.9684）再跑一次，親眼看到閘門紅叉、上線資產沒跑、整次執行失敗：該擋的真的擋下了，這才是證據。閘門中繼資料裡的門檻只能當輔助參考，第 04 節的程式裡，判斷用的數字和記進中繼資料的數字是分開寫的。「執行成功、沒有紅字」證明不了門檻是多少；對方的說明、程式裡找得到 0.97，也不代表閘門判斷時用的是它。拿 run 4 那組（資料漂移）來驗也分不出來：它連舊門檻都過不了，新舊版本都會擋下它。
+- **第二道檢查跑了沒**：只看得到品質閘那一筆，代表新檢查沒有跟資產放在同一個清單，它根本沒跑（第 04 節）。有跑的檢查不論過不過都會留下一筆紅叉或綠勾，blocking 決定的只是擋不擋下游。少放了它，一個 AUC 合格、新檢查那個指標不合格的模型照樣上線，執行照樣成功，畫面上沒有任何紅字。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/mlops-pipeline/mlops-pipeline_ext.py" target="_blank" rel="noopener">到 notebook 末節的三個挑戰（附折疊解答）</a>
 
 ## 10 · 情境測驗
 
