@@ -279,22 +279,21 @@ mlflow.log_dict({"exit_code": 1, "failed": ["test_min_auc", "test_golden_samples
 
 八堂課合起來是同一句話：<strong>讓「這個模型可以上線」變成一件有人能檢查、機器能重跑的事。</strong>
 
-## 08 · 換你動手
+## 08 · 三個判斷：新測試會不會紅、切片怎麼拆、閘門怎麼判
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>加一條<b>校準測試</b>：平均預測機率與實際正例比率不得差超過 0.05。寫完先對 champion 跑（實測差 0.0210），再對另外兩個模型跑跑看——想一想，這條測試分辨得出好壞模型嗎？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>把切片測試改成 <span class="kbd">parametrize</span> 三個切片（<span class="kbd">f1&gt;1</span>、<span class="kbd">f0&lt;-1</span>、<span class="kbd">f3&gt;1</span>），讓報告一眼看出是哪一群客戶出事。champion 應該三條全綠，shallow 只有一條紅。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>用 <span class="kbd">hypothesis</span> 寫一條<b>屬性測試</b>：在訓練資料的值域內隨機生成幾百筆客戶，每一筆的機率都要合法。200 個例子應該 2 秒內跑完——但先別急著讓它綠，看看它第一個抓到的問題是什麼。</p>
-</div>
-</ac-legacy>
+把前面幾節放在一起用一次：下面三題各是一件請人做完、交回來給你看的事，選完就看得到結果。
 
-卡住了？每一題在 notebook 末節都有折疊解答與實測數字——先自己做，再打開對照。
+<ac-widget src="./widgets/mt-judge.js" title="三個判斷：新測試會不會紅、切片怎麼拆、閘門怎麼判" height="640">
+
+（互動載入不了時的文字版。三題裡交回來的寫法都是假設的情況，判準照第 03、05、06 節的說明。）
+
+- **新測試只在 champion 上綠過**：你請人加一條新測試，平均預測機率跟實際流失的比率差不能超過 0.05，交回來說拿 champion 跑過是綠的。先不接受，請他把 shallow 和 shuffled 也換上去跑，要看到它會紅（第 05 節：綠燈沒有意義，除非你看過它紅）。照實驗場 notebook 末節的參考解答，這條對三個模型全都放行：shuffled 什麼都沒學到，給的機率平均起來接近一半，這份資料實際流失的比率也接近一半。test_min_auc 卻擋下了 shallow 和 shuffled。所以這條單獨分不出好壞，不能拿來取代表現測試。
+- **切片測試擴成三群，怎麼寫**：把第 03 節的三群（f3 > 1、f1 > 1、f0 < -1）寫成三條、名字帶著群名，比寫成一條依序檢查三群好。換上 shallow，拆開的寫法報告直接說出是 f3 > 1 那群出事、另外兩群沒事；寫成一條、遇到第一群太差就停的，只有一行「失敗」，看不出是哪一群，而且排在第一的 f3 > 1 失敗之後，後面兩群根本沒被檢查。不用切片也不行：整體 accuracy 是平均數，會把某一群人的災難藏起來。
+- **閘門擋下 shallow 就夠了嗎**：你請人把測試接成註冊前的閘門，交回來說換上 shallow 被擋下來了。先問他判準怎麼寫，要寫「不等於 0 就擋」。換上 shallow 是 exit code 1，「回傳 1 才擋」和「不等於 0 就擋」都擋得下來，分不出好壞；收集階段就出錯的 2、一條測試都沒跑到的 5，「回傳 1 才擋」會放行，沒被檢查過的模型就被註冊了（第 06 節）。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/ml-testing/ml-testing_ext.py" target="_blank" rel="noopener">到 notebook 末節的三個延伸挑戰（附參考解答）</a>
 
 ## 09 · 情境測驗
 
