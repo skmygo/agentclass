@@ -113,20 +113,28 @@ Claude Desktop（`claude_desktop_config.json`）與 Cursor（`.cursor/mcp.json`�
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/mcp-servers/mcp-servers_ext.py" target="_blank" rel="noopener">到 notebook 的 7️⃣ 節：Claude Code／Desktop／Cursor 設定與 fastmcp CLI</a>
 
-## 06 · 換你動手
+## 06 · 選哪個、代表什麼、能不能收
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>在設定加第三台官方伺服器 <span class="kbd">git</span>（先 <span class="kbd">git init</span> 一個暫存目錄並 commit），看多出哪 12 個 <span class="kbd">git_git_*</span> 工具，用 <span class="kbd">git_git_log</span> 讀出那個 commit。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>用設定檔的 <span class="kbd">"tools"</span> 區塊改造工具：把 <span class="kbd">get_current_time</span> 改名 <span class="kbd">now</span>、<span class="kbd">timezone</span> 預設 <span class="kbd">Asia/Taipei</span> 並隱藏——模型看到的是零參數的 <span class="kbd">now()</span>。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>hub 掛上補充課 A 的 <span class="kbd">StaticTokenVerifier</span>：沒 token 連不上、帶 <span class="kbd">team-token</span> 才看得到 <span class="kbd">c7_*</span>。Context7 不要 token，你的 hub 卻要——「在 hub 層加門」還能加什麼？</p>
-</div><p class="hint">卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。</p>
-</ac-legacy>
+下面十張卡是你接上別人的伺服器、再合成一台 hub 時會遇到的選擇。每張選一個你認為對的，選了馬上看到為什麼，選錯可以再選。
+
+<ac-widget src="./widgets/judge.js" title="十張情境卡：先判斷，再看為什麼" height="480">
+
+這裡是十張可以點選的情境卡，需要 JavaScript 才能操作。十個情境與答案：
+
+- 設定裡已有 time、fetch，想讓模型也能讀 git repo → 在同一份設定裡再加一台官方的 git 伺服器，客戶端會把三台一起拉起來。
+- time 只能被本機拉起來，想讓另一台電腦連一個網址就用得到 → 把它 mount 進 hub，遠端客戶端連 hub 的網址。
+- hub 要開給團隊從外面連，Context7 本身不要 token → 在 hub 這一層掛上補充課 A 的認證，後面的來源都不用改。
+- 想讓模型讀某個專案資料夾的檔案 → filesystem 只給那一個資料夾。
+- 加了第二台伺服器後，工具名前面多了伺服器名 → 正常，多台時客戶端自動加前綴，一台時不加。
+- 第一次連一台在你機器上拉起來的官方伺服器等了快半分鐘，第二次很快 → 正常，第一次要下載套件。
+- 要 API key 的 stdio 伺服器說拿不到 key，key 放在你電腦的環境變數裡 → 子行程只繼承一小份環境變數，要在設定裡明確傳給它。
+- 請 AI 加上 git 伺服器後 → 清單多了前面是 git 的工具，再呼叫一個，讀回來的內容對得上你知道的 repo。
+- 請 AI 在 hub 掛上認證後 → 不帶 token 被擋；帶 token 連得上，自己的工具、time、Context7 都在。
+- 請 AI 把 hub 接進 Claude Code 後 → 問「東京現在幾點」，看到它呼叫了 time 的工具，時間對得上現在。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/mcp-servers/mcp-servers_ext.py" target="_blank" rel="noopener">notebook 末節有原本的三道挑戰與折疊解答</a>
 
 ## 07 · 情境測驗
 
