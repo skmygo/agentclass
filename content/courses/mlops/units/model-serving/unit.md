@@ -229,22 +229,25 @@ mlflow.models.validate_serving_input(model_uri, payload)   # 不用起伺服器�
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/model-serving/model-serving_ext.py" target="_blank" rel="noopener">到 notebook 的 7️⃣–8️⃣ 節：三項冒煙檢查＋自己拉桿量成本</a>
 
-## 08 · 換你動手
+## 08 · 三個判斷：健康檢查該回什麼、400 算不算擋對了、正式上線用哪個環境
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>把 <span class="kbd">/health</span> 加上「模型是什麼時候載進來的」與「已經服務幾筆請求」——線上排查時這兩個數字幾乎每次都會用到。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>改用 <span class="kbd">dataframe_records</span> 信封重打 <span class="kbd">/invocations</span>，並故意少送一欄，把狀態碼與錯誤裡的 <span class="kbd">error_class</span> 印出來。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>不用真的 build，自己手寫 <span class="kbd">mlflow models build-docker</span> 會產出的那份 Dockerfile：裝什麼、模型檔怎麼進去、<span class="kbd">CMD</span> 怎麼寫、健康檢查指到哪。想想「環境跟著模型走」具體是哪一行。</p>
-</div>
-</ac-legacy>
+把前面七節放在一起用一次。三題各是一個你會碰到的選擇：
 
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
+1. 請人擴充服務的健康檢查，讓值班的人排查時用得上，交回來三種設計，你接受哪一種。
+2. 請人故意少送一欄、確認服務會在入口擋下，對方回報「回了 400，擋下來了」，你要看到什麼才接受。
+3. 模型要正式上線，直接用這台機器目前的 Python 環境，還是照模型資料夾裡的 requirements.txt 建一個乾淨的環境。
+
+<ac-widget src="./widgets/serving-judge.js" title="三個判斷：健康檢查該回什麼、400 算不算擋對了、正式上線用哪個環境" height="640">
+
+（互動載入不了時的文字版。狀態碼、錯誤訊息與 /version 的回應照第 05 節；健康檢查的三種設計、載入時刻、「這台機器裝了別的版本」都是假設的情況。）
+
+- **健康檢查該回什麼**：接受「回目前在服務的模型版本，以及它是什麼時候載進來的」。alias 移到 v3 之後，服務重載前它回 v2、載入時刻還是早上，重載後變成 v3、載入時刻變成剛才，一眼分得出換版生效了沒，出事時也答得出「當時線上是哪一版、什麼時候換的」。只回「服務活著」的，重載前後看起來一模一樣；改看 /version 的也一樣，它回的 3.15.2 是 MLflow 的版本，不是模型版本。
+- **400 算不算擋對了**：要看到錯誤訊息指名缺了哪一欄（「Model is missing inputs ['f11']」）。沒有信封的請求也回 400（「Received a list」），所以只看狀態碼，分不出是少一欄被擋下，還是請求根本沒包對；欄位齊全的那份回 200，也只證明請求包對了。訊息指名缺的那一欄，才證明是 signature 在入口擋下、模型根本沒被呼叫。
+- **正式上線用哪個環境**：照模型資料夾裡的 requirements.txt 建乾淨的環境。啟動多花好幾分鐘，但環境跟著模型走，這台機器裝了什麼都不影響算出來的機率；啟動慢的代價，靠「不要靠重啟換模型」避開。直接用目前環境起得快（實測 7–15 秒），適合在 notebook 裡試；這台機器剛好跟訓練時一樣只是碰巧，裝了別的版本時算出來的不保證一樣，而且模型不會因此拋例外，「哪天發現算錯了再換」往往已經錯了很久。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/model-serving/model-serving_ext.py" target="_blank" rel="noopener">到 notebook 末節的三個挑戰（附折疊解答）</a>
 
 ## 09 · 情境測驗
 
