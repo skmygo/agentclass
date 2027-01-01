@@ -264,24 +264,26 @@ uvx --from skills-ref agentskills validate ./weekly-report
 - **CLAUDE.md vs Skill**：永遠要守的進記憶（每次都載入）；特定任務的做法進 skill（用到才載入）。
 - **agentskills.io**：開放標準：name ≤64 小寫英數連字號且同資料夾名、description ≤1,024；各家擴充欄位不通用，分享前先跑官方驗證器。
 
-## 08 · 換你動手
+## 08 · 六個情境：裝多少、怎麼寫招牌、能不能收
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>在實驗場 2️⃣ 把 skill 數拉到 60、用到 1 個、20 輪、SKILL.md 選 make-lesson：全塞 system prompt 的方案每輪要多少 tokens？塞得進 200K context 的模型嗎？下面那行 listing 字元數又超過 8,000 預算多少？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>在實驗場 3️⃣ 選 Claude，重播「s4（英文的 status update）」的模糊版與精準版：兩者的第一步各是什麼？精準版 description 裡是哪幾個字讓它對上這句英文？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>挑一個你工作上每週都做的 SOP，在實驗場 5️⃣ 寫出它的 SKILL.md：通過驗證、description 講清楚做什麼／何時用／不用於什麼，再替它想 3 句該觸發、3 句「差一點」不該觸發的 prompt。</p>
-</div>
-</ac-legacy>
+下面六個小情境，都是自己寫 skill、或請 AI 幫你寫 skill 時會碰到的判斷：看到什麼代表什麼、該選哪種做法、怎麼交代、交回來的東西能不能收。每題先想一下再點選項，點了就看得到為什麼；選錯可以直接改選。
 
-卡住了？三題在實驗場 6️⃣ 都有折疊解答——先自己做，再打開對照。
+<ac-widget src="./widgets/situations.js" title="六個情境，各選一個" height="1400">
 
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/genai-intro/genai-skills/lesson.py" target="_blank" rel="noopener">到實驗場 6️⃣ 對答案</a>
+（互動載入失敗時的文字版）
+
+1. **裝了很多 skill 之後，debug log 出現「清單超過預算、描述會被截短」的警告，代表什麼？** 所有 skill 的描述排成的那張清單超過了字元預算，有些 description 會被截短、甚至只剩名字，模型可能因此叫不到它們。該把用不到的 skill 關掉。這跟 SKILL.md 全文無關，全文要等模型決定叫它才會讀。
+2. **一場完全沒提到週報的對話裡，週報 skill 每一輪佔了上下文的什麼？** 只有 name 和 description 那幾行。SKILL.md 全文要用得上才讀，參考檔要做到那一步才讀，腳本的程式碼從來不進上下文。
+3. **同事用英文說要寫 status update，哪一種 description 最有機會叫到 skill？** 寫清楚做什麼、什麼時候用，列出 status report、本週工作摘要這些沒說「週報」的說法，再加一句不用於什麼。「協助處理報告。」太模糊；把整份 SOP 塞進 description 也不對，步驟放在本文。
+4. **怎麼請 AI 把月結 SOP 寫成 skill？** 交代 description 要寫做什麼、何時用、不用於什麼；金額加總寫成腳本；交回前跑官方驗證器，並用該觸發、差一點不該觸發的句子各試幾次，列出有沒有叫到 skill。
+5. **AI 只用「幫我寫這週的週報」試了 3 次、3 次都叫到，能不能收？** 還不能收：直接說「週報」最容易對上。要加沒說週報的說法、英文的說法，以及差一點不該觸發的請求再測。叫到 skill 也不代表每一步都照做，交出來的週報還是要看。
+6. **要把在 Claude Code 裡用得很順的 skill 分享給用別家 agent 的同事，先做什麼？** 先跑官方驗證器，處理掉只有 Claude Code 認得的擴充欄位；換了 agent、換了模型，觸發測試要重跑。不必每家各寫一份，同一個資料夾大家都讀得懂。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場。
+
+<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/genai-intro/genai-skills/lesson.py" target="_blank" rel="noopener">到實驗場 6️⃣ 自己跑一次</a>
 
 ## 09 · 情境測驗
 
