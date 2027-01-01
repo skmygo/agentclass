@@ -145,22 +145,24 @@ MoE（Mixture of Experts）把每層的 FFN 換成一排「專家」，路由器
 - **Flash Attention /Continuous Batching**：kernel 層省搬運＋排程層隨時補位，一起拉高吞吐量。
 - **MoE / MLA**：兆級參數只啟用一部分（Mixtral 46.7B→12.9B）；MLA 低秩壓 KV——算力與 KV 兩個瓶頸的解法。
 
-## 07 · 換你動手
+## 07 · 六個情境：塞不塞得下、快不快、能不能收
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>在實驗場實驗區把 <span class="kbd">bytes_per</span> 換成 2／1／0.5 各跑一次：12 GB 的卡裝得下哪些組合？裝下之後還剩多少 token 的 KV 空間？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>把 3️⃣ 的 α 拉到 0.95，每輪能收幾個 token？再想一層：如果草稿模型不夠小（用 7B 幫 8B 猜），這筆帳為什麼會垮掉？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>「壓 KV」你其實學過三條路了（型別、head 數、MLA）。用 1️⃣ 的公式各算一次 128k 上下文的 GB 數，排出省最多到省最少，並說出各自的代價。</p>
-</div>
-</ac-legacy>
+前面五節講的事，平常請 AI 幫你架模型時會變成一個個小判斷：權重塞得下之後還夠不夠、估記憶體時該交代什麼、投機解碼怎麼挑草稿模型、MoE 的說明合不合理、量化交回來的模型能不能收。下面六個情境，每一題先想一下你會怎麼判斷，再點選項，點下去就看得到為什麼；選錯可以直接改選。
 
-卡住了？三題在 notebook 最後一格都有折疊解答——先自己做，再打開對照。
+<ac-widget src="./widgets/situations.js" title="六個情境，各選一個" height="1200">
+
+（互動載入失敗時的文字版）
+
+1. **要讀很長的文件，fp16 版權重幾乎佔滿顯卡、int4 量化版只佔不到一半，選哪個？** int4 量化版。跑起來要的是權重加上 KV cache，長文件的 KV cache 可能比權重還大；權重把卡佔滿，長文件就沒有空間。
+2. **要讓幾個人同時貼長文件，請 AI 估記憶體時怎麼問？** 把用途講清楚：幾個人、文件多長，請它分開估權重和 KV cache，寫出假設。只問「要多少記憶體」，KV cache 那一塊它只能自己假設；先問 Flash Attention 夠不夠則是先猜好解法，它不會讓權重或 KV cache 變小。
+3. **投機解碼的草稿模型，挑小很多的、跟大模型差不多大的，還是不用？** 小很多的。草稿要猜得快才划算；跟大模型一樣大，猜的時間就快等於大模型自己寫。猜錯的位置由大模型重來，結果不會變差。
+4. **開了投機解碼，產生 JSON 變快、寫詩幾乎沒變，代表什麼？** 正常。JSON 這類可預測的文字草稿猜得中，寫詩難猜、賺得少；不是沒生效，詩的品質也不會變差。
+5. **MoE 模型「算得跟小模型差不多快，記憶體卻要照總參數準備」，合理嗎？** 合理。計算照啟用參數付、記憶體照總參數付：每個字找的專家不一樣，全部都得放在記憶體裡待命。
+6. **量化成 int4 後檔案只剩四分之一左右，怎麼收貨？** 問它是不是用分組量化的現成格式（例如 GGUF），再拿幾題你的實際問題比一比量化前後的回答。檔案變小不等於品質沒掉，int4 也不等於不能用。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場。
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/genai-intro/genai-inference/lesson.py" target="_blank" rel="noopener">到實驗場 6️⃣ 的實驗區開工</a>
 
