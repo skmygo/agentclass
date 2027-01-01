@@ -85,22 +85,17 @@ r2 = client.chat.completions.create(model=..., messages=messages, tools=TOOLS)  
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/litellm-tools/litellm-tools_ext.py" target="_blank" rel="noopener">到 notebook 的 6️⃣ 節：畫圖、問圖、掃描</a>
 
-## 05 · 換你動手
+## 05 · 選哪個、代表什麼、能不能收
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>加第二個工具 <span class="kbd">convert_currency(amount, from, to)</span>（匯率寫死），問「100 美元換台幣多少？」——模型會挑對工具嗎？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>在 schema 加一個原文沒有的 <span class="kbd">email</span> 欄位，看嚴格模式下模型被迫填什麼——這就是 schema 要留 optional／null 的理由。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>讓 <span class="kbd">run_with_tools</span> 在工具失敗時把錯誤訊息當 tool 結果餵回去（查一個不存在的城市），觀察模型會不會自我修正或誠實說查不到。</p>
-</div>
-</ac-legacy>
+前面四節講了工具怎麼交給模型、誰能可靠地用、怎麼逼出合法 JSON、怎麼確認模型真的看到圖。下面九張情境卡把它們拿來用：每張選一個你認為對的，選了馬上看到為什麼；選錯可以再選。
 
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
+<ac-widget src="./widgets/judge.js" title="九張情境卡：先判斷，再看為什麼" height="480">
+
+這裡是九張可以點選的情境卡，需要 JavaScript 才能操作。九個情境與答案：說明書裡有查天氣和換算貨幣兩個工具時，兩份都送出、讓模型依問題挑；原文常常沒寫的 email 欄位，在嚴格照 schema 輸出時要允許它是空的；工具查不到城市時，把錯誤訊息當成這次的執行結果餵回去再問；上線前要依賴 tool calling，就自己把模型再掃一遍；問「1+1」時模型沒有要求任何工具是正常的；加了照 schema 輸出的參數沒報錯，只代表請求送到了，要逐欄驗證輸出；第一回合的工具請求裡，工具名與參數對得上問題，可以當挑對工具的證據；逐欄驗證通過的那一發 JSON 可以收；用白底紅圓這種已知答案的圖驗證看圖能力，才是能收的證據。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/litellm-tools/litellm-tools_ext.py" target="_blank" rel="noopener">notebook 末節有原本的三道挑戰</a>
 
 ## 06 · 情境測驗
 
