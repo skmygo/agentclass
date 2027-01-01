@@ -87,6 +87,11 @@ if __name__''', '''
 if __name__''')
 
 git("init", "-q", "-b", "main")
+# 只在 shop 專案裡設好名字與 email：剛裝好、還沒設定過 Git 的電腦，
+# 第 8 步 git revert 新增提交時才不會出現 Author identity unknown。
+# 九次提交的作者與時間由上面的 env 決定，這個設定不會改變它們的代號。
+git("config", "user.name", "demo")
+git("config", "user.email", "demo@example.com")
 commit(1, "第一版：算訂單總金額", {"price.py": PRICE_1, "test_price.py": TEST_1, ".gitignore": "__pycache__/\n"})
 commit(2, "加上折扣碼 SAVE15（四捨五入到元）", {"price.py": PRICE_1 + DISCOUNT, "test_price.py": TEST_2})
 commit(3, "補 README", {"README.md": "# shop\n\n算訂單金額的小程式。\n"})

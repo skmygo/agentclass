@@ -62,3 +62,14 @@
 - `hunt.js`：測試結果只顯示「算出 842／841 元」，不再直接寫過了或沒過，讓讀者自己對照再標；100 版模式輸入框預設空白，placeholder 寫中間那一版當例子。
 - 第 1 單元 widget 前改成兩次具體任務（挑正中間一次、故意標錯一次）；測驗第 5 題主詞改成「你」。
 - 沒做：「退回 vs 整個回到第 5 次」的互動（已有 `ac-reveal` 與測驗第 5 題涵蓋，避免單元變長）。
+
+## 新電腦第 8 步 revert 失敗的修正（2027-01-02，願望 w2701020317080e68）
+
+- 擁有者在剛裝好 Git、沒設定過 `user.name`／`user.email` 的電腦照做，第 8 步 `git revert` 失敗：`Author identity unknown`、`Please tell me who you are`。
+  原因：九次提交用環境變數指定作者，不需要設定；revert 是讀者自己新增的提交，要讀 Git 設定。
+- `make_repo.py`：在 `git init` 之後加 `git config user.name demo`、`git config user.email demo@example.com`（只寫進 shop/.git/config，
+  不動全域設定）。九次提交的作者、時間仍由環境變數決定，提交代號應該不變。**這是擁有者素材之外唯一改動的地方**（加了 3 行註解＋2 行）。
+- 課文：準備步驟第 2 點補一句說明這組設定、只在 shop 有效；第 8 步補「跳出 Author identity unknown 多半是用了舊版 make_repo.py，刪掉 shop 重新下載再做」，
+  並把「代號和日期可能不一樣」補成「也可能沒有 Date 那一行」（revert 的作者時間與提交時間相同時 Git 不印 Date 行；擁有者紀錄裡有那一行，應該是當時另外設了日期）。
+- **沒有實跑驗證**：這次主機仍沒有 `sbx`。有沙盒時請在全新的容器（確認 `git config --global user.name` 是空的）跑 `make_repo.py` 與 8 步，
+  確認九個代號與紀錄一致、第 8 步成功，並看 revert 輸出有沒有 Date 行，再視情況調整那一句。
