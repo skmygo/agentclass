@@ -253,22 +253,25 @@ study.optimize(objective, n_trials=5)   # 「這一次再跑 5 個」，不是�
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/optuna-hpo/optuna-hpo_ext.py" target="_blank" rel="noopener">到 notebook 的 8️⃣–9️⃣ 節：續跑，然後自己拉桿跑一輪</a>
 
-## 09 · 換你動手
+## 09 · 三個判斷：新參數的平均能不能比、兩個目標怎麼挑、每週重跑要不要接受
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>把 <span class="kbd">criterion</span>（<span class="kbd">"gini"</span> / <span class="kbd">"entropy"</span>）加進搜尋空間重跑 25 個 trial，再算一次重要度——它會排到第幾名？兩種 criterion 的平均分數可以直接拿來比嗎？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>改成<b>多目標</b>搜尋：AUC 越高越好、樹越少越好（<span class="kbd">directions=["maximize", "minimize"]</span>）。這時候 <span class="kbd">study.best_trial</span> 會炸掉，要改用 <span class="kbd">study.best_trials</span>——找出「AUC 只掉一點點、樹卻少很多」的那一組。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>把這一課的搜尋包成第 5 課那條 Dagster 管線裡的<b>一個資產</b>：<span class="kbd">best_params</span> 成為下游訓練資產的輸入，品質閘照舊。不用真的裝 dagster，先把資產的邊界、metadata 與「重跑會發生什麼」設計出來。</p>
-</div>
-</ac-legacy>
+把前面八節放在一起用一次。三題各是一個你會碰到的選擇：
 
-卡住了？每一題在 notebook 末節都有折疊解答（含實測輸出）——先自己做，再打開對照。
+1. 新加的參數有兩個選項，交回來說其中一個平均分數比較高，以後一律用它。你要不要接受這個理由。
+2. 想在分數和上線速度之間找平衡，搜尋同時追兩件事（AUC 越高越好、樹越少越好），交回來四組。你怎麼挑。
+3. 搜尋改成每週自動重跑一次，交回來三種改法，對方都說連跑兩次都成功。你要看到什麼才接受。
+
+<ac-widget src="./widgets/hpo-judge.js" title="三個判斷：新參數的平均能不能比、兩個目標怎麼挑、每週重跑要不要接受" height="640">
+
+（互動載入不了時的文字版。第 1、2 題的數字是實驗場末節參考解答的實測輸出（2026-12-10 版，25 個 trial）；第 3 題的三種改法是假設的情況，結果照第 08 節。）
+
+- **新參數的平均能不能比**：不接受這個理由。選項甲被試了 9 次、平均 0.9625，選項乙被試了 16 次、平均 0.9684；次數差了快一倍，很可能是 TPE 往看起來有希望的那邊多丟，其他參數的落點也跟著不同，兩個平均不是在同樣條件下量的。同一輪的重要度裡，新參數只有 0.001（max_depth 0.683、min_samples_leaf 0.266、max_features 0.026、n_estimators 0.024），照第 05 節那張表，固定成其中一個，把預算讓給重要的參數。再跑 25 個也一樣是 TPE 挑的，比較照樣不公平。
+- **兩個目標怎麼挑**：先講清楚上線能接受多少棵樹，再挑那個限制下 AUC 最高的。交回來的四組是 20 棵 0.9636、40 棵 0.9680、60 棵 0.9690、120 棵 0.9711：沒有一組比其他都好，每一組要在一邊變好都得在另一邊讓步。假設限制是 40 棵以內就選第 2 組、60 棵以內選第 3 組；沒有限制時才選第 4 組，因為樹多不會造成問題，就沒有理由犧牲 AUC；只挑 AUC 最高等於丟掉第二個目標，只挑樹最少則 AUC 也最低。
+- **每週重跑要不要接受**：要看到第二次跑完，同一個 study 裡有兩次加起來的 trial，第一次的都還在（第 08 節的實測：5 個加 5 個累積成 10 個）。「兩次都成功」不夠：每次換新名字、撞名時先刪掉再建，兩種改法也都成功、不報錯，但前者每週從零開始、前 10 個又是隨機暖身，後者把上一次的結果刪光。「資料庫檔案在、只有一百多 KB」也不夠，換新名字的版本檔案一樣在。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/optuna-hpo/optuna-hpo_ext.py" target="_blank" rel="noopener">到 notebook 末節的三個挑戰（附折疊解答）</a>
 
 ## 10 · 情境測驗
 
