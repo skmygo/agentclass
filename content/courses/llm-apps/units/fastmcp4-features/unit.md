@@ -145,22 +145,28 @@ mcp.add_extension(CallCounter())
 | Identity assertion、`InsufficientScopeError`、client credentials | 企業身分與精準補授權 | 補充課「認證」 |
 | 版本化工具、OpenAPI → MCP、middleware | 知道有就好 | notebook 8️⃣ |
 
-## 07 · 換你動手
+## 07 · 選哪個、代表什麼、能不能收
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>把 <span class="kbd">cache_ttl</span> 改成 1 秒，開快取連列兩次、<span class="kbd">sleep(1.2)</span> 後再列第三次——側錄表多出一個 <span class="kbd">tools/list</span>。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>給 <span class="kbd">forecast</span> 再加一個也標 <span class="kbd">x-mcp-header</span> 的 <span class="kbd">tenant</span> 參數，側錄表同時出現兩個 <span class="kbd">mcp-param-*</span>。記得先 <span class="kbd">list_tools()</span>。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>寫一個在 <span class="kbd">intercept_tool_call</span> 短路的 extension：沒宣告的客戶端照常，有宣告的（<span class="kbd">Client(extensions=[advertise(...)])</span>）拿到加工過的結果。</p>
-</div>
-</ac-legacy>
+下面十張卡是你用這幾節的功能時會遇到的選擇。每張選一個你認為對的，選了馬上看到為什麼，選錯可以再選。
 
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
+<ac-widget src="./widgets/judge.js" title="十張情境卡：先判斷，再看為什麼" height="480">
+
+這裡是十張可以點選的情境卡，需要 JavaScript 才能操作。十個情境與答案：
+
+- 要依城市把請求分到專屬後端，負載平衡器不想拆開請求內容 → 把城市這個參數標成要升 header，負載平衡器看 header 分流。
+- 想統計每個工具被呼叫幾次，伺服器上有二十個工具 → 寫一個 extension，每次呼叫工具都經過它，加一之後再放行；工具本身不用改。
+- 五十個工具，想讓清單變短又不拿掉任何工具 → 用「先搜尋再呼叫」的設定，清單只剩搜尋和呼叫兩個，原本的工具只是隱形。
+- 同一個背景任務跑兩次，輪詢次數不一樣 → 正常，每次跑實際花的時間都有一點差。
+- 舊協定的客戶端呼叫背景任務工具，側錄表上沒有任務單和輪詢 → 正常，背景任務是新協定才談得到的能力，舊協定就同步跑到底。
+- 伺服器說清單可以留 300 秒，剛加的新工具，客戶端馬上再列還看不到 → 正常，手上那份還沒過期；時間一過再列，就會再問伺服器。
+- 城市是「台北」時，header 上變成一串看不懂的字 → 正常，客戶端自動把不是英文字母的值包起來，請求內容裡仍是「台北」。
+- 請 AI 加上快取後 → 側錄表上，開快取的客戶端連列三次清單，伺服器只收到一次；沒開的收到三次。
+- 請 AI 把租戶也升成 header 後 → 先列過清單再呼叫，側錄表上那次呼叫同時帶著城市和租戶兩個 header，呼叫也成功。
+- 請 AI 寫一個只對說自己支援的客戶端加工結果的 extension 後 → 兩種客戶端各呼叫一次：說支援的拿到加工過的，沒說的拿到跟原本一模一樣的結果。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/fastmcp4-features/fastmcp4-features_ext.py" target="_blank" rel="noopener">notebook 末節有原本的三道挑戰與折疊解答</a>
 
 ## 08 · 情境測驗
 
