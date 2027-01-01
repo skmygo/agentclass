@@ -123,22 +123,17 @@ claude mcp add --transport http tea http://localhost:8000/mcp
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/fastmcp4/fastmcp4_ext.py" target="_blank" rel="noopener">到 notebook 的 5️⃣ 節：部署方式與 4.0 其他改動</a>
 
-## 05 · 換你動手
+## 05 · 選哪個、代表什麼、能不能收
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>加一個 <span class="kbd">place_order(item: str, qty: int = 1)</span> 工具，重跑 <span class="kbd">list_tools()</span> 確認說明書自動更新。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>購物車加 <span class="kbd">checkout(session_id)</span>：算總價、清空、回傳收據。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>改裸 POST 去呼叫 <span class="kbd">tools/list</span> 與 <span class="kbd">resources/read</span>（讀 <span class="kbd">menu://today</span>）——查 MCP 規格找出 params 格式。</p>
-</div>
-</ac-legacy>
+前面四節講了說明書怎麼自動生成、兩種協定差在哪、狀態怎麼綁在鑰匙上、怎麼接給 AI 客戶端。下面九張情境卡把它們拿來用：每張選一個你認為對的，選了馬上看到為什麼；選錯可以再選。
 
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
+<ac-widget src="./widgets/judge.js" title="九張情境卡：先判斷，再看為什麼" height="480">
+
+這裡是九張可以點選的情境卡，需要 JavaScript 才能操作。九個情境與答案：加一個下單工具時，函式照常寫好型別提示、預設值和說明文字，說明書交給 FastMCP 自動生成；要開三台伺服器副本、請求可能落到任何一台時，選新協定；把數字給成文字被擋下並指出哪一欄錯，代表參數自動把關正常；換一條新連線帶同一把鑰匙、購物車還在，代表狀態綁在鑰匙上；亂編的鑰匙拿到無效的錯誤是正常的，顧客之間就是這樣隔開；請 AI 接給 Claude Code 後，要看到列得出工具、而且實際問「幫我找有茶的飲料」時它呼叫了搜尋菜單，才算接上；請 AI 開成三台副本後，要它連續呼叫好幾次、三台都處理過且結果都對，才算做好；重新列出工具看到下單工具、品項必填、數量預設 1，可以收；結帳工具要用「加兩樣、結帳看收據、再用同一把鑰匙查到空購物車」來驗收。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/fastmcp4/fastmcp4_ext.py" target="_blank" rel="noopener">notebook 末節有原本的三道挑戰與折疊解答</a>
 
 ## 06 · 情境測驗
 
