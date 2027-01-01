@@ -253,22 +253,21 @@ v1 模型吃 3 個特徵、v2 加了兩個，線上服務怎麼知道現在該�
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/feature-store/feature-store_ext.py" target="_blank" rel="noopener">到 notebook 的 7️⃣–9️⃣ 節：FeatureService、加欄位、on-demand、錯誤原文速查</a>
 
-## 08 · 換你動手
+## 08 · 三個判斷：新欄位上線了沒、ttl 改短要不要接受、結帳當下才知道的特徵放哪裡算
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>再加一個特徵欄位 <span class="kbd">orders_per_day</span>，走完完整的四步（改來源 → 加 <span class="kbd">Field</span> → <span class="kbd">apply</span> → <b>全量</b> <span class="kbd">materialize</span>）。驗收：線上拿得到值而不是 <span class="kbd">None</span>。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>把 <span class="kbd">ttl</span> 改成 1 天再 <span class="kbd">apply</span>，重跑查詢，數數看訓練集少了幾筆，並找出是<b>哪些客戶</b>的事件被吃掉。順便想想：如果你的批次工作偶爾會晚兩小時跑完，<span class="kbd">ttl</span> 該給多少？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>做一個「請求當下才知道的特徵」：用 <span class="kbd">RequestSource</span> ＋ on-demand feature view 算出「這次購物車金額 ÷ 這位客戶的平均客單價」，線上查詢時把 <span class="kbd">cart_amount</span> 一起放進 <span class="kbd">entity_rows</span>。這是特徵倉最實用的模式之一：<b>存起來的歷史特徵 × 這一秒才發生的事</b>。</p>
-</div>
-</ac-legacy>
+把前面七節放在一起用一次：下面三題各是一個你會碰到的選擇，選完就看得到結果。
 
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
+<ac-widget src="./widgets/fs-judge.js" title="三個判斷：新欄位上線了沒、ttl 改短要不要接受、結帳當下才知道的特徵放哪裡算" height="640">
+
+（互動載入不了時的文字版。三題裡交回來的做法與組合都是假設的情況；筆數照第 04 節的實測，其餘照第 01、06、07 節的說明。）
+
+- **新欄位上線了沒**：你請人加一個特徵欄位，交回來說來源加了欄、schema 加了 Field、apply 過了，離線查得到值，排程裡的 materialize_incremental 也成功了，每一步都沒報錯。要在線上查一位客戶，看到新欄位是真的值、不是 None，才接受。離線每次重讀來源，所以什麼都不做也查得到；materialize_incremental 只從上次水位接著推，水位已經到現在，線上照樣是 None；補跑一次全量 materialize 之後線上才有值（第 07 節）。整串流程都不報錯，線上查不到是回 None、不是錯誤，所以錯誤紀錄乾淨不算證據（第 06、07 節）。
+- **ttl 改短要不要接受**：你請人把 ttl 從 3 天改成 1 天，交回來說查詢沒報錯、缺值檢查是 0。先請他比對進去和出來的筆數，少了幾筆、少的是哪些客戶，說得過去再接受。過期的列是整列拿掉、不是填成缺值，所以缺值檢查永遠看不出來：360 筆事件，ttl 3 天出來 356 筆，1 天出來 341 筆，缺值檢查都是 0（第 04 節）。資料每天更新一次卻只給 1 天，批次晚跑一點就會讓樣本沒有特徵；起點是更新週期的 2～3 倍。也不要把缺值補成 0，模型會把 0 當成真的數字（第 06 節）。
+- **結帳當下才知道的特徵放哪裡算**：「這次購物車金額 ÷ 這位客戶的平均客單價」要定義成現算特徵：購物車金額要到查詢當下才拿得到，現算特徵就是在查詢時當場算，訓練和上線套同一份邏輯。每天批次存起來行不通，批次跑的時候客戶還沒結帳；讓後端工程師在線上服務裡自己除，訓練那邊就得另寫一份，同一個特徵兩份實作，就是訓練／上線不一致（第 01 節）。反過來，要掃三個月訂單表才算得出的特徵就該批次存起來，現算會來不及在毫秒內回答（第 07 節）。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/feature-store/feature-store_ext.py" target="_blank" rel="noopener">到 notebook 末節的三個挑戰（附折疊解答）</a>
 
 ## 09 · 情境測驗
 
