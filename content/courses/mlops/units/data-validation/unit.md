@@ -386,22 +386,21 @@ raw_orders: orders_contract
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/data-validation/data-validation_ext.py" target="_blank" rel="noopener">到 notebook 的 8️⃣–9️⃣ 節：閘門實跑兩次＋自己挑一種破壞方式</a>
 
-## 09 · 換你動手
+## 09 · 三個判斷：新規則要不要接受、被擋下是誰擋的、存成 YAML 算不算驗完
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>在表級 <span class="kbd">checks=</span> 再加一條「退貨率不可超過 15%」（本課資料實測 8.4%，乾淨資料要能通過），再把 <span class="kbd">returned</span> 整欄設成 <span class="kbd">True</span>，確認它擋得下來。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>用 <span class="kbd">DataFrameModel</span> 把 8 欄的完整合約整份重寫，<span class="kbd">Config</span> 加上 <span class="kbd">strict = True</span>，然後拿只有 5 欄的那份資料去驗——先猜猜看，會是「多欄位」還是「少欄位」的錯？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>把合約存成 YAML、在另一個 cell <span class="kbd">from_yaml</span> 載回來驗同一份資料，比對兩邊的 <span class="kbd">failure_cases</span>。要比兩次：一次只違反欄位規則、一次只違反表級規則——兩次的結論不一樣才算做完。</p>
-</div>
-</ac-legacy>
+把前面八節放在一起用一次：下面三題各是一個你會碰到的選擇，選完就看得到結果。
 
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
+<ac-widget src="./widgets/dv-judge.js" title="三個判斷：新規則要不要接受、被擋下是誰擋的、存成 YAML 算不算驗完" height="640">
+
+（互動載入不了時的文字版。第 1 題同事交回來的三種寫法是假設的情況；結果照第 02–07 節的實測與說明。）
+
+- **新規則要不要接受**：先不接受，再要一個結果：拿退貨欄整欄都是「有退貨」的資料驗一次，要看到它被擋下，而且訊息指名「退貨率不可超過 15%」那一條。只看乾淨資料通過不夠：規則寫在另一份沒在用的合約上、根本沒接上，乾淨資料一樣通過（第 03 節：看通過看不出合約寫得對不對）。被擋下了但訊息只有一個沒有名字的檢查和編號，也請對方補上錯誤說明（第 04 節）。退貨率是整批的比例，本來就只能整批判定，不必改成逐列。
+- **被擋下是誰擋的**：不是 strict。8 欄的合約是第 02 節那 5 欄再加 refund、sku、ordered_at，所以這批少了合約要的這三欄，不管開不開 strict 都會被「少了合約要的欄位」那一條擋下，該查的是資料為什麼少了欄位。strict 只管資料多送的欄位：多送一欄時，沒開就放行、開了就擋下、設成把多的砍掉就不報錯並只留合約裡的欄位。欄位剛好對上時，三種設法都通過。
+- **存成 YAML 算不算驗完**：先問拿什麼資料比的。只違反欄位規則的資料（四筆欄位違約的 500 列），兩邊都是 4 筆，一定一致；乾淨、但只回傳 100 列的資料，原本的合約擋下 1 筆，YAML 載回來的 0 筆、直接放行，因為表級規則沒被存進 YAML（第 07 節）。同一份資料多比幾次也測不到沒碰到的規則。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/data-validation/data-validation_ext.py" target="_blank" rel="noopener">到 notebook 末節的三個挑戰（附折疊解答）</a>
 
 ## 10 · 情境測驗
 
