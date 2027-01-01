@@ -82,22 +82,28 @@ context = "\n\n".join(f"[{i+1}] {h.payload['text']}" for i, h in enumerate(hits)
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/rag-zh/rag-zh_ext.py" target="_blank" rel="noopener">到 notebook 的 6️⃣–7️⃣ 節：評測表、長條圖、範圍外問題</a>
 
-## 05 · 換你動手
+## 05 · 選哪個、代表什麼、能不能收
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p><span class="kbd">top_k</span> 改 1 再跑評測——哪一題最先出錯、為什麼？改 5 會不會因雜訊變差？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>在手冊加一個新小節（例如「外送服務」），不改其他程式重跑——新知識立刻可用，這是 RAG 相對微調的最大優勢。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>刪掉「手冊裡沒有寫」那句看牛排問題怎麼答；再加一個分數門檻，top-1 太低就不送模型。用評測找出不誤殺的門檻。</p>
-</div>
-</ac-legacy>
+前面四節講了怎麼切段、檢索分數怎麼看、提示詞的三條規矩、用評測說話。下面十張情境卡把它們拿來用：每張選一個你認為對的，選了馬上看到為什麼；選錯可以再選。
 
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
+<ac-widget src="./widgets/judge.js" title="十張情境卡：先判斷，再看為什麼" height="480">
+
+這裡是十張可以點選的情境卡，需要 JavaScript 才能操作。十個情境與答案：
+
+- 手冊新增「外送服務」一節 → 照原方式切成一段、用同一個 embedding 模型變向量、存進 Qdrant，其他地方不用改。
+- 三隻貓的段落分數幾乎分不開 → 三段都取回，讓模型讀內文判斷。
+- 嫌「手冊裡沒有寫」太生硬 → 可以換說法，但這條規矩的意思要留著。
+- 想設一條線，分數太低就不送給模型 → 用評測那組問題加幾題手冊沒寫的，試出那條線。
+- 只取 1 段時 Wi-Fi 那題照樣對 → 那段分數一段獨大，不代表每題都夠。
+- 手冊沒寫的問題回「手冊裡沒有寫」→ 規矩發揮作用，是好結果。
+- 「可以帶狗嗎」兩種模式都答對 → 只看一題分不出是知道還是猜中，要看整組評測。
+- 請 AI 加了新小節 → 要看取回的段落有那一段、回答對得上原文，再重跑整組評測。
+- 請 AI 改寫提示詞 → 要重跑整組評測，而且裡面要有手冊沒寫的問題。
+- 客服回答領養費用 → 對照參考段落的原文裡有沒有寫那個數字。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/rag-zh/rag-zh_ext.py" target="_blank" rel="noopener">notebook 末節有原本的三道挑戰與折疊解答</a>
 
 ## 06 · 情境測驗
 
