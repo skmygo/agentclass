@@ -11,7 +11,7 @@ video: https://youtu.be/NCRNOaDuw-Y
 
 公司導入了一個 AI 助手，會自己去翻訂單資料，回答「上個月賣了多少」這類問題。你試問了五六題，答案都很像樣。可以放給全公司用了嗎？
 
-上面的影片就從這個情況講起：講者問他做的 AI 助手「上個**會計年度**的營收是多少？」（會計年度是公司自己定的一年，不一定從 1 月算起），幾秒就拿到一張乾淨的小表格，數字卻是錯的。很多團隊就是試幾題、看起來不錯就上線。出處：[AI 代理九成答對？加上公司規則只剩不到一半｜AI 評測（evals）到底是什麼](https://youtu.be/NCRNOaDuw-Y)，整理自 Prompt Engineering 頻道的〈[What Exactly are AI Evals?](https://www.youtube.com/watch?v=AyzLIRBuUN8)〉。影片約 18 分鐘，講的比這門課多；這門課只帶你做最基本的那一段。
+上面的影片就從這個情況講起：講者問他做的 AI 助手「上個**會計年度**的營收是多少？」（會計年度是公司自己定的一年，不一定從 1 月算起），幾秒就拿到一張乾淨的小表格，數字卻是錯的。很多團隊就是試幾題、看起來不錯就上線。出處：[AI 代理九成答對？加上公司規則只剩不到一半｜AI 評測（evals）到底是什麼](https://youtu.be/NCRNOaDuw-Y)，整理自 Prompt Engineering 頻道的〈[What Exactly are AI Evals?](https://www.youtube.com/watch?v=AyzLIRBuUN8)〉。影片長 15 分 54 秒，講的比這門課多；這門課只帶你做最基本的那一段。
 
 ## 評測是什麼
 
