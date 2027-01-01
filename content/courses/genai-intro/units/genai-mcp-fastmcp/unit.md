@@ -207,24 +207,26 @@ session 活在發它的那台伺服器的記憶體裡。副本一多，請求走
 - **Mcp-Session-Id**：握手年代的 session 鑰匙，只有發它的那台認得；2026-07-28 移除。跨請求狀態改由應用層發「顯式鑰匙」（FastMCP 的 SessionId）。
 - **FastMCP 4**：一台伺服器同時服務新舊年代；stateless transport, stateful application。4.0.0 正式版 2026-08-31。
 
-## 07 · 換你動手
+## 07 · 六個情境：看懂現象、選對分派、能不能收
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>在實驗場 4️⃣ 轉出唯一回 200 的組合。接著把版本 header 和 <span class="kbd">_meta</span> 都換成 2025-11-25——錯誤訊息變成什麼？伺服器為什麼跟你要 session？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>在 3️⃣ 把副本拉到 3、策略選「輪流分派」，舊協定大約多少 session 能整段成功？換成「黏著分派」呢？黏著救得了「那台副本重啟」嗎？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>在 2️⃣ 對照情境 ④ 與 ⑤：兩邊各有幾發 HTTP、伺服器有沒有反過來發 request？說明為什麼新協定的「確認刪除」可以跨副本、跨重啟，舊的不行。</p>
-</div>
-</ac-legacy>
+下面六個小情境，都是升級、部署 MCP 伺服器，或請 AI 幫你做這件事時會碰到的判斷：看到什麼代表什麼、該選哪種做法、怎麼交代、交回來的東西能不能收。每題先想一下再點選項，點了就看得到為什麼；選錯可以直接改選。
 
-卡住了？三題在實驗場最後一格都有折疊解答——先自己做，再打開對照。
+<ac-widget src="./widgets/situations.js" title="六個情境，各選一個" height="1400">
 
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/genai-intro/genai-mcp-fastmcp/lesson.py" target="_blank" rel="noopener">到實驗場 6️⃣ 對照解答</a>
+（互動載入失敗時的文字版）
+
+1. **只把版本 header 和 _meta 的版本改成 2025-11-25 再送一次，回應變成 Missing session ID，代表什麼？** 伺服器照版本 header 把你當成舊客戶端：舊年代要先握手拿到 session，你沒握手就直接呼叫，它只能跟你要。不是伺服器不支援舊版，也不是 session 過期。
+2. **舊客戶端用黏著分派，某天副本 A 重啟，黏在 A 上的舊客戶端會怎樣？** 它們的 session 跟著 A 一起沒了，得重新握手；B、C 不認得那把 session。新協定的客戶端不受影響。黏著分派救得了路由，救不了那台不見了。
+3. **新協定、三個副本輪流分派，工具要使用者確認，確認之後的那一發被分到另一台，會怎樣？** 照樣成功：工具先回 input_required 結束這一回合，客戶端帶著答案重打，兩發各自完整，哪一台接都行，也不需要黏著分派。
+4. **所有客戶端都只用新協定，三個副本該怎麼分派？** 一般的輪流分派就好：每一發自帶一切，任何一台都接得住。黏著分派沒有東西可黏；縮回一台則沒了多副本的好處。
+5. **怎麼請 AI 升級成 FastMCP 4（三個副本、輪流分派、還有舊客戶端）？** 說清楚正式環境的樣子和新舊客戶端都要能用，並要它起兩台副本、輪流分派，新舊客戶端各跑一次，列出每一發落在哪一台、回了什麼。
+6. **AI 只起一台伺服器測，新舊都成功，新協定的請求內容加起來比較大，怎麼收？** 還不能收：一台測不出請求走錯台的問題，請它用兩台以上、輪流分派再測一次。內容比較大是正常的，無狀態不等於省流量。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場。
+
+<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/genai-intro/genai-mcp-fastmcp/lesson.py" target="_blank" rel="noopener">到實驗場 6️⃣ 自己跑一次</a>
 
 <ac-legacy>
 <div class="box">
