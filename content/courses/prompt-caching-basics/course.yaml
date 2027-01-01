@@ -1,0 +1,21 @@
+title: 提示快取：開頭一樣，就不用重算
+summary: 會用 ChatGPT、Claude 聊天就夠。看懂 AI 服務為什麼能把重複送的開頭算便宜、什麼情況接不上，交代 AI 做小工具時怎麼講，交回來怎麼確認真的有省到。
+category: ai
+tags: [提示快取, prompt caching, API, 成本, 交代 AI]
+level: 入門
+status: draft
+updated: 2027-01-02
+description: |
+  給每天用 AI 聊天、但沒寫過程式的人。一個單元，約 10 分鐘。
+
+  當你請 AI 做一個會在背後反覆呼叫 AI 的小工具，每來回一次，前面的內容都要整包再送一次，帳單跟著長。
+  提示快取讓「開頭一字不差」的部分只收約一成。這堂課教你分辨哪些安排接得上、哪些接不上，
+  交代 AI 時該說哪幾句，以及交回來之後看哪個數字確認真的有用上。
+
+  素材是 Hugging Face 的影片〈Prompt Caching Explained: Stop Overpaying for AI Agents〉；
+  倍率、時效與原則以 Anthropic、OpenAI 的官方說明頁為準，2027-01-02 查閱。課裡的小幫手與客人是我們編的例子。
+chapters:
+  - id: basics
+    title: 開頭一樣，就接著用
+    summary: 提示快取是什麼、什麼情況接不上、怎麼交代、怎麼確認。
+    units: [reuse-the-beginning]
