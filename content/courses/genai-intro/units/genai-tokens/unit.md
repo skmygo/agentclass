@@ -152,22 +152,22 @@ for chunk in stream:
 - **Context Window**：一次能看的 token 上限；超過的內容**根本沒進模型**，而且窗越長 KV cache 越大。
 - **Autoregressive**：一次吐一個 token 的**串行**生成——輸出慢的根源，也是所有加速技術要解的瓶頸。
 
-## 06 · 換你動手
+## 06 · 四個情境：看到這個，代表什麼
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>在實驗場 1️⃣ 把「要切的詞」改成 <span class="kbd">wider</span>（語料裡沒有的字），合併次數拉到 10——它會被切成幾塊？為什麼不會「不認識就炸掉」？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>在 4️⃣ 把 temperature 壓到 0.1、再拉到 2.0，各重抽五次。觀察：哪個設定下句子幾乎不變？「天」後面為什麼老是接「氣」？（提示：實驗場 5️⃣ 的實驗區可以查任何一個字的下一字計數。）</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>在 2️⃣ 挑「一杯熱拿鐵咖啡」看最近鄰。先猜：最近的會是誰？再想：為什麼跟它同組的「草莓蛋糕」輸給不同組的句子？這件事對 RAG 檢索意味著什麼？</p>
-</div>
-</ac-legacy>
+前面四節講的事，平常用 AI 時會變成一個個小判斷：沒看過的字送不送得進去、token 數怎麼估才準、同一題問兩次答案不同要不要緊、語意搜尋的結果能不能收。下面四個情境，每一題先想一下你會怎麼判斷，再點選項，點下去就看得到為什麼；選錯可以直接改選。
 
-卡住了？三題在 notebook 最後一格都有折疊解答——先自己做，再打開對照。
+<ac-widget src="./widgets/situations.js" title="四個情境，各選一個" height="900">
+
+（互動載入失敗時的文字版）
+
+1. **自創的產品名，模型沒看過，放進提示會怎樣？** 會被切成幾塊比較小的 token，照樣送得進模型，不會報錯也不會被略過；代價是多用幾個 token。
+2. **估一份中文文件要花多少 token，三種估法選一個：數字數、請 AI 看一眼說個大概，或請 AI 用這個模型實際的 tokenizer 切一次？** 選最後一種。一個字切成幾塊由 tokenizer 決定（第 01 節的例子是 15 個字切成 17 個 token），照字數估會偏少；沒真的切過的估計，你也看不出準不準。收貨時看它有沒有說用的是哪個模型的 tokenizer。
+3. **同一個問題原封不動問兩次，重點一樣、用字不同，代表什麼？** 正常。模型一次吐一個 token，每一步都是抽樣，不是查表；判斷能不能信要看重點與依據，不是看字句是否一模一樣。
+4. **用 embedding 做語意搜尋，搜「一杯熱拿鐵咖啡」，第一名是「熱騰騰的拉麵」，同是食物的「草莓蛋糕」排很後面，代表什麼？** 正常。embedding 比的是整句意思像不像，不是照你心中的分類歸類；結果要看過一眼再收。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場。
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/genai-intro/genai-tokens/lesson.py" target="_blank" rel="noopener">到實驗場 5️⃣ 的實驗區開工</a>
 
