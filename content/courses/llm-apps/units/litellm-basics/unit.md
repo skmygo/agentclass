@@ -91,24 +91,17 @@ models = sorted(m.id for m in client.models.list())   # 8 個模型名
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/litellm-basics/litellm-basics_ext.py" target="_blank" rel="noopener">到 notebook 的 6️⃣ 節：12 發並發、輪替分佈圖</a>
 
-## 05 · 換你動手
+## 05 · 選哪個、代表什麼、能不能收
 
-挑戰在 notebook 末節，由淺到深：
+前面四節講了模型名怎麼選、回應長什麼樣、延遲和來源怎麼看。下面八張情境卡把它們拿來用：每張選一個你認為對的，選了馬上看到為什麼；選錯可以再選。
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>加一則 <span class="kbd">system</span> 訊息「你只會用文言文回答」，看同一個問題的回答風格怎麼變。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>把相似度熱圖的四句話換成你自己的（三句同主題、一句離題），先猜熱圖長相再跑；再換成 2048 維的 <span class="kbd">nemotron-3-embed-1b</span> 比較。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>對 <span class="kbd">nemotron-3-ultra</span>（550B、三個來源）發 12 發，比較延遲與分佈跟 lightning 的差別；再算各來源的平均秒數——哪家最快、哪家最飄？</p>
-</div>
-</ac-legacy>
+<ac-widget src="./widgets/judge.js" title="八張情境卡：先判斷，再看為什麼" height="460">
 
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
+這裡是八張可以點選的情境卡，需要 JavaScript 才能操作。八個情境與答案：想比較兩個模型，只換 model 那個字串；一批請求要能自動換家又不想等太久，選兩個來源備援的 lightning；聊天介面前面一段沒有字，是推理型模型在想，顯示「思考中…」；四句話裡三句講貓、一句講股市，離題那句和其他三句都不像；ultra 的分佈圖會出現三個來源；12 發裡偶爾一發特別慢是正常的；答案在 content、思考在 reasoning_content 的結果可以收；用每個回應的 header 統計出來的分佈圖，可以當輪替的證據。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/litellm-basics/litellm-basics_ext.py" target="_blank" rel="noopener">notebook 末節有原本的三道挑戰</a>
 
 <ac-callout type="note">
 
