@@ -317,24 +317,26 @@ uv run --script spike_genai_finetune.py --eval-base --out r_trl.json</div></li>
 - **峰值 VRAM**：權重＋訓練狀態＋活化值；QLoRA 壓權重、LoRA 壓狀態、Unsloth 壓活化值。
 - **託管微調**：Together／Fireworks／Tinker **按訓練 token 計費**；資料會離開公司。
 
-## 08 · 換你動手
+## 08 · 六個情境：怎麼看實測、怎麼交代、能不能收
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>在實驗場 2️⃣ 切到「長對話紀錄」，把三次實測輪流看一遍：Unsloth 每步快幾倍？為什麼「峰值 VRAM」三次一模一樣，時間卻每次不同？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>在 5️⃣ 選 <span class="kbd">Qwen3-8B</span>、每筆 <span class="kbd">1024</span> tokens、batch <span class="kbd">8</span>：免費的 T4（16 GB）用 QLoRA 裝得下嗎？把工具換成 Unsloth 呢？還是要用 TRL 的話，batch 要降到多少？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>在 4️⃣ 選「Alpaca 舊格式」，直接在框裡把它改寫成 messages 格式，直到驗證器全綠。再到 3️⃣ 找出微調後唯一答錯的那題：你會補什麼樣的訓練資料來修好它？</p>
-</div>
-</ac-legacy>
+下面六個小情境，都是請 AI 幫你微調時會碰到的判斷。每題先想一下再點選項，點了就看得到為什麼；選錯可以直接改選。
 
-卡住了？三題在實驗場最後都有折疊解答——先自己做，再打開對照。
+<ac-widget src="./widgets/situations.js" title="六個情境，各選一個" height="1400">
 
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/genai-intro/genai-finetune/lesson.py" target="_blank" rel="noopener">到實驗場 7️⃣ 看解答</a>
+（互動載入失敗時的文字版）
+
+1. **同一份長對話紀錄連跑三次，峰值 VRAM 幾乎一樣，總時間每次不同，代表什麼？** 正常：這張卡同時跑著其他服務，時間會飄；模型、資料和設定沒變，峰值 VRAM 就不會變。記憶體看一次就可信，時間寫範圍、只看比例和量級。不是工具跑壞了，也不必重跑到時間一樣。
+2. **VRAM 吃緊，短客服訊息和長對話紀錄，哪一份最值得從 TRL＋PEFT 換成 Unsloth？** 長對話紀錄：資料越長，活化值越大，Unsloth 省得越多；短資料差距小。換工具不會改變模型學到什麼，代價是版本鎖。
+3. **AI 回報「訓練完成，loss 降到很低，兩個工具的曲線也疊在一起」，怎麼收？** 請它拿訓練時沒看過的訊息來考，和底模＋寫滿規則的 prompt 比一比各對幾題，列出答錯的題目；新的做法比較好、答錯的題目你也能接受才收。loss 低只代表訓練資料學會了。
+4. **「照固定欄位寫出工單 JSON」和「知道這個月新上架的產品清單」，各用什麼處理？** 前者是行為，用微調；後者會變，交給 RAG。
+5. **怎麼請 AI 幫你微調？** 說清楚手上的卡、資料能不能離開公司、要教什麼、資料是什麼格式，並先講好要交回峰值 VRAM，以及拿沒看過的訊息比較微調前後的結果、列出答錯的題目。不要只說「用最新的工具」或「越準越好」。
+6. **請 AI 把舊資料轉成 messages JSONL，交回來怎麼收？** 請它說明筆數、跟原本對不對得上，再抽幾行對回原資料：一行一筆、三個角色都在、assistant 的內容就是原本的標準答案沒被改寫。檔案打得開、或再轉一次結果一樣，都不夠。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場。
+
+<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/genai-intro/genai-finetune/lesson.py" target="_blank" rel="noopener">到實驗場 7️⃣ 自己跑一次</a>
 
 ## 09 · 情境測驗
 
