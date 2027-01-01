@@ -1,0 +1,20 @@
+title: 找出改壞的那一次：用 git bisect（跟著做一遍）
+summary: 程式改了九次才發現算錯錢。先玩一次「從中間試」，再照一份真的跑過的操作紀錄，用 git bisect 三步找出改壞的那一次，只把那一次退回去。
+category: git
+tags: [git, bisect, 測試, 操作課]
+level: 入門
+status: draft
+updated: 2027-01-02
+description: |
+  給會用聊天式 AI、願意打開終端機貼指令，但還沒學過 Git 的人。
+  一個算訂單金額的小程式改了九次，最新一版把 990 元打 85 折算成 841 元（應該是 842 元）。
+  第一個單元先讓你自己挑下一版要試哪一個，體會為什麼「從中間試」最快；第二個單元照操作紀錄做一遍：
+  讓 git 自己一版一版試、找到改壞的那一次、看那一次改了什麼，再只把那一次退回去。
+
+  課裡的指令和輸出，都逐字取自課程擁有者在自己電腦上實際跑過的操作紀錄。
+  練習只用 Git 和 Python 3 內建的功能，不用安裝套件、不用連網。
+chapters:
+  - id: follow-along
+    title: 找出改壞的那一次
+    summary: 先懂「從中間試」，再照紀錄用 git bisect 找出來、只退回那一次。
+    units: [halve-the-suspects, bisect-follow-along]
