@@ -33,9 +33,19 @@
 | replay-old-mistakes | `two-exams.js` | 開關兩組檢查，看兩張考卷各幾分；判斷「0 個」代表什麼 | `results/summary.json` 的 `history` 與 `loosened` |
 | replay-old-mistakes | `why-missed.js` | 判斷五個漏掉的錯是哪一種原因 | `data/attribution.json` 的 D03、D16、D18、D21、D23 |
 | need-lean | `decide-lean.js` | 逐條判斷判準成不成立，再拉門檻 | `criteria/lean-criterion.md`、`results/saturation.json` |
+| list-every-case | `count-check.js` | 填欄位與每個欄位的值，當場看乘出來的總數、哪個欄位沒有「沒填／填錯」，再填交回來的表寫的總數比對 | 示意的借設備規則（4 × 4 × 2 = 32），讀者可換成自己的規則 |
+| cut-the-line | `my-points.js` | 寫下流程每一步、標出「做兩次會出事」的步驟，看至少幾個時間點、哪幾個重開後會做兩次；挑最怕的一點產生一句驗收要求 | 示意的報帳流程；前提寫在畫面上：重開後從還沒記下來的那一步接著做 |
+| need-lean | `judge-criteria.js` | 四條示意的判準，選「可以收／判斷不了／少了對照／寫的時間不對」，立刻看到理由 | 第二條的 47.9% 與 42.3% 出自 `results/saturation.json`，其餘示意 |
 
 每個 widget 都有：保存作答、`aria-pressed`、`role="status"`／`aria-live`、可以用鍵盤操作、390px 不撐破、沒有 JavaScript 時的替代表格。
 
 ## 狀態
 
 - 2026-12-31 第一版，`status: draft`，四個單元都寫完。發布由擁有者決定。
+- 2027-01-02 依擁有者願望拿掉四個單元結尾的「練習」清單（`ac-checklist`，讀者只能離開頁面自己做）。能在頁面上操作的改成互動，放在各單元「跟 AI 這樣說」的驗收清單後面：
+  - list-every-case → `count-check.js`（練習的「把種類數乘起來，和總數比」）
+  - cut-the-line → `my-points.js`（練習的「每兩步中間畫線、列出時間點、圈出最怕的一點」）
+  - need-lean → `judge-criteria.js`（練習的「判準要能用數字判斷、要有對照、日期要比結果早」）
+  - replay-old-mistakes 的練習整節拿掉：`two-exams.js` 與 `why-missed.js` 已經在練同一件事，第三個互動是重複。
+  - 舊的 checklist id（`*-practice`）已不在頁面上；讀者瀏覽器裡的舊勾選紀錄不會再用到，不影響進度。
+- 還能再加深的方向：`my-points.js` 可以讓讀者標「重來會漏掉」的步驟（目前只看做兩次）；`count-check.js` 可以加一步「哪幾種組合是自相矛盾的」。
