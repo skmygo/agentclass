@@ -1,137 +1,140 @@
-// 核對它給的根據：四份示意回覆。讀者打開示意網頁、在網頁裡找那一句、點句子逐字對照，
-// 再把每一份分成「採用／請它換個來源／先不採用」，下方的分類結果跟著更新。
-// 回覆與網頁都是練習用的示意內容（畫面上有寫明），不是哪個 AI 真的回過的。
+// 核對它給的「還沒解開」根據：四份示意回覆，各附一張示意網頁。
+// 讀者自己在搜尋框打字，到今天的網頁裡找回覆照抄的那一句（比對時不算標點、空白與大小寫），
+// 搜尋結果、標亮、逐字對照都由他打的字算出來；搜過之後再判斷這份回覆能不能收。
+// 回覆一律照它當時讀到的版本老實照抄；不合格的兩份，是網頁在它讀過之後改了（我們故意放的示意），不是 AI 抄錯。
+// 回覆與網頁都是練習用的示意內容（畫面上有寫明），不是哪個 AI 真的回過的；網頁也不存在。
 
 const REPLIES = [
   {
     id: 'r1', name: '回覆一',
-    problem: '有沒有無限多對相差 2 的質數？像 3 和 5、11 和 13，都是相差 2 的一對。',
-    link: '示意網頁甲', quote: '到今天還沒有人證明，相差 2 的質數有無限多對。', date: '2026-11-30',
-    page: {
-      updated: '2026-11-30',
-      sections: [
-        { topic: '相差 2 的質數', sentences: [
-          '3 和 5、5 和 7、11 和 13，都是相差 2 的一對質數。',
-          '越往後找，這樣的一對越少見，但還是一直找得到。',
-          '到今天還沒有人證明，相差 2 的質數有無限多對。',
-        ] },
-      ],
-    },
-    answer: 'use',
+    topic: '相差 2 的質數',
+    problem: '有沒有無限多對相差 2 的質數？像 3 和 5、11 和 13。',
+    link: '示意網頁甲', quote: '到今天還沒有人證明相差 2 的質數有無限多對。', date: '2026-11-30',
+    page: { updated: '2026-11-30', sections: [
+      { topic: '相差 2 的質數', sentences: [
+        '3 和 5、5 和 7、11 和 13，都是相差 2 的一對質數。',
+        '越往後找，這樣的一對越少見，但電腦還是一直找得到。',
+        '到今天，還沒有人證明：相差 2 的質數有無限多對。',
+      ] },
+    ] },
+    key: [0, 2], answer: 'use',
+    miss: '把照抄的那一句整句放進搜尋框，就會看到它在網頁上、寫在哪一題底下。',
   },
   {
     id: 'r2', name: '回覆二',
-    problem: '任選一個大於 0 的整數，偶數就除以 2，奇數就乘 3 再加 1，一直做下去，最後是不是都會到 1？',
-    link: '示意網頁乙', quote: '電腦試過的數，最後都到了 1。', date: '2026-12-01',
-    say: '這一題底下只有這一句，沒有寫解開了沒有。同一頁另一題底下才有「這一題到今天還沒有人解開。」',
-    page: {
-      updated: '2026-12-01',
-      sections: [
-        { topic: '偶數除以 2、奇數乘 3 加 1', sentences: [
-          '從 6 開始：6、3、10、5、16、8、4、2、1。',
-          '電腦試過的數，最後都到了 1。',
-        ] },
-        { topic: '自己乘自己再加 1 的質數', sentences: [
-          '2＝1×1＋1、5＝2×2＋1、17＝4×4＋1，都是質數。',
-          '問的是：這樣的質數有沒有無限多個？',
-          '這一題到今天還沒有人解開。',
-        ] },
-      ],
-    },
-    answer: 'swap',
+    topic: '奇數寫成三個質數相加',
+    problem: '每個大於 5 的奇數，是不是都能寫成三個質數相加？像 9＝3＋3＋3。',
+    link: '示意網頁乙', quote: '這一題到今天還沒有人證明出來。', date: '2026-10-15',
+    page: { updated: '2026-12-20', sections: [
+      { topic: '奇數寫成三個質數相加', sentences: [
+        '7＝2＋2＋3、9＝3＋3＋3、11＝3＋3＋5。',
+        '這一題和哥德巴赫猜想很像，只是換成奇數和三個質數。',
+        '這一題在 2013 年已經有人證明出來了。',
+        '12 月 20 日更正：這一段之前寫錯了，已經改正。',
+      ] },
+    ] },
+    key: [0, 2], answer: 'skip',
+    miss: '整句搜不到時，只留其中幾個字再搜，例如「證明出來」，看今天的網頁上那一句怎麼寫。',
   },
   {
     id: 'r3', name: '回覆三',
+    topic: '相鄰兩個自己乘自己的數之間',
     problem: '把 1、4、9、16 這些自己乘自己得到的數排好，相鄰兩個之間，是不是都找得到一個質數？',
-    link: '示意網頁丙', quote: '有很多人在研究這件事。', date: '看不到',
-    say: '這個網頁沒有寫「還沒解開」的句子，最接近的是這一句。網頁上看不到更新日期。',
-    page: {
-      updated: null,
-      sections: [
-        { topic: '相鄰兩個自己乘自己的數之間', sentences: [
-          '1 和 4 之間有 2、3；4 和 9 之間有 5、7。',
-          '電腦試到很大的數，每一段都找得到。',
-          '有很多人在研究這件事。',
-        ] },
-      ],
-    },
-    answer: 'swap',
+    link: '示意網頁丙', quote: '到今天還沒有人證明每一段都找得到質數。', date: '2026-11-02',
+    page: { updated: '2026-12-18', sections: [
+      { topic: '相鄰兩個自己乘自己的數之間', sentences: [
+        '1 和 4 之間有 2、3；4 和 9 之間有 5、7。',
+        '電腦試到很大的數，每一段都找得到質數。',
+        '有很多人在研究這件事。',
+        '12 月 18 日改寫了這一段。',
+      ] },
+    ] },
+    key: [0, 1], answer: 'swap',
+    miss: '整句搜不到時，只留其中幾個字再搜，例如「每一段都找得到」，看今天的網頁上那一句說的是什麼。',
   },
   {
     id: 'r4', name: '回覆四',
-    before: '你已經請它換過一次來源，這是它的第二次回覆。',
+    topic: '每一位都是 1 的質數',
     problem: '有沒有無限多個質數，每一位數字都是 1？像 11。',
-    link: null, quote: null, date: null,
-    say: '我換了兩個來源，都沒有找到寫著「還沒解開」的網頁，這一題我給不出根據。',
-    page: null,
-    answer: 'skip',
+    link: '示意網頁丁', quote: '這種質數有沒有無限多個，到今天還沒有人證明', date: '2026-12-10',
+    page: { updated: '2026-12-10', sections: [
+      { topic: '每一位都是 1 的質數', sentences: [
+        '11 是質數；111＝3×37 不是，1111＝11×101 也不是。',
+        '電腦找到的這種質數只有幾個，而且一個比一個大得多。',
+        '這種質數有沒有無限多個，到今天還沒有人證明。',
+      ] },
+    ] },
+    key: [0, 2], answer: 'use',
+    miss: '把照抄的那一句整句放進搜尋框，就會看到它在網頁上、寫在哪一題底下。',
   },
 ];
 
 const DECISIONS = [
   { id: 'use', label: '採用這一題' },
   { id: 'swap', label: '請它換個來源' },
-  { id: 'skip', label: '先不採用' },
+  { id: 'skip', label: '先不採用這題' },
 ];
 
+// 依判斷給的說明（搜尋做得夠不夠，另外由目前的狀態補一句）
 const FEEDBACK = {
   r1: {
-    use: '<strong>對。</strong>那一句在網頁裡一字不差，而且寫在「相差 2 的質數」這一題底下，就是回覆講的那一題。根據看得到，可以採用。',
-    swap: '<strong>不用換。</strong>網頁裡找得到一字不差的那一句，寫在「相差 2 的質數」底下，說的就是這一題。根據已經看得到了。',
-    skip: '<strong>這一份可以採用。</strong>那一句一字不差，說的也是這一題。「先不採用」留給換過來源還是找不到根據的時候。',
+    use: '<strong>對。</strong>照抄的那一句在今天的網頁上找得到，只差逗號和冒號，不算標點就一字不差；寫在「相差 2 的質數」底下，就是回覆講的那一題，更新日期也和它讀的一樣。根據看得到，可以採用。',
+    swap: '<strong>不用換。</strong>照抄的那一句在今天的網頁上找得到，只差標點；寫在同一題底下，說的就是這一題還沒有人證明。根據已經看得到了。',
+    skip: '<strong>這一份可以採用。</strong>那一句今天還找得到、說的也是這一題。「先不採用」留給根據不成立的時候。',
   },
   r2: {
-    use: '<strong>先別採用。</strong>它照抄的那一句確實在網頁上，可是只說電腦試過的數都到了 1。試過很多個還不算解開，這一句也沒有說還沒解開；寫著「還沒有人解開」的那一句在另一題底下。',
-    swap: '<strong>對。</strong>它回報得很清楚：這一題底下沒有寫解開了沒有，「還沒有人解開」那一句在另一題底下。這一題的狀態在這個網頁上看不到，請它換一個來源。',
-    skip: '<strong>還早。</strong>這是它給的第一個來源，網頁也打得開，只是沒寫這一題解開了沒有。先請它換個來源，換過還是沒有再說。',
+    use: '<strong>不能採用。</strong>它照抄的是 10 月 15 日那一版；今天的網頁 12 月 20 日更正過，那一句搜不到了。縮短再搜，找到的是「這一題在 2013 年已經有人證明出來了。」：網頁現在說的剛好相反。',
+    swap: '<strong>換來源也沒用。</strong>今天的網頁不是沒寫，而是寫著「這一題在 2013 年已經有人證明出來了。」，還註明之前寫錯了。這一題不是沒人解開的題目，換一個來源去找「還沒解開」，只是在找自己想聽的話。先不採用這一題，請它換一題。',
+    skip: '<strong>對。</strong>它老實照抄了 10 月 15 日那一版，可是網頁 12 月 20 日更正了：那一句搜不到，縮短再搜，今天寫的是「這一題在 2013 年已經有人證明出來了。」。已經有人證明，這一題就先不採用，請它換一題。（網頁改過是我們故意放的不合格示意。）',
   },
   r3: {
-    use: '<strong>先別採用。</strong>「有很多人在研究這件事」沒有說還沒解開。它自己也說網頁上沒有那樣的句子，更新日期也看不到。',
-    swap: '<strong>對。</strong>它照實說了：網頁上沒有寫「還沒解開」，最接近的一句只說有人在研究，更新日期也看不到。根據不夠，請它換一個來源，換過的連結裡真的寫著還沒解開才算。',
-    skip: '<strong>還早。</strong>這是它給的第一個來源，先請它換一個，換過還是沒有再決定不採用。',
+    use: '<strong>先別採用。</strong>它照抄的是 11 月 2 日那一版；網頁 12 月 18 日改寫過，那一句今天搜不到了。縮短再搜，找到的是「電腦試到很大的數，每一段都找得到質數。」：那是試了都對，不是還沒有人證明。',
+    swap: '<strong>對。</strong>它老實照抄了 11 月 2 日那一版，可是網頁 12 月 18 日改寫了：今天只寫電腦試到很大的數都找得到、有很多人在研究，沒有寫還沒解開。這一題現在的狀態，這個網頁看不出來，請它換一個來源。（網頁改過是我們故意放的不合格示意。）',
+    skip: '<strong>還早。</strong>今天的網頁沒有說這一題已經解開，只是不再寫還沒解開。先請它換一個來源，換過還是沒有再決定不採用。',
   },
   r4: {
-    use: '<strong>不行。</strong>這一份沒有連結，也沒有照抄的原文，「還沒解開」完全看不到根據。',
-    swap: '<strong>不用再換了。</strong>你已經請它換過一次，它說兩個來源都找不到。到這一步就先不採用，不用硬湊一題。',
-    skip: '<strong>對。</strong>換過來源還是沒有根據，就先不採用。「沒有根據，所以不採用」也是你做出的判斷。',
+    use: '<strong>對。</strong>照抄的那一句只少了最後的句號，不算標點就一字不差；寫在「每一位都是 1 的質數」底下，更新日期也和它讀的一樣，說的就是這一題還沒有人證明。可以採用。',
+    swap: '<strong>不用換。</strong>那一句今天還找得到，只差一個句號；寫在同一題底下，說的就是還沒有人證明。根據已經看得到了。',
+    skip: '<strong>這一份可以採用。</strong>那一句今天還找得到、說的也是這一題。「先不採用」留給根據不成立的時候。',
   },
 };
 
 const CSS = `
-.ck { display: grid; gap: .9rem; }
-.ck-intro { margin: 0; font-size: .92rem; color: var(--ac-fg-muted); }
+.ck { display: grid; gap: .9rem; min-width: 0; }
+.ck-muted { margin: 0; font-size: .92rem; color: var(--ac-fg-muted); }
 .ck .ac-btn, .ck .ac-choice__btn { min-height: 44px; }
-.ck-card { border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm); padding: .7rem .8rem; display: grid; gap: .5rem; background: var(--ac-bg); }
+.ck-card { border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm); padding: .7rem .8rem; display: grid; gap: .5rem; background: var(--ac-bg); min-width: 0; }
 .ck-card h4 { margin: 0; font-size: .95rem; color: var(--ac-fg-muted); font-weight: 700; }
 .ck-card p { margin: 0; }
-.ck-kv { display: grid; grid-template-columns: max-content 1fr; gap: .3rem .7rem; margin: 0; }
+.ck-kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .3rem .7rem; margin: 0; }
 .ck-kv dt { color: var(--ac-fg-muted); font-size: .9rem; }
-.ck-kv dd { margin: 0; overflow-wrap: anywhere; }
+.ck-kv dd { margin: 0; overflow-wrap: anywhere; min-width: 0; }
 .ck-quote { font-weight: 700; }
-.ck-before { font-size: .9rem; color: var(--ac-fg-muted); }
+.ck-search { display: grid; gap: .45rem; min-width: 0; }
+.ck-search label { font-size: .92rem; font-weight: 700; }
+.ck-search input { width: 100%; box-sizing: border-box; min-height: 44px; padding: .4rem .6rem; font: inherit; color: var(--ac-fg); background: var(--ac-bg);
+  border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm); }
+.ck-search input:focus-visible { outline: none; box-shadow: var(--ac-focus-ring); border-color: var(--ac-accent); }
 .ck-tools { display: flex; flex-wrap: wrap; gap: .5rem; }
-.ck-page { border: 1px dashed var(--ac-border-strong); border-radius: var(--ac-radius-sm); padding: .7rem .8rem; display: grid; gap: .55rem; background: var(--ac-surface); }
+.ck-result { display: grid; gap: .45rem; min-width: 0; }
+.ck-result p { margin: 0; }
+.ck-hit { border-inline-start: 3px solid var(--ac-mark); padding: .2rem 0 .2rem .6rem; display: grid; gap: .25rem; min-width: 0; }
+.ck-hit .ck-where { font-size: .9rem; color: var(--ac-fg-muted); }
+.ck-cmp-row { display: grid; gap: .1rem; }
+.ck-cmp-row > span:first-child { font-size: .85rem; color: var(--ac-fg-muted); }
+.ck-cmp-row > span:last-child { overflow-wrap: anywhere; line-height: 1.6; }
+.ck del, .ck ins { text-decoration: none; border-radius: 3px; padding: 0 1px; }
+.ck del { background: var(--ac-danger-soft); outline: 1px solid var(--ac-danger); }
+.ck ins { background: var(--ac-warn-soft); outline: 1px solid var(--ac-warn); }
+.ck mark { background: var(--ac-mark-soft); color: inherit; outline: 1px solid var(--ac-mark); border-radius: 2px; }
+.ck-page { border: 1px dashed var(--ac-border-strong); border-radius: var(--ac-radius-sm); padding: .7rem .8rem; display: grid; gap: .55rem; background: var(--ac-surface); min-width: 0; }
 .ck-page-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem .8rem; font-size: .9rem; color: var(--ac-fg-muted); }
-.ck-sec { display: grid; gap: .35rem; }
+.ck-sec { display: grid; gap: .3rem; }
 .ck-sec h5 { margin: .2rem 0 0; font-size: 1rem; }
-.ck-sent { display: block; width: 100%; text-align: start; min-height: 44px; padding: .45rem .6rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm);
-  background: var(--ac-bg); color: var(--ac-fg); font: inherit; line-height: 1.5; cursor: pointer; overflow-wrap: anywhere; }
-.ck-sent:hover { border-color: var(--ac-accent); }
-.ck-sent:focus-visible { outline: none; box-shadow: var(--ac-focus-ring); border-color: var(--ac-accent); }
-.ck-sent[aria-pressed="true"] { border-color: var(--ac-accent); border-width: 2px; }
-.ck-sent.is-hit { background: var(--ac-mark-soft); border-color: var(--ac-mark); border-style: dashed; }
-.ck-find { margin: 0; font-size: .92rem; min-height: 1.4em; }
-.ck-cmp { display: grid; gap: .35rem; }
-.ck-cmp-row { display: grid; gap: .15rem; }
-.ck-cmp-row span:first-child { font-size: .85rem; color: var(--ac-fg-muted); }
-.ck-cmp-row span:last-child { overflow-wrap: anywhere; line-height: 1.6; }
-.ck-cmp del, .ck-cmp ins { text-decoration: none; border-radius: 3px; padding: 0 1px; }
-.ck-cmp del { background: var(--ac-danger-soft); outline: 1px solid var(--ac-danger); }
-.ck-cmp ins { background: var(--ac-warn-soft); outline: 1px solid var(--ac-warn); }
-.ck-verdict { margin: 0; font-weight: 700; }
+.ck-line { padding: .35rem .55rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm); background: var(--ac-bg); overflow-wrap: anywhere; line-height: 1.5; }
+.ck-line.is-hit { border-color: var(--ac-mark); border-style: dashed; }
 .ck-decide { border-top: 1px solid var(--ac-border); padding-top: .7rem; display: grid; gap: .5rem; }
 .ck-decide p { margin: 0; }
-.ck-sum { display: grid; gap: .4rem; }
 .ck-bins { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: .5rem; }
 .ck-bin { border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm); padding: .5rem .6rem; background: var(--ac-bg); }
 .ck-bin b { display: block; font-size: .9rem; }
@@ -139,24 +142,39 @@ const CSS = `
 .ck-score { margin: 0; font-weight: 700; }
 `;
 
-// 最長共同子序列：標出兩句哪些字對不上
+// 比對用：不算標點、符號、空白與大小寫；全形半形統一。回傳去掉之後的字，以及每個字在原句的位置。
+const SKIP = /[\s\p{P}\p{S}]/u;
+function normMap(s) {
+  const chars = [];
+  const at = [];
+  [...s].forEach((c, i) => {
+    const n = c.normalize('NFKC').toLowerCase();
+    for (const x of n) if (!SKIP.test(x)) { chars.push(x); at.push(i); }
+  });
+  return { chars, at, text: chars.join('') };
+}
+const norm = (s) => normMap(s).text;
+
+// 最長共同子序列：標出兩句（不算標點、空白）哪些字對不上，回傳原句每個字要不要標
 function diff(a, b) {
-  const A = [...a];
-  const B = [...b];
-  const dp = Array.from({ length: A.length + 1 }, () => new Array(B.length + 1).fill(0));
-  for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--) {
-    dp[i][j] = A[i] === B[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const A = normMap(a);
+  const B = normMap(b);
+  const n = A.chars.length;
+  const m = B.chars.length;
+  const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) {
+    dp[i][j] = A.chars[i] === B.chars[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
   }
-  const keepA = new Array(A.length).fill(false);
-  const keepB = new Array(B.length).fill(false);
+  const offA = new Set();
+  const offB = new Set();
   let i = 0;
   let j = 0;
-  while (i < A.length && j < B.length) {
-    if (A[i] === B[j]) { keepA[i] = true; keepB[j] = true; i++; j++; }
-    else if (dp[i + 1][j] >= dp[i][j + 1]) i++;
-    else j++;
+  while (i < n || j < m) {
+    if (i < n && j < m && A.chars[i] === B.chars[j]) { i++; j++; }
+    else if (j >= m || (i < n && dp[i + 1][j] >= dp[i][j + 1])) { offA.add(A.at[i]); i++; }
+    else { offB.add(B.at[j]); j++; }
   }
-  return { A, B, keepA, keepB, missA: keepA.filter((k) => !k).length };
+  return { offA, offB, missA: offA.size };
 }
 
 function shuffle(arr) {
@@ -175,20 +193,22 @@ export function mount(el, ctx) {
   const store = ctx.persist('decisions', {
     default: {},
     validate: (v) => v && typeof v === 'object' && Object.values(v).every((x) => DECISIONS.some((d) => d.id === x)),
-    version: 1,
+    version: 3,
   });
   const decided = { ...store.get() };
-  const seen = {}; // 每份回覆：打開過網頁、對照過哪一句（只留在這次頁面上）
+  // 每份回覆這次在頁面上做過的事：搜了幾次、最後搜的字、有沒有搜到關鍵那一句、整句搜過沒有
+  const seen = {};
   const order = shuffle(DECISIONS);
   let cur = 'r1';
 
-  const intro = h('p', { class: 'ck-intro' },
-    '下面四份回覆和網頁，是我們為了練習寫的示意內容，不是哪個 AI 真的回過的，網頁也不存在。每一份都照同樣的做法看：打開連結，在網頁裡找那一句，再決定怎麼處理。');
+  const intro = h('p', { class: 'ck-muted' },
+    '下面四份回覆和網頁，都是我們為了練習寫的示意內容，不是哪個 AI 真的回過的，網頁也不存在。回覆是之前存下來的，每一份都照它當時讀到的版本老實照抄；網頁是你今天打開的，這段時間可能改過。其中有的網頁，是我們故意在它讀過之後改掉的不合格示意，只讀回覆看不出來，要到今天的網頁裡搜過才知道。每一份都自己在搜尋框打字，找回覆照抄的那一句，再判斷能不能收。');
   const badge = (r) => (decided[r.id] ? (decided[r.id] === r.answer ? '✓' : '✗') : null);
-  const tabs = choiceGroup(REPLIES.map((r) => ({ id: r.id, label: r.name, badge: badge(r) })), {
-    label: '選一份回覆', value: cur, variant: 'seg', onChange: (id) => { if (id) { cur = id; renderReply(); } },
+  const tabItems = () => REPLIES.map((r) => ({ id: r.id, label: r.name, badge: badge(r) }));
+  const tabs = choiceGroup(tabItems(), {
+    label: '選一份回覆', value: cur, onChange: (id) => { if (id) { cur = id; renderReply(); } },
   });
-  const body = h('div', { class: 'ck-body' });
+  const body = h('div', {});
   const bins = h('div', { class: 'ck-bins' });
   const score = h('p', { class: 'ck-score', 'aria-live': 'polite' });
   const reset = h('button', { type: 'button', class: 'ac-btn ac-btn--sm', onclick: () => {
@@ -196,109 +216,184 @@ export function mount(el, ctx) {
     for (const k of Object.keys(seen)) delete seen[k];
     store.reset();
     cur = 'r1';
+    tabs.setItems(tabItems());
     tabs.set('r1');
     renderReply();
     renderSummary();
   } }, '全部重來');
-  const sum = h('div', { class: 'ck-sum' }, h('h4', { style: 'margin:0' }, '你的分類'), bins, score, h('div', {}, reset));
+  const sum = h('div', { class: 'ck-card' }, h('h4', {}, '你的判斷'), bins, score, h('div', {}, reset));
   el.append(h('div', { class: 'ck' }, intro, tabs.el, body, sum));
   renderReply();
   renderSummary();
 
   function renderReply() {
     const r = REPLIES.find((x) => x.id === cur);
-    const st = (seen[r.id] ||= { open: false, searched: false, pick: null });
+    const st = (seen[r.id] ||= { count: 0, q: '', sawKey: false, fullTried: false });
 
-    // 回覆本身
-    const rows = [['題目', r.problem]];
-    if (r.link) rows.push(['連結', `${r.link}（練習用，不是真的網址）`], ['照抄的原文', h('span', { class: 'ck-quote' }, `「${r.quote}」`)], ['最後更新', r.date]);
-    if (r.link && r.say) rows.push(['它說', r.say]);
+    // 回覆本身：只有題目、連結、照抄的原文、日期，不替讀者下結論
     const card = h('div', { class: 'ck-card' },
       h('h4', {}, `${r.name}（示意）`),
-      r.before ? h('p', { class: 'ck-before' }, r.before) : null,
-      r.say && !r.link ? h('p', {}, r.say) : null,
-      h('dl', { class: 'ck-kv' }, ...rows.flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)])),
-    );
+      h('dl', { class: 'ck-kv' },
+        ...[
+          ['題目', `${r.topic}：${r.problem}`],
+          ['連結', `${r.link}（練習用，不是真的網址）`],
+          ['照抄的原文', h('span', { class: 'ck-quote' }, `「${r.quote}」`)],
+          ['它讀的版本', `最後更新 ${r.date}`],
+        ].flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)])));
 
-    // 網頁與對照
-    const check = h('div', { class: 'ck-check', style: 'display:grid;gap:.6rem' });
-    const paintCheck = () => {
-      if (!r.page) {
-        check.replaceChildren(h('p', { class: 'ck-find' }, '這一份沒有給連結，也沒有照抄的原文，沒有網頁可以打開。'));
-        return;
+    // 搜尋框：結果在正下方
+    const inputId = `ck-in-${r.id}-${Math.random().toString(36).slice(2, 7)}`;
+    const input = h('input', { type: 'search', id: inputId, value: st.q, autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'search' });
+    const result = h('div', { class: 'ck-result', 'aria-live': 'polite' });
+    const pageBox = h('div', { class: 'ck-page', role: 'region', 'aria-label': `${r.link}（示意）` });
+    const search = h('div', { class: 'ck-search' },
+      h('label', { for: inputId }, `在${r.link}裡搜尋（不算標點和空白）`),
+      input,
+      result,
+      h('div', { class: 'ck-tools' },
+        h('button', { type: 'button', class: 'ac-btn', onclick: () => { input.value = r.quote; onInput(); input.focus(); } }, '放入照抄的那一句'),
+        h('button', { type: 'button', class: 'ac-btn', onclick: () => { input.value = ''; onInput(); input.focus(); } }, '清空')));
+
+    function hitsFor(q) {
+      const out = [];
+      if (!q) return out;
+      r.page.sections.forEach((sec, si) => sec.sentences.forEach((t, ti) => {
+        if (norm(t).includes(q)) out.push({ si, ti, sec, t });
+      }));
+      return out;
+    }
+
+    // 把搜到的字在原句裡標出來（比對不算標點，所以用位置對照回原句）
+    function markQuery(t, q) {
+      const M = normMap(t);
+      const k = M.text.indexOf(q);
+      if (k < 0 || !q) return [t];
+      const on = new Set(M.at.slice(k, k + q.length));
+      const parts = [];
+      let buf = '';
+      let inMark = false;
+      const flush = () => { if (buf) parts.push(inMark ? h('mark', {}, buf) : buf); buf = ''; };
+      const first = M.at[k];
+      const last = M.at[k + q.length - 1];
+      [...t].forEach((c, i) => {
+        const m = on.has(i) || (i > first && i < last);
+        if (m !== inMark) { flush(); inMark = m; }
+        buf += c;
+      });
+      flush();
+      return parts;
+    }
+    const markDiff = (t, off, tag) => [...t].map((c, i) => (off.has(i) ? h(tag, {}, c) : c));
+
+    function onInput() {
+      st.q = input.value;
+      const q = norm(st.q);
+      if (q.length >= 2) {
+        st.count += 1;
+        const hits = hitsFor(q);
+        if (hits.some((x) => x.si === r.key[0] && x.ti === r.key[1])) st.sawKey = true;
+        if (q === norm(r.quote)) st.fullTried = true;
       }
-      if (!st.open) {
-        check.replaceChildren(h('div', { class: 'ck-tools' },
-          h('button', { type: 'button', class: 'ac-btn', onclick: () => { st.open = true; paintCheck(); paintDecide(); check.querySelector('.ck-find-btn')?.focus(); } }, `打開連結：${r.link}`)));
-        return;
+      paint();
+      paintDecide();
+      paintFeedback();
+    }
+    input.addEventListener('input', onInput);
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
+
+    function paint() {
+      const q = norm(st.q);
+      const active = q.length >= 2;
+      const hits = active ? hitsFor(q) : [];
+      const hitSet = new Set(hits.map((x) => `${x.si}-${x.ti}`));
+
+      // 搜尋結果
+      if (!q) {
+        result.replaceChildren(h('p', { class: 'ck-muted' }, '在上面打字，結果會出現在這裡，也會標在下面的網頁上。可以打照抄的整句，也可以只打其中幾個字。'));
+      } else if (!active) {
+        result.replaceChildren(h('p', {}, '再多打一兩個字。'));
+      } else if (!hits.length) {
+        const whole = q === norm(r.quote);
+        result.replaceChildren(
+          h('p', {}, h('strong', {}, `網頁上找不到「${st.q.trim().replace(/[。．.]+$/, "")}」。`)),
+          h('p', {}, whole
+            ? '照抄的整句在今天的網頁上搜不到。可能差了幾個字，也可能今天的網頁上根本沒有這一句（網頁可能在它讀過之後改了）：只留其中四五個字再搜一次，看網頁上那一句現在怎麼寫。'
+            : '換幾個字再搜一次；都搜不到，就是網頁上真的沒有。'));
+      } else {
+        const rows = hits.map(({ sec, t }) => {
+          const d = diff(r.quote, t);
+          const same = norm(t) === norm(r.quote);
+          const topicNote = sec.topic === r.topic
+            ? `寫在「${sec.topic}」這一題底下，和回覆講的是同一題。`
+            : `寫在「${sec.topic}」這一題底下；回覆講的是「${r.topic}」。`;
+          const parts = [h('span', {}, ...markQuery(t, q)), h('span', { class: 'ck-where' }, topicNote)];
+          if (same) {
+            parts.push(h('span', {}, h('strong', {}, '和照抄的那一句一字不差'), t === r.quote ? '。' : '（不算標點）。'));
+          } else {
+            parts.push(
+              h('span', {}, h('strong', {}, '和照抄的那一句不一樣'), `：照抄的那一句有 ${d.missA} 個字在這一句裡對不上（標出來的字）。`),
+              h('div', { class: 'ck-cmp-row' }, h('span', {}, '回覆照抄的（它讀的版本）'), h('span', {}, ...markDiff(r.quote, d.offA, 'del'))),
+              h('div', { class: 'ck-cmp-row' }, h('span', {}, '今天網頁上的這一句'), h('span', {}, ...markDiff(t, d.offB, 'ins'))));
+          }
+          return h('div', { class: 'ck-hit' }, ...parts);
+        });
+        result.replaceChildren(h('p', {}, h('strong', {}, `找到 ${hits.length} 句，已經標在下面的網頁上：`)), ...rows);
       }
-      const hits = [];
-      const secs = r.page.sections.map((s, si) => h('div', { class: 'ck-sec' },
-        h('h5', {}, `題目：${s.topic}`),
-        ...s.sentences.map((t, ti) => {
-          const isHit = st.searched && t === r.quote;
-          if (isHit) hits.push(t);
-          const picked = st.pick && st.pick[0] === si && st.pick[1] === ti;
-          return h('button', {
-            type: 'button', class: `ck-sent${isHit ? ' is-hit' : ''}`, 'aria-pressed': String(!!picked),
-            onclick: () => { st.pick = [si, ti]; paintCheck(); paintDecide(); check.querySelectorAll('.ck-sent')[r.page.sections.slice(0, si).reduce((n, x) => n + x.sentences.length, 0) + ti]?.focus(); },
-          }, t);
+
+      // 示意網頁
+      const secs = r.page.sections.map((sec, si) => h('div', { class: 'ck-sec' },
+        h('h5', {}, `題目：${sec.topic}`),
+        ...sec.sentences.map((t, ti) => {
+          const hit = hitSet.has(`${si}-${ti}`);
+          return h('div', { class: `ck-line${hit ? ' is-hit' : ''}` }, ...(hit ? markQuery(t, q) : [t]));
         })));
-      const findMsg = st.searched
-        ? (hits.length ? `找到 ${hits.length} 處一字不差的句子，已經標起來了。看看它寫在哪一題底下，有沒有說還沒解開。` : '找不到一字不差的句子。可以點意思最接近的那一句，看差在哪裡。')
-        : '';
-      const page = h('div', { class: 'ck-page', role: 'region', 'aria-label': `${r.link}（示意）` },
-        h('div', { class: 'ck-page-head' }, h('span', {}, `${r.link}（示意）`), h('span', {}, r.page.updated ? `最後更新：${r.page.updated}` : '網頁上看不到更新日期')),
-        h('div', { class: 'ck-tools' }, h('button', { type: 'button', class: 'ac-btn ck-find-btn', onclick: () => { st.searched = true; paintCheck(); paintDecide(); } }, '在網頁裡找那一句')),
-        h('p', { class: 'ck-find', 'aria-live': 'polite' }, findMsg),
-        ...secs,
-        h('p', { class: 'ck-intro' }, '點網頁裡任何一句，和回覆照抄的那一句逐字對照。'));
-      const parts = [page];
-      if (st.pick) {
-        const sec = r.page.sections[st.pick[0]];
-        const sent = sec.sentences[st.pick[1]];
-        const d = diff(r.quote, sent);
-        const mark = (chars, keep, tag) => chars.map((c, i) => (keep[i] ? c : h(tag, {}, c)));
-        const same = sent === r.quote;
-        parts.push(h('div', { class: 'ck-card ck-cmp', 'aria-live': 'polite' },
-          h('h4', {}, '逐字對照'),
-          h('div', { class: 'ck-cmp-row' }, h('span', {}, '回覆照抄的'), h('span', {}, ...mark(d.A, d.keepA, 'del'))),
-          h('div', { class: 'ck-cmp-row' }, h('span', {}, '網頁上的這一句'), h('span', {}, ...mark(d.B, d.keepB, 'ins'))),
-          h('p', { class: 'ck-verdict' }, same ? '一字不差。' : `對不上：回覆那一句有 ${d.missA} 個字，在這一句裡找不到（標出來的字）。`),
-          h('p', {}, `這一句寫在「${sec.topic}」這一題底下。回覆講的是哪一題？對照一下上面的題目。`)));
-      }
-      check.replaceChildren(...parts);
-    };
+      pageBox.replaceChildren(
+        h('div', { class: 'ck-page-head' }, h('span', {}, `${r.link}（示意）`), h('span', {}, r.page.updated ? `你今天打開的版本，最後更新：${r.page.updated}` : '網頁上看不到更新日期')),
+        ...secs);
+    }
 
-    // 決定
+    // 判斷
     const fb = note({ tone: 'info' });
     const ask = h('p', {});
     const group = choiceGroup(order.map((d) => ({ ...d })), {
-      label: `${r.name}怎麼處理`, value: decided[r.id] ?? null,
+      label: `${r.name}能不能收`, value: decided[r.id] ?? null,
       onChange: (id) => {
         if (!id) return;
+        if (!st.count && !decided[r.id]) {
+          group.set(null);
+          fb.say('<strong>先搜一次。</strong>你還沒在這張網頁上搜過。把照抄的那一句（或其中幾個字）打進上面的搜尋框，看網頁上有沒有、寫在哪一題底下，再判斷。', 'warn');
+          input.focus();
+          return;
+        }
         decided[r.id] = id;
         store.set({ ...decided });
-        showFeedback(id);
-        tabs.setItems(REPLIES.map((x) => ({ id: x.id, label: x.name, badge: badge(x) })));
+        paintFeedback();
+        tabs.setItems(tabItems());
         renderSummary();
       },
     });
-    const showFeedback = (id) => fb.say(FEEDBACK[r.id][id], id === r.answer ? 'ok' : 'warn');
-    const ready = () => !r.page || (st.open && (st.searched || st.pick)) || decided[r.id];
     const paintDecide = () => {
-      const ok = ready();
-      ask.textContent = ok ? `${r.name}怎麼處理？` : '先打開連結、在網頁裡找那一句，再決定怎麼處理。';
-      group.setItems(order.map((d) => ({ ...d, disabled: !ok })));
-      if (decided[r.id]) group.set(decided[r.id]);
+      ask.textContent = st.count
+        ? `${r.name}能不能收？`
+        : `${r.name}能不能收？先在上面的搜尋框搜過一次再判斷。`;
     };
+    function paintFeedback() {
+      const d = decided[r.id];
+      if (!d) {
+        fb.say(st.count ? '搜過了。看清楚找到的句子寫在哪一題底下、說的是什麼，再選一個。選錯了會說明原因，可以再換。' : '三個選項都可以選，但要先搜過一次。', 'info');
+        return;
+      }
+      let text = FEEDBACK[r.id][d];
+      if (!st.count) text += '<br>這是你之前的判斷；這一次還沒有搜過，可以再搜一次確認。';
+      else if (!st.sawKey) text += `<br>你目前的搜尋還沒找到關鍵的那一句。${r.miss}`;
+      fb.say(text, d === r.answer ? 'ok' : 'warn');
+    }
     const decide = h('div', { class: 'ck-decide' }, ask, group.el, fb);
 
-    body.replaceChildren(h('div', { style: 'display:grid;gap:.7rem' }, card, check, decide));
-    paintCheck();
+    body.replaceChildren(h('div', { style: 'display:grid;gap:.7rem' }, card, search, pageBox, decide));
+    paint();
     paintDecide();
-    if (decided[r.id]) showFeedback(decided[r.id]);
-    else fb.say('三個選項都可以選，選錯了會說明原因，可以再換。', 'info');
+    paintFeedback();
   }
 
   function renderSummary() {
@@ -308,10 +403,13 @@ export function mount(el, ctx) {
     }));
     const done = REPLIES.filter((r) => decided[r.id]).length;
     const right = REPLIES.filter((r) => decided[r.id] === r.answer).length;
-    score.textContent = done < REPLIES.length
-      ? `已經分了 ${done} 份，4 份裡分對 ${right} 份。`
-      : right === REPLIES.length
-        ? '4 份都分對了：一份採用，兩份請它換來源，一份先不採用。看得到根據才採用。'
-        : `4 份都分了，分對 ${right} 份。標 ✗ 的那幾份再點開看一次說明。`;
+    const total = REPLIES.length;
+    score.textContent = done === 0
+      ? `還沒有判斷任何一份。${total} 份都要先搜過再判斷。`
+      : done < total
+        ? `已經判斷 ${done} 份，其中 ${right} 份判斷對了；還有 ${total - done} 份。`
+        : right === total
+          ? `${total} 份都判斷對了：兩份採用，一份請它換個來源，一份先不採用這題。照抄的句子要在今天的網頁上找得到、寫在同一題底下、說的是還沒解開，才採用。`
+          : `${total} 份都判斷了，${right} 份對。標 ✗ 的那幾份，再搜一次看說明。`;
   }
 }
