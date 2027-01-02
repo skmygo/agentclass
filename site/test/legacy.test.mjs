@@ -7,7 +7,7 @@ import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { build } from '../lib/build.mjs';
 import { analyze, scanForbidden } from '../lib/check.mjs';
-import { legacyLabUrl, LEGACY_TAG } from '../lib/content.mjs';
+import { legacyLabUrl, LEGACY_TAG, loadContent } from '../lib/content.mjs';
 import { createMarkdown } from '../lib/markdown.mjs';
 import { loadRegistry } from '../lib/registry.mjs';
 import { validateQuiz } from '../components/quiz/shared.js';
@@ -15,7 +15,7 @@ import quizMeta from '../components/quiz/meta.mjs';
 import { validateRun } from '../components/run/schema.mjs';
 import { stepHtml, envSummary, envRows } from '../components/run/shared.js';
 import { inlineMd } from '../components/lib/inline-md.js';
-import { makeSite, course, FILLER } from './helpers.mjs';
+import { makeSite, course, FILLER, ROOT } from './helpers.mjs';
 
 const legacyCourse = (id, units, { legacy = true } = {}) => ({
   [`content/courses/${id}/course.yaml`]: [
@@ -182,4 +182,11 @@ test('check --course／--unit：跨課連結對照全站課程，不誤報 link-
   // 只檢查 a 時，不回報 b 的問題
   const r = await analyze(root, { onlyCourse: 'a' });
   assert.ok(!r.problems.some((p) => p.file?.startsWith('content/courses/b/')));
+});
+
+test('舊課（legacy: true）的每個單元都有頁面上能操作的 <ac-widget>', async () => {
+  const { courses } = await loadContent(ROOT);
+  const missing = courses.filter((c) => c.data.legacy === true)
+    .flatMap((c) => c.orderedUnits.filter((u) => !u.body.includes('<ac-widget')).map((u) => `${c.id}/${u.id}`));
+  assert.deepEqual(missing, []);
 });
