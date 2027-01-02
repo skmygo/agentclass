@@ -113,24 +113,20 @@ Claude Desktop（`claude_desktop_config.json`）與 Cursor（`.cursor/mcp.json`�
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/mcp-servers/mcp-servers_ext.py" target="_blank" rel="noopener">到 notebook 的 7️⃣ 節：Claude Code／Desktop／Cursor 設定與 fastmcp CLI</a>
 
-## 06 · 選哪個、代表什麼、能不能收
+## 06 · 自己組一台 hub：清單上會出現哪些工具、誰連得進來
 
-下面十張卡是你接上別人的伺服器、再合成一台 hub 時會遇到的選擇。每張選一個你認為對的，選了馬上看到為什麼，選錯可以再選。
+04、05 節講了合成一台 hub 時的兩條規則。第一條：只會舊的握手協定的老伺服器（像 time），放進 hub 時要釘住握手協定；沒釘住，它的工具會整組從清單上消失，而且沒有任何報錯。Context7 本身是新協定，不用釘。第二條：hub 要開給團隊從外面連，就在 hub 這一層掛上補充課 A 的認證，沒帶 token 的請求一律擋下。
 
-<ac-widget src="./widgets/judge.js" title="十張情境卡：先判斷，再看為什麼" height="480">
+下面是一個在幾種做法之間選擇的練習。先猜一題，再自己勾要放進 hub 的來源、決定 time 要不要釘住、hub 掛不掛認證、這次帶不帶 token，看客戶端列出的工具清單怎麼跟著變，找出結果會翻轉的地方。
 
-這裡是十張可以點選的情境卡，需要 JavaScript 才能操作。十個情境與答案：
+<ac-widget src="./widgets/hub.js" title="自己組一台 hub：勾一勾，看客戶端列到哪些工具" height="820">
 
-- 設定裡已有 time、fetch，想讓模型也能讀 git repo → 在同一份設定裡再加一台官方的 git 伺服器，客戶端會把三台一起拉起來。
-- time 只能被本機拉起來，想讓另一台電腦連一個網址就用得到 → 把它 mount 進 hub，遠端客戶端連 hub 的網址。
-- hub 要開給團隊從外面連，Context7 本身不要 token → 在 hub 這一層掛上補充課 A 的認證，後面的來源都不用改。
-- 想讓模型讀某個專案資料夾的檔案 → filesystem 只給那一個資料夾。
-- 加了第二台伺服器後，工具名前面多了伺服器名 → 正常，多台時客戶端自動加前綴，一台時不加。
-- 第一次連一台在你機器上拉起來的官方伺服器等了快半分鐘，第二次很快 → 正常，第一次要下載套件。
-- 要 API key 的 stdio 伺服器說拿不到 key，key 放在你電腦的環境變數裡 → 子行程只繼承一小份環境變數，要在設定裡明確傳給它。
-- 請 AI 加上 git 伺服器後 → 清單多了前面是 git 的工具，再呼叫一個，讀回來的內容對得上你知道的 repo。
-- 請 AI 在 hub 掛上認證後 → 不帶 token 被擋；帶 token 連得上，自己的工具、time、Context7 都在。
-- 請 AI 把 hub 接進 Claude Code 後 → 問「東京現在幾點」，看到它呼叫了 time 的工具，時間對得上現在。
+這裡是一個可以調整的試算，需要 JavaScript 才能操作。它只照 04、05 節的規則算（簡化的示意，不是實測）。hub 裡可以放三個來源：自己的工具（hello）、time（兩個工具）、Context7（兩個工具）。試出來的幾個結果：
+
+- 三個來源都放進去、time 釘住握手協定、hub 沒掛認證：五個工具都在；但任何人不帶 token 也看得到。
+- time 沒有釘住：time 的兩個工具整組不見，其他三個照常，而且沒有任何報錯。只看有沒有報錯，看不出少了東西。
+- hub 掛上認證、這次沒帶 token：整台被擋下，一個工具也看不到。
+- hub 掛上認證、這次帶了 token：放行，預期的工具都在。驗收認證要兩種都試。
 
 </ac-widget>
 
