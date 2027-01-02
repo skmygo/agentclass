@@ -13,7 +13,7 @@ const CASES = [
       ['  · unfold IsLatin; decide +kernel', 'hl'],
       ['  · unfold Orthogonal; decide +kernel', 'hl'],
     ],
-    hint: '三個子目標（L 是拉丁方、M 是拉丁方、L 與 M 正交）都交給 `decide +kernel`：Lean 核心把每一種情況真的算過一遍。',
+    hint: '上面說的三件事（L 是拉丁方、M 是拉丁方、L 與 M 正交）都交給 `decide +kernel`：Lean 核心把每一種情況真的算過一遍。',
     why: '兩道關卡都過：編譯沒有錯誤，用到的公理只有 `propext`，在允許的三個之內。這就是一份合格的證明。',
   },
   {
@@ -74,6 +74,7 @@ const CSS = `
 .vd-code .is-bad { background: var(--ac-danger-soft); box-shadow: inset 3px 0 0 var(--ac-danger); }
 .vd-code .vd-side { color: var(--ac-danger); font-family: var(--ac-font-sans); font-weight: 600; margin-left: 1rem; }
 .vd-file { font-size: .8rem; color: var(--ac-fg-muted); }
+.vd-topic { margin: 0; }
 .vd-hint { margin: 0; font-size: .92rem; color: var(--ac-fg-muted); }
 .vd-ask { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .vd-ask > span { font-weight: 600; margin-right: .25rem; }
@@ -164,7 +165,8 @@ export async function mount(el, ctx) {
   const files = [['迷你檢查器', 'minicheck.sh'], ...CASES.map((c, i) => [`第 ${i + 1} 份`, c.file])];
   const dl = h('span', { class: 'vd-file vd-dl' }, '四份證明和迷你檢查器都可以下載自己跑：',
     ...files.map(([who, f], i) => h('span', {}, `${who} `, h('a', { href: ctx.asset(`./assets/${f}`), download: f }, f), i < files.length - 1 ? '、' : '。')));
-  el.append(h('div', { class: 'vd' }, pick.el, card, summary, sumBox, h('div', { class: 'vd-foot' }, dl, reset)));
+  const topic = h('p', { class: 'vd-topic', html: inlineMd('四份證明要證的是同一件事：有兩張 10×10 的數字表 L 和 M，每一張的每一橫列、每一直行，0 到 9 都剛好各出現一次（像數獨的規則，這種表叫**拉丁方**）；而且把 L 和 M 疊在一起，每一格會得到一對數字，100 格的 100 對全部不一樣（這叫兩張表**正交**）。') });
+  el.append(h('div', { class: 'vd' }, topic, pick.el, card, summary, sumBox, h('div', { class: 'vd-foot' }, dl, reset)));
 
   function refreshPick() {
     pick.setItems(CASES.map((c, i) => ({ id: c.id, label: `第 ${i + 1} 份：${c.short}`, badge: badge(c) })));
