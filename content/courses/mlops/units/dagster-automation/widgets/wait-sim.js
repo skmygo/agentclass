@@ -7,6 +7,8 @@
 // 排程時刻落在整點與半點、上游時刻落在 15 分與 45 分，兩者永遠不會同一刻，不用判「同時」。
 // on_cron 實際多久評估一次課文沒給，這裡不寫分鐘數，只寫「上游更新後的下一次評估」。
 // 舊的 widgets/auto-judge.js（三題選擇題）已刪除；它的 ctx.persist('judge') 存檔不再使用。
+// 結論、任務、回饋都從目前設定算；任務只在讀者動了控制項、畫面從「不是」變成「是」時才算完成（猜題、載入、重來都不算）。
+// 什麼都不存：舊版的 ctx.persist('sim') 一載入就清掉。
 // 改規則或文字時，unit.md 裡 <ac-widget> 的替代說明要一起改。
 
 const DAY_START = 180; // 03:00（分鐘）
@@ -16,27 +18,30 @@ const U_MIN = 195; const U_MAX = 465; const U_STEP = 30; // 上游：03:15–07:
 const CRON = 180; // on_cron 每天 3 點
 const GUESS_S = 180; const GUESS_U = 255; // 先猜題：排程 03:00、上游 04:15
 
+// 任務完成的說明用「完成當下」的時刻寫（found 收目前的設定）。
 const MISSIONS = [
   { id: 'stale', text: '排程準時跑了，用的卻是前一天的資料',
-    found: '排程時間一到就發單子，不看上游有沒有更新。每日那一片用舊資料算出一份「新的」結果，掛 eager 的下游也乖乖跟著，整條線沒有任何錯誤訊息（第 05 節說的：排程不會等上游）。' },
+    found: (c) => `排程 ${hhmm(c.s)} 一到就發單子，不看上游；上游 ${hhmm(c.u)} 才更新，每日那一片用前一天的資料算出一份「新的」結果，掛 eager 的下游也跟著，整條線沒有任何錯誤訊息（第 05 節說的：排程不會等上游）。` },
   { id: 'lucky', text: '排程也拿到這一天新的資料',
-    found: '只是這一天上游剛好比排程早到。把上游往後拉過排程的時刻，結果就翻回舊資料；把排程一直往後挪，只是每天多等，上游哪天更晚照樣用到舊的。' },
+    found: (c) => `這一天上游 ${hhmm(c.u)} 更新、比排程 ${hhmm(c.s)} 早，只是剛好。把上游往後拉過 ${hhmm(c.s)}，結果就翻回舊資料；把排程一直往後挪，只是每天多等，上游哪天更晚照樣用到舊的。` },
   { id: 'wait', text: '掛 on_cron：3 點過了沒動靜，後來才跑',
-    found: '3 點過了、上游這個週期還沒更新，on_cron 就不請求；上游一到，下一次評估才請求每日那一片，下游再跟上。不管上游拉到幾點，用的都是這一天新的資料。' },
+    found: (c) => `3 點過了、上游這個週期還沒更新，on_cron 就不請求；上游 ${hhmm(c.u)} 一到，下一次評估才請求每日那一片，下游再跟上，用的是這一天新的資料。把上游拉到別的時刻，只有跑的時刻跟著移動。` },
   { id: 'none', text: '上游整天沒更新：兩種觸發各看一次',
-    found: 'on_cron 整天都不請求，沒有拿舊資料去算；排程照樣準時跑，用前一天的資料算出一份看起來正常的結果。「沒動靜」在這裡是對的。' },
+    found: (c, seen) => `on_cron 整天都不請求，沒有拿舊資料去算；排程（你看的時候是 ${hhmm(seen.sched)}）照樣準時跑，用前一天的資料算出一份看起來正常的結果。「沒動靜」在這裡是對的。` },
 ];
 
+// 最後一小題：三個選項都是「跑一天、看一樣東西」，解說裡寫的設定都照模擬實際會出現的字。
 const Q = {
   q: '交回來的是掛 on_cron 的版本。你要怎麼確認它真的會等上游？',
   answer: 'late',
+  hint: '想一想：哪一種日子，排程版本和 on_cron 版本交出來的結果會不一樣？上面的模擬兩種日子都可以試。',
   options: [
-    { id: 'late', text: '讓上游晚一點才更新，看它是不是等上游到了才跑',
-      why: '對。剛才試過：上游早到的日子，排程和 on_cron 都拿到新資料，看不出差別；要讓上游晚到，親眼看到它先不動、上游一到才跑，才驗得到「會等」。' },
-    { id: 'load', text: '確認 dagster dev 一開沒報錯，cron 寫的是每天 3 點',
-      why: '沒報錯只證明 cron 寫得合法（第 02 節），cron 寫對了也看不出它會不會等上游。排程版本在這一欄也一樣沒問題。' },
-    { id: 'ran', text: '看它這一天有跑出結果，下游也跟著更新了',
-      why: '剛才試過：排程版本在上游晚到的日子也有跑出結果、下游也跟著更新，只是用的是前一天的資料。有跑出結果，說明不了它等過上游。' },
+    { id: 'late', text: '讓上游晚一點才更新，看每日那一片是不是等上游到了才跑',
+      why: '上游早到的日子，排程只要排在上游之後也拿到新資料，分不出來；讓上游晚到，才看得到 on_cron 3 點先不動、上游一到才請求。上面選「掛 on_cron 每天 3 點」、把上游拉到 06:15，紀錄會先出現「cron 時刻過了，但上游這個週期還沒更新：評估，沒有請求」，接著才是 06:15 上游更新、下一次評估請求每日那一片。' },
+    { id: 'early', text: '挑上游比較早更新的一天，看每日那一片用的是不是新資料',
+      why: '上游早到的日子，排程版本只要排在上游之後也拿到新資料：上面選「每天固定時刻的排程」、排程 05:00、上游 04:15，「每日那一片用的資料」一欄是「這一天新的」。這一天分不出它有沒有等。' },
+    { id: 'ran', text: '照平常跑一天，看每日那一片有跑出結果、下游也跟著更新',
+      why: '排程版本在上游晚到的日子也跑出結果、下游也跟著更新，只是用前一天的資料：上面選「每天固定時刻的排程」、排程 03:00、上游 04:15，「下游（eager）」一欄是「跟著更新，一樣是舊資料」，錯誤訊息一欄還是「沒有」。有跑出結果，說明不了它等過上游。' },
   ],
 };
 
@@ -58,7 +63,7 @@ const CSS = `
 .ws .ac-choice__btn { min-height: 44px; white-space: normal; text-align: left; }
 .ws-range label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem .6rem; font-weight: 600; }
 .ws-range output { font-variant-numeric: tabular-nums; font-weight: 700; }
-.ws-range input { width: 100%; min-height: 36px; accent-color: var(--ac-accent); }
+.ws-range input { width: 100%; min-height: 44px; accent-color: var(--ac-accent); }
 .ws-range input:disabled { opacity: .45; }
 .ws-sw { display: flex; align-items: center; gap: .6rem; min-height: 44px; padding: .2rem .6rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm); background: var(--ac-bg); cursor: pointer; font-weight: 600; }
 .ws-sw input { width: 1.3rem; height: 1.3rem; accent-color: var(--ac-accent); flex: none; }
@@ -99,6 +104,9 @@ const CSS = `
 .ws-mk2 { font-weight: 700; margin-right: .3rem; color: var(--ac-fg-muted); }
 .ws-ms li.is-done .ws-mk2 { color: var(--ac-ok); }
 .ws-ms li p { margin-top: .3rem; font-size: .92rem; }
+.ws-live { margin: 0; padding: .35rem .6rem; border-left: 3px solid var(--ac-accent); border-radius: 0 var(--ac-radius-sm) var(--ac-radius-sm) 0; background: var(--ac-bg); font-size: .92rem; }
+.ws-live.is-off { border-left-color: var(--ac-border-strong); }
+.ws .ws-44 { min-height: 44px; }
 .ws-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; }
 `;
 
@@ -124,25 +132,44 @@ function simulate({ trig, s, u, noUp }) {
   return { ran: true, runAt: null, fresh: true, waited: 0 };
 }
 
+// 哪幾種情況「現在就是」：任務只在讀者動了控制項、畫面從「不是」變成「是」的那一刻才算調出來。
+function hits(c) {
+  const r = simulate(c);
+  const out = new Set();
+  if (c.trig === 'sched' && !c.noUp && !r.fresh) out.add('stale');
+  if (c.trig === 'sched' && r.fresh) out.add('lucky');
+  if (c.trig === 'oncron' && !c.noUp) out.add('wait');
+  return out;
+}
+
+const dataWord = (r) => (r.ran ? (r.fresh ? '新資料' : '舊資料') : '沒有跑');
+
+// 整體結論一句話，從目前設定算
+function overall(c) {
+  const r = simulate(c);
+  if (!r.ran) return '每日那一片這一天沒有跑，沒有拿舊資料去算';
+  const when = c.trig === 'sched' ? `${hhmm(c.s)} 跑` : `上游 ${hhmm(c.u)} 更新後的下一次評估跑`;
+  return `每日那一片在 ${when}，用${r.fresh ? '這一天新的' : '前一天舊的'}資料`;
+}
+
+const GUESS_CFG = { trig: 'sched', s: GUESS_S, u: GUESS_U, noUp: false };
+const sameCfg = (a, b) => a.trig === b.trig && a.s === b.s && a.u === b.u && a.noUp === b.noUp;
+
 export function mount(el, ctx) {
   const { h, choiceGroup } = ctx.lib;
   ctx.css(CSS);
   const uid = Math.random().toString(36).slice(2, 8);
 
-  const store = ctx.persist('sim', {
-    default: { guess: null, q: null, done: {} },
-    version: 1,
-    validate: (v) => v && typeof v === 'object'
-      && (v.guess === null || v.guess === 'new' || v.guess === 'old')
-      && (v.q === null || Q.options.some((o) => o.id === v.q))
-      && v.done && typeof v.done === 'object',
-  });
-  let st = { ...store.get(), done: { ...store.get().done } };
-  const save = () => store.set({ ...st, done: { ...st.done } });
+  // 舊版把猜題、小題與任務完成存在瀏覽器裡，重新整理就直接顯示完成；現在什麼都不存，順手清掉舊存檔。
+  ctx.persist('sim', { default: {}, version: 1 }).reset();
 
-  // 一開始就是先猜題的情況
-  let cfg = { trig: 'sched', s: GUESS_S, u: GUESS_U, noUp: false };
-  let seenNone = { sched: false, oncron: false };
+  let cfg = { ...GUESS_CFG };
+  let guess = null;
+  let done = {}; // id → 完成當下寫好的說明
+  let prevHit = hits(cfg);
+  let seenNone = { sched: null, oncron: false }; // sched 記看到時的排程時刻
+  let moved = null; // { key, before（動之前的設定）, noop }
+  let qs = { pick: null, tries: 0, locked: false, revealed: false };
 
   // ── 先猜 ──
   const guessOpts = shuffle([
@@ -154,12 +181,15 @@ export function mount(el, ctx) {
   const guessBtnEls = guessOpts.map((g) => {
     const b = h('button', { type: 'button', class: 'ac-btn', 'aria-pressed': 'false' }, g.label);
     b.addEventListener('click', () => {
-      if (st.guess != null) return;
-      st.guess = g.id;
-      save();
-      cfg = { trig: 'sched', s: GUESS_S, u: GUESS_U, noUp: false };
+      if (guess != null) return;
+      guess = g.id;
+      // 猜題只負責打開模擬，不判任務
+      cfg = { ...GUESS_CFG };
+      prevHit = hits(cfg);
+      moved = null;
       syncInputs();
-      update();
+      flash.hidden = true;
+      renderAll();
       trigPick.el.querySelector('[aria-pressed="true"]')?.focus();
     });
     guessBtns.append(b);
@@ -171,36 +201,39 @@ export function mount(el, ctx) {
       + '3 點那一跑，每日那一片用的是哪一天的資料？'),
     guessBtns, guessMsg);
 
-  // ── 控制項 ──
+  // ── 控制項（每一個正下方都有一行跟著變的結論）──
+  const live = {};
+  const mkLive = (key) => { live[key] = h('p', { class: 'ws-live', 'aria-live': 'polite' }); return live[key]; };
+
   const trigPick = choiceGroup([
     { id: 'sched', label: '每天固定時刻的排程' },
     { id: 'oncron', label: '掛 on_cron 每天 3 點' },
   ], { label: '每日那一片怎麼觸發', value: cfg.trig,
-    onChange: (id) => { if (id == null) return; cfg.trig = id; update(); } });
+    onChange: (id) => { if (id == null) return; act('trig', id); } });
 
   const range = (key, label, min, max, step, help) => {
     const id = `ws-${key}-${uid}`;
     const input = h('input', { type: 'range', id, min: String(min), max: String(max), step: String(step), value: String(cfg[key]) });
     const out = h('output', { for: id });
-    input.addEventListener('input', () => { cfg[key] = snap(Number(input.value), min, max, step); update(); });
+    input.addEventListener('input', () => act(key, snap(Number(input.value), min, max, step)));
     const wrap = h('div', { class: 'ws-ctl ws-range' },
-      h('label', { for: id }, h('span', {}, label), out), input, h('small', {}, help));
+      h('label', { for: id }, h('span', {}, label), out), input, mkLive(key), h('small', {}, help));
     return { input, out, wrap };
   };
   const sCtl = range('s', '② 排程每天幾點跑', S_MIN, S_MAX, S_STEP, '03:00–08:00，一格 30 分；拉桿有焦點時可以用方向鍵調。');
   const uCtl = range('u', '③ 這一天上游幾點更新', U_MIN, U_MAX, U_STEP, '03:15–07:45，一格 30 分。');
   const noUpInput = h('input', { type: 'checkbox' });
-  noUpInput.addEventListener('change', () => { cfg.noUp = noUpInput.checked; update(); });
-  const sNote = h('small', {});
+  noUpInput.addEventListener('change', () => act('noUp', noUpInput.checked));
 
   const controls = h('div', { class: 'ws-box' },
     h('p', { class: 'ws-h' }, '你可以改的四樣'),
-    h('div', { class: 'ws-ctl' }, h('span', { class: 'ws-ctl-l' }, '① 每日那一片怎麼觸發'), trigPick.el),
-    sCtl.wrap, sNote,
+    h('div', { class: 'ws-ctl' }, h('span', { class: 'ws-ctl-l' }, '① 每日那一片怎麼觸發'), trigPick.el, mkLive('trig')),
+    sCtl.wrap,
     uCtl.wrap,
     h('div', { class: 'ws-ctl' },
       h('span', { class: 'ws-ctl-l' }, '④ 上游這一天有沒有來'),
-      h('label', { class: 'ws-sw' }, noUpInput, h('span', {}, '這一天上游沒有更新'))));
+      h('label', { class: 'ws-sw' }, noUpInput, h('span', {}, '這一天上游沒有更新')),
+      mkLive('noUp')));
 
   // ── 結果 ──
   const track = h('div', { class: 'ws-track', 'aria-hidden': 'true' });
@@ -217,26 +250,37 @@ export function mount(el, ctx) {
   const qOpts = shuffle(Q.options);
   const qBtns = h('div', { class: 'ws-btns' });
   const qMsg = h('p', { 'aria-live': 'polite' });
+  const qShow = h('button', { type: 'button', class: 'ac-btn ac-btn--sm ws-44', hidden: true }, '看答案');
   const qBtnEls = qOpts.map((o) => {
     const b = h('button', { type: 'button', class: 'ac-btn', 'aria-pressed': 'false' }, o.text);
-    b.addEventListener('click', () => { st.q = o.id; save(); renderAll(); });
+    b.addEventListener('click', () => {
+      if (qs.locked) return;
+      qs.pick = o.id;
+      if (o.id === Q.answer) qs.locked = true;
+      else {
+        qs.tries += 1;
+        if (qs.tries >= 2) { qs.locked = true; qs.revealed = true; }
+      }
+      renderQ();
+    });
     qBtns.append(b);
     return [o.id, b];
   });
+  qShow.addEventListener('click', () => { qs.locked = true; qs.revealed = true; renderQ(); });
 
-  const resetAll = h('button', { type: 'button', class: 'ac-btn ac-btn--sm' }, '全部重來');
+  const resetAll = h('button', { type: 'button', class: 'ac-btn ac-btn--sm ws-44' }, '全部重來');
   const foot = h('small', {});
 
   const tool = h('div', { class: 'ws-tool' },
     controls,
     h('div', { class: 'ws-box' },
       h('p', { class: 'ws-h' }, '這一天的結果（03:00–08:00）'),
-      track, ticks, legend, log, rows, sum, flash,
+      sum, flash, track, ticks, legend, log, rows,
       h('p', { class: 'ws-fine' }, '這是簡化的示意，不是實測：時刻都是假設的情況。這裡只照第 05 節的規則推——排程時間到就跑、不看上游；on_cron 在 3 點之後、等上游這個週期更新過了才請求；掛 eager 的下游在上游更新後跟著更新。評估實際多久一次課文沒給，所以只寫「下一次評估」。')),
     h('div', { class: 'ws-box' },
       h('p', { class: 'ws-h' }, '試試看，把這四種情況都調出來'), msList),
     h('div', { class: 'ws-box' },
-      h('p', {}, h('strong', {}, '最後一小題：'), Q.q), qBtns, qMsg));
+      h('p', {}, h('strong', {}, '最後一小題：'), Q.q), qBtns, qMsg, qShow));
 
   el.append(h('div', { class: 'ws' }, guessBox, tool, h('div', { class: 'ws-foot' }, foot, resetAll)));
 
@@ -247,40 +291,52 @@ export function mount(el, ctx) {
     noUpInput.checked = cfg.noUp;
   }
 
-  function checkMissions(r) {
-    const hit = [];
-    if (cfg.trig === 'sched' && !cfg.noUp && !r.fresh) hit.push('stale');
-    if (cfg.trig === 'sched' && r.fresh) hit.push('lucky');
-    if (cfg.trig === 'oncron' && !cfg.noUp) hit.push('wait');
-    if (cfg.noUp) {
-      seenNone[cfg.trig] = true;
-      if (seenNone.sched && seenNone.oncron) hit.push('none');
+  // 讀者動了一個控制項
+  function act(key, value) {
+    const before = { ...cfg };
+    cfg = { ...cfg, [key]: value };
+    flash.hidden = true;
+    if (sameCfg(before, cfg)) {
+      moved = { key, before, noop: true };
+      renderAll();
+      return;
     }
-    const fresh = hit.filter((id) => !st.done[id]);
-    fresh.forEach((id) => { st.done[id] = true; });
+    moved = { key, before, noop: false };
+    checkMissions();
+    renderAll();
+  }
+
+  function checkMissions() {
+    const now = hits(cfg);
+    const fresh = [];
+    for (const id of now) if (!prevHit.has(id) && !done[id]) fresh.push(id);
+    prevHit = now;
+    if (cfg.noUp) {
+      if (cfg.trig === 'sched') seenNone.sched = cfg.s;
+      else seenNone.oncron = true;
+      if (seenNone.sched != null && seenNone.oncron && !done.none) fresh.push('none');
+    }
+    fresh.forEach((id) => {
+      const m = MISSIONS.find((x) => x.id === id);
+      done[id] = m.found({ ...cfg }, { ...seenNone });
+    });
     if (fresh.length) {
-      save();
       flash.hidden = false;
       flash.replaceChildren(...fresh.map((id) => {
         const m = MISSIONS.find((x) => x.id === id);
-        let extra = '';
-        if (id === 'stale' && st.guess) extra = st.guess === 'old' ? '跟你一開始猜的一樣。' : '跟你一開始猜的不一樣。';
-        return h('span', {}, `調出來了：${m.text}。${extra}${m.found}`);
+        return h('span', {}, `調出來了：${m.text}。${done[id]}`);
       }));
     }
   }
 
-  function update() {
-    flash.hidden = true;
-    checkMissions(simulate(cfg));
-    renderAll();
-  }
-
   resetAll.addEventListener('click', () => {
-    store.reset();
-    st = { guess: null, q: null, done: {} };
-    cfg = { trig: 'sched', s: GUESS_S, u: GUESS_U, noUp: false };
-    seenNone = { sched: false, oncron: false };
+    guess = null;
+    done = {};
+    cfg = { ...GUESS_CFG };
+    prevHit = hits(cfg);
+    seenNone = { sched: null, oncron: false };
+    moved = null;
+    qs = { pick: null, tries: 0, locked: false, revealed: false };
     syncInputs();
     flash.hidden = true;
     renderAll();
@@ -291,15 +347,86 @@ export function mount(el, ctx) {
   const logItem = (t, text, cls = '') => h('li', { class: cls }, h('b', {}, t), h('span', {}, text));
   const rowItem = (k, v, tone) => h('li', {}, h('span', {}, k), h('span', { class: `ws-v${tone ? ` is-${tone}` : ''}` }, v));
 
+  // 每個控制項自己的那一句（目前代表什麼）
+  function selfLine(key) {
+    const { trig, s, u, noUp } = cfg;
+    if (key === 'trig') {
+      return trig === 'sched'
+        ? { text: `現在是排程：每天 ${hhmm(s)} 時間到就跑，不看上游。` }
+        : { text: '現在是 on_cron：3 點之後、等上游這個週期更新過了才請求。' };
+    }
+    if (key === 's') {
+      if (trig !== 'sched') return { off: true, text: `on_cron 固定在每天 3 點，排程的時刻（目前 ${hhmm(s)}）這時用不到。` };
+      if (noUp) return { text: `排程 ${hhmm(s)}，上游這一天沒有更新。` };
+      return { text: u < s ? `排程 ${hhmm(s)}，上游 ${hhmm(u)} 比它早 ${gap(s - u)}。` : `排程 ${hhmm(s)}，上游 ${hhmm(u)} 比它晚 ${gap(u - s)}。` };
+    }
+    if (key === 'u') {
+      if (noUp) return { off: true, text: `勾了「這一天上游沒有更新」，這一格（目前 ${hhmm(u)}）用不到。` };
+      if (trig === 'sched') return { text: u < s ? `上游 ${hhmm(u)} 更新，排程 ${hhmm(s)} 之前就到了。` : `上游 ${hhmm(u)} 更新，這時排程 ${hhmm(s)} 已經跑過了。` };
+      return { text: `上游 ${hhmm(u)} 更新，on_cron 等它到了才請求。` };
+    }
+    return { text: noUp ? '上游這一天沒有更新。' : `上游這一天有更新（${hhmm(u)}）。` };
+  }
+
+  function movedLine() {
+    if (!moved) return '';
+    if (moved.noop) return '這一個本來就選著，這次沒有變。';
+    const rb = simulate(moved.before);
+    const rn = simulate(cfg);
+    const ob = overall(moved.before);
+    if (ob === overall(cfg)) return '剛才也是這樣，整體結論沒變。';
+    if (dataWord(rb) === dataWord(rn)) return `剛才：${ob}。用的資料沒變，只有跑的時刻變了。`;
+    return `剛才：${ob}。結果翻過來了：從「${dataWord(rb)}」變成「${dataWord(rn)}」。`;
+  }
+
+  function renderLive() {
+    const all = overall(cfg);
+    for (const key of ['trig', 's', 'u', 'noUp']) {
+      const me = selfLine(key);
+      const parts = [me.text, ` 整體：${all}。`];
+      if (moved && moved.key === key) parts.push(` ${movedLine()}`);
+      live[key].className = `ws-live${me.off ? ' is-off' : ''}`;
+      live[key].textContent = parts.join('');
+    }
+  }
+
+  function renderQ() {
+    for (const [id, b] of qBtnEls) {
+      b.setAttribute('aria-pressed', String(qs.pick === id));
+      b.disabled = qs.locked;
+    }
+    const ans = Q.options.find((x) => x.id === Q.answer);
+    const picked = Q.options.find((x) => x.id === qs.pick);
+    qShow.hidden = !(qs.pick && !qs.locked && qs.tries >= 1);
+    if (qs.pick == null && !qs.revealed) {
+      qMsg.textContent = '';
+    } else if (qs.pick === Q.answer) {
+      qMsg.textContent = `對。${ans.why}`;
+    } else if (!qs.revealed) {
+      qMsg.textContent = `還不對。提示：${Q.hint} 可以再選一次，或按「看答案」。`;
+    } else {
+      const mine = picked ? `你選的「${picked.text}」：${picked.why} ` : '';
+      qMsg.textContent = `${mine}正解是「${ans.text}」：${ans.why}`;
+    }
+  }
+
   function renderAll() {
     for (const [id, b] of guessBtnEls) {
-      b.setAttribute('aria-pressed', String(st.guess === id));
-      b.disabled = st.guess != null;
+      b.setAttribute('aria-pressed', String(guess === id));
+      b.disabled = guess != null;
     }
-    guessMsg.textContent = st.guess == null
-      ? '猜完會打開下面的模擬，一開始就是這一題的情況。'
-      : '猜好了。下面先照題目的情況排出這一天；接著自己換觸發方式、拉時刻、開關「上游沒有更新」，看結果什麼時候翻過來。';
-    tool.hidden = st.guess == null;
+    if (guess == null) {
+      guessMsg.textContent = '猜完會打開下面的模擬，一開始就是這一題的情況。';
+    } else {
+      const g = simulate(GUESS_CFG);
+      const truth = g.fresh ? 'new' : 'old';
+      const label = guessOpts.find((x) => x.id === guess).label;
+      const tail = sameCfg(cfg, GUESS_CFG)
+        ? '下面現在就是這一題的情況；接著自己換觸發方式、拉時刻、開關「上游沒有更新」，看結果什麼時候翻過來。'
+        : '下面的設定已經改過了；按最下面的「全部重來」可以回到這一題的情況。';
+      guessMsg.textContent = `你猜「${label}」。照題目的情況（排程 ${hhmm(GUESS_S)}、上游 ${hhmm(GUESS_U)}）排出來：${hhmm(GUESS_S)} 那一跑用的是${g.fresh ? '這一天新的' : '前一天舊的'}資料——${guess === truth ? '猜對了' : '跟你猜的不一樣'}。${tail}`;
+    }
+    tool.hidden = guess == null;
 
     const { trig, s, u, noUp } = cfg;
     const r = simulate(cfg);
@@ -309,8 +436,7 @@ export function mount(el, ctx) {
     uCtl.out.textContent = noUp ? '這一天沒有更新' : hhmm(u);
     sCtl.input.disabled = trig !== 'sched';
     uCtl.input.disabled = noUp;
-    sNote.textContent = trig === 'sched' ? '' : 'on_cron 固定在每天 3 點，排程的時刻這時用不到。';
-    sNote.hidden = trig === 'sched';
+    renderLive();
 
     // 時間軸：直線是排程／cron 的時刻，灰點是上游更新，綠點或紅點是每日那一片開跑
     const mks = [h('span', { class: 'ws-mk is-clock', style: `left:${pos(clock)}` })];
@@ -322,8 +448,8 @@ export function mount(el, ctx) {
     track.replaceChildren(...mks);
     legend.replaceChildren(
       h('span', { class: 'l-clock' }, trig === 'sched' ? `排程的時刻 ${hhmm(s)}` : 'on_cron 的 3 點'),
-      h('span', { class: 'l-up' }, '上：上游更新'),
-      h('span', { class: r.fresh ? 'l-run' : 'l-stale' }, r.ran ? `跑：每日那一片開跑（${r.fresh ? '新資料' : '舊資料'}）` : '每日那一片這一天沒有跑'));
+      h('span', { class: noUp ? 'l-none' : 'l-up' }, noUp ? '上游這一天沒有更新' : `上：上游 ${hhmm(u)} 更新`),
+      h('span', { class: r.ran ? (r.fresh ? 'l-run' : 'l-stale') : 'l-none' }, r.ran ? `跑：每日那一片開跑（${r.fresh ? '新資料' : '舊資料'}）` : '每日那一片這一天沒有跑'));
 
     // 依時間排的紀錄
     const items = [];
@@ -371,29 +497,30 @@ export function mount(el, ctx) {
       text = '上游整天沒更新，on_cron 整天都不請求：沒有拿舊資料去算。這時的「沒動靜」是對的。';
     } else {
       tone = 'ok';
-      text = `3 點過了先不動，等上游 ${hhmm(u)} 更新後才請求，用的是這一天新的資料。把上游拉到幾點都一樣，只有跑的時刻跟著上游移動。`;
+      text = `3 點過了先不動，等上游 ${hhmm(u)} 更新後才請求，用的是這一天新的資料。把上游拉到別的時刻，只有跑的時刻跟著上游移動。`;
     }
     sum.className = `ws-sum${tone ? ` is-${tone}` : ''}`;
     sum.textContent = text;
 
+    const nowHit = hits(cfg);
     msList.replaceChildren(...MISSIONS.map((m) => {
-      const done = !!st.done[m.id];
-      return h('li', { class: done ? 'is-done' : '' },
-        h('span', { class: 'ws-mk2' }, done ? '✓ 調出來了' : '還沒調出來'),
+      const isDone = done[m.id] != null;
+      let note = null;
+      if (!isDone && nowHit.has(m.id)) {
+        note = '畫面現在就是這個情況，可是從起點到現在一直都是，還不算你調出來的。先調到別的情況，再調回來。';
+      } else if (!isDone && m.id === 'none' && (seenNone.sched != null) !== seenNone.oncron) {
+        note = seenNone.oncron ? '已經看過 on_cron 這一天沒有上游，還差排程那一邊。' : '已經看過排程這一天沒有上游，還差 on_cron 那一邊。';
+      }
+      return h('li', { class: isDone ? 'is-done' : '' },
+        h('span', { class: 'ws-mk2' }, isDone ? '✓ 調出來了' : '還沒調出來'),
         m.text,
-        done ? h('p', {}, m.found) : null);
+        isDone ? h('p', {}, done[m.id]) : note ? h('p', {}, note) : null);
     }));
 
-    for (const [id, b] of qBtnEls) b.setAttribute('aria-pressed', String(st.q === id));
-    if (st.q == null) {
-      qMsg.textContent = '';
-    } else {
-      const o = Q.options.find((x) => x.id === st.q);
-      qMsg.textContent = st.q === Q.answer ? o.why : `還不對。${o.why}`;
-    }
+    renderQ();
 
-    const n = MISSIONS.filter((m) => st.done[m.id]).length;
-    foot.textContent = st.guess == null ? '' : `四種情況已調出 ${n} 種。`;
+    const n = MISSIONS.filter((m) => done[m.id] != null).length;
+    foot.textContent = guess == null ? '' : `四種情況已調出 ${n} 種。`;
   }
 
   syncInputs();

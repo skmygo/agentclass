@@ -7,7 +7,8 @@
 // - 04 節踩到的坑：只會握手協定的 time 沒有釘住時，它的工具整組從清單消失，沒有報錯；Context7 是新協定，不用釘。
 // - 05 節：hub 對外前掛上補充課 A 的認證；01 節：沒帶 token 的請求一律被擋下。
 // 認證只分「擋下／放行」，是簡化；互動裡有一句寫明這是簡化的示意，不是實測。
-// 兩題小題選項每次載入都打亂，同一題三個選項字數相近。
+// 兩題小題選項每次載入都打亂，同一題三個選項字數相近；第一次答錯只給提示，答對或錯兩次才亮出解說。
+// 畫面上每一句結論都從目前的狀態算；答案（time 沒釘住→整組不見、沒報錯）要讀者自己調出來才算揭曉，揭曉後猜測鎖住。
 
 const SOURCES = [
   { id: 'own', label: '自己的工具', does: '你自己寫的工具',
@@ -30,24 +31,26 @@ const QUIZ = [
     q: '你請 AI 把 time 這種只會握手協定的老伺服器放進 hub。驗收時要看到什麼才收？',
     options: [
       { k: 'a', t: '連 hub 列一次清單，time 的工具都在', ok: true,
-        why: '上面試過：time 沒釘住時，它的工具整組不見，其他照常。只有真的列一次清單、看到 time 開頭的工具，才知道它有接上。' },
+        why: '把上面三個來源都勾進去、time 切成「不釘」，沒被認證擋下時：結果寫「看到 3 個，預期 5 個」「沒有任何報錯」，time 的兩個工具列在「你預期會有、清單上卻沒有的」底下。只有真的列一次清單、看到 time 開頭的工具，才知道它有接上。' },
       { k: 'b', t: 'hub 啟動時沒出現任何報錯訊息',
-        why: '上面試過：time 沒釘住、工具整組不見的時候，也沒有任何報錯。沒報錯證明不了 time 有接上。' },
+        why: '把上面 time 勾進去、切成「不釘」，沒被認證擋下時：time 的兩個工具不在清單上，結果那一行照樣寫「沒有任何報錯」。沒報錯證明不了 time 有接上。' },
       { k: 'c', t: '連 hub 列清單，Context7 的工具都在',
-        why: 'Context7 是新協定，不用釘也會出現。它在不代表 time 在，要看的是 time 自己的工具。' },
+        why: '把上面 time 和 Context7 都勾進去、time 切成「不釘」，沒被認證擋下時：c7_resolve-library-id、c7_query-docs 照樣打 ✓，time 的兩個卻不見。Context7 是新協定，不用釘也會出現；它在不代表 time 在。' },
     ],
+    hint: '還不對。回上面把 time 勾進 hub、切成「不釘」（別讓認證擋下），看結果那一行寫了什麼、有沒有報錯，Context7 和 time 的工具各在不在，再選一次。',
   },
   {
     id: 'door',
     q: '你請 AI 在 hub 這一層掛上認證，準備開給團隊從外面連。要試哪幾次才收？',
     options: [
       { k: 'a', t: '不帶和帶 token 各連一次，兩次都看', ok: true,
-        why: '門有兩半：不帶 token 要被擋下，帶了 token 要放行，而且三個來源的工具都還在。兩次都試過，才知道門加對了、後面也沒弄壞。' },
-      { k: 'b', t: '帶 token 連一次，工具都在就收下',
-        why: '上面把認證關掉時，帶 token 也是全部都在。只試這一次，看不出門到底有沒有加上。' },
-      { k: 'c', t: '不帶 token 連一次，被擋下就收下',
-        why: '被擋下只證明門是關的。帶了 token 之後放不放得進來、三個來源的工具還在不在，要再試一次才知道。' },
+        why: '把上面認證切成「掛上認證」：token「不帶」時結果是「被擋下」，切成「帶 token」才列出工具清單。一次確認門是關的，一次確認帶了 token 進得來、工具都還在，兩次都要。' },
+      { k: 'b', t: '帶 token 連兩次，兩次工具都在就收',
+        why: '把上面認證切回「不掛」、token 切成「帶 token」：結果和掛了認證、帶 token 時一模一樣，清單照樣列出來。帶 token 連幾次都是這樣，看不出門到底有沒有加上。' },
+      { k: 'c', t: '不帶 token 連兩次，都被擋下就收下',
+        why: '被擋下只證明門是關的。把上面 token 切成「帶 token」才看得到放不放得進來、工具還在不在；不帶 token 連幾次都看不到這一半。' },
     ],
+    hint: '還不對。回上面把認證切成「掛上認證」，token「不帶」「帶 token」各切一次；再把認證切回「不掛」、帶 token 看一次，比一比三次的結果，再選一次。',
   },
 ];
 
@@ -57,10 +60,11 @@ const CSS = `
 .hb-box { display: grid; gap: .6rem; padding: .75rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius);
   background: var(--ac-bg-elev, var(--ac-surface)); min-width: 0; }
 .hb-h { font-weight: 700; }
-.hb .ac-choice__btn { min-height: 40px; min-width: 44px; }
+.hb .ac-choice__btn { min-height: 44px; min-width: 44px; }
 .hb-guess { display: flex; flex-wrap: wrap; gap: .4rem; }
-.hb-chip { min-height: 40px; padding: .35rem .8rem; border: 1px solid var(--ac-border); border-radius: 999px;
+.hb-chip { min-height: 44px; padding: .35rem .8rem; border: 1px solid var(--ac-border); border-radius: 999px;
   background: var(--ac-surface); color: var(--ac-fg); font: inherit; font-size: .92rem; cursor: pointer; }
+.hb-chip[aria-disabled="true"] { cursor: default; opacity: .75; }
 .hb-chip[aria-pressed="true"] { border-color: var(--ac-accent); background: var(--ac-accent-soft); font-weight: 700; }
 .hb-chip:focus-visible, .hb-opt:focus-visible, .hb-src input:focus-visible + span { outline: none; box-shadow: var(--ac-focus-ring); }
 .hb-ctl { display: grid; gap: .7rem; }
@@ -103,6 +107,12 @@ const CSS = `
 .hb-opt.is-wrong { border-color: var(--ac-danger); background: var(--ac-danger-soft); }
 .hb-why { display: block; margin-top: .2rem; font-size: .9rem; }
 .hb-foot { display: flex; justify-content: flex-end; }
+.hb-foot .ac-btn { min-height: 44px; }
+.hb-live { margin: 0; font-size: .9rem; line-height: 1.6; padding: .3rem .55rem; border-left: 3px solid var(--ac-ok);
+  background: var(--ac-surface); border-radius: var(--ac-radius-sm); }
+.hb-live[data-tone="bad"] { border-left-color: var(--ac-danger); }
+.hb-live[data-tone="warn"] { border-left-color: var(--ac-warn); }
+.hb-cmp { display: block; margin-top: .2rem; font-weight: 700; }
 `;
 
 function shuffle(a) {
@@ -130,27 +140,48 @@ export function simulate({ mounted, pin, auth, token }) {
 
 export function mount(el, ctx) {
   const { h, choiceGroup } = ctx.lib;
+  const okGuess = (g) => g === null || GUESS.some((x) => x.id === g);
   const store = ctx.persist('hub', {
     default: {
       guess: null, mounted: { own: true, time: false, c7: true }, pin: false, auth: false, token: false,
-      seenVanish: false, seenBlocked: false, seenDoorOk: false, picks: {},
+      seenVanish: false, seenOthers: null, seenBlocked: false, seenDoorOk: false, picks: {},
     },
     validate: (v) => v && v.mounted && typeof v.mounted === 'object'
       && typeof v.pin === 'boolean' && typeof v.auth === 'boolean' && typeof v.token === 'boolean'
+      && okGuess(v.guess) && typeof v.seenVanish === 'boolean'
+      && typeof v.seenBlocked === 'boolean' && typeof v.seenDoorOk === 'boolean'
+      && (!v.seenVanish || (Array.isArray(v.seenOthers) && v.seenOthers.every((x) => typeof x === 'string')))
       && v.picks && typeof v.picks === 'object',
-    version: 1,
+    // 版本 2：舊存檔可能留著答案揭曉後才改的猜測，或一載入就記下的「試過」，作廢一次。
+    version: 2,
   });
   let st = store.get();
   const save = () => store.set(st);
+  // 剛動過哪一個控制項（'src'｜'pin'｜'auth'｜'token'）；一載入是 null，「試過」只在讀者動過控制項後才記。不存檔。
+  let last = null;
+  let justRevealed = false;
+  const pinTouched = () => Array.isArray(st.picks.pin) && st.picks.pin.length > 0;
+  // 猜測鎖住：答案已經調出來過，或在 ③ 第 1 題作答過（它的解說寫著答案）。
+  const locked = () => st.seenVanish || pinTouched();
   const guessOrder = shuffle(GUESS);
   const orders = Object.fromEntries(QUIZ.map((qz) => [qz.id, shuffle(qz.options)]));
 
   el.append(h('style', {}, CSS));
 
+  // 動了控制項：重畫，並把剛動的那一項留在畫面上原本的位置（① 的文字變長時不會把它推走）。
+  function act(which, anchor) {
+    last = which;
+    const before = anchor ? anchor.getBoundingClientRect().top : 0;
+    render();
+    if (!anchor) return;
+    const d = anchor.getBoundingClientRect().top - before;
+    if (Math.abs(d) > 1) window.scrollBy(0, d);
+  }
+
   // ① 先猜
   const guessBtns = guessOrder.map((g) => h('button', {
     type: 'button', class: 'hb-chip', 'data-id': g.id,
-    onclick: () => { st.guess = g.id; save(); render(); },
+    onclick: () => { if (locked()) return; st.guess = g.id; last = null; save(); render(); },
   }, g.t));
   const guessMsg = h('p', { class: 'hb-note', 'aria-live': 'polite' });
   const guessBox = h('div', { class: 'hb-box' },
@@ -159,21 +190,35 @@ export function mount(el, ctx) {
     guessMsg);
 
   // ② 組 hub
+  const live = () => h('p', { class: 'hb-live', 'aria-live': 'polite' });
+  const srcLine = live();
+  const pinLine = live();
+  const authLine = live();
+  const tokenLine = live();
+  const srcsEl = h('div', { class: 'hb-srcs', role: 'group', 'aria-label': '放進 hub 的來源' });
   const srcInputs = {};
   const srcEls = SOURCES.map((s) => {
     const input = h('input', { type: 'checkbox', checked: !!st.mounted[s.id] });
-    input.addEventListener('change', () => { st.mounted[s.id] = input.checked; save(); render(); });
+    input.addEventListener('change', () => { st.mounted[s.id] = input.checked; save(); act('src', srcsEl); });
     srcInputs[s.id] = input;
     return h('label', { class: 'hb-src' }, input, h('span', {}, s.label));
   });
+  srcsEl.append(...srcEls);
 
+  let pinPick;
+  let authPick;
+  let tokenPick;
   const seg = (key, items, label) => choiceGroup(items, {
     label, variant: 'seg', value: st[key] ? 'on' : 'off',
-    onChange: (id) => { if (!id) return; st[key] = id === 'on'; save(); render(); },
+    onChange: (id) => {
+      if (!id) return;
+      st[key] = id === 'on'; save();
+      act(key, { pin: pinPick, auth: authPick, token: tokenPick }[key]?.el);
+    },
   });
-  const pinPick = seg('pin', [{ id: 'off', label: '不釘' }, { id: 'on', label: '釘住握手協定' }], 'time 要不要釘住舊的握手協定');
-  const authPick = seg('auth', [{ id: 'off', label: '不掛' }, { id: 'on', label: '掛上認證' }], 'hub 這一層掛不掛認證');
-  const tokenPick = seg('token', [{ id: 'off', label: '不帶' }, { id: 'on', label: '帶 token' }], '這次連 hub 帶不帶 token');
+  pinPick = seg('pin', [{ id: 'off', label: '不釘' }, { id: 'on', label: '釘住握手協定' }], 'time 要不要釘住舊的握手協定');
+  authPick = seg('auth', [{ id: 'off', label: '不掛' }, { id: 'on', label: '掛上認證' }], 'hub 這一層掛不掛認證');
+  tokenPick = seg('token', [{ id: 'off', label: '不帶' }, { id: 'on', label: '帶 token' }], '這次連 hub 帶不帶 token');
   const pinSub = h('p', { class: 'hb-sub' }, 'Context7 本身是新協定，04 節說不用釘，所以這裡只有 time 的開關。');
   const tokenSub = h('p', { class: 'hb-sub' });
 
@@ -187,10 +232,10 @@ export function mount(el, ctx) {
     h('div', { class: 'hb-ctl' },
       h('div', { class: 'hb-ctl-item' },
         h('span', { class: 'hb-lab' }, '放進 hub 的來源（可以多選）'),
-        h('div', { class: 'hb-srcs', role: 'group', 'aria-label': '放進 hub 的來源' }, srcEls)),
-      h('div', { class: 'hb-ctl-item' }, h('span', { class: 'hb-lab' }, 'time 要不要釘住舊的握手協定'), pinPick.el, pinSub),
-      h('div', { class: 'hb-ctl-item' }, h('span', { class: 'hb-lab' }, 'hub 這一層掛不掛認證'), authPick.el),
-      h('div', { class: 'hb-ctl-item' }, h('span', { class: 'hb-lab' }, '這次連 hub 帶不帶 token'), tokenPick.el, tokenSub)),
+        srcsEl, srcLine),
+      h('div', { class: 'hb-ctl-item' }, h('span', { class: 'hb-lab' }, 'time 要不要釘住舊的握手協定'), pinPick.el, pinLine, pinSub),
+      h('div', { class: 'hb-ctl-item' }, h('span', { class: 'hb-lab' }, 'hub 這一層掛不掛認證'), authPick.el, authLine),
+      h('div', { class: 'hb-ctl-item' }, h('span', { class: 'hb-lab' }, '這次連 hub 帶不帶 token'), tokenPick.el, tokenLine, tokenSub)),
     h('div', { class: 'hb-out' },
       h('p', { class: 'hb-lab' }, '客戶端連 hub、列一次工具清單的結果'),
       stateEl, listEl, missEl),
@@ -202,6 +247,7 @@ export function mount(el, ctx) {
 
   const reset = h('button', { type: 'button', class: 'ac-btn ac-btn--sm', onclick: () => {
     store.reset(); st = store.get();
+    last = null;
     SOURCES.forEach((s) => { srcInputs[s.id].checked = !!st.mounted[s.id]; });
     pinPick.set(st.pin ? 'on' : 'off');
     authPick.set(st.auth ? 'on' : 'off');
@@ -215,32 +261,40 @@ export function mount(el, ctx) {
     const items = QUIZ.map((qz, qi) => {
       const picks = Array.isArray(st.picks[qz.id]) ? st.picks[qz.id] : [];
       const solved = picks.some((k) => qz.options.find((o) => o.k === k)?.ok);
+      const wrong = picks.filter((k) => !qz.options.find((o) => o.k === k)?.ok).length;
+      // 答對，或錯了兩次（三個選項只剩正解）才把每個選項的解說與正解亮出來；第一次答錯只給提示。
+      const open = solved || wrong >= 2;
+      const right = qz.options.find((o) => o.ok);
       const opts = orders[qz.id].map((o) => {
         const picked = picks.includes(o.k);
-        const show = picked || solved;
-        const cls = show ? (o.ok ? ' is-right' : (picked ? ' is-wrong' : '')) : '';
-        const mark = show ? (o.ok ? '✓' : (picked ? '✗' : '・')) : '○';
+        const cls = open ? (o.ok ? ' is-right' : (picked ? ' is-wrong' : '')) : (picked ? ' is-wrong' : '');
+        const mark = open ? (o.ok ? (solved ? '✓' : '→') : (picked ? '✗' : '・')) : (picked ? '✗' : '○');
+        const sr = open ? (o.ok ? (solved ? '正確：' : '正解：') : (picked ? '你選過，不對：' : '不是這個：')) : (picked ? '你選過，不對：' : '');
         return h('li', {}, h('button', {
-          type: 'button', class: `hb-opt${cls}`, 'aria-disabled': solved || picked ? 'true' : null,
+          type: 'button', class: `hb-opt${cls}`, 'aria-disabled': open || picked ? 'true' : null,
           'data-k': `${qz.id}-${o.k}`,
           onclick: () => {
-            if (solved || picked) return;
+            if (open || picked) return;
             st.picks[qz.id] = [...picks, o.k];
+            last = null;
             save();
-            renderQuiz();
+            render();
             quizBox.querySelector(`[data-k="${qz.id}-${o.k}"]`)?.focus();
           },
         },
         h('span', { 'aria-hidden': 'true' }, mark),
         h('span', {},
-          show ? h('span', { class: 'ac-sr-only' }, o.ok ? '正確：' : (picked ? '你選過，不對：' : '不是這個：')) : null,
+          sr ? h('span', { class: 'ac-sr-only' }, sr) : null,
           o.t,
-          show ? h('span', { class: 'hb-why' }, o.why) : null)));
+          open ? h('span', { class: 'hb-why' }, o.why) : null)));
       });
+      let foot = null;
+      if (!open && wrong === 1) foot = qz.hint;
+      else if (!solved && wrong >= 2) foot = `兩次都不對，正解標出來了：「${right.t}」。這次是看過答案，不算答對。`;
       return h('div', { style: { display: 'grid', gap: '.4rem' } },
         h('p', {}, `${qi + 1}. ${qz.q}`),
         h('ul', { class: 'hb-opts' }, opts),
-        picks.length && !solved ? h('p', { class: 'hb-note' }, '還不是這個，原因寫在你選的選項下面。可以回上面試一試，再選一個。') : null);
+        foot ? h('p', { class: 'hb-note', 'aria-live': 'polite' }, foot) : null);
     });
     quizBox.replaceChildren(h('p', { class: 'hb-h' }, '③ 試完之後，回答兩個問題'), ...items);
   }
@@ -250,10 +304,14 @@ export function mount(el, ctx) {
     h('span', { class: 'hb-name' }, ok ? null : h('span', { class: 'ac-sr-only' }, '不見了：'), t.name),
     h('span', { class: 'hb-from' }, `來自${t.src.label}・${t.src.does}`));
 
+  const joinLabels = (arr) => arr.join('、');
+
   function render() {
     const sim = simulate(st);
     const hasTime = !!st.mounted.time;
     const any = sim.expected.length > 0;
+    const chosen = SOURCES.filter((s) => st.mounted[s.id]);
+    const others = chosen.filter((s) => s.id !== 'time').map((s) => s.label);
 
     pinSub.dataset.off = String(!hasTime);
     pinSub.textContent = hasTime
@@ -262,11 +320,18 @@ export function mount(el, ctx) {
     tokenSub.dataset.off = String(!st.auth);
     tokenSub.textContent = st.auth ? '掛了認證，帶不帶 token 會決定放不放行。' : 'hub 沒掛認證時，帶不帶 token 結果都一樣。';
 
-    // 記下讀者試過的翻轉
-    if (!sim.blocked && sim.missing.length) st.seenVanish = true;
-    if (sim.blocked && any) st.seenBlocked = true;
-    if (st.auth && st.token && any && !sim.missing.length) st.seenDoorOk = true;
-    save();
+    // 記下讀者試過的翻轉（只在讀者動過控制項之後；一載入不算）
+    justRevealed = false;
+    if (last) {
+      if (!sim.blocked && sim.missing.length && !st.seenVanish) {
+        st.seenVanish = true;
+        st.seenOthers = others;
+        justRevealed = true;
+      }
+      if (sim.blocked && any) st.seenBlocked = true;
+      if (st.auth && st.token && any && !sim.missing.length) st.seenDoorOk = true;
+      save();
+    }
 
     // 結果
     if (sim.blocked) {
@@ -288,16 +353,48 @@ export function mount(el, ctx) {
         : []));
     }
 
+    // 控制項正下方的整體結論（手機上不用往下捲就看得到）
+    let overall;
+    let tone;
+    if (!any) {
+      overall = sim.blocked ? 'hub 裡沒有來源，而且沒帶 token 被擋下，一個工具也看不到' : 'hub 裡沒有來源，清單是空的';
+      tone = 'warn';
+    } else if (sim.blocked) {
+      overall = '被擋下：沒帶 token，一個工具也看不到';
+      tone = 'ok';
+    } else if (sim.missing.length) {
+      overall = `看到 ${sim.shown.length} 個，預期 ${sim.expected.length} 個：time 的 ${sim.missing.length} 個不見，沒有任何報錯`;
+      tone = 'bad';
+    } else {
+      overall = `看到 ${sim.shown.length} 個，預期 ${sim.expected.length} 個，都在`
+        + (st.auth ? '' : '；沒掛認證，不帶 token 也連得進來');
+      tone = st.auth ? 'ok' : 'warn';
+    }
+    const srcHead = chosen.length ? `放進 ${joinLabels(chosen.map((s) => s.label))}` : '一個來源都沒放';
+    const pinHead = hasTime ? `time ${st.pin ? '釘住了' : '沒釘'}` : 'time 沒放進 hub，釘不釘都一樣';
+    const authHead = st.auth ? `掛了認證、這次${st.token ? '帶了' : '沒帶'} token` : '沒掛認證';
+    const tokenHead = st.auth ? `${st.token ? '帶了' : '沒帶'} token` : '沒掛認證，帶不帶 token 都一樣';
+    [[srcLine, srcHead], [pinLine, pinHead], [authLine, authHead], [tokenLine, tokenHead]].forEach(([line, head]) => {
+      line.dataset.tone = tone;
+      line.textContent = `${head} → ${overall}。`;
+    });
+
     // 說明
     if (!any) {
       msg.dataset.tone = 'warn';
       msg.textContent = 'hub 裡還沒有放任何來源，清單當然是空的。勾一兩個來源再看。';
     } else if (sim.blocked) {
       msg.dataset.tone = 'ok';
-      msg.textContent = 'hub 掛了認證，這次沒帶 token，整台都被擋下——這正是門該做的事。只試到這裡還不夠：把「帶 token」打開，確認帶了之後放得進來，而且工具都還在。';
+      msg.textContent = 'hub 掛了認證，這次沒帶 token，整台都被擋下——這正是門該做的事。'
+        + (st.seenDoorOk
+          ? '你也試過帶了 token 放得進來、工具都在——兩邊都試過，這扇門才算加對了。'
+          : '只試到這裡還不夠：把「帶 token」打開，確認帶了之後放得進來，而且工具都還在。');
     } else if (sim.missing.length) {
       msg.dataset.tone = 'bad';
-      msg.textContent = `time 的 ${sim.missing.length} 個工具整組不見，而且沒有任何報錯，其他來源照常。如果只看「有沒有報錯」，你會以為一切正常。time 只會舊的握手協定，沒釘住就接不上；把它釘住握手協定，看它回不回來。`;
+      msg.textContent = (others.length
+        ? `time 的 ${sim.missing.length} 個工具整組不見，而且沒有任何報錯，${joinLabels(others)}照常。如果只看「有沒有報錯」，你會以為一切正常。`
+        : `hub 裡只有 time，它的 ${sim.missing.length} 個工具整組不見，清單是空的，可是連線沒有失敗、也沒有任何報錯。如果只看「有沒有報錯」，你會以為一切正常。`)
+        + 'time 只會舊的握手協定，沒釘住就接不上；把它釘住握手協定，看它回不回來。';
     } else if (!st.auth) {
       msg.dataset.tone = 'warn';
       msg.textContent = `預期的 ${sim.expected.length} 個工具都在。不過 hub 沒掛認證：任何人不帶 token 也看得到、用得到這份清單。要開給團隊從外面連，先在 hub 這一層掛上認證，再兩種都試。`;
@@ -307,16 +404,52 @@ export function mount(el, ctx) {
     }
 
     // 猜測
-    guessBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === st.guess)));
-    if (!st.guess) {
+    guessBtns.forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.id === st.guess));
+      if (locked()) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+    });
+    const g = GUESS.find((x) => x.id === st.guess);
+    const lockNote = '猜測鎖住了；想從頭再猜，按最下面的「重來」。';
+    // 揭曉那一次 hub 裡的其他來源（存在 seenOthers，之後再調也不會變）
+    let reveal = '';
+    if (st.seenVanish) {
+      const so = Array.isArray(st.seenOthers) ? st.seenOthers : [];
+      reveal = so.length
+        ? `你調出的那一次，hub 裡的${joinLabels(so)}照常出現，連線也沒有失敗，所以光看有沒有報錯看不出來；要拿清單對照你預期該有的工具。`
+        : '你調出的那一次 hub 裡只有 time，清單是空的，可是連線沒有失敗、也沒有報錯，所以光看有沒有報錯看不出來；要拿清單對照你預期該有的工具。';
+    }
+    // 還沒揭曉時，提示從目前的狀態算：還差哪幾步才看得到結果
+    const todo = [];
+    if (!hasTime) todo.push(st.pin ? '把 time 勾進 hub、切成「不釘」' : '把 time 勾進 hub');
+    else if (st.pin) todo.push('把 time 切成「不釘」');
+    else todo.push('time 保持「不釘」');
+    if (st.auth && !st.token) todo.push('認證切成「不掛」或帶上 token');
+    const howTo = todo.length
+      ? `到下面，${joinLabels(todo)}，看清單變成怎樣，這裡就會對照你的猜測。`
+      : '下面的設定已經是這個情況，動一下任一個控制項，這裡就會對照你的猜測。';
+
+    if (!g && st.seenVanish) {
+      guessMsg.textContent = `你沒有先猜，就在下面試出了答案：time 的兩個工具不見，也沒報錯。${reveal}${lockNote}`;
+    } else if (!g && locked()) {
+      guessMsg.textContent = `你沒有先猜，就在 ③ 第 1 題作答了，${lockNote}下面照樣可以調。`;
+    } else if (!g) {
       guessMsg.textContent = '猜一個再往下試；不猜也可以直接試。';
     } else if (!st.seenVanish) {
-      const g = GUESS.find((x) => x.id === st.guess);
-      guessMsg.textContent = `你猜「${g.t}」。下面把 time 勾進 hub、保持「不釘」，看清單變成怎樣，這裡就會對照你的猜測。`;
+      guessMsg.textContent = `你猜「${g.t}」。${howTo}`
+        + (locked() ? `你已經在 ③ 第 1 題作答過，${lockNote}` : '');
     } else {
-      const g = GUESS.find((x) => x.id === st.guess);
       guessMsg.textContent = (st.guess === 'vanish' ? `猜對了：${g.t}。` : `你猜「${g.t}」；試出來是 time 的兩個工具不見、也沒報錯。`)
-        + '其他來源照常出現，連線也沒有失敗，所以光看有沒有報錯看不出來；要拿清單對照你預期該有的工具。';
+        + reveal + `答案已經揭曉，${lockNote}`;
+    }
+
+    // 答案剛揭曉的那一下，對照句接在剛動的控制項正下方那一行（手機上不用往上捲回 ①）
+    if (justRevealed) {
+      let cmp;
+      if (!g) cmp = '① 的答案：time 的兩個工具不見，也沒報錯（你沒有先猜）。';
+      else if (g.id === 'vanish') cmp = '對照 ① 的猜測：猜對了，time 的兩個工具不見，也沒報錯。';
+      else cmp = `對照 ① 的猜測：你猜「${g.t}」；試出來是 time 的兩個工具不見、也沒報錯。`;
+      const line = { src: srcLine, pin: pinLine, auth: authLine, token: tokenLine }[last];
+      line?.append(h('span', { class: 'hb-cmp' }, cmp));
     }
 
     renderQuiz();
