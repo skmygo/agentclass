@@ -49,7 +49,7 @@ video: https://youtu.be/NCRNOaDuw-Y
 - Mac：打開 Finder 的「下載項目」，在 first-eval.zip 上點兩下。
 - Windows：打開檔案總管的「下載」，在 first-eval.zip 上按右鍵，選「解壓縮全部」，再按「解壓縮」。
 
-這個壓縮檔裡本來就包著一個 first-eval 資料夾，五個檔案都在它裡面（我們把壓縮檔實際解開看過）。所以解開後，「下載」裡應該長這樣：
+這個壓縮檔本身就包著一層 first-eval 資料夾，五個檔案都在這個資料夾裡（壓縮檔已實際解開確認過）。解開後，「下載」裡應該長這樣：
 
 ```text title="解開後應該長這樣"
 下載
@@ -61,7 +61,20 @@ video: https://youtu.be/NCRNOaDuw-Y
     └── show.py
 ```
 
-等一下要用的，就是**直接裝著這五個檔案的那一層** first-eval。有些解壓縮的方式會再多包一層，變成 first-eval 裡面還有一個 first-eval，五個檔案在裡面那一層；這時要用的就是裡面那一層（後面會教你怎麼看出來）。
+等一下要用的，是**直接裝著這五個檔案的那一層** first-eval。解開後先打開 first-eval 看一眼：裡面就是這五個檔案，用的就是這一層。有些解壓縮的方式會自己再多包一層：打開 first-eval，裡面又是一個 first-eval，五個檔案在裡面那一層：
+
+```text title="多包了一層的時候"
+下載
+└── first-eval
+    └── first-eval
+        ├── agent.py
+        ├── cases.json
+        ├── make_db.py
+        ├── run_eval.py
+        └── show.py
+```
+
+這時要用的是裡面那一層。
 
 五個檔案各做什麼：
 
@@ -75,7 +88,7 @@ video: https://youtu.be/NCRNOaDuw-Y
 
 也可以一個一個下載：[make_db.py](./assets/first-eval/make_db.py)、[show.py](./assets/first-eval/show.py)、[cases.json](./assets/first-eval/cases.json)、[agent.py](./assets/first-eval/agent.py)、[run_eval.py](./assets/first-eval/run_eval.py)，放進同一個資料夾。
 
-代理和評分程式這兩個檔案是**起始版**。操作紀錄只留下最後的版本，另外寫明中間改過哪兩處；我們照那兩處把起始版還原，其他字沒動。後面兩個單元，會一步一步把它們換成最後的版本。
+代理和評分程式這兩個檔案是**起始版**。操作紀錄留下的是最後的版本，和中間改過的兩處；起始版是照這兩處改回去的，其他字和紀錄一樣。後面兩個單元，會一步一步把它們換成最後的版本。
 
 打開終端機（打指令給電腦的文字視窗）。兩種電腦打開終端機的方法不一樣，看你用的那一種：
 
@@ -96,7 +109,9 @@ video: https://youtu.be/NCRNOaDuw-Y
 </ac-tab>
 </ac-tabs>
 
-打開之後，開始跑程式之前要確認兩件事：**電腦上有 Python 3**、**終端機停在解開出來的 first-eval 資料夾裡**。下面兩小節各確認一件。Mac 分頁的每個指令都附了實際跑出來的輸出。Windows 上要打的指令沒有實際跑過，所以 Windows 分頁不列指令，改用文字說明要做什麼、給一段貼給 AI 的話，並寫明打完要看到什麼。
+打開之後，開始跑程式之前要確認兩件事：**電腦上有 Python 3**、**終端機停在解開出來、直接裝著五個檔案的那一層 first-eval 裡**。下面兩小節各確認一件，Mac 和 Windows 都列出要打的指令。
+
+哪些有實際跑過：標「實際跑的輸出」的幾段，是 2027-01-02 在一台 Linux 電腦上打 Mac 分頁那幾行指令實際跑出來的，用 Mac 的話，除了 Python 的版本號，你看到的應該一字不差。Windows 分頁的指令沒有在 Windows 上實際跑過，所以沒有輸出可以給你對；每一行都照官方文件寫，並用文字說明打完要看什麼。
 
 ### 確認電腦上有 Python 3
 
@@ -111,7 +126,7 @@ video: https://youtu.be/NCRNOaDuw-Y
 python3 --version
 ```
 
-2027-01-02 實際跑出來的輸出（在一台 Linux 電腦上打同一行跑的）：
+實際跑的輸出：
 
 ```text title="實際跑的輸出"
 Python 3.12.3
@@ -124,12 +139,24 @@ Python 3.12.3
 </ac-tab>
 <ac-tab label="Windows">
 
-Windows 上要確認的第一件事：**Python 3 裝好了**。做法是在 PowerShell 裡問電腦「你的 Python 是哪一版」。要注意，Windows 上 Python 官方建議用的名字是 python，不是 python3（見 Python 官方文件〈[Using Python on Windows](https://docs.python.org/3/using/windows.html)〉，2027-01-02 查閱），要打哪一行，請 AI 告訴你。把這段貼給 AI：
+在 PowerShell 打下面這一行，按 <kbd>Enter</kbd>。Windows 上 Python 官方建議用的名字是 python，不是 python3（Python 官方文件〈[Using Python on Windows](https://docs.python.org/3/using/windows.html)〉，2027-01-02 查閱）：
+
+```powershell
+python --version
+```
+
+這一行我們沒有在 Windows 上實際跑過，沒有輸出可以貼。打完要看的是：出現一行「Python 3.」開頭的字（後面的數字每台電腦不同），就是裝好了。
+
+裝好了的話，之後每一步（包括下兩個單元）開頭的 python3 都改打 python，後面的字照抄；改了之後，每一步的輸出還是要和操作紀錄一樣。
+
+打了卻跳出 Microsoft Store、或說找不到這個指令：同一份官方文件說，這表示 Python 還沒裝好。到 Python 官網的 [Windows 下載頁](https://www.python.org/downloads/windows/) 下載安裝，裝好後把 PowerShell 關掉、重新打開，再打一次上面那行。
+
+打了不是上面說的任何一種情況，把這段貼給 AI：
 
 <ac-code wrap>
 
 ```text title="貼給 AI：Windows 確認有沒有 Python 3"
-我用 Windows，剛打開終端機。請告訴我：
+我用 Windows，剛打開 PowerShell。請告訴我：
 1. 要打哪一行，確認電腦上有沒有 Python 3？打完應該看到什麼？
 2. 如果沒有，要去哪裡裝？請給我 Python 官網的網址。
 3. 接下來教材裡每個 python3 開頭的指令，我要改成什麼？
@@ -137,18 +164,16 @@ Windows 上要確認的第一件事：**Python 3 裝好了**。做法是在 Powe
 
 </ac-code>
 
-怎麼判斷它說的對：照它給的那一行打，要出現一行「Python 3.」開頭的字（後面的數字每台電腦不同），才算裝好了。之後每一步（包括下兩個單元）都照它說的把 python3 換掉；換掉之後，每一步的輸出還是要和操作紀錄一樣。
-
-打了卻跳出 Microsoft Store、或說找不到這個指令：同一份官方文件說，這表示 Python 還沒裝好。到 Python 官網的 [Windows 下載頁](https://www.python.org/downloads/windows/) 下載安裝，裝好後把 PowerShell 關掉、重新打開，再照它給的那一行打一次。
+怎麼判斷它說的對：照它給的那一行打，要出現一行「Python 3.」開頭的字，才算裝好了；它說的換法如果不是 python，以你電腦上打得出「Python 3.」的那個名字為準。
 
 </ac-tab>
 </ac-tabs>
 
 ### 進到 first-eval 資料夾
 
-打開的終端機，一開始停在你的**個人資料夾**：每個使用者自己的那個資料夾，「下載」「文件」都在它裡面。要讓終端機「進到」first-eval 資料夾裡，後面的指令才找得到那五個檔案。
+打開的終端機，一開始停在你的**個人資料夾**：每個使用者自己的那個資料夾，「下載」「文件」都在它裡面。要讓終端機「進到」直接裝著五個檔案的那一層 first-eval，後面的指令才找得到那五個檔案。
 
-要做兩件事：先換到 first-eval 資料夾，再列出裡面有哪些檔案，確認換對了。下面假設你把 first-eval 解開在「下載」資料夾裡。
+要用兩個指令：`cd` 是「換到某個資料夾」，`ls` 是「列出目前這個資料夾裡有哪些檔案」。先換到 first-eval，再列出裡面的檔案，確認換對了。一次打一行，每行打完按 <kbd>Enter</kbd>。下面假設你把 first-eval.zip 解開在「下載」資料夾裡。
 
 <ac-tabs group="os" label="怎麼進到 first-eval 資料夾">
 <ac-tab label="Mac">
@@ -158,7 +183,7 @@ cd ~/Downloads/first-eval
 ls
 ```
 
-要用兩個指令：`cd` 是「換到某個資料夾」，`ls` 是「列出目前這個資料夾裡有哪些檔案」。一次打一行，每行打完按 <kbd>Enter</kbd>。`~` 代表你的個人資料夾；Finder 裡顯示成「下載項目」的那個資料夾，在終端機裡要打英文的 Downloads。第一行（換資料夾）打完不會出現任何字，這是正常的。第二行（列出檔案）實際跑出來的輸出：
+`~` 代表你的個人資料夾；Finder 裡顯示成「下載項目」的那個資料夾，在終端機裡要打英文的 Downloads。第一行（換資料夾）打完不會出現任何字，這是正常的。第二行（列出檔案）實際跑的輸出：
 
 <ac-code wrap>
 
@@ -171,33 +196,40 @@ agent.py  cases.json  make_db.py  run_eval.py  show.py
 </ac-tab>
 <ac-tab label="Windows">
 
-Windows 上要確認的第二件事：**PowerShell 停在解開出來的 first-eval 資料夾裡**。做法和 Mac 一樣分兩步：先換到 first-eval 資料夾，再列出裡面有哪些檔案，看有沒有換對。不過 Windows 的資料夾路徑寫法和 Mac 不一樣，要打哪兩行，請 AI 告訴你。把這段貼給 AI：
+```powershell
+cd $HOME\Downloads\first-eval
+ls
+```
+
+這兩行我們沒有在 Windows 上實際跑過，沒有輸出可以貼。`$HOME` 代表你的個人資料夾（微軟官方文件〈[about_Automatic_Variables](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_automatic_variables)〉，2027-01-02 查閱）；檔案總管裡的「下載」，在這裡要打英文的 Downloads；Windows 的路徑用 `\` 隔開，方向和 Mac 相反。
+
+打完要看的是：第一行（換資料夾）打完不會出現任何字。第二行會列成一張表，看最右邊 Name 那一欄，要剛好是下面說的五個檔名（微軟官方文件〈[Get-ChildItem](https://learn.microsoft.com/powershell/module/microsoft.powershell.management/get-childitem)〉，`ls` 在 PowerShell 裡就是這個指令，2027-01-02 查閱）。
+
+打了不是這樣、又看不出哪裡不對，把這段貼給 AI：
 
 <ac-code wrap>
 
 ```text title="貼給 AI：Windows 進到 first-eval 資料夾"
 我用 Windows，first-eval 資料夾在我的「下載」資料夾裡。
-請告訴我終端機要打哪一行進到這個資料夾，再打哪一行列出裡面的檔案，
+請告訴我 PowerShell 要打哪一行進到這個資料夾，再打哪一行列出裡面的檔案，
 以及每一行打完應該看到什麼。
 如果列出來只有一個 first-eval 資料夾，要再打哪一行進到裡面那一層？
 ```
 
 </ac-code>
 
-怎麼判斷進對了：列出來的檔名要剛好是下面說的五個。Windows 會列成一張表，看最右邊 Name 那一欄（照微軟官方文件〈[Get-ChildItem](https://learn.microsoft.com/powershell/module/microsoft.powershell.management/get-childitem)〉的說明，2027-01-02 查閱）。
-
 </ac-tab>
 </ac-tabs>
 
 **怎麼確認自己在對的資料夾**：列出來的剛好是 agent.py、cases.json、make_db.py、run_eval.py、show.py 這五個檔名，就對了。常見的不對有兩種。
 
-第一種，列出來只有一個 first-eval：解壓縮時多包了一層，五個檔案在裡面那一層。用 Mac 的話，再打一次下面這一行進到裡面那一層，然後再列一次檔案（用 Windows 的話，照上面那段 AI 告訴你的打）：
+第一種，列出來只有一個 first-eval：就是前面說的多包了一層，五個檔案在裡面那一層。Mac 和 Windows 都再打下面這一行，進到裡面那一層，然後再列一次檔案（Windows 上這一行我們沒有實際跑過）：
 
 ```bash
 cd first-eval
 ```
 
-把多包一層的情況故意做出來，照 Mac 的打法先列檔案、再進裡面那一層、再列一次，實際跑出來是這樣：
+把多包一層的情況故意做出來，照 Mac 的打法先列檔案、再進裡面那一層、再列一次，實際跑的輸出：
 
 <ac-code wrap>
 
@@ -211,8 +243,6 @@ agent.py  cases.json  make_db.py  run_eval.py  show.py
 第一行是第一次列出的結果，只有一個資料夾；第二行是進到裡面那一層之後，列出的五個檔名。用 Windows 的話一樣看 Name 那一欄：先只有 first-eval，進去之後是五個檔名。
 
 第二種，換資料夾那一行出現錯誤訊息（例如說找不到這個資料夾）：first-eval 不在「下載」裡，或資料夾名字不一樣。
-
-標「實際跑的輸出」的幾段，都是 2027-01-02 在一台 Linux 電腦上實際跑出來的，打的指令和 Mac 分頁一模一樣。用 Mac 的話，除了 Python 的版本號，你看到的應該一字不差。
 
 還是進不去、或不知道資料夾放在哪裡，就問 AI：「first-eval 資料夾在我的下載資料夾裡，我用的是 Mac（或 Windows），終端機要怎麼進到這個資料夾？」
 

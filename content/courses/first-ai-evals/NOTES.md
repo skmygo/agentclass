@@ -110,3 +110,14 @@
       （資料夾那段多加一句「只列出一個 first-eval 時要再打哪一行」），再寫判斷標準。多包一層的 `cd first-eval` 改成只說 Mac，Windows 照 AI 給的打。
     - 名詞順序：解壓縮那段原寫「等一下終端機要進的」，終端機在後面才解釋，改成「等一下要用的」。
     - `cd`、`ls`、`~`、Downloads 的說明移回 Mac 分頁（Windows 分頁不再列這些指令）。
+- 2027-01-02（w270102101136833a）：第 1 單元「準備：一個資料夾、五個檔案」一節重做（其他章節、互動、測驗、影片沒動）。擁有者這次拿掉了「每個指令要貼實跑輸出」的條件，所以：
+  - Windows 分頁**列出指令**：`python --version`、`cd $HOME\Downloads\first-eval`＋`ls`，多包一層時 `cd first-eval`（兩種電腦共用）。
+    每一處都寫「我們沒有在 Windows 上實際跑過，沒有輸出可以貼」，再用文字寫打完要看什麼；依據附官方文件連結（docs.python.org〈Using Python on Windows〉、
+    Microsoft Learn about_Automatic_Variables、Get-ChildItem）。兩段貼給 AI 的話留在 Windows 分頁最後，當卡住時的備案。
+  - Mac 分頁維持預設（排在前面）；三組分頁都是 Mac 在前。
+  - 製作過程的話改成事實：分頁前一段寫明「標『實際跑的輸出』的是 2027-01-02 在 Linux 上打 Mac 分頁那幾行跑的；Windows 指令沒有在 Windows 跑過」。
+    起始版 agent.py／run_eval.py 的來歷改寫成事實句（照紀錄寫的兩處改回去）。
+  - 解壓縮：用 Python zipfile 列出 first-eval.zip，確認頂層就是 `first-eval/`、五個檔案在裡面（主機仍沒有 sbx）。課文加了「多包了一層的時候」的第二張樹狀圖，
+    並寫明要用（`cd` 要進）的是直接裝著五個檔案的那一層。沒有指名哪一種解壓縮工具會多包一層（沒有實測或官方依據）。
+  - `cd`／`ls` 的白話說明移到分頁前（兩種電腦共用）。
+  - 390px：用 Playwright（請求攔截、不開埠）量過這一節淺深色、Mac／Windows 分頁，沒有任何元素橫向捲動，頁面寬 390。
