@@ -377,33 +377,7 @@ Prometheus 只負責「判斷」，送出去是 Alertmanager 的事。這四個�
 
 <strong>觀測（①④）→ 發現問題（⑤③）→ 改進 → 評估驗證（②）→ 再觀測。</strong>少了任何一段，它就只是儀表板，不是 Ops。
 
-## 08 · 換你動手
-
-實驗場裡三個函式都可以直接呼叫：`make_vram_series()` 造時序、`evaluate_rule()` 評一組規則、`self_times()` 算 trace 的自身時間。
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>
-    用 <span class="kbd">evaluate_rule</span> 印出「<span class="kbd">for:</span> = 0／2／5／13 分鐘」四種設定的誤報數與偵測延遲，親手確認你在旋鈕上看到的行為。注意 13 分鐘那一組發生了什麼事。
-  </p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>
-    你的機器抖動比較長：把抖動改成 <span class="kbd">(2, 5, 8)</span> 分鐘、真事件仍是 12 分鐘，找出「誤報歸零又不漏報」的最小 <span class="kbd">for:</span>。然後想想這個數字對 on-call 的人意味著什麼。
-  </p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>
-    把你自己遇過的一次慢請求寫成 spans 加進 <span class="kbd">TRACES</span>，算出 self time 最大的那一步。自我驗證的方法在 notebook 裡：
-    <b>所有 span 的 self time 加總必須剛好等於根 span 的總時長</b>，對不上就是你的層級或起訖寫錯了。
-  </p>
-</div>
-</ac-legacy>
-
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/local-llm/llm-observability/lesson.py" target="_blank" rel="noopener">到實驗場的實驗區開工</a>
-
-## 09 · 情境測驗
+## 08 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

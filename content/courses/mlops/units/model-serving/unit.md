@@ -229,24 +229,7 @@ mlflow.models.validate_serving_input(model_uri, payload)   # 不用起伺服器�
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/model-serving/model-serving_ext.py" target="_blank" rel="noopener">到 notebook 的 7️⃣–8️⃣ 節：三項冒煙檢查＋自己拉桿量成本</a>
 
-## 08 · 換你動手
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>把 <span class="kbd">/health</span> 加上「模型是什麼時候載進來的」與「已經服務幾筆請求」——線上排查時這兩個數字幾乎每次都會用到。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>改用 <span class="kbd">dataframe_records</span> 信封重打 <span class="kbd">/invocations</span>，並故意少送一欄，把狀態碼與錯誤裡的 <span class="kbd">error_class</span> 印出來。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>不用真的 build，自己手寫 <span class="kbd">mlflow models build-docker</span> 會產出的那份 Dockerfile：裝什麼、模型檔怎麼進去、<span class="kbd">CMD</span> 怎麼寫、健康檢查指到哪。想想「環境跟著模型走」具體是哪一行。</p>
-</div>
-</ac-legacy>
-
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
-
-## 09 · 情境測驗
+## 08 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

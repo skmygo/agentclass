@@ -111,24 +111,7 @@ notebook 證明：共用金鑰的副本 C 發的 token，到副本 D 照樣完�
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/fastmcp4-state/fastmcp4-state_ext.py" target="_blank" rel="noopener">到 notebook 的 6️⃣–7️⃣ 節：跨副本、金鑰環、該用哪一種記憶</a>
 
-## 06 · 換你動手
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>把 <span class="kbd">ttl=2</span> 改成 60 再等 2.5 秒——這次應該成功；再把副本 C 接上 <span class="kbd">shared_store</span>。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>給 <span class="kbd">book_table</span> 加第三回合「要不要靠窗？」，人數與日期都放進 <span class="kbd">request_state</span>；用裸 POST 看每回合的 token 都不一樣（nonce 重抽）。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>做金鑰輪替：一台 <span class="kbd">keys=[新, 舊]</span>、一台 <span class="kbd">keys=[舊]</span>，證明舊發新收 ✅、新發舊收 🛑，並說出三階段為什麼不能跳。</p>
-</div>
-</ac-legacy>
-
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
-
-## 07 · 情境測驗
+## 06 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

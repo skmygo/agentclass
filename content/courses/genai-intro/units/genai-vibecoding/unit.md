@@ -181,26 +181,7 @@ LLM_URL=http://localhost:11434/v1 LLM_MODEL=qwen3.5:2b RUNS=2 \
 - **Slopsquatting**：攻擊者搶註 AI 常幻覺出的套件名。裝之前先查 PyPI、用 lock 檔。
 - **Hook**：在固定時機自動執行的檢查（改檔後跑測試、收工前擋紅燈）——把「記得提醒」變成「一定發生」。
 
-## 07 · 換你動手
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>在實驗場 1️⃣ 的表格比較「只說不對」「貼回錯誤原文」「錯誤原文＋一句診斷」「開新對話重抽」的<b>一字不差</b>比例，排出順序並說出原因。再到 2️⃣ 選 <span class="kbd">round_half_up</span>、第 5 次重跑，切換「只說不對」與「貼回 pytest 錯誤原文」——同一份第一版，為什麼一個原地打轉、一個改對了？換幾次重跑看看，這種幸運常見嗎？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>在 3️⃣ 選 <span class="kbd">format_bytes</span>，只留基本測試，記下「放行但錯」有幾份；接著<b>一次只加一個</b>邊界案例，找出哪一個案例一口氣擋下最多錯誤版本。換 <span class="kbd">split_bill</span> 再做一次。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>在 5️⃣ 把每種策略從 1 次拉到 4 次，看「每多花一個 token 換到幾題」。寫下你會怎麼設計自己的 vibe coding 流程：第一版沒過時先做什麼、第幾次就該換招、哪一步一定要人來？</p>
-</div>
-</ac-legacy>
-
-卡住了？三題在實驗場最後一格都有折疊解答——先自己做，再打開對照。
-
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/genai-intro/genai-vibecoding/lesson.py" target="_blank" rel="noopener">到實驗場 5️⃣ 的實驗區開工</a>
-
-## 08 · 情境測驗
+## 07 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

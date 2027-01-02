@@ -145,26 +145,7 @@ MoE（Mixture of Experts）把每層的 FFN 換成一排「專家」，路由器
 - **Flash Attention /Continuous Batching**：kernel 層省搬運＋排程層隨時補位，一起拉高吞吐量。
 - **MoE / MLA**：兆級參數只啟用一部分（Mixtral 46.7B→12.9B）；MLA 低秩壓 KV——算力與 KV 兩個瓶頸的解法。
 
-## 07 · 換你動手
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>在實驗場實驗區把 <span class="kbd">bytes_per</span> 換成 2／1／0.5 各跑一次：12 GB 的卡裝得下哪些組合？裝下之後還剩多少 token 的 KV 空間？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>把 3️⃣ 的 α 拉到 0.95，每輪能收幾個 token？再想一層：如果草稿模型不夠小（用 7B 幫 8B 猜），這筆帳為什麼會垮掉？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>「壓 KV」你其實學過三條路了（型別、head 數、MLA）。用 1️⃣ 的公式各算一次 128k 上下文的 GB 數，排出省最多到省最少，並說出各自的代價。</p>
-</div>
-</ac-legacy>
-
-卡住了？三題在 notebook 最後一格都有折疊解答——先自己做，再打開對照。
-
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/genai-intro/genai-inference/lesson.py" target="_blank" rel="noopener">到實驗場 6️⃣ 的實驗區開工</a>
-
-## 08 · 情境測驗
+## 07 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

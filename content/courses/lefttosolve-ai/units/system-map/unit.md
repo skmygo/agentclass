@@ -153,18 +153,6 @@ prereqs:
 </script>
 </ac-quiz>
 
-## 動手練習
-
-<ac-checklist id="system-map-hands-on" title="五分鐘動手看一次">
-
-- [ ] 在上面的五站圖按「下一步」走完五步，說得出順序：題庫 → 派題台 → AI 寫證明 → Lean 檢查器 → PR 排隊合併
-- [ ] 在「known 還是 open？」把六句都分完：答對至少 5 句，最下面出現兩欄整理
-- [ ] 在拆解樹按「示範：只差一片葉子」，再把 H2.2 拆成兩題：上方應該變成「還差 2 片」，maxOpen=1 的說明消失
-- [ ] 把所有葉子都按「證完了」：上方應該變成「原題解決了」，每個方塊都打勾
-- [ ] 打開 [LTS Wiki](https://wiki.lefttosolve.com)，找到 frontier（前線地圖），看看有哪些題目只差一片葉子（maxOpen=1）
-
-</ac-checklist>
-
 ## 小結
 
 一題從題庫出發，經過派題台、AI、Lean 檢查器，在 PR 佇列排隊合併。known 成功率高，open 是挑戰、預期會失敗。太難的題可以拆成一棵樹，葉子全部證完才算解決。開工前先查 LTS Wiki。

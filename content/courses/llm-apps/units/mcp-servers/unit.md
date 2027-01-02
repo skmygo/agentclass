@@ -113,22 +113,7 @@ Claude Desktop（`claude_desktop_config.json`）與 Cursor（`.cursor/mcp.json`�
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/mcp-servers/mcp-servers_ext.py" target="_blank" rel="noopener">到 notebook 的 7️⃣ 節：Claude Code／Desktop／Cursor 設定與 fastmcp CLI</a>
 
-## 06 · 換你動手
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>在設定加第三台官方伺服器 <span class="kbd">git</span>（先 <span class="kbd">git init</span> 一個暫存目錄並 commit），看多出哪 12 個 <span class="kbd">git_git_*</span> 工具，用 <span class="kbd">git_git_log</span> 讀出那個 commit。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>用設定檔的 <span class="kbd">"tools"</span> 區塊改造工具：把 <span class="kbd">get_current_time</span> 改名 <span class="kbd">now</span>、<span class="kbd">timezone</span> 預設 <span class="kbd">Asia/Taipei</span> 並隱藏——模型看到的是零參數的 <span class="kbd">now()</span>。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>hub 掛上補充課 A 的 <span class="kbd">StaticTokenVerifier</span>：沒 token 連不上、帶 <span class="kbd">team-token</span> 才看得到 <span class="kbd">c7_*</span>。Context7 不要 token，你的 hub 卻要——「在 hub 層加門」還能加什麼？</p>
-</div><p class="hint">卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。</p>
-</ac-legacy>
-
-## 07 · 情境測驗
+## 06 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

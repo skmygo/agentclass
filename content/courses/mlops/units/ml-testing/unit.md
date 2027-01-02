@@ -279,24 +279,7 @@ mlflow.log_dict({"exit_code": 1, "failed": ["test_min_auc", "test_golden_samples
 
 八堂課合起來是同一句話：<strong>讓「這個模型可以上線」變成一件有人能檢查、機器能重跑的事。</strong>
 
-## 08 · 換你動手
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>加一條<b>校準測試</b>：平均預測機率與實際正例比率不得差超過 0.05。寫完先對 champion 跑（實測差 0.0210），再對另外兩個模型跑跑看——想一想，這條測試分辨得出好壞模型嗎？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>把切片測試改成 <span class="kbd">parametrize</span> 三個切片（<span class="kbd">f1&gt;1</span>、<span class="kbd">f0&lt;-1</span>、<span class="kbd">f3&gt;1</span>），讓報告一眼看出是哪一群客戶出事。champion 應該三條全綠，shallow 只有一條紅。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>用 <span class="kbd">hypothesis</span> 寫一條<b>屬性測試</b>：在訓練資料的值域內隨機生成幾百筆客戶，每一筆的機率都要合法。200 個例子應該 2 秒內跑完——但先別急著讓它綠，看看它第一個抓到的問題是什麼。</p>
-</div>
-</ac-legacy>
-
-卡住了？每一題在 notebook 末節都有折疊解答與實測數字——先自己做，再打開對照。
-
-## 09 · 情境測驗
+## 08 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

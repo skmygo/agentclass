@@ -135,24 +135,7 @@ mlflow ui --backend-store-uri sqlite:///mlflow.db --port 5000    # 讀同一個 
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/mlflow-tracking/mlflow-tracking_ext.py" target="_blank" rel="noopener">到 notebook 的 8️⃣ 節：自動標籤、刪除與還原</a>
 
-## 05 · 換你動手
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>再跑一個 <span class="kbd">class_weight="balanced"</span> 的 LogisticRegression，補記 <span class="kbd">recall</span>，用 <span class="kbd">search_runs</span> 把兩個 logreg run 並排比。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>把「AUC &gt; 0.96 且 model = rf」的 run 全部貼上 <span class="kbd">candidate=true</span>，再用 <span class="kbd">tags.candidate = 'true'</span> 查回來確認。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>把你手上任何一支訓練腳本包成 run：至少一個 param、一個 metric、一個 artifact。驗證：新開一個直譯器 <span class="kbd">search_runs</span> 找得到、<span class="kbd">download_artifacts</span> 拿得到。</p>
-</div>
-</ac-legacy>
-
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
-
-## 06 · 情境測驗
+## 05 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

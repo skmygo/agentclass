@@ -195,26 +195,7 @@ trainer.train()   # 沒指定 ref model 時，TRL 會自動複製一份當參考
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/local-llm/lora-basics/lesson.py" target="_blank" rel="noopener">到實驗場看兩種資料與 β 的效果</a>
 
-## 06 · 換你動手
-
-實驗場最下面有一格「你的實驗區」。三個挑戰，由易到難（每題都有折疊解答）：
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>把 1️⃣ 的 <code>r</code> 從 16 拉到 8，看縮小倍數變成幾倍；再把 <code>d</code> 拉到 8192，看全參數微調那根柱子跑到哪裡去。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>在 2️⃣ 找出一組 <code>(α, r)</code>，讓<b>力道跟基準（α=16, r=16）幾乎一樣</b>，但<b>可訓練參數是基準的 4 倍</b>。這題做完，你就真的懂 α/r 了。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>把 3️⃣ 那個「有結構的更新」改得更難壓縮（權重全改成 1.0，或把雜訊加大十倍），再看 r=4 的誤差怎麼變——這對「該用多大的 r」意味著什麼？先猜，再驗證。</p>
-</div>
-</ac-legacy>
-
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/local-llm/lora-basics/lesson.py" target="_blank" rel="noopener">到實驗場的實驗區開工</a>
-
-## 07 · 情境測驗
+## 06 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

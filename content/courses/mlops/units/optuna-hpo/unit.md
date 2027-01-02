@@ -253,24 +253,7 @@ study.optimize(objective, n_trials=5)   # 「這一次再跑 5 個」，不是�
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/optuna-hpo/optuna-hpo_ext.py" target="_blank" rel="noopener">到 notebook 的 8️⃣–9️⃣ 節：續跑，然後自己拉桿跑一輪</a>
 
-## 09 · 換你動手
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>把 <span class="kbd">criterion</span>（<span class="kbd">"gini"</span> / <span class="kbd">"entropy"</span>）加進搜尋空間重跑 25 個 trial，再算一次重要度——它會排到第幾名？兩種 criterion 的平均分數可以直接拿來比嗎？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>改成<b>多目標</b>搜尋：AUC 越高越好、樹越少越好（<span class="kbd">directions=["maximize", "minimize"]</span>）。這時候 <span class="kbd">study.best_trial</span> 會炸掉，要改用 <span class="kbd">study.best_trials</span>——找出「AUC 只掉一點點、樹卻少很多」的那一組。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>把這一課的搜尋包成第 5 課那條 Dagster 管線裡的<b>一個資產</b>：<span class="kbd">best_params</span> 成為下游訓練資產的輸入，品質閘照舊。不用真的裝 dagster，先把資產的邊界、metadata 與「重跑會發生什麼」設計出來。</p>
-</div>
-</ac-legacy>
-
-卡住了？每一題在 notebook 末節都有折疊解答（含實測輸出）——先自己做，再打開對照。
-
-## 10 · 情境測驗
+## 09 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

@@ -163,26 +163,7 @@ trainer.train()
 - **RLHF / GRPO**：強化學習對齊人類偏好；GRPO 用組內相對比較砍掉 value model，是 DeepSeek-R1 走紅關鍵。
 - **RL Reasoning / Aha Moment**：純 RL（只獎勵答對）讓模型**湧現**反思與回溯——不用人教怎麼想。
 
-## 07 · 換你動手
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>在實驗場 1️⃣ 把 LoRA 的 r 從 16 改成 64——可訓練參數變幾倍？訓練記憶體為什麼幾乎沒動？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>在 2️⃣ 找出「暗知識剛好浮出來、又還沒被蒸糊」的溫度區間。T=1 學生學到什麼？T=10 又失去什麼？（實驗場 4️⃣ 的實驗區會同步顯示狗 ÷ 車的倍數。）</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>在 3️⃣ 把 8 個答案<b>全部勾對</b>。優勢發生什麼事？這對「RL 訓練該配什麼難度的題目」意味著什麼？</p>
-</div>
-</ac-legacy>
-
-卡住了？三題在 notebook 最後一格都有折疊解答——先自己做，再打開對照。
-
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/genai-intro/genai-training/lesson.py" target="_blank" rel="noopener">到實驗場 4️⃣ 的實驗區開工</a>
-
-## 08 · 情境測驗
+## 07 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

@@ -317,26 +317,7 @@ uv run --script spike_genai_finetune.py --eval-base --out r_trl.json</div></li>
 - **峰值 VRAM**：權重＋訓練狀態＋活化值；QLoRA 壓權重、LoRA 壓狀態、Unsloth 壓活化值。
 - **託管微調**：Together／Fireworks／Tinker **按訓練 token 計費**；資料會離開公司。
 
-## 08 · 換你動手
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>在實驗場 2️⃣ 切到「長對話紀錄」，把三次實測輪流看一遍：Unsloth 每步快幾倍？為什麼「峰值 VRAM」三次一模一樣，時間卻每次不同？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>在 5️⃣ 選 <span class="kbd">Qwen3-8B</span>、每筆 <span class="kbd">1024</span> tokens、batch <span class="kbd">8</span>：免費的 T4（16 GB）用 QLoRA 裝得下嗎？把工具換成 Unsloth 呢？還是要用 TRL 的話，batch 要降到多少？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>在 4️⃣ 選「Alpaca 舊格式」，直接在框裡把它改寫成 messages 格式，直到驗證器全綠。再到 3️⃣ 找出微調後唯一答錯的那題：你會補什麼樣的訓練資料來修好它？</p>
-</div>
-</ac-legacy>
-
-卡住了？三題在實驗場最後都有折疊解答——先自己做，再打開對照。
-
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/genai-intro/genai-finetune/lesson.py" target="_blank" rel="noopener">到實驗場 7️⃣ 看解答</a>
-
-## 09 · 情境測驗
+## 08 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

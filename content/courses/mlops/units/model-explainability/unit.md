@@ -373,25 +373,7 @@ expected_value = −0.04768
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/model-explainability/model-explainability_ext.py" target="_blank" rel="noopener">到 notebook 的 9️⃣ 節：三種 explainer 實測與計時</a>
 
-## 10 · 換你動手
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>找出測試集裡「SHAP 貢獻總和最負」的那位客戶（模型最確定不會流失的人），印出他的前三大原因並產出三句說明。想一下：他跟「機率最低」的那位是同一個人嗎？為什麼？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>用 <span class="kbd">LinearExplainer</span> 解釋 logistic regression，把 mean|SHAP| 排名、|coef| 排名、
-     |coef|×標準差 排名三者並排印出來，找出排名不一致的那一對特徵，並解釋為什麼。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>寫一個「禁用欄位檢查」的<b>失敗案例</b>：把 <span class="kbd">f2</span> 改名成 <span class="kbd">is_vip</span> 訓練，斷言它的 mean|SHAP| &lt; 0.01——這個斷言<b>應該要失敗</b>。接著把它修好（提示：修的方法不是調門檻），並回答「修好之後模型損失多少 AUC」。</p>
-</div>
-</ac-legacy>
-
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
-
-## 11 · 情境測驗
+## 10 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

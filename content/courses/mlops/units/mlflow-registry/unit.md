@@ -131,24 +131,7 @@ wrapper.predict(X, params={"threshold": 0.9})              # 門檻由呼叫端�
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/mlflow-registry/mlflow-registry_ext.py" target="_blank" rel="noopener">到 notebook 的 5️⃣–7️⃣ 節：ChurnWrapper、log_input、切版本拉門檻</a>
 
-## 06 · 換你動手
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>用 <span class="kbd">mlflow.sklearn.load_model("models:/churn-clf/2")</span> 以原生 flavor 載回 v2，印出 <span class="kbd">feature_importances_</span> 最高的三個特徵——pyfunc 做不到，想想為什麼還需要它。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>訓一個 GradientBoosting 當 v3 註冊，<span class="kbd">evaluate</span> 之後寫「自動晉升」：只有 roc_auc 高於目前 champion 才移 alias，否則貼 <span class="kbd">rejected=true</span>。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>把 <span class="kbd">ChurnWrapper</span> 改成能吃缺欄位、多欄位、亂序的輸入，仍保有 signature。驗證：三種輸入的 prob 都跟原始輸入一致。</p>
-</div>
-</ac-legacy>
-
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
-
-## 07 · 情境測驗
+## 06 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

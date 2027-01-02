@@ -172,28 +172,7 @@ legacy_assets: [legacy.css, legacy.js]
 
 覺得算這些錢小家子氣？2026 年上半年，矽谷掀起一波「**Token 退燒潮**」：特斯拉把員工每週 AI 支出上限設在 200 美元（此前有工程師一週燒掉數千美元）；Uber 的年度 AI 預算 4 月就見底，6 月起每人每工具每月上限 1,500 美元；Meta 發現員工為了內部用量排行榜競相衝 token、成本指數成長，乾脆撤下排行榜；Amazon 警告工程師別「為用而用」，Walmart 給自家開發平台設了 token 上限（2026 年 5–7 月 Financial Times、The Information、CNBC 等公開報導）。當帳單大到公司得立規矩，「懂計費、讓前綴穩定」就不是零頭，是基本素養。
 
-## 06 · 換你動手
-
-挑戰在 notebook 的 6️⃣ 節，由淺到深：
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>把實驗區的「寫入 TTL」換成 <span class="kbd">1 小時</span>（$20/MTok），看三輪總價變多少、還省不省。長 TTL 是免費的嗎？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>把實驗區的「系統提示長度」從 10K 拉到 2K，再拉到 40K，每次都看 3 輪與 20 輪。「省的比例」對哪個參數比較敏感——系統提示長度，還是輪數？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>估一次你自己的用量：平常一個工作階段大概聊幾輪、系統提示（含工具說明）多長？用 <span class="kbd">breaks=</span> 算出「乖乖聊完」與「中間換兩次模型」的差額，並且說得出那筆差額是怎麼來的。</p>
-</div>
-</ac-legacy>
-
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
-
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/local-llm/prompt-caching/lesson.py" target="_blank" rel="noopener">到實驗場的實驗區開工</a>
-
-## 07 · 情境測驗
+## 06 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

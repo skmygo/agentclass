@@ -299,27 +299,7 @@ done
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/local-llm/speculative-decoding/lesson.py" target="_blank" rel="noopener">到實驗場看「甜蜜點」在模型裡長什麼樣</a>
 
-## 09 · 換你動手
-
-實驗場最下面有一格「你的實驗區」。三個挑戰，由易到難（notebook 裡都附折疊解答）：
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>把 1️⃣ 的 α 從 0.40 一路拉到 0.95（K 固定 5），記下每輪期望產出。體會一件事：<b>接受率才是主旋鈕</b>。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>α = 0.85、草稿成本 6% 時，<b>最佳 K 是多少</b>？實驗場的實驗區會替你掃過 K = 1…20。找到之後想一想：你會選最高點那個 K，還是曲線開始變平的那個？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>4️⃣ 那根「每個序列每個位置的計算時間」拉到 0.01——換一張算力更強的卡之後，「投機解碼開始拖垮總吞吐」的交叉點會往左還是往右？
-     <b>先猜，再拉拉看。</b></p>
-</div>
-</ac-legacy>
-
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/local-llm/speculative-decoding/lesson.py" target="_blank" rel="noopener">到實驗場的實驗區開工</a>
-
-## 10 · 情境測驗
+## 09 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

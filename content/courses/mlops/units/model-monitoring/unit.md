@@ -233,24 +233,7 @@ notebook 不起伺服器，直接量模型本身的延遲（這是 API 延遲的
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/model-monitoring/model-monitoring_ext.py" target="_blank" rel="noopener">到 notebook 的 7️⃣ 節：量延遲、組出一列監控紀錄</a>
 
-## 08 · 換你動手
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>換一欄注入漂移：把 <span class="kbd">f7</span> 乘 0.4（把變異壓扁），重算整張漂移表。<span class="kbd">f7</span> 會被指出來嗎？accuracy 掉多少？跟動 <span class="kbd">f0</span>／<span class="kbd">f3</span> 比，哪一欄比較「重要」？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>把「連續 3 次」換成「最近 4 個視窗裡有 3 次超標」（k-of-n），用 8 週模擬比較兩種規則各在第幾週觸發。在 0.25 門檻下結果一樣，把門檻降到 0.1 再比一次——差別就出來了。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>換掉 Evidently 的預設：用 <span class="kbd">ValueDrift(method="psi")</span> 自組一份 12 欄報告、門檻用你從對照組校準出來的數字；或加一個 <span class="kbd">ClassificationPreset()</span> 產生「有標籤之後」的品質報告。</p>
-</div>
-</ac-legacy>
-
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
-
-## 09 · 情境測驗
+## 08 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

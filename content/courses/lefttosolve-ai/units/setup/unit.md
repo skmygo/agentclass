@@ -330,20 +330,6 @@ AI 裝的這 25 分鐘裡會不斷回報進度。大多數訊息照常放行就�
 </script>
 </ac-quiz>
 
-## 動手做
-
-<ac-checklist id="setup-hands-on" title="在自己的電腦做一次">
-
-- [ ] 安裝 Claude Code，在空資料夾（例如 `~/work/mathsolve`）裡啟動，看到 Claude Code 的輸入框。
-- [ ] 在 Claude Code 輸入 `! gh auth login` 完成登入；之後請 AI 執行 `gh auth status`，應該顯示你的帳號已登入。
-- [ ] 在 GitHub → Settings → Emails 勾選 Keep my email addresses private，記下頁面上的 noreply 信箱（`數字ID+你的帳號@users.noreply.github.com`）。
-- [ ] 確認硬碟有 20 GB 以上的空間，並決定這次的目標（練習流程、找新題或更短證明）。
-- [ ] 把安裝提示詞交給 AI，等它回報（紀錄裡約 25 分鐘），回報裡的硬碟用量應該在 20 GB 上下。
-- [ ] 請 AI 在 repo 裡執行 `git config --show-scope --get user.email`，第一欄應該是 `local`，後面是你的 noreply 信箱。
-- [ ] 請 AI 執行 `lean --version`，應該印出 `Lean (version …)`。
-
-</ac-checklist>
-
 ## 小結
 
 - 登入 GitHub、開啟 email 隱私、留 20 GB 並決定目標，這三件事你親自做；其餘的安裝交給 AI，約 25 分鐘，大多在等下載。

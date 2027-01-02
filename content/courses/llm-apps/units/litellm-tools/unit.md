@@ -85,24 +85,7 @@ r2 = client.chat.completions.create(model=..., messages=messages, tools=TOOLS)  
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/litellm-tools/litellm-tools_ext.py" target="_blank" rel="noopener">到 notebook 的 6️⃣ 節：畫圖、問圖、掃描</a>
 
-## 05 · 換你動手
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>加第二個工具 <span class="kbd">convert_currency(amount, from, to)</span>（匯率寫死），問「100 美元換台幣多少？」——模型會挑對工具嗎？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>在 schema 加一個原文沒有的 <span class="kbd">email</span> 欄位，看嚴格模式下模型被迫填什麼——這就是 schema 要留 optional／null 的理由。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>讓 <span class="kbd">run_with_tools</span> 在工具失敗時把錯誤訊息當 tool 結果餵回去（查一個不存在的城市），觀察模型會不會自我修正或誠實說查不到。</p>
-</div>
-</ac-legacy>
-
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
-
-## 06 · 情境測驗
+## 05 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

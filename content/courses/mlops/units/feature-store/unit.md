@@ -253,24 +253,7 @@ v1 模型吃 3 個特徵、v2 加了兩個，線上服務怎麼知道現在該�
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/feature-store/feature-store_ext.py" target="_blank" rel="noopener">到 notebook 的 7️⃣–9️⃣ 節：FeatureService、加欄位、on-demand、錯誤原文速查</a>
 
-## 08 · 換你動手
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>再加一個特徵欄位 <span class="kbd">orders_per_day</span>，走完完整的四步（改來源 → 加 <span class="kbd">Field</span> → <span class="kbd">apply</span> → <b>全量</b> <span class="kbd">materialize</span>）。驗收：線上拿得到值而不是 <span class="kbd">None</span>。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>把 <span class="kbd">ttl</span> 改成 1 天再 <span class="kbd">apply</span>，重跑查詢，數數看訓練集少了幾筆，並找出是<b>哪些客戶</b>的事件被吃掉。順便想想：如果你的批次工作偶爾會晚兩小時跑完，<span class="kbd">ttl</span> 該給多少？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>做一個「請求當下才知道的特徵」：用 <span class="kbd">RequestSource</span> ＋ on-demand feature view 算出「這次購物車金額 ÷ 這位客戶的平均客單價」，線上查詢時把 <span class="kbd">cart_amount</span> 一起放進 <span class="kbd">entity_rows</span>。這是特徵倉最實用的模式之一：<b>存起來的歷史特徵 × 這一秒才發生的事</b>。</p>
-</div>
-</ac-legacy>
-
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
-
-## 09 · 情境測驗
+## 08 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

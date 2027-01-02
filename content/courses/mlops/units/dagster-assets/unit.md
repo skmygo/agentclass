@@ -200,24 +200,7 @@ defs = dg.Definitions(
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/dagster-assets/dagster-assets_ext.py" target="_blank" rel="noopener">到 notebook 的 7️⃣ 節：Definitions 與撞名</a>
 
-## 08 · 換你動手
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>加一個資產 <span class="kbd">top_customers</span>：吃 <span class="kbd">customer_features</span>，回傳 <span class="kbd">total</span> 最高的 5 位。實體化整條線，確認它出現在血緣圖上、中繼資料記了 5 列。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>幫 <span class="kbd">customer_features</span> 加一個 <span class="kbd">blocking=True</span> 的檢查：<span class="kbd">return_rate</span> 必須在 0–1 之間且沒有 NaN。故意弄壞一筆資料，看它擋不擋得住下游。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>把 <span class="kbd">CsvIOManager</span> 改成依型別決定格式：DataFrame 存 CSV、其他型別存 pickle。驗證：回傳 <span class="kbd">MaterializeResult</span> 的 <span class="kbd">feature_report</span> 根本不會經過 IO manager。</p>
-</div>
-</ac-legacy>
-
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
-
-## 09 · 情境測驗
+## 08 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

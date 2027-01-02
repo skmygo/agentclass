@@ -181,24 +181,7 @@ def predict_proba_onnx(session, in_name, rows):
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/onnx-export/onnx-export_ext.py" target="_blank" rel="noopener">到 notebook 的 5️⃣ 節：MLflow、推論函式與合約錯誤</a>
 
-## 06 · 換你動手
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>把 <span class="kbd">logreg</span> 也轉成 ONNX，建 session 後呼叫本課的 <span class="kbd">assert_same()</span>。它的 <span class="kbd">.onnx</span> 只有幾百 bytes，RandomForest 是 548 KB——想清楚為什麼，順便解釋它的加速倍數為何小這麼多。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>拿到一個陌生的 <span class="kbd">.onnx</span>：用 <span class="kbd">onnx.load()</span> 讀進來、<span class="kbd">onnx.checker.check_model()</span> 驗一次，再列出 graph 裡每種節點型別各有幾個、以及 opset 版本。100 棵樹的森林有幾個節點？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p><span class="kbd">ort.SessionOptions()</span> 的 <span class="kbd">intra_op_num_threads</span> 控制單一算子用幾條執行緒。建 1／2／預設三個 session，量單筆與 500 列的延遲。先猜：單筆時執行緒開多會變快還是變慢？</p>
-</div>
-</ac-legacy>
-
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
-
-## 07 · 情境測驗
+## 06 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

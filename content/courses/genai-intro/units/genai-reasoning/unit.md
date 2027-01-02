@@ -178,26 +178,7 @@ Tree-of-Thoughts／Graph-of-Thoughts 是 CoT 的結構化進階——推理可�
 - **Overthinking**：簡單題想太多——多付延遲與費用、正確率不漲反跌的反效果；「想多深」因此成為可調參數。
 - **ToT / GoT**：CoT 的樹狀／圖狀進階：分支、回溯、合併、投票——重型 test-time compute，特定搜尋型問題才划算。
 
-## 06 · 換你動手
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>在實驗場 2️⃣ 把單次答對率 p 拉到 0.45（低於一半），看多數決曲線發生什麼事。投越多票越準的前提是什麼？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>用 1️⃣ 的實測答對率（6/9）算：投 3、9、21、41 次的多數決答對率各是多少？從哪裡開始「加倍算力買不到幾個百分點」？（實驗場 3️⃣ 的實驗區直接算給你看。）</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>二項分布模型假設「每次抽樣獨立」。看 1️⃣ 的三個錯誤答案（1451、1466、1446），找出它們共同的規律——這個規律說明真實模型的錯誤哪裡不獨立？什麼情況下投票會整組翻車、反而該用 CoT？</p>
-</div>
-</ac-legacy>
-
-卡住了？三題在 notebook 最後一格都有折疊解答——先自己做，再打開對照。
-
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/genai-intro/genai-reasoning/lesson.py" target="_blank" rel="noopener">到實驗場 3️⃣ 的實驗區開工</a>
-
-## 07 · 情境測驗
+## 06 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

@@ -167,26 +167,7 @@ KV Cache 做的事簡單得有點無趣：Prefill 算好的 K、V 放進顯示�
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/local-llm/kv-cache/lesson.py" target="_blank" rel="noopener">到實驗場算你自己那台機器</a>
 
-## 07 · 換你動手
-
-實驗場最下面有一格「你的實驗區」。三個挑戰，由易到難（notebook 裡都附了折疊解答）：
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>回到 6️⃣ 把「KV 頭數」從 8 拉到 32（等於不共用 KV 頭），看 <code>1M x1</code> 那根柱子從 131 GB 變成幾 GB。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>回到 3️⃣ 試兩組設定：提示 2000／生成 100，和提示 100／生成 2000。兩組的 token 總數差不多，但「省下的倍數」差了十倍以上。哪一種情況快取更划算？為什麼？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>在實驗區換一組你自己的 A／B 句子，找出「從第幾個字開始 K 就不一樣了」。試著讓兩句共用越長越好的前綴——然後想想：這件事對你寫 prompt 的<b>順序</b>有什麼啟示？</p>
-</div>
-</ac-legacy>
-
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/local-llm/kv-cache/lesson.py" target="_blank" rel="noopener">到實驗場的實驗區開工</a>
-
-## 08 · 情境測驗
+## 07 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

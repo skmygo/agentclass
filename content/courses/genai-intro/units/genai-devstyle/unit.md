@@ -143,26 +143,7 @@ uvx --from git+https://github.com/github/spec-kit.git specify init my-project
 - **Context Engineering**：**按需組裝最小正確資訊**取代無限上下文迷信——實測同一問題省 69% token，還降低被雜訊帶偏。
 - **Spec-Driven Development**：規格是唯一真相源，AI 對規格實作與驗收——工具如 **Spec Kit／OpenSpec／BMAD**。
 
-## 06 · 換你動手
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>在實驗場 2️⃣ 把兩個開關全關，token 掉到多少、省幾成？再各只關一個——知識和歷史，哪個開關省得多？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>在實驗區把「知識」拉到 <span class="kbd">3000</span>、「歷史」拉到 <span class="kbd">1200</span>（模擬塞大文件＋長對話），看一天一萬輪的量。什麼規模下 context engineering 從「可有可無」變成「非做不可」？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>「歷史摘要」有代價：想出三個「摘要會把事情弄壞」的具體情境，以及你會怎麼驗證摘要沒摘壞。（提示：想想被摘掉的訂單編號。）</p>
-</div>
-</ac-legacy>
-
-卡住了？三題在 notebook 最後一格都有折疊解答——先自己做，再打開對照。
-
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/genai-intro/genai-devstyle/lesson.py" target="_blank" rel="noopener">到實驗場 3️⃣ 的實驗區開工</a>
-
-## 07 · 情境測驗
+## 06 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

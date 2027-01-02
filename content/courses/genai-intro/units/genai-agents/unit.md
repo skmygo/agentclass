@@ -192,26 +192,7 @@ graph.add_edge("research", "write")
 - **Agent Skills**：用 SKILL.md 打包可重用能力，靠**漸進式披露**（先看兩行摘要、用到才載全文）省上下文。
 - **Multi-Agent**：多智能體分工協作（CrewAI／LangGraph／AutoGen）——威力大、成本與除錯難度也大，**需要才加**。
 
-## 06 · 換你動手
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>在實驗場 1️⃣ 把城市下拉換成「台中」，看管線查到不同資料；再選「花蓮」（資料庫裡沒有的城市）——管線怎麼處理？為什麼錯誤也要回給模型？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>看 2️⃣ 的上下文帳，回答：如果你的 agent loop 忘了把工具結果塞回 messages，模型第二次呼叫時會看到什麼？會發生什麼事？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>設計一個計算機工具 <span class="kbd">calc(expr)</span>：寫出它的說明書（給模型看的）、呼叫 JSON 格式（貼進實驗區當場驗證），並想清楚哪些問題「該」與「不該」觸發它。</p>
-</div>
-</ac-legacy>
-
-卡住了？三題在 notebook 最後一格都有折疊解答——先自己做，再打開對照。
-
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/genai-intro/genai-agents/lesson.py" target="_blank" rel="noopener">到實驗場 4️⃣ 的實驗區開工</a>
-
-## 07 · 情境測驗
+## 06 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

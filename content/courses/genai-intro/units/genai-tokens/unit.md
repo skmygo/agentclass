@@ -152,26 +152,7 @@ for chunk in stream:
 - **Context Window**：一次能看的 token 上限；超過的內容**根本沒進模型**，而且窗越長 KV cache 越大。
 - **Autoregressive**：一次吐一個 token 的**串行**生成——輸出慢的根源，也是所有加速技術要解的瓶頸。
 
-## 06 · 換你動手
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>在實驗場 1️⃣ 把「要切的詞」改成 <span class="kbd">wider</span>（語料裡沒有的字），合併次數拉到 10——它會被切成幾塊？為什麼不會「不認識就炸掉」？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>在 4️⃣ 把 temperature 壓到 0.1、再拉到 2.0，各重抽五次。觀察：哪個設定下句子幾乎不變？「天」後面為什麼老是接「氣」？（提示：實驗場 5️⃣ 的實驗區可以查任何一個字的下一字計數。）</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>在 2️⃣ 挑「一杯熱拿鐵咖啡」看最近鄰。先猜：最近的會是誰？再想：為什麼跟它同組的「草莓蛋糕」輸給不同組的句子？這件事對 RAG 檢索意味著什麼？</p>
-</div>
-</ac-legacy>
-
-卡住了？三題在 notebook 最後一格都有折疊解答——先自己做，再打開對照。
-
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/genai-intro/genai-tokens/lesson.py" target="_blank" rel="noopener">到實驗場 5️⃣ 的實驗區開工</a>
-
-## 07 · 情境測驗
+## 06 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

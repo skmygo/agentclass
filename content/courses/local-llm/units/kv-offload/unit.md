@@ -192,26 +192,7 @@ Inference Engine computed tokens: 0, LMCache hit tokens: 1280, need to load: 128
 </p>
 </ac-legacy>
 
-## 07 · 換你動手
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>把 1️⃣ 的 KV 型別改成 fp8，看 128k 上下文的需求掉到多少——4️⃣ 的判斷器會不會從「開 CPU 層」翻回「VRAM 就裝得下」？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>算出<b>損益平衡的 prefill 吞吐</b>（頻寬 ÷ 每 token 的 KV）。為什麼這個純頻寬上限幾乎永遠大於 1，實測卻只有 1.1–2.3x？差額跑到哪裡去了？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>換成你自己服務的真實數字（層數與 KV head 數看模型 <span class="kbd">config.json</span>、prefill 吞吐壓一次長 prompt、SSD 頻寬用 <span class="kbd">fio</span> 量），重跑判斷器；再用你量到的加速比回推「你真正吃到了標稱頻寬的幾成」。</p>
-</div>
-</ac-legacy>
-
-卡住了？三題在 notebook 最後一格都有折疊解答——先自己做，再打開對照。
-
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/local-llm/kv-offload/lesson.py" target="_blank" rel="noopener">到實驗場 5️⃣ 的實驗區開工</a>
-
-## 08 · 情境測驗
+## 07 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

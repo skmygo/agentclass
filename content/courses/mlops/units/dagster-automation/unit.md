@@ -208,24 +208,7 @@ $ dagster dev -f pipeline.py      # 開 http://localhost:3000，同時起 webser
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/dagster-automation/dagster-automation_ext.py" target="_blank" rel="noopener">到 notebook 的 7️⃣–8️⃣ 節：重試事件、失敗通知、Definitions 全景圖</a>
 
-## 07 · 換你動手
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>寫一個「每週一早上 9 點」的排程，帶 <span class="kbd">run_config</span> 把 <span class="kbd">n_rows</span> 設成 1000，用 <span class="kbd">evaluate_tick</span> 確認送出的 <span class="kbd">run_key</span> 與參數是你要的。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>把檔案感測器的 cursor 從「檔名清單」改成「上次看到的最大 mtime」，並限制一次最多送 2 張單子。丟 5 個檔案、連跑三次 tick 驗證行為。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>把分割資產接上 <span class="kbd">AutomationCondition.on_cron("0 3 * * *")</span>，再加一個吃它的下游用 <span class="kbd">eager()</span>，串著 cursor 評估，觀察<b>哪幾片</b>被請求（<span class="kbd">get_requested_partitions</span>）。</p>
-</div>
-</ac-legacy>
-
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
-
-## 08 · 情境測驗
+## 07 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

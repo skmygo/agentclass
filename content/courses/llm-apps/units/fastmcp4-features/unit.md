@@ -145,24 +145,7 @@ mcp.add_extension(CallCounter())
 | Identity assertion、`InsufficientScopeError`、client credentials | 企業身分與精準補授權 | 補充課「認證」 |
 | 版本化工具、OpenAPI → MCP、middleware | 知道有就好 | notebook 8️⃣ |
 
-## 07 · 換你動手
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>把 <span class="kbd">cache_ttl</span> 改成 1 秒，開快取連列兩次、<span class="kbd">sleep(1.2)</span> 後再列第三次——側錄表多出一個 <span class="kbd">tools/list</span>。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>給 <span class="kbd">forecast</span> 再加一個也標 <span class="kbd">x-mcp-header</span> 的 <span class="kbd">tenant</span> 參數，側錄表同時出現兩個 <span class="kbd">mcp-param-*</span>。記得先 <span class="kbd">list_tools()</span>。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>寫一個在 <span class="kbd">intercept_tool_call</span> 短路的 extension：沒宣告的客戶端照常，有宣告的（<span class="kbd">Client(extensions=[advertise(...)])</span>）拿到加工過的結果。</p>
-</div>
-</ac-legacy>
-
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
-
-## 08 · 情境測驗
+## 07 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

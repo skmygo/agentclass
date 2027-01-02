@@ -336,24 +336,7 @@ LangChain、LlamaIndex、Anthropic、Gemini、DSPy 等等都有各自的 `autolo
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/mlflow-tracing/mlflow-tracing_ext.py" target="_blank" rel="noopener">到 notebook 的 🔟 節：自己問一題，看它的 span 樹</a>
 
-## 10 · 換你動手
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>客服還要能查訂單。加一個 <span class="kbd">@mlflow.trace(span_type="TOOL")</span> 的 <span class="kbd">order_status(order_id)</span>（假資料就好），讓流程在問題含訂單編號時呼叫它，然後在 span 樹裡看到那個 TOOL 節點。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>寫一個 scorer <span class="kbd">grounded</span>：回答必須引用檢索到的文件。難的不是規則，是<b>例外</b>——正確的拒答要放行，憑空生出來的答案要被抓到。用它去評 v1 與 v2。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>把這一課接到真模型上：裝 <span class="kbd">openai</span>、加一行 <span class="kbd">mlflow.openai.autolog()</span>、把假 LLM 換成真的 API 呼叫，其他一行都不改。怎麼確認自己做對了？span 樹裡會多出一個你沒有標過的 <span class="kbd">CHAT_MODEL</span> span。</p>
-</div>
-</ac-legacy>
-
-卡住了？每一題在 notebook 末節都有折疊解答（含實測輸出）——先自己做，再打開對照。
-
-## 11 · 情境測驗
+## 10 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

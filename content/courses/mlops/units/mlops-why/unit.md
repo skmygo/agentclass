@@ -186,28 +186,7 @@ legacy_assets: [legacy.css, legacy.js]
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/mlops-why/lesson.py" target="_blank" rel="noopener">到實驗場看這張對照表</a>
 
-## 06 · 換你動手
-
-實驗場的 6️⃣ 節有四根滑桿，把前面所有旋鈕放在一起：世界變化速度、定期重訓的週期、監控觸發的門檻、標籤延遲。三個挑戰，全部都是「拉到某個值，看表格怎麼變」：
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>把「<b>世界變得多快</b>」拉到 <span class="kbd">0</span>（世界完全不變），其他不動。三條線會變成什麼樣子？三種策略各重訓了幾次、平均準確率是多少？誰做了白工？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>世界變化速度放回 <span class="kbd">0.12</span>、標籤延遲 <span class="kbd">0</span>，把「監控觸發門檻」從 <span class="kbd">0.95</span> 一格一格拉到 <span class="kbd">0.70</span>，記下每一格的平均準確率與重訓次數。多花 19 次重訓，平均準確率買到幾個百分點？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>把「標籤晚幾個月」拉到 <span class="kbd">6</span>，然後<b>只調「每幾個月定期重訓」</b>，找出一個能贏過這個監控觸發的設定。怎麼知道你贏了？看表格的兩欄——平均準確率更高、重訓次數更少，兩件事要同時成立。做完再回答自己一個問題：你手上的專案，標籤多久會到？</p>
-</div>
-</ac-legacy>
-
-卡住了？每一題在實驗場末節都有折疊解答——先自己拉一遍，再打開對照。
-
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/mlops-why/lesson.py" target="_blank" rel="noopener">到實驗場的實驗區開工</a>
-
-## 07 · 情境測驗
+## 06 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

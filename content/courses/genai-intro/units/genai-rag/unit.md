@@ -123,26 +123,7 @@ graphrag query --root ./my-project \
 - **幻覺 Hallucination**：模型**自信地編造**不存在的事實——RAG＋「查無則明說」規則是最常用的解法。
 - **GraphRAG / 多模態 RAG**：融合**知識圖譜**與**圖像表格**的進階檢索——答案散在多處、接得起關係才答得了時用。
 
-## 06 · 換你動手
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>在實驗場 1️⃣ 把 top-k 從 3 拉到 5，觀察第 4、5 名的相似度掉到多少、內容跟問題還有沒有關係。top-k 越大越好嗎？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>在 1️⃣ 把問題換成<span class="kbd">保固期多久</span>、top-k 拉到 <span class="kbd">1</span>——只給一段答得了嗎？什麼樣的問題只靠 top-1 就夠、什麼樣的一定不夠？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>設計一個「檢索一定失敗」的問題（手冊沒寫的事，例如冰滴咖啡）。先猜：檢索會回什麼？靠什麼擋住模型開始編？</p>
-</div>
-</ac-legacy>
-
-卡住了？三題在 notebook 最後一格都有折疊解答——先自己做，再打開對照。
-
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/genai-intro/genai-rag/lesson.py" target="_blank" rel="noopener">到實驗場 4️⃣ 的實驗區開工</a>
-
-## 07 · 情境測驗
+## 06 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

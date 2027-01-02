@@ -296,26 +296,7 @@ with mlflow.start_run():
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/dvc-basics/dvc-basics_ext.py" target="_blank" rel="noopener">到 notebook 的 8️⃣ 節：把 md5 記進 MLflow run</a>
 
-## 09 · 換你動手
-
-notebook 的 9️⃣ 節有一個小工具：選一種改動、按下去，它會先把工作區還原、套用改動、真的執行一次 `dvc repro`。**按之前先自己猜**：哪些 stage 會重跑、哪些會 skip？猜完再看三個挑戰：
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>把 <span class="kbd">n_estimators</span> 從 50 改成 200，用 <span class="kbd">dvc params diff</span> 與 <span class="kbd">dvc metrics diff</span> 看多花的時間換到多少 AUC。進階：<b>加一個全新的參數</b> <span class="kbd">min_samples_leaf</span>——想清楚要改幾個地方，少改一個會怎樣。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>加第三個 stage <span class="kbd">evaluate</span>：讀 <span class="kbd">model.pkl</span> 與 <span class="kbd">data/test.csv</span>，把 ROC 曲線寫成 <span class="kbd">plots/roc.csv</span>，並在 <span class="kbd">dvc.yaml</span> 用 <span class="kbd">plots:</span> 宣告它。跑完看 <span class="kbd">dvc dag</span> 多了什麼、<span class="kbd">dvc plots show</span> 產出什麼。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>不用自己 clone，直接從別人的 repo 拿一份 DVC 管的資料：研究 <span class="kbd">dvc get</span> 與 <span class="kbd">dvc import</span> 的差別，說明什麼情況該用哪一個，並找出 <span class="kbd">import</span> 產生的檔案裡「記住來源版本」的是哪一個欄位。</p>
-</div>
-</ac-legacy>
-
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
-
-## 10 · 情境測驗
+## 09 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

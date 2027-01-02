@@ -230,24 +230,7 @@ production_defs = dg.Definitions(assets=[...], asset_checks=[quality_gate], reso
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/mlops-pipeline/mlops-pipeline_ext.py" target="_blank" rel="noopener">到 notebook 的 9️⃣ 節：job、排程、感測器、Definitions</a>
 
-## 09 · 換你動手
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>把 <span class="kbd">MIN_AUC</span> 改成 <span class="kbd">0.97</span>、換一個乾淨的模型名字，再跑一次 rf depth 8（AUC 約 0.968）。它應該再也上不了線——確認 <span class="kbd">registered_champion</span> 從實體化清單裡消失了。門檻是一個決策，不是一個常識。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>再加一道 blocking 檢查 <span class="kbd">recall_gate</span>（recall ≥ 0.9），跟品質閘掛在同一個資產上，用 LogisticRegression（recall 約 0.86）跑一次看它被哪一道擋下來。順便把其中一個檢查從清單裡拿掉再跑一次，體會「執行成功，但閘門根本沒跑」。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>把 <span class="kbd">churn_data</span> 改成 <span class="kbd">DailyPartitionsDefinition</span> 的分割資產，讓每天只訓當天的資料，再用 <span class="kbd">build_schedule_from_partitioned_job</span> 產生排程。順便想一個沒有標準答案的問題：分割之後，每一片各自要跟誰比？</p>
-</div>
-</ac-legacy>
-
-卡住了？三題在 notebook 末節都有折疊解答與驗證方式——先自己做，再打開對照。
-
-## 10 · 情境測驗
+## 09 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

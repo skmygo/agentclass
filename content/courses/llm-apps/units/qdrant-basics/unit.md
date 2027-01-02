@@ -81,24 +81,7 @@ hits = qdrant.query_points("dishes", query=[0.2, 0.7, 0.9], limit=3).points   # 
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/qdrant-basics/qdrant-basics_ext.py" target="_blank" rel="noopener">到 notebook 的 6️⃣ 節：真 embedding、打你自己的句子</a>
 
-## 04 · 換你動手
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>加兩道你喜歡的菜（自己填口味向量），看拉桿拉到哪裡它們會被推薦。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>複合條件：<span class="kbd">kind == "food"</span> 而且 <span class="kbd">price &lt;= 150</span>，再試 <span class="kbd">should</span> 與 <span class="kbd">must_not</span>。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>把 kind 與 price 也存進真向量的 collection，做「100 元以內、跟『提神』最相關的東西」。想一想：為什麼查詢與資料必須用同一個 embedding 模型？</p>
-</div>
-</ac-legacy>
-
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
-
-## 05 · 情境測驗
+## 04 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

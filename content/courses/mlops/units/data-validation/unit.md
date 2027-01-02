@@ -386,24 +386,7 @@ raw_orders: orders_contract
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/data-validation/data-validation_ext.py" target="_blank" rel="noopener">到 notebook 的 8️⃣–9️⃣ 節：閘門實跑兩次＋自己挑一種破壞方式</a>
 
-## 09 · 換你動手
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>在表級 <span class="kbd">checks=</span> 再加一條「退貨率不可超過 15%」（本課資料實測 8.4%，乾淨資料要能通過），再把 <span class="kbd">returned</span> 整欄設成 <span class="kbd">True</span>，確認它擋得下來。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>用 <span class="kbd">DataFrameModel</span> 把 8 欄的完整合約整份重寫，<span class="kbd">Config</span> 加上 <span class="kbd">strict = True</span>，然後拿只有 5 欄的那份資料去驗——先猜猜看，會是「多欄位」還是「少欄位」的錯？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>把合約存成 YAML、在另一個 cell <span class="kbd">from_yaml</span> 載回來驗同一份資料，比對兩邊的 <span class="kbd">failure_cases</span>。要比兩次：一次只違反欄位規則、一次只違反表級規則——兩次的結論不一樣才算做完。</p>
-</div>
-</ac-legacy>
-
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
-
-## 10 · 情境測驗
+## 09 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

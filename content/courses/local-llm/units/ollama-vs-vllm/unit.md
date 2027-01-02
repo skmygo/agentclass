@@ -236,29 +236,9 @@ asr:
 
 順序記起來就好：**Spaces 試玩 → Arena 對排名 → recipes 抄配方 → AI 陪你除錯**。
 
-## 08 · 換你動手
+**下一課我們把鏡頭再往裡推一層**：記憶體管好之後，模型每一步到底怎麼從幾萬個字裡挑出下一個字——那幾顆你在 API 裡看過卻沒調過的取樣參數，其實各自在做很不一樣的事。
 
-實驗場最後一節是你的沙盒，三個挑戰由易到難（每個都有折疊解答，卡住就打開）：
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>把「請求平均長度」拉到 3800、「離散度」拉到 0，看兩制的利用率變成幾 %，並用一句話解釋<b>為什麼差距不見了</b>。（提示：浪費＝配額減去實際用量。）</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>掃描平均長度 200 → 4000，畫出「slot 制要多花幾倍記憶體」的曲線，找出這個倍數<b>掉到 2× 以下</b>的平均長度。那個交叉點就是你的選型分水嶺。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>加進 <b>prefix caching</b>：假設每個請求前面都掛著同一段 800 token 的 system prompt，
-    PagedAttention 可以讓所有請求共用那幾塊 block，slot 制不行。重算兩制的配置量，再回答：請求數從 5 變成 20 時，差距是怎麼變的？</p>
-</div>
-</ac-legacy>
-
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/local-llm/ollama-vs-vllm/lesson.py" target="_blank" rel="noopener">到實驗場的實驗區開工</a>
-
-做完這三題，你對「引擎的差異來自記憶體怎麼管」就不只是聽說了，是自己算過。**下一課我們把鏡頭再往裡推一層**：記憶體管好之後，模型每一步到底怎麼從幾萬個字裡挑出下一個字——那幾顆你在 API 裡看過卻沒調過的取樣參數，其實各自在做很不一樣的事。
-
-## 09 · 情境測驗
+## 08 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

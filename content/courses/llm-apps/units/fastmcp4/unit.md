@@ -123,24 +123,7 @@ claude mcp add --transport http tea http://localhost:8000/mcp
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/fastmcp4/fastmcp4_ext.py" target="_blank" rel="noopener">到 notebook 的 5️⃣ 節：部署方式與 4.0 其他改動</a>
 
-## 05 · 換你動手
-
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>加一個 <span class="kbd">place_order(item: str, qty: int = 1)</span> 工具，重跑 <span class="kbd">list_tools()</span> 確認說明書自動更新。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>購物車加 <span class="kbd">checkout(session_id)</span>：算總價、清空、回傳收據。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>改裸 POST 去呼叫 <span class="kbd">tools/list</span> 與 <span class="kbd">resources/read</span>（讀 <span class="kbd">menu://today</span>）——查 MCP 規格找出 params 格式。</p>
-</div>
-</ac-legacy>
-
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
-
-## 06 · 情境測驗
+## 05 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 
