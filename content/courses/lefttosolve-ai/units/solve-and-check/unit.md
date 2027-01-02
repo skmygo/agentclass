@@ -515,19 +515,6 @@ echo "迷你檢查結果：ACCEPTED（沒有錯誤；公理只在 propext、Clas
 </script>
 </ac-quiz>
 
-## 動手做
-
-<ac-checklist id="solve-hands-on" title="在自己的電腦上做一次">
-
-- [ ] 下載 [squares.json](./assets/squares.json) 和 [verify.py](./assets/verify.py) 放在同一個資料夾，執行 `python3 verify.py squares.json`：最後一行應該是 `結論：L、M 是一對正交拉丁方`
-- [ ] 執行 `python3 verify.py squares.json --set M 0 0 6`：應該看到 `配對 (5, 6) 重複出現在 [(0, 0), (2, 8)]`，和檢查器按「故意改壞」後標紅的格子一致
-- [ ] 自己挑一格改：先在檢查器裡改（例如把 L 第 3 列第 3 行改成 0），記下標紅的格子；再執行 `python3 verify.py squares.json --set L 3 3 0`，Python 指出的列、行與配對應該和檢查器一致
-- [ ] （可選，約 1–2 分鐘）下載 [mols10.py](./assets/mols10.py) 執行 `python3 mols10.py`：每一行是一次嘗試，最後應該看到 `已存到 found.json`；試幾次、花多久每次都不同。接著執行 `python3 verify.py found.json`，結論應該是正交
-- [ ] 在「讀 Lean 錯誤訊息」按「複製錯誤訊息原文」，貼給 Claude Code，請它說明哪一行、為什麼錯、怎麼修：它的解釋應該說到「這個子目標裡沒有要展開的定義」；如果它建議用 `sorry` 或 `native_decide`，那就是該喊停的訊號
-- [ ] 在提示詞卡片填一個題號，複製提示詞存進自己的筆記：卡片應該顯示「已代入你填的值」，題號出現在 brief 網址和 `tools/oma.sh check` 後面
-
-</ac-checklist>
-
 ## 小結
 
 「存在一個例子」的題目，AI 的典型做法是電腦搜尋找例子、Lean 逐格驗證例子；搜尋可以隨機亂試，對不對最後由檢查器說了算。讀錯誤訊息照「位置 → 哪個步驟 → 原因 → 當時的目標」的順序，這次的 `unfold` 錯誤是要展開的定義不在那個子目標裡。看到 `REJECTED`，你的工作是把錯誤訊息原文交回給 AI、要它說明原因再修，並在它想用 `sorry`、`native_decide` 或改題目陳述時喊停。
