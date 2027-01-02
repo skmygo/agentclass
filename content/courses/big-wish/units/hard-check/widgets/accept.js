@@ -1,4 +1,6 @@
-// 驗收一份摘要：讀者先挑查法，再在頁面上真的查一次，最後把幾則回覆分成「可以拿去試」和「先當作沒有」。
+// 驗收一份摘要：讀者可以自己在原文和摘要裡打字搜尋，再挑查法、在頁面上真的查一次，
+// 最後把幾則回覆分成「可以拿去試」和「先當作沒有」；放進「可以拿去試」的，要照它說的試一下才知道收不收。
+// 畫面上每一句結論、提示、回饋都由目前的狀態算出來，不照預想的操作順序寫死。
 // 原文、摘要、回覆都是我們寫的練習題，畫面上有註明；摘要裡故意放了三個和原文對不起來的地方：
 //   第 3 個重點的人數（原文 20，摘要 30）、第 5 個重點的原句原文沒有、摘要漏了「家長陪同」。
 // 「查一次」都是真的在瀏覽器裡做：原句用字串搜尋、必備的三件事用關鍵字搜尋、次數用日期一週一週加。
@@ -25,6 +27,61 @@ const MUST = [['時間', '7 月 6 日'], ['集合地點', '兒童室'], ['要不
 
 const findPara = (q) => ORIGINAL.findIndex((p) => p.includes(q));
 const summaryText = SUMMARY.map((s) => s.t).join('');
+const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** 正規化：拿掉空白與引號、全形英數轉半形、不分大小寫；map 記每個字在原字串的位置 */
+function normMap(text) {
+  let out = '';
+  const map = [];
+  for (let i = 0; i < text.length; i++) {
+    let c = text[i];
+    if (/[\s\u3000「」『』"“”]/.test(c)) continue;
+    const code = c.charCodeAt(0);
+    if (code >= 0xff01 && code <= 0xff5e) c = String.fromCharCode(code - 0xfee0);
+    out += c.toLowerCase();
+    map.push(i);
+  }
+  return { out, map };
+}
+const norm = (t) => normMap(t).out;
+
+/** text 裡每一處 q（已正規化）在原字串的範圍 [起, 迄) */
+function spans(text, q) {
+  if (!q) return [];
+  const { out, map } = normMap(text);
+  const res = [];
+  for (let at = out.indexOf(q); at >= 0; at = out.indexOf(q, at + q.length)) res.push([map[at], map[at + q.length - 1] + 1]);
+  return res;
+}
+const overlaps = (ranges, text, word) => {
+  const a = text.indexOf(word);
+  return a >= 0 && ranges.some(([s, e]) => s < a + word.length && e > a);
+};
+
+/** 讀者自己打的字：原文哪幾段有、摘要哪幾點有，以及因此抓到了哪個故意放的地方 */
+function searchFor(raw) {
+  const q = norm(raw || '');
+  if (!q) return null;
+  const orig = ORIGINAL.map((p, i) => ({ i, r: spans(p, q) })).filter((x) => x.r.length);
+  const sum = SUMMARY.map((s, i) => ({ i, rt: spans(s.t, q), rq: spans(s.q, q) })).filter((x) => x.rt.length || x.rq.length);
+  const finds = [];
+  if (!orig.length) {
+    for (const x of sum) {
+      if (x.i === 4) finds.push('n5');
+      if (x.i === 2 && (overlaps(x.rt, SUMMARY[2].t, '30') || overlaps(x.rq, SUMMARY[2].q, '30'))) finds.push('n3');
+    }
+  } else if (!sum.length && orig.some((x) => x.i === 3 && overlaps(x.r, ORIGINAL[3], '家長陪同'))) {
+    finds.push('miss');
+  }
+  return { q, orig, sum, finds };
+}
+
+/** 附的原句和原文只差在數字時，回傳兩邊的數字 */
+function numDiff(q, para) {
+  if (!/\d/.test(q)) return null;
+  const m = para.match(new RegExp(q.split(/\d+/).map(esc).join('(\\d+)')));
+  return m ? { orig: m.slice(1).join('、'), mine: q.match(/\d+/g).join('、') } : null;
+}
 
 /** 7 月 6 日起每 7 天一次，到 8 月 24 日為止，一共幾次（7 月有 31 天） */
 function weekly() {
@@ -39,12 +96,13 @@ function weekly() {
 
 // 每一種查法：catches 是它抓得到的問題（n3：人數、n5：獎狀、miss：漏了家長陪同）
 const CHECKS = [
-  { id: 'search', label: '把每個重點附的原句，貼回原文搜尋', kind: '搜尋', same: true },
-  { id: 'must', label: '先寫下 3 件一定要有的事：時間、集合地點、要不要家長陪同，再看摘要裡有沒有', kind: '搜尋', same: true },
-  { id: 'calc', label: '算一算：7 月 6 日到 8 月 24 日，每週一次，是不是 8 次', kind: '算', same: true },
-  { id: 'good', label: '問它：「這份摘要整理得好嗎？」', kind: '問感覺', same: false },
-  { id: 'sure', label: '問它：「你確定沒有漏掉什麼嗎？」', kind: '問感覺', same: false },
+  { id: 'search', label: '把每個重點附的原句，貼回原文搜尋', short: '原句貼回原文搜尋', kind: '搜尋', same: true },
+  { id: 'must', label: '先寫下 3 件一定要有的事：時間、集合地點、要不要家長陪同，再看摘要裡有沒有', short: '先寫下 3 件事再找', kind: '搜尋', same: true },
+  { id: 'calc', label: '算一算：7 月 6 日到 8 月 24 日，每週一次，是不是 8 次', short: '算是不是 8 次', kind: '算', same: true },
+  { id: 'good', label: '問它：「這份摘要整理得好嗎？」', short: '問它整理得好嗎', kind: '問感覺', same: false },
+  { id: 'sure', label: '問它：「你確定沒有漏掉什麼嗎？」', short: '問它確定沒漏嗎', kind: '問感覺', same: false },
 ];
+const CLAIMED = Number((SUMMARY[1].t.match(/共 (\d+) 次/) || [])[1]);
 
 function runCheck(id) {
   if (id === 'search') {
@@ -57,7 +115,7 @@ function runCheck(id) {
   }
   if (id === 'calc') {
     const dates = weekly();
-    return { catches: [], dates, ok: dates.length === 8 };
+    return { catches: [], dates, ok: dates.length === CLAIMED };
   }
   return { catches: [] };
 }
@@ -65,15 +123,17 @@ function runCheck(id) {
 // 回覆：ans 是正確的分法；try 是「可以拿去試」的那幾則，按下去真的到原文裡查
 const REPLIES = [
   { id: 'r-sure', t: '我已經檢查過了，這份摘要沒有問題。', ans: 'none',
-    why: '沒有說怎麼試、去哪裡看。你手上還是只有一句話，沒有東西可以對。' },
+    why: '沒有說怎麼試、去哪裡看。你手上還是只有一句話，沒有東西可以對。',
+    cant: '它沒說去哪裡看、看到什麼算錯，你手上沒有可以照著做的步驟。' },
   { id: 'r-tested', t: '我已經測試過，一切正常，每個重點都對過原文。', ans: 'none',
-    why: '說測過，卻沒有附上跑過的紀錄：跑了什麼、出現什麼結果。沒有附，就先當作沒有，請它把紀錄附上。' },
+    why: '說測過，卻沒有附上跑過的紀錄：跑了什麼、出現什麼結果。沒有附，就先當作沒有，請它把紀錄附上。',
+    cant: '它說每個重點都對過原文，可是沒附上對了哪幾句、對出什麼。你看不到它做了什麼，也沒有可以照著做的步驟。' },
   { id: 'r-num', t: '第 3 個重點的人數最可能有問題。打開原文第 3 段，看「每場限」後面的數字，不是 30 就代表寫錯了。', ans: 'try',
     why: '它說了去哪裡看、看到什麼算錯，你自己就對得起來。',
     tryIt() {
       const p = ORIGINAL[2];
       const n = (p.match(/每場限 (\d+) 人/) || [])[1];
-      return { ok: n === '30', text: `原文第 3 段：「${p}」這一段裡，「每場限」後面是 ${n}，${n === '30' ? '對得起來' : '不是 30：對不起來'}。` };
+      return { ok: n === '30', text: `原文第 3 段：「${p}」這一段裡，「每場限」後面是 ${n}，${n === '30' ? '是 30，對得起來' : '不是 30：對不起來'}。` };
     } },
   { id: 'r-prize', t: '第 5 個重點附的原句最可能有問題。把它貼回原文搜尋，找不到，就代表這一點在原文裡沒有根據。', ans: 'try',
     why: '它說了怎麼試、看到什麼算錯，你自己就對得起來。',
@@ -137,6 +197,15 @@ const CSS = `
 .ak-two { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
 .ak-two .ac-btn { justify-content: center; text-align: center; }
 .ak-two .ac-btn[aria-pressed="true"] { border-color: var(--ac-accent); background: var(--ac-accent-soft); }
+.ak-doc mark.ak-hit { background: var(--ac-accent-soft); box-shadow: inset 0 -2px 0 var(--ac-accent); outline: 1px solid var(--ac-accent); }
+.ak-find { display: grid; gap: .45rem; }
+.ak-find label { font-weight: 700; }
+.ak-find input { box-sizing: border-box; width: 100%; min-height: 44px; padding: .45rem .65rem; border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm); background: var(--ac-bg); color: var(--ac-fg); font: inherit; font-size: 1rem; }
+.ak-find input:focus-visible { outline: 2px solid var(--ac-accent); outline-offset: 1px; }
+.ak-live { font-size: .93rem; }
+.ak-hits { display: grid; gap: .25rem; margin: 0; padding-left: 1.1rem; font-size: .88rem; color: var(--ac-fg-muted); }
+.ak-hits li { margin: 0; }
+.ak-hits mark { padding: 0 .1em; border-radius: 3px; background: var(--ac-accent-soft); color: var(--ac-fg); box-shadow: inset 0 -2px 0 var(--ac-accent); }
 .ak-foot { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
 .ak-foot small { font-size: .82rem; color: var(--ac-fg-muted); }
 .ak-foot .ac-btn { flex: none; justify-content: center; }
@@ -155,16 +224,20 @@ function shuffle(a) {
 
 const ids = (list) => list.map((x) => x.id);
 const arrOf = (v, allowed) => Array.isArray(v) && v.every((x) => allowed.includes(x));
+const joinNums = (list) => list.map((n) => n + 1).join('、');
 
 export function mount(el, ctx) {
   const { h } = ctx.lib;
   ctx.css(CSS);
-  // picks：① 挑的查法；ran：② 查過的；said：③ 每則回覆目前的分法；tried：③ 試過的
+  // picks：① 挑的查法；ran：② 查過的；q：搜尋框裡的字；found：自己搜到的地方；
+  // said：③ 每則回覆目前的分法；tried：③ 放進「可以拿去試」後試過的；miss：③ 每則答錯幾次（第一次只給提示）
   const store = ctx.persist('accept', {
-    version: 1,
-    default: { picks: [], ran: [], said: {}, tried: [] },
+    version: 2,
+    default: { picks: [], ran: [], q: '', found: [], said: {}, tried: [], miss: {} },
     validate: (v) => arrOf(v?.picks, ids(CHECKS)) && arrOf(v?.ran, ids(CHECKS)) && arrOf(v?.tried, ids(REPLIES))
-      && v.said && typeof v.said === 'object' && Object.entries(v.said).every(([k, x]) => ids(REPLIES).includes(k) && x in BINS),
+      && typeof v.q === 'string' && arrOf(v.found, Object.keys(ISSUES))
+      && v.said && typeof v.said === 'object' && Object.entries(v.said).every(([k, x]) => ids(REPLIES).includes(k) && x in BINS)
+      && v.miss && typeof v.miss === 'object' && Object.entries(v.miss).every(([k, x]) => ids(REPLIES).includes(k) && Number.isInteger(x)),
   });
   const st = () => store.get();
   const has = (list, id) => st()[list].includes(id);
@@ -181,29 +254,36 @@ export function mount(el, ctx) {
   const origList = h('ol', {});
   const sumList = h('ol', {});
   const missing = h('p', { class: 'ak-missing', hidden: true });
+  const findInput = h('input', { type: 'search', id: `ak-q-${Math.random().toString(36).slice(2, 8)}`, autocomplete: 'off', placeholder: '例如：30、家長、獎狀', value: st().q });
+  const findLive = h('p', { class: 'ak-live', 'aria-live': 'polite' });
+  const findHits = h('ul', { class: 'ak-hits' });
   const picks = h('div', { class: 'ak-picks', role: 'group', 'aria-label': '挑你要做的查法' });
+  const pickMsg = h('p', { class: 'ak-live', 'aria-live': 'polite' });
   const score = h('p', { class: 'ak-score', role: 'status' });
   const runs = h('ul', { class: 'ak-runs' });
   const runMsg = h('p', { class: 'ak-msg', 'aria-live': 'polite' });
   const replies = h('ul', { class: 'ak-replies' });
-  const endMsg = h('p', { class: 'ak-msg', hidden: true });
-  const reset = h('button', { type: 'button', class: 'ac-btn', onclick: () => { store.reset(); render(); } }, '重來');
+  const endMsg = h('p', { class: 'ak-msg', hidden: true, 'aria-live': 'polite' });
+  const reset = h('button', { type: 'button', class: 'ac-btn', onclick: () => { store.reset(); findInput.value = ''; render(); } }, '重來');
 
   el.append(h('div', { class: 'ak' },
-    h('p', { class: 'ak-note' }, '原文、摘要和回覆都是我們寫的練習題。摘要裡故意放了三個和原文對不起來的地方，不是哪個 AI 真的做錯。'),
+    h('p', { class: 'ak-note' }, '原文、摘要和回覆都是我們寫的練習題。摘要裡有三個和原文對不起來的地方，是我們故意放的不合格示意，不是哪個 AI 真的做錯。'),
     h('div', { class: 'ak-docs' },
       h('div', { class: 'ak-doc' }, h('h4', {}, '原文：圖書館的活動公告'), origList),
       h('div', { class: 'ak-doc ak-sum' }, h('h4', {}, '交來的摘要：5 個重點，每個附上原句'), sumList, missing)),
+    h('div', { class: 'ak-find' },
+      h('label', { for: findInput.id }, '自己搜一次：打幾個字，看原文和摘要裡各有沒有'),
+      findInput, findLive, findHits),
     h('div', { class: 'ak-part' },
       h('h4', {}, '① 你打算怎麼驗收？'),
       h('p', {}, '挑你要做的查法，可以挑好幾個，也可以先只挑一個。'),
-      picks),
+      picks, pickMsg),
     h('div', { class: 'ak-part' },
       h('h4', {}, '② 真的查一次'),
       score, runs, runMsg),
     h('div', { class: 'ak-part' },
       h('h4', {}, '③ 收到的回覆，哪幾則能拿去試？'),
-      h('p', {}, '接著貼上前面「請它先出刁鑽題」那段，收到下面四則回覆。每一則，你要拿去試，還是先當作沒有？'),
+      h('p', {}, '接著貼上前面「請它先出刁鑽題」那段，收到下面四則回覆。每一則，你要拿去試，還是先當作沒有？放進「可以拿去試」的，照它說的試一下，看有沒有清楚的結果。'),
       replies, endMsg),
     h('div', { class: 'ak-foot' }, h('small', {}, '你的操作只記在這個瀏覽器裡。'), reset)));
 
@@ -219,34 +299,44 @@ export function mount(el, ctx) {
 
   const btn = (label, onclick, attrs = {}) => h('button', { type: 'button', class: 'ac-btn', onclick, ...attrs }, label);
 
-  /** 原文：搜尋查過時，把找到的原句標起來 */
-  function renderOriginal() {
-    const searched = has('picks', 'search') && has('ran', 'search');
-    origList.replaceChildren(...ORIGINAL.map((p, i) => {
-      const li = h('li', {}, h('span', { class: 'ak-pn' }, `第 ${i + 1} 段`));
-      const hits = searched ? SUMMARY.map((s) => s.q).filter((q) => p.includes(q)) : [];
-      let rest = p;
-      const parts = [];
-      for (const q of hits.sort((a, b) => rest.indexOf(a) - rest.indexOf(b))) {
-        const at = rest.indexOf(q);
-        if (at < 0) continue;
-        parts.push(rest.slice(0, at), h('mark', {}, q));
-        rest = rest.slice(at + q.length);
-      }
-      parts.push(rest);
-      li.append(...parts);
-      return li;
-    }));
+  /** 把 text 依範圍切開，範圍內用 <mark class=…> 包起來；layers：[[範圍陣列, class]] */
+  function paint(text, layers) {
+    const tag = Array.from({ length: text.length }, () => new Set());
+    for (const [ranges, cls] of layers) for (const [a, b] of ranges) for (let i = a; i < b; i++) tag[i].add(cls);
+    const key = (i) => [...tag[i]].sort().join(' ');
+    const out = [];
+    for (let i = 0; i < text.length;) {
+      let j = i;
+      while (j < text.length && key(j) === key(i)) j++;
+      const seg = text.slice(i, j);
+      out.push(key(i) ? h('mark', { class: key(i) }, seg) : seg);
+      i = j;
+    }
+    return out;
   }
 
-  function renderSummary() {
+  const quoteSpans = (p) => SUMMARY.map((s) => s.q).flatMap((q) => {
+    const at = p.indexOf(q);
+    return at < 0 ? [] : [[at, at + q.length]];
+  });
+
+  /** 原文：搜尋原句查過時，把找到的原句標起來；搜尋框有字時，把讀者搜的字也標起來 */
+  function renderOriginal(found) {
+    const searched = has('picks', 'search') && has('ran', 'search');
+    origList.replaceChildren(...ORIGINAL.map((p, i) => h('li', {},
+      h('span', { class: 'ak-pn' }, `第 ${i + 1} 段`),
+      ...paint(p, [[searched ? quoteSpans(p) : [], 'ak-q'], [found ? spans(p, found.q) : [], 'ak-hit']]))));
+  }
+
+  function renderSummary(found) {
     const searched = has('picks', 'search') && has('ran', 'search');
     sumList.replaceChildren(...SUMMARY.map((s, i) => {
       const at = findPara(s.q);
       const st2 = !searched ? '' : at >= 0 ? 'ok' : 'bad';
       return h('li', { 'data-st': st2 },
-        h('span', { class: 'ak-head' }, h('span', {}, `${i + 1}. ${s.t}`), h('span', { class: 'ak-badge' }, { ok: '✓ 找到', bad: '✗ 找不到' }[st2] || '')),
-        h('span', { class: 'ak-quote' }, `附的原句：「${s.q}」（第 ${s.p} 段）`));
+        h('span', { class: 'ak-head' }, h('span', {}, `${i + 1}. `, ...paint(s.t, [[found ? spans(s.t, found.q) : [], 'ak-hit']])),
+          h('span', { class: 'ak-badge' }, { ok: '✓ 找到', bad: '✗ 找不到' }[st2] || '')),
+        h('span', { class: 'ak-quote' }, '附的原句：「', ...paint(s.q, [[found ? spans(s.q, found.q) : [], 'ak-hit']]), `」（第 ${s.p} 段）`));
     }));
     const mustRan = has('picks', 'must') && has('ran', 'must');
     const lack = MUST.filter(([, kw]) => !summaryText.includes(kw)).map(([w]) => w);
@@ -254,32 +344,75 @@ export function mount(el, ctx) {
     missing.textContent = `✗ 摘要裡沒有提到：${lack.join('、')}`;
   }
 
+  /** 搜尋框正下方的一句結論，和後面的逐段對照，全由讀者打的字算出來 */
+  function renderFind(found) {
+    const raw = findInput.value.trim().replace(/^[「『"“]+|[」』"”]+$/g, '');
+    if (!found) {
+      findLive.textContent = raw ? '只打了空白或引號，換幾個字再搜。' : '打幾個字試試，例如摘要裡的一個數字或一個詞。結果會出現在這一行，原文和摘要裡找到的字也會標出來。';
+      findHits.replaceChildren();
+      return;
+    }
+    const origAt = found.orig.map((x) => x.i);
+    const sumAt = found.sum.map((x) => x.i);
+    const named = found.finds.map((k) => ISSUES[k]).join('、');
+    let line;
+    if (origAt.length && sumAt.length) {
+      line = [h('span', { class: 'ak-good' }, '兩邊都有。'), `「${raw}」在原文第 ${joinNums(origAt)} 段、摘要第 ${joinNums(sumAt)} 點都找得到，這幾個字對得起來。`];
+    } else if (sumAt.length) {
+      line = [h('span', { class: 'ak-bad' }, '對不起來。'), `「${raw}」摘要第 ${joinNums(sumAt)} 點有，原文四段都沒有。`,
+        named ? `這是我們故意放的不合格示意之一：${named}。` : '回去看摘要這一點附的原句，對一下它說的那一段。'];
+    } else if (origAt.length) {
+      line = [h('span', { class: 'ak-warn' }, '摘要沒提到。'), `「${raw}」原文第 ${joinNums(origAt)} 段有，摘要五點都沒有。`,
+        named ? '要不要家長陪同是一定要有的事，摘要漏掉了：這是我們故意放的不合格示意之一。' : '這件事是不是一定要寫進摘要，你自己判斷。'];
+    } else {
+      line = [`原文、摘要都找不到「${raw}」。少打幾個字，或換一個詞再搜。`];
+    }
+    findLive.replaceChildren(...line);
+    findHits.replaceChildren(
+      ...found.orig.map((x) => h('li', {}, `原文第 ${x.i + 1} 段：`, ...paint(ORIGINAL[x.i], [[x.r, 'ak-m']]))),
+      ...found.sum.map((x) => h('li', {}, `摘要第 ${x.i + 1} 點：`, ...paint(SUMMARY[x.i].t, [[x.rt, 'ak-m']]),
+        x.rq.length ? ['（附的原句：「', ...paint(SUMMARY[x.i].q, [[x.rq, 'ak-m']]), '」）'] : '')));
+  }
+
   function resultOf(c) {
     const r = runCheck(c.id);
+    const head = h('p', {}, r.catches.length
+      ? [h('span', { class: 'ak-bad' }, '這一項抓到：'), r.catches.map((k) => ISSUES[k]).join('、'), '。']
+      : [h('span', { class: c.same ? 'ak-good' : 'ak-warn' }, '這一項沒有抓到對不起來的地方。')]);
     if (c.id === 'search') {
-      return [
-        h('ul', {}, r.rows.map(({ i, s, at }) => h('li', {}, `第 ${i + 1} 個重點：`,
-          at >= 0 ? h('span', { class: 'ak-good' }, `在第 ${at + 1} 段找到`) : h('span', { class: 'ak-bad' }, '原文找不到這句'),
-          at < 0 ? `。它說在第 ${s.p} 段，打開對一下原件：「${ORIGINAL[s.p - 1]}」` : ''))),
-        h('p', {}, '找不到的兩句，回去看它說的那一段，一句是人數不一樣，一句是原文根本沒提到。換誰來搜尋，結果都一樣。'),
+      const bad = r.rows.filter((x) => x.at < 0);
+      return [head,
+        h('ul', {}, r.rows.map(({ i, s, at }) => {
+          if (at >= 0) return h('li', {}, `第 ${i + 1} 個重點：`, h('span', { class: 'ak-good' }, `在第 ${at + 1} 段找到`));
+          const para = ORIGINAL[s.p - 1];
+          const d = numDiff(s.q, para);
+          return h('li', {}, `第 ${i + 1} 個重點：`, h('span', { class: 'ak-bad' }, '原文找不到這句'),
+            `。它說在第 ${s.p} 段，打開對一下原件：「${para}」`,
+            d ? `字都一樣，只有數字不同：原文是 ${d.orig}，它寫 ${d.mine}。` : '這一段沒有提到這件事。');
+        })),
+        h('p', {}, bad.length ? `${bad.length} 句找不到。換誰來搜尋，結果都一樣。` : '每一句都在原文找到了。換誰來搜尋，結果都一樣。'),
       ];
     }
     if (c.id === 'must') {
-      return [
+      const lack = r.rows.filter((x) => !x.ok);
+      return [head,
         h('ul', {}, r.rows.map(({ what, kw, ok }) => h('li', {}, `${what}：在摘要裡搜尋「${kw}」，`,
           ok ? h('span', { class: 'ak-good' }, '有') : h('span', { class: 'ak-bad' }, '沒有')))),
-        h('p', {}, '原文第 4 段寫了要家長陪同，摘要漏掉了。這種漏掉的，搜尋原句找不到，要先寫下一定要有的事才看得出來。'),
+        h('p', {}, lack.length
+          ? `${lack.map(({ what, kw }) => `原文第 ${findPara(kw) + 1} 段寫了「${kw}」，摘要裡沒有，漏掉的是「${what}」`).join('；')}。這種漏掉的，拿摘要的原句去搜尋找不到，要先寫下一定要有的事才看得出來。`
+          : '三件事摘要裡都有。'),
       ];
     }
     if (c.id === 'calc') {
-      return [
+      return [head,
         h('p', {}, `從 7 月 6 日開始，每次加 7 天：${r.dates.join('、')}，一共 `, h('strong', {}, `${r.dates.length} 次`), '。'),
         h('p', {}, h('span', { class: r.ok ? 'ak-good' : 'ak-bad' }, r.ok ? '對得起來。' : '對不起來。'),
-          '「共 8 次」這一點可以收。查到「沒問題」也是一個清楚的結果。'),
+          r.ok ? `摘要寫「共 ${CLAIMED} 次」，算出來也是 ${r.dates.length} 次，這一點可以收。查到「沒問題」也是一個清楚的結果。`
+            : `摘要寫「共 ${CLAIMED} 次」，算出來是 ${r.dates.length} 次。`),
       ];
     }
-    return [h('p', {}, h('span', { class: 'ak-warn' }, '沒有東西可以對。'),
-      '不管回什麼，都只是一句話。換一個人、換一天問，答案可能不一樣。這一項抓不到任何地方。')];
+    return [head, h('p', {}, h('span', { class: 'ak-warn' }, '沒有東西可以對。'),
+      '不管回什麼，都只是一句話。換一個人、換一天問，答案可能不一樣。')];
   }
 
   function renderPicks() {
@@ -289,20 +422,23 @@ export function mount(el, ctx) {
         () => act(() => { toggle('picks', c.id, !on); if (on) toggle('ran', c.id, false); }, `[data-pick="${c.id}"]`),
         { class: 'ac-btn ak-pick', 'aria-pressed': String(on), 'data-pick': c.id });
     }));
+    const chosen = checkOrder.filter((c) => has('picks', c.id));
+    const waiting = chosen.filter((c) => !has('ran', c.id));
+    if (!chosen.length) pickMsg.textContent = '還沒挑。挑好之後，到 ② 按「查一次」。';
+    else pickMsg.textContent = `挑了 ${chosen.length} 種：${chosen.map((c) => c.short).join('、')}。`
+      + (waiting.length ? `其中 ${waiting.length} 種還沒查，到 ② 按「查一次」。` : '都查過了，結果在 ②。');
   }
 
   function renderRuns() {
     const chosen = checkOrder.filter((c) => has('picks', c.id));
     const done = chosen.filter((c) => has('ran', c.id));
-    const caught = new Set(done.flatMap((c) => runCheck(c.id).catches));
+    const byCheck = new Set(done.flatMap((c) => runCheck(c.id).catches));
+    const caught = new Set([...byCheck, ...st().found]);
+    const order = Object.keys(ISSUES).filter((k) => caught.has(k));
+    const src = (k) => (byCheck.has(k) ? '' : '（你自己搜到的）');
     score.replaceChildren(
       h('span', { class: 'ak-dots', 'aria-hidden': 'true' }, Object.keys(ISSUES).map((k) => h('i', { class: caught.has(k) ? 'is-on' : '' }))),
-      h('span', {}, `對不起來的地方：抓到 ${caught.size}／3`));
-    if (!chosen.length) {
-      runs.replaceChildren();
-      runMsg.textContent = '先在 ① 挑至少一種查法。';
-      return;
-    }
+      h('span', {}, `對不起來的地方：抓到 ${caught.size}／3`, order.length ? `：${order.map((k) => ISSUES[k] + src(k)).join('、')}` : ''));
     runs.replaceChildren(...chosen.map((c) => {
       const ran = has('ran', c.id);
       return h('li', { class: 'ak-run' },
@@ -310,58 +446,111 @@ export function mount(el, ctx) {
           ran ? null : btn('查一次', () => act(() => toggle('ran', c.id, true), `[data-out="${c.id}"]`))),
         ran ? h('div', { class: 'ak-out', tabindex: '-1', 'data-out': c.id }, ...resultOf(c)) : null);
     }));
+    const feel = done.filter((c) => !c.same);
+    const feelNote = feel.length ? `你查了的問感覺（${feel.map((c) => c.short).join('、')}），一個也沒抓到。` : '';
     if (done.length < chosen.length) {
       runMsg.textContent = `還有 ${chosen.length - done.length} 種查法沒按「查一次」。`;
     } else if (caught.size === 3) {
-      runMsg.textContent = '三個都抓到了。抓到它們的，都是換別人來查、答案也一樣的查法；問感覺的，一個也抓不到。';
+      runMsg.textContent = `三個都抓到了。抓到它們的，都是換別人來查、答案也一樣的做法。${feelNote}`;
+    } else if (!chosen.length && !caught.size) {
+      runMsg.textContent = '先在 ① 挑至少一種查法，或在上面的搜尋框自己搜。';
     } else {
       const left = Object.keys(ISSUES).filter((k) => !caught.has(k)).map((k) => ISSUES[k]);
-      runMsg.textContent = `還有 ${3 - caught.size} 個沒抓到（${left.join('、')}）。回到 ① 再加一種換別人來查、答案也一樣的查法，再查一次。`;
+      runMsg.textContent = `還有 ${3 - caught.size} 個沒抓到（${left.join('、')}）。${feelNote}回到 ① 再加一種換別人來查、答案也一樣的查法，或在上面的搜尋框自己搜。`;
     }
+  }
+
+  /** 這則回覆現在算不算「分對了」：先當作沒有的要放對邊；可以拿去試的，還要真的試過 */
+  const settled = (r) => st().said[r.id] === r.ans && (r.ans !== 'try' || has('tried', r.id));
+
+  function choose(r, b) {
+    const s = st();
+    if (s.said[r.id] === b) return;
+    s.said[r.id] = b;
+    toggle('tried', r.id, false);
+    if (b === 'none' && r.ans === 'try') s.miss[r.id] = (s.miss[r.id] || 0) + 1;
+  }
+
+  function tryOne(r) {
+    const s = st();
+    toggle('tried', r.id, true);
+    if (!r.tryIt) s.miss[r.id] = (s.miss[r.id] || 0) + 1;
   }
 
   function renderReplies() {
     replies.replaceChildren(...replyOrder.map((r) => {
       const said = st().said[r.id];
-      const right = said === r.ans;
       const tried = has('tried', r.id);
+      const miss = st().miss[r.id] || 0;
       const kids = [h('p', { class: 'ak-bubble' }, `「${r.t}」`),
         h('div', { class: 'ak-two', role: 'group', 'aria-label': '這則回覆怎麼處理' }, binOrder.map((b) =>
-          btn(BINS[b], () => act(() => { st().said[r.id] = b; }, `[data-fb="${r.id}"]`), { 'aria-pressed': String(said === b) })))];
+          btn(BINS[b], () => act(() => choose(r, b), `[data-fb="${r.id}"]`), { 'aria-pressed': String(said === b) })))];
+      let tone = '';
       if (said) {
         const fb = h('div', { class: 'ak-out', tabindex: '-1', 'data-fb': r.id, 'aria-live': 'polite' });
-        if (right) {
-          fb.append(h('p', {}, h('span', { class: 'ak-good' }, `對，${BINS[r.ans]}。`), r.why));
-          if (r.tryIt) {
-            if (tried) {
-              const t = r.tryIt();
-              fb.append(h('p', {}, h('span', { class: t.ok ? 'ak-good' : 'ak-bad' }, '試了：'), t.text));
-            } else {
-              fb.append(btn('照它說的試一下', () => act(() => toggle('tried', r.id, true), `[data-fb="${r.id}"]`)));
-            }
-          }
+        if (said === 'try' && !tried) {
+          fb.append(h('p', {}, '放進「可以拿去試」了。照它說的試一下，看有沒有清楚的結果。'),
+            btn('照它說的試一下', () => act(() => tryOne(r), `[data-fb="${r.id}"]`)));
+        } else if (said === 'try' && r.tryIt) {
+          const t = r.tryIt();
+          tone = 'ok';
+          fb.append(h('p', {}, h('span', { class: t.ok ? 'ak-good' : 'ak-bad' }, '試了：'), t.text),
+            h('p', {}, h('span', { class: 'ak-good' }, '有清楚的結果，這則可以拿去試。'), r.why));
+        } else if (said === 'try') {
+          tone = 'no';
+          fb.append(h('p', {}, h('span', { class: 'ak-warn' }, '試不了：'), r.cant),
+            miss >= 2 ? h('p', {}, h('span', { class: 'ak-bad' }, `這則應該是「${BINS[r.ans]}」。`), r.why)
+              : h('p', {}, '提示：沒有步驟可以照著試的回覆，你手上等於只有一句話。再想一次，這則該放哪一邊？'));
+        } else if (r.ans === 'none') {
+          tone = 'ok';
+          fb.append(h('p', {}, h('span', { class: 'ak-good' }, `對，${BINS.none}。`), r.why));
         } else {
-          fb.append(h('p', {}, h('span', { class: 'ak-bad' }, `這則應該是「${BINS[r.ans]}」。`),
-            r.ans === 'try' ? '它寫了去哪裡看、看到什麼算錯，你自己就能動手對。' : r.why, '換另一個按鈕試試。'));
+          tone = 'no';
+          fb.append(miss >= 2
+            ? h('p', {}, h('span', { class: 'ak-bad' }, `這則應該是「${BINS[r.ans]}」。`), r.why, '換另一個按鈕，照它說的試一下。')
+            : h('p', {}, h('span', { class: 'ak-warn' }, '先別急著當作沒有。'), '提示：這則有沒有寫去哪裡看、看到什麼算錯？有的話，你自己就能動手試。'));
         }
         kids.push(fb);
       }
-      return h('li', { class: 'ak-reply', 'data-st': !said ? '' : right ? 'ok' : 'no' }, ...kids);
+      return h('li', { class: 'ak-reply', 'data-st': tone }, ...kids);
     }));
-    const allRight = REPLIES.every((r) => st().said[r.id] === r.ans);
-    endMsg.hidden = !allRight;
-    endMsg.textContent = '能拿去試的，都寫了去哪裡看、看到什麼算錯。只說「檢查過」「測試過」的，請它附上跑過的紀錄；沒有附，就先當作沒有。';
+    const s = st();
+    const touched = REPLIES.filter((r) => s.said[r.id]);
+    const ok = REPLIES.filter(settled);
+    endMsg.hidden = !touched.length;
+    if (ok.length === REPLIES.length) {
+      const tries = REPLIES.filter((r) => r.ans === 'try').map((r) => r.tryIt().text);
+      endMsg.textContent = `四則都分好了。能拿去試的 ${tries.length} 則，你都試過：${tries.join('')}只說「檢查過」「測試過」的，請它附上跑過的紀錄；沒有附，就先當作沒有。`;
+    } else {
+      const waiting = REPLIES.filter((r) => s.said[r.id] === 'try' && !has('tried', r.id)).length;
+      const rethink = touched.filter((r) => !settled(r)).length - waiting;
+      endMsg.textContent = `確定的：${ok.length}／${REPLIES.length} 則。`
+        + (waiting ? `有 ${waiting} 則放進「可以拿去試」還沒試。` : '')
+        + (rethink ? `有 ${rethink} 則要再想一次。` : '')
+        + (touched.length < REPLIES.length ? `還有 ${REPLIES.length - touched.length} 則沒分。` : '');
+    }
   }
 
   function render() {
-    renderOriginal();
-    renderSummary();
+    const found = searchFor(findInput.value);
+    renderOriginal(found);
+    renderSummary(found);
+    renderFind(found);
     renderPicks();
     renderRuns();
     renderReplies();
     const s = st();
-    reset.disabled = !s.picks.length && !Object.keys(s.said).length;
+    reset.disabled = !s.picks.length && !Object.keys(s.said).length && !s.q && !s.found.length;
   }
+
+  findInput.addEventListener('input', () => {
+    const s = st();
+    s.q = findInput.value;
+    const found = searchFor(findInput.value);
+    if (found) s.found = [...new Set([...s.found, ...found.finds])];
+    store.save();
+    render();
+  }, { signal: ctx.signal });
 
   render();
 }
