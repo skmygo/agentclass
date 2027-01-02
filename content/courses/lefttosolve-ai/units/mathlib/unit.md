@@ -244,19 +244,11 @@ AI 的證明裡常常直接寫定理的名字，例如 `exact sq_nonneg x`。Mat
 </script>
 </ac-quiz>
 
-## 動手練習
+## 想在自己電腦上查
 
-<ac-checklist id="mathlib-hands-on" title="自己查一次">
+上面的書架、解碼器和「換你拆」用的，都是本課在沙盒裡查到的結果。想自己對照的人，可以打開 Mathlib 的官方文件 [leanprover-community.github.io/mathlib4_docs](https://leanprover-community.github.io/mathlib4_docs/)，在搜尋框輸入解碼器裡任何一個名字，會看到和上面一樣的敘述。也可以打開 Mathlib 的程式庫首頁 [github.com/leanprover-community/mathlib4](https://github.com/leanprover-community/mathlib4)：首頁的 commit 數會比本課 2026-12-16 數到的更多，因為每天都有新的修改進來。
 
-- [ ] 在「Mathlib 書架」把兩題都答過，再按「★ 名定理」裡的「√2 是無理數」，應該看到它放在 `Mathlib/NumberTheory/Real/Irrational.lean`
-- [ ] 打開 Mathlib 的官方文件 [leanprover-community.github.io/mathlib4_docs](https://leanprover-community.github.io/mathlib4_docs/)，在搜尋框輸入 `sq_nonneg`，應該看到它的敘述裡有 `0 ≤ a ^ 2`
-- [ ] 打開 [github.com/leanprover-community/mathlib4](https://github.com/leanprover-community/mathlib4)，看首頁的 commit 數：應該比本課 2026-12-16 數到的數字更多（每天都有新 commit）
-- [ ] 在「定理名字解碼器」猜完六個名字，最下面的零件字典應該全部解鎖。不看字典，說出 `nonneg` 和 `pos` 差在哪裡
-- [ ] 在「換你拆」把八個名字都寫過、看過答案，上方的計數應該是「看過 8／8」。特別看 `add_pos`：它的敘述和你從名字猜的一樣嗎？
-- [ ] 如果已照〈[準備與安裝](../setup/)〉裝好環境：先自己寫下 `mul_comm`、`sub_nonneg` 的意思，再請 Claude Code 在 repo 裡對這兩個名字跑 `#check` 並貼出輸出。應該看到結尾分別是 `a * b = b * a` 和 `0 ≤ a - b ↔ b ≤ a`（和「換你拆」裡的沙盒結果一樣）
-- [ ] 下次 AI 的證明裡出現一個你沒看過的定理名字，先自己拆成零件猜意思，再請 AI 用 `#check` 印出它的敘述，對照看猜得對不對
-
-</ac-checklist>
+已經照〈[準備與安裝](../setup/)〉裝好環境的人，可以請 Claude Code 印出「換你拆」裡任何一個名字的敘述，結果會和那裡的沙盒輸出一樣。以後 AI 的證明裡出現你沒看過的定理名字，也是同樣的做法：先自己拆成零件猜意思，再請 AI 印出敘述來對照。
 
 ## 小結
 

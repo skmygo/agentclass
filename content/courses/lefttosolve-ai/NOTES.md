@@ -59,6 +59,9 @@
 - 2027-01-02 願望 w270102101137122c：`tactics` 的「動手練習」清單（`tactics-hands-on`）改成一節「想在自己電腦上試」（兩段文字＋`steps.json` 第 8 步的實跑）。
   對照：下載 Solve.lean、指出 linarith／換成 6 的行→第一段；請 Claude Code 把第 6 行換成 omega→第二段＋`<ac-run step="8">`（原本就錄好但沒用到的一步）；
   omega 六張卡、代代看 −12 到 12、選對工具總表、修一修 5／5 都和既有 widget 重複，拿掉；「下次掃 tactic 名字、先讀第一個 error」和 x = 7 的先想再看、速查表那句重複，拿掉。沒有新增互動（單元已有 4 個 widget）。
+- 2027-01-02 願望 w270102101540198d：`mathlib` 的「動手練習」清單（`mathlib-hands-on`）改成一節「想在自己電腦上查」（兩段文字，沒有行內程式碼）。
+  對照：官方文件連結（搜尋名字看敘述）、mathlib4 GitHub 連結（commit 數比 2026-12-16 多）→第一段；〈準備與安裝〉連結＋請 Claude Code 印 mul_comm／sub_nonneg 敘述→第二段第一句；
+  「下次遇到沒看過的名字先拆再請 AI 印敘述」→第二段第二句；書架 √2 位置、解碼器六個名字與 nonneg／pos、換你拆 8／8 與 add_pos 都和既有 widget 重複，拿掉。沒有新增互動（單元已有 4 個 widget）。
 
 - **第 1 章「先認識 Lean」（`what-is-lean`）的事實來源是第三份附件**：2026-12-15 願望 w261215181416fede 的 `lean-intro-facts.md`、`Intro.lean`、
   `Intro.out`、`intro.py`、`intro.py.out`。只寫附件裡的 Lean 事實（程式語言＋證明助理、`#eval`、`by`＝策略、`decide`／`unfold`／`omega`、
