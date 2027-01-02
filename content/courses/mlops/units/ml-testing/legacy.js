@@ -5,18 +5,18 @@
     只換環境變數 MODEL_UNDER_TEST）。 */
 (function () {
   const TESTS = [
-    { g: 1, n: "test_output_shape_and_range", t: "機率在 0 到 1 之間、兩個加起來是 1" },
-    { g: 1, n: "test_missing_column_raises", t: "少送一欄要直接報錯" },
-    { g: 1, n: "test_deterministic", t: "同樣輸入跑兩次，答案一樣" },
-    { g: 2, n: "test_min_auc", t: "AUC 門檻：至少 0.95" },
-    { g: 2, n: "test_no_regression_vs_baseline", t: "不比上一版退步" },
-    { g: 2, n: "test_slice_not_much_worse", t: "切片：沒有哪一群特別差" },
-    { g: 3, n: "test_invariance_to_noise", t: "不變性：加一點雜訊，預測不變" },
-    { g: 3, n: "test_directional[f2-1]", t: "方向性：f2 調高，流失機率上升" },
-    { g: 3, n: "test_directional[f3--1]", t: "方向性：f3 調高，流失機率下降" },
-    { g: 3, n: "test_golden_samples", t: "黃金樣本：典型客戶要有把握" },
+    { g: 1, n: "test_output_shape_and_range" },
+    { g: 1, n: "test_missing_column_raises" },
+    { g: 1, n: "test_deterministic" },
+    { g: 2, n: "test_min_auc" },
+    { g: 2, n: "test_no_regression_vs_baseline" },
+    { g: 2, n: "test_slice_not_much_worse" },
+    { g: 3, n: "test_invariance_to_noise" },
+    { g: 3, n: "test_directional[f2-1]" },
+    { g: 3, n: "test_directional[f3--1]" },
+    { g: 3, n: "test_golden_samples" },
   ];
-  const GROUPS = { 1: "合約測試", 2: "表現測試", 3: "行為測試" };
+  const GROUPS = { 1: "合約 · CONTRACT", 2: "表現 · PERFORMANCE", 3: "行為 · BEHAVIOR" };
   const FAIL = {
     shallow: {
       test_min_auc:
@@ -76,7 +76,7 @@
       dot.className = "dot";
       const nm = document.createElement("span");
       nm.className = "nm";
-      nm.textContent = t.t;
+      nm.textContent = t.n;
       row.appendChild(dot);
       row.appendChild(nm);
       if (failed) {
@@ -104,7 +104,7 @@
 
     const nFail = rows.filter((r) => r.failed).length;
     codeEl.className = "code " + (nFail ? "bad" : "ok");
-    codeEl.textContent = nFail ? "測試沒全過" : "全部跑完且全過";
+    codeEl.textContent = nFail ? "exit 1" : "exit 0";
     verdictEl.className = "verdict " + (nFail ? "bad" : "ok");
     verdictEl.textContent = "…";
 
