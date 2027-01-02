@@ -190,6 +190,7 @@ export function mount(el, ctx) {
   const guessBox = h('div', { class: 'rk-box' },
     h('p', {}, h('strong', {}, '先猜一下：'),
       'rf-autolog 有兩個數字：autolog 記的訓練集分數 0.992，和自己補記的測試集 AUC 0.9656；其他 run 記的都是測試集 AUC。'
+      + '（訓練集是模型學習時看過的資料；測試集是刻意留下來、模型沒看過的資料。看過的資料上分數高，不代表遇到新資料也一樣好。）'
       + '拿訓練集分數跟大家排在一起，rf-autolog 是第一名。換成它的測試集 AUC，第一名會不會換人？'),
     guessBtns, guessMsg);
 
