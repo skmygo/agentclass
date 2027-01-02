@@ -31,7 +31,7 @@ legacy_assets: [legacy.css, legacy.js]
 
 <ac-legacy>
 <div class="mem">
-  <div class="m a"><h4>請求內狀態</h4><p><span class="kbd">ctx.set_state</span>／<span class="kbd">get_state</span></p><p>活在伺服器記憶體、<b>一個請求</b>就沒了：middleware 算好的東西給工具用。</p><p>跨副本：不需要。</p></div>
+  <div class="m a"><h4>請求內狀態</h4><p><span class="kbd">ctx.set_state</span>／<span class="kbd">get_state</span></p><p>活在伺服器記憶體、<b>一個請求</b>就沒了：同一個請求裡，前面的步驟用 set_state 存下算好的東西（例如先查出這是哪位使用者），後面的工具用 get_state 拿出來。</p><p>跨副本：不需要。</p></div>
   <div class="m b"><h4>Session 狀態</h4><p><span class="kbd">SessionId</span>／<span class="kbd">UserSession</span></p><p>資料在<b>伺服器端的 store</b>（伺服器端專門存放 session 資料的地方：可以是一台副本自己的記憶體，也可以是所有副本都連得到的共用資料庫），客戶端只拿鑰匙；活到 <span class="kbd">end_session</span>（主動結束這個 session）或 store 的 TTL（存放期限，時間到自動清掉）。</p><p>跨副本：共用 store。</p></div>
   <div class="m c"><h4>請求狀態</h4><p><span class="kbd">InputRequiredResult.request_state</span></p><p><b>真的經過客戶端</b>：伺服器發、客戶端下一回合帶回；預設 10 分鐘。</p><p>跨副本：共用金鑰。</p></div>
 </div>
@@ -163,7 +163,7 @@ notebook 證明：共用金鑰的副本 C 發的 token，到副本 D 照樣完�
    ],
    "answer": 0,
    "code": "[{'n_before': 0, 'n_after': 1}, {'n_before': 0, 'n_after': 1}, {'n_before': 0, 'n_after': 1}]",
-   "explain": "`ctx.set_state`／`get_state` 是給**同一個請求內**的 middleware 與工具互傳值用的，每個請求從零開始正是無狀態協定的本色。B、C 講的是另一種記憶：`SessionProvider` 與 store 服務的是 `SessionId` 那條路，掛了也不會讓 `ctx.set_state` 跨請求。D 方向錯——三次呼叫是循序 await，沒有並發。真的要計數就開 session，把 n 存進 store。"
+   "explain": "`ctx.set_state`／`get_state` 是給**同一個請求內**前後步驟互傳值用的，每個請求從零開始正是無狀態協定的本色。B、C 講的是另一種記憶：`SessionProvider` 與 store 服務的是 `SessionId` 那條路，掛了也不會讓 `ctx.set_state` 跨請求。D 方向錯——三次呼叫是循序 await，沒有並發。真的要計數就開 session，把 n 存進 store。"
   },
   {
    "type": "single",
