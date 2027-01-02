@@ -10,6 +10,8 @@
 // 沒有新的數字；事件順序、v3、回滾、「不通知服務」都是假設的情況，畫面上寫明「簡化的示意，不是實測」。
 // 畫面上每一句結論都從目前的狀態（做法、開關、第幾步）算出來；任務要讀者動過控制項、而且畫面上真的是那個情況才算完成。
 // 猜題不擋模擬：一載入就能操作。存檔只留猜測與小題（ctx.persist('sim') version 2），走出來的情況每次載入重算。
+// 猜之前不露答案：猜完、動過 ①②③、或小題亮出解說之前，① 下面那行、五種情況清單、頁尾「第 06 節的實測」那句都先不寫。
+// 答案露出來過（seen）之後才猜的、或按過「全部重來」後重答小題的，畫面標明「看過答案之後…不算數」，不寫對不對。
 // 改內容時，unit.md 裡 <ac-widget> 的替代說明要一起改。
 
 const METHODS = [
@@ -183,14 +185,16 @@ export function mount(el, ctx) {
   const uid = Math.random().toString(36).slice(2, 8);
 
   const store = ctx.persist('sim', {
-    default: { guess: null, q: null, qWrong: 0 },
+    default: { guess: null, q: null, qWrong: 0, seen: false, late: false, qPre: false },
     version: 2,
     validate: (v) => v && typeof v === 'object'
       && (v.guess === null || GUESS.some((g) => g.id === v.guess))
       && (v.q === null || Q.options.some((o) => o.id === v.q))
       && Number.isInteger(v.qWrong) && v.qWrong >= 0,
   });
-  let st = { ...store.get() };
+  // 舊存檔沒有 seen／late／qPre：已經猜過就當作答案看過了
+  const raw = store.get();
+  let st = { ...raw, seen: raw.seen === true || raw.guess != null, late: raw.late === true, qPre: raw.qPre === true };
   const save = () => store.set({ ...st });
 
   // 每次載入回到起點：不通知服務、健康檢查回模型版本、第 1 步
@@ -198,6 +202,7 @@ export function mount(el, ctx) {
   let showVer = true;
   let idx = 0;
   let done = {};
+  let touched = false; // 這次載入有沒有動過 ①②③
 
   // ── 先猜（可以跳過，不擋模擬）──
   const guessBtns = h('div', { class: 'rs-btns' });
@@ -206,6 +211,7 @@ export function mount(el, ctx) {
     const b = h('button', { type: 'button', class: 'ac-btn', 'aria-pressed': 'false' }, g.label);
     b.addEventListener('click', () => {
       if (st.guess != null) return;
+      st.late = st.seen; // 答案已經在畫面上出現過，這一猜不算數
       st.guess = g.id;
       save();
       renderAll();
@@ -223,18 +229,18 @@ export function mount(el, ctx) {
   const methodSel = h('select', { id: selId },
     ...METHODS.map((m) => h('option', { value: m.id }, m.label)));
   const methodLive = h('p', { class: 'rs-live', 'aria-live': 'polite' });
-  methodSel.addEventListener('change', () => { method = methodSel.value; update(); });
+  methodSel.addEventListener('change', () => { method = methodSel.value; touched = true; update(); });
 
   const verInput = h('input', { type: 'checkbox' });
   const verLive = h('p', { class: 'rs-live', 'aria-live': 'polite' });
-  verInput.addEventListener('change', () => { showVer = verInput.checked; update(); });
+  verInput.addEventListener('change', () => { showVer = verInput.checked; touched = true; update(); });
 
   const rangeId = `rs-r-${uid}`;
   const range = h('input', { id: rangeId, type: 'range', min: '1', max: String(EVENTS.length), step: '1', value: '1' });
   const prevBtn = h('button', { type: 'button', class: 'ac-btn' }, '‹ 上一步');
   const nextBtn = h('button', { type: 'button', class: 'ac-btn' }, '下一步 ›');
   const stepLive = h('p', { class: 'rs-live', 'aria-live': 'polite' });
-  const goStep = (i) => { idx = Math.max(0, Math.min(EVENTS.length - 1, i)); update(); };
+  const goStep = (i) => { idx = Math.max(0, Math.min(EVENTS.length - 1, i)); touched = true; update(); };
   range.addEventListener('input', () => goStep(Number(range.value) - 1));
   prevBtn.addEventListener('click', () => goStep(idx - 1));
   nextBtn.addEventListener('click', () => goStep(idx + 1));
@@ -261,6 +267,7 @@ export function mount(el, ctx) {
   const cmpList = h('ul', { class: 'rs-rows' });
   const cmpLine = h('p', {});
   const msList = h('ol', { class: 'rs-ms' });
+  const msWait = h('p', {}, '先猜上面那題、或動一下 ①②③ 任何一項，這裡就會列出五種要走出來的情況。');
 
   // ── 最後一小題 ──
   const qBtns = h('div', { class: 'rs-btns' });
@@ -281,6 +288,10 @@ export function mount(el, ctx) {
 
   const resetAll = h('button', { type: 'button', class: 'ac-btn' }, '全部重來');
   const foot = h('small', {});
+  const fine = h('p', { class: 'rs-fine' });
+  const FINE_A = 'v3、回滾和「不通知服務」都是假設的情況。';
+  const FINE_SEEN = '「alias 移了、服務沒重載就還是舊版」是第 06 節的實測；';
+  const FINE_B = '重啟 7–15 秒、重載幾百毫秒的延遲尖峰照第 05、06 節。紅框＝服務手上跟 Registry 對不上，虛線＝重啟中、有一段時間沒有回應。';
 
   el.append(h('div', { class: 'rs' },
     h('p', { class: 'rs-fine' }, '這是簡化的示意，不是實測：把換版前後簡化成七步，一格一步，時間不照比例。'),
@@ -292,10 +303,10 @@ export function mount(el, ctx) {
     h('div', { class: 'rs-box' },
       h('p', { class: 'rs-h' }, '同一步，四種做法比一比'), cmpLine, cmpList),
     h('div', { class: 'rs-box' },
-      h('p', { class: 'rs-h' }, '試試看，把這五種情況都走出來'), msList),
+      h('p', { class: 'rs-h' }, '試試看，把這五種情況都走出來'), msWait, msList),
     h('div', { class: 'rs-box' },
       h('p', {}, h('strong', {}, '最後一小題：'), Q.q), qBtns, qMsg),
-    h('p', { class: 'rs-fine' }, 'v3、回滾和「不通知服務」都是假設的情況。「alias 移了、服務沒重載就還是舊版」是第 06 節的實測；重啟 7–15 秒、重載幾百毫秒的延遲尖峰照第 05、06 節。紅框＝服務手上跟 Registry 對不上，虛線＝重啟中、有一段時間沒有回應。'),
+    fine,
     h('div', { class: 'rs-foot' }, foot, resetAll)));
 
   const healthText = (s) => {
@@ -319,9 +330,12 @@ export function mount(el, ctx) {
   }
 
   resetAll.addEventListener('click', () => {
+    const seenBefore = st.seen || st.guess != null;
+    const qPreBefore = st.qPre || qLocked();
     store.reset();
-    st = { guess: null, q: null, qWrong: 0 };
-    method = 'none'; showVer = true; idx = 0; done = {};
+    st = { guess: null, q: null, qWrong: 0, seen: seenBefore, late: false, qPre: qPreBefore };
+    save();
+    method = 'none'; showVer = true; idx = 0; done = {}; touched = false;
     flash.hidden = true;
     renderAll();
     guessBtnEls[0][1].focus();
@@ -360,13 +374,24 @@ export function mount(el, ctx) {
     const n = idx + 1;
     const mLabel = methodOf(method).short;
 
+    // 答案能不能露出來：猜完、動過 ①②③、或小題已經亮出解說
+    const revealed = st.guess != null || touched || qLocked();
+    if (revealed && !st.seen) { st.seen = true; save(); }
+
     // 先猜
     for (const [id, b] of guessBtnEls) {
       b.setAttribute('aria-pressed', String(st.guess === id));
       b.disabled = st.guess != null;
     }
     if (st.guess == null) {
-      guessMsg.textContent = '猜不猜都可以，下面的模擬一直開著。';
+      guessMsg.textContent = st.seen
+        ? '猜不猜都可以，下面的模擬一直開著。答案已經在畫面上出現過了，現在再猜是看過答案之後才猜的，不算數。'
+        : '猜不猜都可以，下面的模擬一直開著。';
+    } else if (st.late) {
+      const g = GUESS.find((x) => x.id === st.guess);
+      guessMsg.textContent = idx === 1
+        ? `現在畫面就是題目的情況（第 2 步，alias 剛移、什麼都還沒做）：服務手上是 v${cur.svc}。你猜「${g.label}」（這是看過答案之後才猜的，不算數）。`
+        : `你猜「${g.label}」（這是看過答案之後才猜的，不算數）。把 ③ 拉到第 2 步（晉升）就是題目的情況，看「服務手上」那一格。`;
     } else {
       const g = GUESS.find((x) => x.id === st.guess);
       if (idx === 1) {
@@ -383,7 +408,9 @@ export function mount(el, ctx) {
     const changeText = changes.length
       ? `服務在第 ${changes.map((s) => steps.indexOf(s) + 1).join('、')} 步換版`
       : `服務從頭到尾都是 v${steps[0].svc}，沒有換過`;
-    methodLive.textContent = `「${mLabel}」七步全部走完的話：${changeText}；跟 Registry 對不上 ${offAll} 步，重啟停機 ${downAll} 次。`;
+    methodLive.textContent = revealed
+      ? `「${mLabel}」七步全部走完的話：${changeText}；跟 Registry 對不上 ${offAll} 步，重啟停機 ${downAll} 次。`
+      : `目前選的是「${mLabel}」。先猜上面那題、或動一下 ①②③ 任何一項，這裡就會寫出七步全部走完的結果。`;
     methodLive.className = 'rs-live';
 
     // ② 健康檢查
@@ -459,7 +486,11 @@ export function mount(el, ctx) {
       cmpLine.textContent = t;
     }
 
-    // 任務清單
+    fine.textContent = FINE_A + (revealed ? FINE_SEEN : '') + FINE_B;
+
+    // 任務清單：猜之前不列（第一種情況的文字就是答案）
+    msWait.hidden = revealed;
+    msList.hidden = !revealed;
     msList.replaceChildren(...MISSIONS.map((m) => {
       const d = !!done[m.id];
       return h('li', { class: d ? 'is-done' : '' },
@@ -478,11 +509,13 @@ export function mount(el, ctx) {
     if (st.q == null) {
       qMsg.textContent = '';
     } else if (st.q === Q.answer) {
-      qMsg.textContent = `對。${Q.explain}`;
+      qMsg.textContent = st.qPre
+        ? `答案就是這個。（你按過「全部重來」，這是看過答案之後的重答，不算數。）${Q.explain}`
+        : `對。${Q.explain}`;
     } else {
       const o = Q.options.find((x) => x.id === st.q);
       qMsg.textContent = st.qWrong < 2
-        ? `還不對，再想想。${o.hint}`
+        ? `還不對，再想想。${st.qPre ? '（你按過「全部重來」，這是看過答案之後的重答，不算數。）' : ''}${o.hint}`
         : `還不對。答案是「${right.text}」。${Q.explain}`;
     }
 

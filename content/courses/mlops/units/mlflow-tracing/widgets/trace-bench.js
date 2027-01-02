@@ -277,6 +277,8 @@ export function mount(el, ctx) {
   let guess = { step: null, scorer: null, model: null };
   let locked = { step: false, scorer: false, model: false };
   let found = { step: null, scorer: null, model: null };
+  // 按「全部重來」時，已經看過答案的那幾件記下來：之後的重猜標明不算數（重新整理頁面才清掉）
+  let retried = { step: false, scorer: false, model: false };
   let done = {};
   let guessOrder = {};
   const reshuffle = () => { guessOrder = Object.fromEntries(Object.entries(GUESS).map(([k, g]) => [k, shuffle(g.options)])); };
@@ -312,6 +314,16 @@ export function mount(el, ctx) {
     }
     if (!found[c] && misfitsOf(obs).length === 0) found = { ...found, [c]: JSON.parse(JSON.stringify(ev[c])) };
     render();
+    revealLine(c, ctl);
+  }
+  // 手機上控制項在畫面最下緣時，它正下方那一行結論可能掉到畫面外：只在這種時候捲到剛好看得到
+  function revealLine(c, ctl) {
+    const map = { step: { q: qLine, tree: tree1Line }, scorer: line2, model: { ans: ans3Line, tree: tree3Line } };
+    const line = map[c] && map[c][ctl];
+    if (!line || typeof window === 'undefined') return;
+    const r = line.getBoundingClientRect();
+    const over = r.bottom - window.innerHeight + 8;
+    if (over > 0) window.scrollBy({ top: Math.min(over, Math.max(0, r.top - 8)), behavior: ctx.reducedMotion ? 'auto' : 'smooth' });
   }
 
   // ── 共用元素 ──
@@ -382,6 +394,7 @@ export function mount(el, ctx) {
   const tasks = h('ul', { class: 'tb-tasks' });
   const resetBtn = h('button', { type: 'button', class: 'ac-btn ac-btn--sm' }, '全部重來');
   resetBtn.addEventListener('click', () => {
+    retried = Object.fromEntries(Object.keys(retried).map((k) => [k, retried[k] || Boolean(found[k])]));
     ev = defaultEv();
     touched = { step: false, scorer: false, model: false };
     last = { step: null, scorer: null, model: null };
@@ -404,17 +417,25 @@ export function mount(el, ctx) {
     h('div', { class: 'tb-box' }, taskHead, tasks),
     h('div', { class: 'tb-foot' }, h('small', { class: 'tb-fine' }, '設定不會存下來，重新整理頁面就回到起點。'), resetBtn)));
 
-  function evalGuess(c, opt) {
+  // 對答案：一律照「你猜的那個驗法」算，不是照讀者試出來的那一個（兩者可能不同）。
+  // retry＝按過「全部重來」、之前已經看過這一件的答案，這次的重答不算猜對猜錯。
+  function evalGuess(c, opt, retry) {
+    const verdict = (ok) => (retry ? '。（這是看過答案之後的重答，不算數。）' : ok ? '，猜對了。' : '，跟你猜的不一樣。');
     const worst = opt.cfgs.map((cfg) => misfitsOf(CASES[c].observe(cfg)));
     if (opt.none) {
       const exposing = opt.cfgs.filter((cfg, i) => worst[i].length === 0);
-      const okGuess = exposing.length === 0;
-      return okGuess ? '照這兩種看法算，乙都跟甲一樣，猜對了。'
-        : `可是照「${describeCfg(c, exposing[0])}」算，乙、丙都跟甲不一樣，跟你猜的不一樣。`;
+      if (!exposing.length) return `照你猜的兩種看法算，乙都跟甲一樣${verdict(true)}`;
+      return `可是照「${describeCfg(c, exposing[0])}」算，乙、丙都跟甲不一樣${verdict(false)}`;
     }
-    const maxM = worst.reduce((a, b) => (b.length > a.length ? b : a), []);
-    if (!maxM.length) return '照這個驗法算，不合格的都會露出馬腳，猜對了。';
-    return `照這個驗法算，${opt.cfgs.length > 1 ? '換到某些題目時' : ''}${names(maxM)}會混過去，跟你猜的不一樣。`;
+    if (opt.cfgs.length === 1) {
+      const m = worst[0];
+      const how = `照你猜的驗法（${describeCfg(c, opt.cfgs[0])}）算`;
+      if (!m.length) return `${how}，不合格的都會露出馬腳${verdict(true)}`;
+      return `${how}，${names(m)}會混過去${verdict(false)}`;
+    }
+    const i = worst.reduce((best, w, k) => (w.length > worst[best].length ? k : best), 0);
+    if (!worst[i].length) return `照你猜的驗法算，換哪一題都不會有不合格的混過去${verdict(true)}`;
+    return `照你猜的驗法算，換到「${describeCfg(c, opt.cfgs[i])}」時，${names(worst[i])}會混過去${verdict(false)}`;
   }
 
   function renderGuess() {
@@ -428,13 +449,14 @@ export function mount(el, ctx) {
     }));
     const opt = g.options.find((o) => o.id === guess[cur]);
     if (!locked[cur]) {
-      gMsg.textContent = opt ? `你猜「${opt.label}」。動了下面任何一個控制項，猜測就鎖住；調出讓不合格的都露出馬腳的驗法時，這裡會對答案。`
-        : '選一個，或直接動下面的控制項（動了之後就不能再猜）。';
+      const pre = retried[cur] ? '你按過「全部重來」，之前已經看過這一件的答案；這次重猜只是重新來一次，不算猜對猜錯。' : '';
+      gMsg.textContent = pre + (opt ? `你猜「${opt.label}」。動了下面任何一個控制項，猜測就鎖住；調出讓不合格的都露出馬腳的驗法時，這裡會對答案。`
+        : '選一個，或直接動下面的控制項（動了之後就不能再猜）。');
       return;
     }
     if (!opt) { gMsg.textContent = '你直接動手了，這一件沒有先猜。'; return; }
     if (!found[cur]) { gMsg.textContent = `你猜「${opt.label}」（已鎖住）。調出讓不合格的都露出馬腳的驗法後，這裡會對答案。`; return; }
-    gMsg.textContent = `你猜「${opt.label}」。你試出來的驗法是「${describeCfg(cur, found[cur])}」。${evalGuess(cur, opt)}`;
+    gMsg.textContent = `你猜「${opt.label}」。你試出來的驗法是「${describeCfg(cur, found[cur])}」。${evalGuess(cur, opt, retried[cur])}`;
   }
 
   function renderControls() {
@@ -489,6 +511,7 @@ export function mount(el, ctx) {
     const m = misfitsOf(obs);
     if (c === 'step') {
       if (!m.length) return '只有拿會查訂單的題目、又打開樹，才看得到那一步有沒有記、標成什麼。回答在四份裡都一樣，不能當證據。';
+      if (!locked.step && !ev.step.tree) return `沒打開樹，只看得到回答：${groupText(obs, 'answer')}，看不出差別。`;
       if (!ev.step.tree) return '回答在四份裡都一樣：查訂單那一步有沒有記、標成什麼，不會改變最後那句話。';
       return `「${Q1[ev.step.q].label}」不會查訂單，${COUNT[obs.length]}份的樹一模一樣。`;
     }
