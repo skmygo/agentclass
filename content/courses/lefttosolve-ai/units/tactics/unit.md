@@ -254,19 +254,13 @@ widget 下方的「失敗訊息速查表」列出每個工具失敗時的訊息�
 </script>
 </ac-quiz>
 
-## 動手練習
+## 想在自己電腦上試
 
-<ac-checklist id="tactics-hands-on" title="自己看一次">
+「一份四行的證明」的原始檔可以下載：[四行證明的原始檔](./assets/Solve.lean)。用任何文字編輯器打開，會看到和上面一模一樣的八行：第 5、6 行用 linarith 推出 x、y 的值，第 7 行把 x 換成 6、y 換成 4，第 8 行用 norm_num 算數字。
 
-- [ ] 在「omega 收不收？」答完六張卡，最下面出現整理表。說得出第 4 張和第 5 張「不收」的原因哪裡不一樣
-- [ ] 在第 5 張的「自己代代看」，把 x 從 −12 試到 12，確認沒有任何一個讓 x × x ≤ −1
-- [ ] 在「選對工具」揭曉全部 7 題，總表最下面出現「收下幾題」。找出只有一個 tactic 收下的那一題（應該是第 7 題，只有 `omega`）
-- [ ] 下載 [`Solve.lean`](./assets/Solve.lean)，用文字編輯器打開，指出哪兩行用了 `linarith`、哪一行把 x 換成 6
-- [ ] 在「修一修」把五題都修好，上方應該顯示「修好 5／5」。記下哪一題你換了不只一次，那一題的失敗訊息代表什麼
-- [ ] 如果已照〈[準備與安裝](../setup/)〉裝好環境：先預測，再請 Claude Code 把 `Solve.lean` 第 6 行的 `linarith` 換成 `omega`，交給 Lean 並貼出輸出。你該預測的是「收不收、錯在第幾行」；本課沙盒的結果是第 6 行 `omega could not prove the goal`，接著 `No usable constraints found`（x、y 是實數），結束碼 1
-- [ ] 下次 AI 交來證明時，掃一遍 `by` 後面的 tactic 名字，用本單元的兩張表說出每一個大概在做什麼；有 error 時，先讀第一個 error 的開頭
+如果已照〈[準備與安裝](../setup/)〉裝好環境，可以先猜再試：請 Claude Code 把這個檔案第 6 行的 linarith 換成 omega，交給 Lean 並貼出輸出。猜一猜收不收、錯在第幾行；x、y 是實數，答案和「omega 收不收？」的第 6 張一樣。下面是本課沙盒跑出來的結果，結束碼 1：
 
-</ac-checklist>
+<ac-run src="./runs/steps.json" step="8" focus="No usable constraints found"></ac-run>
 
 ## 小結
 

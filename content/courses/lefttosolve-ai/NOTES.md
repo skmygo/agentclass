@@ -56,6 +56,9 @@
 - 2027-01-02 願望 w2701020943478c92：`concepts` 的「動手練習」清單（`concepts-hands-on`）改成一節「想在自己電腦上看原始檔案」（三段文字）。
   對照：agent.txt 兩項→第三段；下載 minicheck.sh／good.lean／sorry.lean→第二段；「把 AI 交卷四份猜完」「完成誰來做八情境」與上面兩個 widget 重複、拿掉；
   「寫下分工一句話」與 key callout、小結重複、拿掉。沒有新增互動（單元已有 verdict.js、roles.js 兩個）。
+- 2027-01-02 願望 w270102101137122c：`tactics` 的「動手練習」清單（`tactics-hands-on`）改成一節「想在自己電腦上試」（兩段文字＋`steps.json` 第 8 步的實跑）。
+  對照：下載 Solve.lean、指出 linarith／換成 6 的行→第一段；請 Claude Code 把第 6 行換成 omega→第二段＋`<ac-run step="8">`（原本就錄好但沒用到的一步）；
+  omega 六張卡、代代看 −12 到 12、選對工具總表、修一修 5／5 都和既有 widget 重複，拿掉；「下次掃 tactic 名字、先讀第一個 error」和 x = 7 的先想再看、速查表那句重複，拿掉。沒有新增互動（單元已有 4 個 widget）。
 
 - **第 1 章「先認識 Lean」（`what-is-lean`）的事實來源是第三份附件**：2026-12-15 願望 w261215181416fede 的 `lean-intro-facts.md`、`Intro.lean`、
   `Intro.out`、`intro.py`、`intro.py.out`。只寫附件裡的 Lean 事實（程式語言＋證明助理、`#eval`、`by`＝策略、`decide`／`unfold`／`omega`、
