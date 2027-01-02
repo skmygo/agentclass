@@ -6,6 +6,8 @@
 // 兩題小題的選項每次載入都打亂，三個選項字數相近。
 // 畫面上的結論、提示、回饋都從目前的狀態算；「你試出來的」只在讀者動過控制項、狀態真的改變時才記。
 // 6 次之內新工具還沒出現時，另外算出照同樣間隔接著列、手上那份過期的那一次，讓過期後的結果看得到。
+// 在 ② 試出「過期後才看到」（seenLate），或在 ③ 選過選項、看過解說，① 的猜測就鎖住；按「重來」才解開。
+// 揭曉之後改猜不會改動猜測，也不會再出現「猜對了」。
 
 const CALLS = 6;
 const TTLS = [1, 10, 30, 60, 120, 300, 600];
@@ -163,8 +165,11 @@ export function mount(el, ctx) {
     validate: (v) => v && typeof v.cache === 'boolean'
       && Number.isInteger(v.ttl) && v.ttl >= 0 && v.ttl < TTLS.length
       && Number.isInteger(v.gap) && v.gap >= 0 && v.gap < GAPS.length
-      && v.picks && typeof v.picks === 'object',
-    version: 2,
+      && v.picks && typeof v.picks === 'object'
+      && (v.seenLate === null || (v.seenLate && typeof v.seenLate === 'object'
+        && ['ttl', 'gap', 'n', 't'].every((k) => Number.isFinite(v.seenLate[k])))),
+    // 3：舊存檔可能留著揭曉後才改的猜測，作廢一次
+    version: 3,
   });
   let st = store.get();
   const save = () => store.set(st);
@@ -172,13 +177,17 @@ export function mount(el, ctx) {
   const orders = Object.fromEntries(QUIZ.map((qz) => [qz.id, shuffle(qz.options)]));
   // 最後動的是哪個控制項、動之前伺服器收到幾次（只留在這次載入，用來在那一行寫「剛才」）
   let last = null;
+  // 試出過答案，或在 ③ 選過選項、看過解說，猜測就鎖住
+  const guessLocked = () => st.seenLate !== null
+    || Object.values(st.picks).some((a) => Array.isArray(a) && a.length > 0);
 
   el.append(h('style', {}, CSS));
 
   // ① 先猜
   const guessBtns = guessOrder.map((g) => h('button', {
     type: 'button', class: 'cq-chip', 'data-id': g.id,
-    onclick: () => { st.guess = g.id; save(); render(); },
+    // 答案揭曉（或看過 ③ 的解說）之後猜測就鎖住，不能事後改猜
+    onclick: () => { if (guessLocked()) return; st.guess = g.id; save(); render(); },
   }, g.t));
   const guessMsg = h('p', { class: 'cq-note', 'aria-live': 'polite' });
   const guessBox = h('div', { class: 'cq-box' },
@@ -190,6 +199,9 @@ export function mount(el, ctx) {
   function changed(key, before) {
     const now = { cache: st.cache, ttl: st.ttl, gap: st.gap };
     if (now[key] === before[key]) { render(); return; }
+    // 上面 ① 的文字變長會把控制項往下推；記下這一格的位置，重畫後捲回來，剛按的控制項留在原處
+    const anchor = { cache: cacheNow, ttl: ttlS.now, gap: gapS.now }[key];
+    const y0 = anchor.getBoundingClientRect().top;
     const prev = simulate(before.cache, TTLS[before.ttl], GAPS[before.gap]);
     last = { key, hits: prev.hits, see: seeText(before.cache, prev) };
     const sim = simulate(st.cache, TTLS[st.ttl], GAPS[st.gap]);
@@ -200,6 +212,8 @@ export function mount(el, ctx) {
     }
     save();
     render();
+    const dy = anchor.getBoundingClientRect().top - y0;
+    if (Math.abs(dy) > 1) window.scrollBy(0, dy);
   }
   const snap = () => ({ cache: st.cache, ttl: st.ttl, gap: st.gap });
 
@@ -238,6 +252,7 @@ export function mount(el, ctx) {
   const rowsEl = h('ol', { class: 'cq-rows', 'aria-label': '6 次列清單的結果' });
   const barsEl = h('div', { class: 'cq-bars', 'aria-label': '伺服器收到幾次' });
   const msg = h('p', { class: 'cq-msg', 'aria-live': 'polite' });
+  const near = h('p', { class: 'cq-msg', 'aria-live': 'polite' });
   const workBox = h('div', { class: 'cq-box' },
     h('p', { class: 'cq-h' }, '② 動手調：客戶端一共列 6 次清單，伺服器在第 1 次列完後加了一個新工具'),
     h('div', { class: 'cq-ctl' },
@@ -274,7 +289,7 @@ export function mount(el, ctx) {
             if (solved || picked) return;
             st.picks[qz.id] = [...picks, o.k];
             save();
-            renderQuiz();
+            render(); // 選過 ③ 的選項、看過解說，① 的猜測要跟著鎖住
             quizBox.querySelector(`[data-k="${qz.id}-${o.k}"]`)?.focus();
           },
         },
@@ -310,6 +325,7 @@ export function mount(el, ctx) {
     const result = st.cache
       ? `伺服器收到 ${sim.hits} 次${saved > 0 ? `（省 ${saved} 次）` : '（一次都沒省）'}，${nowSee}`
       : `伺服器收到 ${CALLS} 次，${nowSee}`;
+    const nowNodes = { cache: cacheNow, ttl: ttlS.now, gap: gapS.now };
     const line = (node, key, lead) => {
       let wasText = null;
       if (last && last.key === key) {
@@ -389,19 +405,46 @@ export function mount(el, ctx) {
       msg.textContent = `6 次只問了伺服器 ${sim.hits} 次，省下 ${saved} 次；這個間隔下，每次手上那份剛好都是加了新工具之後才拿的，所以每次都看得到。`;
     }
 
-    // 猜測：讀者自己調出「過期後才看到」之後才對照
-    guessBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === st.guess)));
+    // 猜測：讀者自己調出「過期後才看到」之後才對照；揭曉後（或看過 ③ 的解說）猜測鎖住
+    const locked = guessLocked();
+    guessBtns.forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.id === st.guess));
+      if (locked) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+    });
     const g = GUESS.find((x) => x.id === st.guess);
     const seen = st.seenLate && typeof st.seenLate === 'object' ? st.seenLate : null;
-    if (!g) {
-      guessMsg.textContent = '猜一個再往下調；不猜也可以直接調。';
-    } else if (!seen) {
-      guessMsg.textContent = `你猜「${g.t}」。下面把快取打開、留 300 秒、每 60 秒列一次，看新工具第幾次才出現，這裡就會對照你的猜測。`;
-    } else {
+    const lockNote = seen
+      ? '答案已經揭曉，猜測鎖住了；想從頭再猜，按最下面的「重來」。'
+      : '你已經在 ③ 看過解說，猜測鎖住了；想從頭再猜，按最下面的「重來」。';
+    let compare = '';
+    let nearText = '';
+    if (seen) {
       const where = `你調過「開快取、留 ${seen.ttl} 秒、每 ${seen.gap} 秒列一次」，新工具到第 ${seen.n} 次（第 ${seen.t} 秒）才出現。`;
-      guessMsg.textContent = where
-        + (st.guess === 'expire' ? `猜對了：${g.t}。` : `你猜「${g.t}」；試出來是手上那份過期後才看得到。`)
+      const verdict = !g ? '你沒有先猜，就在下面試出了答案：手上那份過期後才看得到。'
+        : (st.guess === 'expire' ? `猜對了：${g.t}。` : `你猜「${g.t}」；試出來是手上那份過期後才看得到。`);
+      const head = !g ? `${verdict}${where}` : `${where}${verdict}`;
+      compare = head
         + '還沒過期時，客戶端直接用手上那份，不問伺服器，所以看不到新工具；一過期就再問伺服器，新工具跟著出現，不用重新連線。';
+      // 控制項下面那一份只留結論，不用往下捲就看得完
+      const nearVerdict = g && st.guess === 'expire' ? `你猜「${g.t}」，猜對了。` : verdict;
+      nearText = `${g ? '對照 ① 的猜測：' : '① 的答案：'}${nearVerdict}${where}`;
+    }
+    if (compare) {
+      guessMsg.textContent = `${compare}${lockNote}`;
+    } else if (!g) {
+      guessMsg.textContent = locked ? `你沒有先猜，就在 ③ 看過解說了，猜測鎖住了；想從頭再猜，按最下面的「重來」。下面照樣可以調。` : '猜一個再往下調；不猜也可以直接調。';
+    } else {
+      guessMsg.textContent = `你猜「${g.t}」。下面把快取打開、留 300 秒、每 60 秒列一次，看新工具第幾次才出現，這裡就會對照你的猜測。${locked ? lockNote : ''}`;
+    }
+
+    // 對照猜測的那句也放在剛動過的控制項正下方（手機上不用往上捲回 ①）
+    const nearHost = compare && last ? nowNodes[last.key] : null;
+    if (nearHost) {
+      near.dataset.tone = st.guess === 'expire' ? 'ok' : (g ? 'bad' : '');
+      near.textContent = nearText;
+      nearHost.after(near);
+    } else {
+      near.remove();
     }
 
     renderQuiz();
