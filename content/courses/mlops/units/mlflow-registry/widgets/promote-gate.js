@@ -140,14 +140,16 @@ export function mount(el, ctx) {
   ctx.css(CSS);
 
   const store = ctx.persist('gate', {
-    default: { guess: null, q: null, done: {} },
+    default: { guess: null, q: null, done: {}, seen: false },
     version: 1,
     validate: (v) => v && typeof v === 'object'
       && (v.guess === null || v.guess === 'v3' || v.guess === 'v2')
+      && (v.seen === undefined || typeof v.seen === 'boolean')
       && (v.q === null || Q.options.some((o) => o.id === v.q))
       && v.done && typeof v.done === 'object',
   });
-  let st = { ...store.get(), done: { ...store.get().done } };
+  // seen：按過「全部重來」之前已經看過猜題答案或小題答案。重來之後的作答標明是重答、不算數。
+  let st = { seen: false, ...store.get(), done: { ...store.get().done } };
   const save = () => store.set({ ...st, done: { ...st.done } });
 
   let rule = 'v1';
@@ -155,6 +157,9 @@ export function mount(el, ctx) {
   // 猜完後讀者有沒有動過 v3 的分數。「高過 v1 讓線上變差」就是題目一開始的狀態，
   // 只把規則切走再切回來不算調出來，要動過分數才算。
   let movedV3 = false;
+  // 最近一次讀者動的是哪個控制項（'rule'｜'v3'），和那一次新調出的任務：顯示在那個控制項正下方那一行。
+  let lastMoved = null;
+  let lastFresh = [];
 
   // ── 先猜 ──
   const guessOpts = shuffle([
@@ -173,6 +178,8 @@ export function mount(el, ctx) {
       v3 = GUESS_V3;
       syncInputs();
       msFlash.hidden = true;
+      lastMoved = null;
+      lastFresh = [];
       renderAll();
       rulePick.el.querySelector('[aria-pressed="true"]')?.focus();
     });
@@ -188,7 +195,14 @@ export function mount(el, ctx) {
   // ── 控制項 ──
   const rulePick = choiceGroup(RULES, {
     label: '晉升規則', value: rule,
-    onChange: (id) => { if (id == null || id === rule) return; rule = id; update(); },
+    onChange: (id) => {
+      if (id == null || id === rule) return;
+      rule = id;
+      update('rule');
+      // 按鈕在畫面最下緣時，正下方那一行可能剛好落到畫面外：只在看不到時捲到剛好看得到
+      const bb = ruleNow.getBoundingClientRect();
+      if (bb.bottom > window.innerHeight) ruleNow.scrollIntoView({ block: 'nearest', behavior: ctx.reducedMotion ? 'auto' : 'smooth' });
+    },
   });
   const ruleNow = h('p', { class: 'pg-now', 'aria-live': 'polite' });
   const rangeId = `pg-v3-${Math.random().toString(36).slice(2, 8)}`;
@@ -202,17 +216,17 @@ export function mount(el, ctx) {
     if (next === v3) return;
     v3 = next;
     movedV3 = true;
-    update();
+    update('v3');
   });
   const nudge = (d, label) => {
     const b = h('button', { type: 'button', class: 'ac-btn ac-btn--sm', 'aria-label': `v3 的分數${label}` }, d > 0 ? `+${f3(d)}` : `−${f3(-d)}`);
     b.addEventListener('click', () => {
       const next = round3(Math.min(MAX, Math.max(MIN, v3 + d)));
-      if (next === v3) { v3Now.textContent = `已經是${d > 0 ? '最高' : '最低'}的 ${f3(v3)}，分數沒變。${scoreLine()}`; return; }
+      if (next === v3) { v3Now.textContent = `已經是${d > 0 ? '最高' : '最低'}的 ${f3(v3)}，分數沒變。${scoreLine()}整體：${outcome(judge(rule, v3))}。`; return; }
       v3 = next;
       movedV3 = true;
       syncInputs();
-      update();
+      update('v3');
     });
     return b;
   };
@@ -237,7 +251,10 @@ export function mount(el, ctx) {
   const qMsg = h('p', { 'aria-live': 'polite' });
   const qBtnEls = qOpts.map((o) => {
     const b = h('button', { type: 'button', class: 'ac-btn', 'aria-pressed': 'false' }, o.text);
-    b.addEventListener('click', () => { st.q = o.id; save(); renderAll(); });
+    b.addEventListener('click', () => {
+      if (st.q === Q.answer) return; // 答對就鎖住，不能事後改選或重答
+      st.q = o.id; save(); renderAll();
+    });
     qBtns.append(b);
     return [o.id, b];
   });
@@ -272,26 +289,33 @@ export function mount(el, ctx) {
     if (rule === 'always' && !r.better) hit.push('always');
     const fresh = hit.filter((id) => !st.done[id]);
     fresh.forEach((id) => { st.done[id] = true; });
+    lastFresh = fresh;
     if (fresh.length) {
       save();
       msFlash.hidden = false;
       msFlash.replaceChildren(...fresh.map((id) => {
         const m = MISSIONS.find((x) => x.id === id);
-        return h('span', {}, `調出來了：${m.text}。${m.found}`);
+        return h('span', {}, `調出來了：任務 ${MISSIONS.indexOf(m) + 1}，${m.text}。${m.found}`);
       }));
     }
   }
 
   // 只在讀者真的改了規則或分數之後呼叫：任務只在這裡判
-  function update() {
+  function update(src) {
     msFlash.hidden = true;
+    lastMoved = src;
+    lastFresh = [];
     checkMissions(judge(rule, v3));
     renderAll();
   }
 
   resetAll.addEventListener('click', () => {
+    const seen = st.seen || st.guess != null || st.q === Q.answer;
     store.reset();
-    st = { guess: null, q: null, done: {} };
+    st = { guess: null, q: null, done: {}, seen };
+    if (seen) save();
+    lastMoved = null;
+    lastFresh = [];
     rule = 'v1';
     v3 = GUESS_V3;
     movedV3 = false;
@@ -307,11 +331,16 @@ export function mount(el, ctx) {
       b.disabled = st.guess != null;
     }
     if (st.guess == null) {
-      guessMsg.textContent = '猜完會打開下面的模擬，一開始就是這一題的情況。';
+      guessMsg.textContent = st.seen
+        ? '你按過「全部重來」，之前已經看過這一題的答案；這次重猜只是重新打開模擬，不算猜對猜錯。'
+        : '猜完會打開下面的模擬，一開始就是這一題的情況。';
     } else {
       const g = judge('v1', GUESS_V3);
       const gv = g.pass ? 'v3' : 'v2';
-      const head = `照這條規則，${f3(GUESS_V3)} ${g.pass ? '高過' : '沒高過'} ${f3(V1)}，champion ${g.pass ? '會移到 v3' : '留在 v2'}，跟你猜的${st.guess === gv ? '一樣' : '不一樣'}。`;
+      const verdict = st.seen
+        ? '（這是看過答案之後的重答，不算數）'
+        : `，跟你猜的${st.guess === gv ? '一樣' : '不一樣'}`;
+      const head = `照這條規則，${f3(GUESS_V3)} ${g.pass ? '高過' : '沒高過'} ${f3(V1)}，champion ${g.pass ? '會移到 v3' : '留在 v2'}${verdict}。`;
       const atQ = rule === 'v1' && Math.abs(v3 - GUESS_V3) < EPS;
       guessMsg.textContent = atQ
         ? `${head}下面就是題目的情況；接著自己拉 v3 的分數、換規則，看結果什麼時候翻過來。`
@@ -337,8 +366,8 @@ export function mount(el, ctx) {
         h('i', { style: `width:${pct(x.score)}` }),
         r.line != null ? h('b', { style: `left:${pct(r.line)}` }) : null))));
 
-    ruleNow.textContent = ruleLine(r);
-    v3Now.textContent = scoreLine();
+    ruleNow.textContent = ruleLine(r) + nowExtra('rule', r);
+    v3Now.textContent = scoreLine() + nowExtra('v3', r);
     lineText.textContent = r.line == null
       ? '這條規則不看分數，長條上沒有線：新版本一來就移。'
       : `長條上的直線是規則拿來比的那條線：${RULE_LINE[rule]}。v3（${f3(v3)}）${r.pass ? '高過這條線，放行' : r.tieLine ? '和這條線同分，不算「高過」，擋下' : '沒高過這條線，擋下'}。`;
@@ -368,22 +397,61 @@ export function mount(el, ctx) {
 
     msList.replaceChildren(...MISSIONS.map((m) => {
       const done = !!st.done[m.id];
+      let note = null;
+      if (!done && m.id === 'base') {
+        note = baseWaiting(r)
+          ? `畫面現在就是這個情況，可是 v3 還是猜題時的起始分數 ${f3(GUESS_V3)}、你還沒動過它，所以還不算。用拉桿或加減鈕把分數動一下（停在 ${f3(V1 + STEP)}–${f3(V2 - STEP)} 之間），就會打勾。`
+          : movedV3 ? null : '要自己拉過 v3 的分數（拉桿或加減鈕）才算；猜完直接看到的起始畫面不算。';
+      }
       return h('li', { class: done ? 'is-done' : '' },
         h('span', { class: 'pg-mk' }, done ? '✓ 調出來了' : '還沒調出來'),
         m.text,
-        done ? h('p', {}, m.found) : null);
+        done ? h('p', {}, m.found) : null,
+        note ? h('p', { class: 'pg-fine' }, note) : null);
     }));
 
-    for (const [id, b] of qBtnEls) b.setAttribute('aria-pressed', String(st.q === id));
+    for (const [id, b] of qBtnEls) {
+      b.setAttribute('aria-pressed', String(st.q === id));
+      b.disabled = st.q === Q.answer;
+    }
     if (st.q == null) {
       qMsg.textContent = '';
     } else {
       const o = Q.options.find((x) => x.id === st.q);
-      qMsg.textContent = st.q === Q.answer ? `${o.why}` : `還不對。${o.why}`;
+      qMsg.textContent = st.q === Q.answer
+        ? (st.seen ? `${o.why}（你按過「全部重來」，這是看過答案之後的重答，不算數。）` : `${o.why}`)
+        : `還不對。${o.why}`;
     }
 
     const n = MISSIONS.filter((m) => st.done[m.id]).length;
     foot.textContent = st.guess == null ? '' : `四種情況已調出 ${n} 種。`;
+  }
+
+  // 整體結論（短句）：線上那一版跟原本的 v2 比起來怎樣
+  function outcome(r) {
+    if (!r.pass) return '線上還是 v2，沒變';
+    if (r.better) return '線上換成比 v2 高的 v3，變好了';
+    if (r.tieV2) return '線上換成 v3，分數和 v2 同分、沒有比較高';
+    return '線上換成比 v2 低的 v3，變差了';
+  }
+  // 畫面已經是任務 1 的狀態，但讀者還沒動過分數
+  function baseWaiting(r) {
+    return !st.done.base && !movedV3 && rule === 'v1' && r.pass && r.worse;
+  }
+  // 控制項正下方那一行的後半：整體結論，加上剛才這一動調出了哪一種（或為什麼還不算）
+  function nowExtra(src, r) {
+    let t = `整體：${outcome(r)}。`;
+    if (lastMoved !== src) return t;
+    if (lastFresh.length) {
+      const n = MISSIONS.filter((m) => st.done[m.id]).length;
+      t += `調出來了：${lastFresh.map((id) => {
+        const i = MISSIONS.findIndex((m) => m.id === id);
+        return `任務 ${i + 1}，${MISSIONS[i].text}`;
+      }).join('；')}（四種已調出 ${n} 種，說明在下面）。`;
+    } else if (baseWaiting(r)) {
+      t += `這就是任務 1 的情況，但 v3 的分數你還沒動過，要拉過分數才算。`;
+    }
+    return t;
   }
 
   // 規則選單正下方那一行：這條規則拿 v3 跟誰比、現在的結果
