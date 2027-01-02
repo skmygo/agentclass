@@ -62,7 +62,7 @@
 | read-the-news | `check-quotes.js` | 一份示意回覆的四題＋一份「打不開網頁」：在示意網頁上自己搜原句（可改字、拿掉數字），再分成收下並寫日期／照寫找不到／這份先不用 |
 | brief-your-agent | `brief-builder.js` | 四格對應四件事，組出可以複製的交代；全部選完才能複製 |
 
-作答保存在瀏覽器的有 `same-question.js`、`brief-builder.js`、`check-source.js`、`check-quotes.js`（後兩者都是 `ctx.persist('decisions')`，依 widget 分開存；`check-source.js` 是 version 3，`check-quotes.js` 已改成 `ctx.persist('state')` version 2，連同每一題搜到過哪幾行一起存）與 `check-example.js`（`ctx.persist('pair')`，version 1；舊的 `checks` 存檔已不用）、`sort-methods.js`（`ctx.persist('evidence')`，version 2：多了每個方法答錯次數 `miss`，`added` 改成依清單分開存）。
+作答保存在瀏覽器的有 `same-question.js`、`brief-builder.js`、`check-source.js`、`check-quotes.js`（後兩者都是 `ctx.persist('decisions')`，依 widget 分開存；`check-source.js` 是 version 4（判斷、搜到關鍵那一句、答錯過都存），`check-quotes.js` 已改成 `ctx.persist('state')` version 2，連同每一題搜到過哪幾行一起存）與 `check-example.js`（`ctx.persist('pair')`，version 1；舊的 `checks` 存檔已不用）、`sort-methods.js`（`ctx.persist('evidence')`，version 2：多了每個方法答錯次數 `miss`，`added` 改成依清單分開存）。
 
 ## 還能加深的方向
 
@@ -192,3 +192,12 @@
   - 沒有 JavaScript 時的替代內容補上第二份收據；預留高度改成 1400。
 - 用 Playwright 在 390px 跑過：載入、反序切換情況、分錯→分對→再分錯、只切分頁、五個全分錯、全分對、收據反序加完、拿掉一張、兩份都加完、重新載入、全部重來、深色；沒有橫向捲動，按鈕都 ≥ 44px，沒有執行錯誤。
 
+
+## 2027-01-02（第三次）：open-problems 兩個互動的小修
+
+- `check-source.js`（persist version 4，存 `decided`／`found`／`peeked`）：
+  - 選對但還沒搜到關鍵那一句（`key`）：分頁標「…」、回饋「方向對，還差一步：先搜到〔`keyName`〕那一句」，不算進「都判斷對了」。搜到之後才變 ✓。
+  - 這次打開頁面之後沒搜過，就不能判斷或改判斷（重新載入後也一樣），原判斷保留。
+  - 答錯過（看過說明）之後改對，標「↺」、寫明是看過說明之後的重答，不算數；「全部重來」清掉。
+  - 分頁下方、判斷按鈕下方各有一行整體狀態，從目前狀態算出來。
+- `try-even.js`：負數、小數點、非數字、空白各自說明「要填大於 2 的正偶數」；答錯後改答「還不行」寫明是看過說明之後改的，不說「對」。

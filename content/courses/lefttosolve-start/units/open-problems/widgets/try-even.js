@@ -33,6 +33,7 @@ export function mount(el, ctx) {
   const { h, choiceGroup, note } = ctx.lib;
   ctx.css(CSS);
   const tried = [];
+  let first = null; // 第一次回答；答過之後說明就看得到，之後改答算看過說明的重答
 
   const input = h('input', { type: 'text', inputmode: 'numeric', value: '28', autocomplete: 'off' });
   input.addEventListener('input', () => out.replaceChildren(h('p', { class: 'te-msg' }, input.value.trim() ? '填好了，按「找找看」。' : '填一個大於 2 的偶數，再按「找找看」。')));
@@ -53,10 +54,15 @@ export function mount(el, ctx) {
   paint();
 
   function find() {
-    const raw = input.value.trim().replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/[,，\s]/g, '');
+    const raw = input.value.normalize('NFKC').trim().replace(/[,，\s]/g, '');
     const n = Number(raw);
     const say = (t) => out.replaceChildren(h('p', { class: 'te-msg' }, t));
-    if (!/^\d+$/.test(raw)) return say('請填一個整數，例如 100。');
+    if (!raw) return say('先填一個大於 2 的正偶數，例如 100。');
+    if (!/^\d+$/.test(raw)) {
+      if (/^[-−]\d*\.?\d+$/.test(raw)) return say(`「${raw}」是負數。這一題只問大於 2 的正偶數，例如 100。`);
+      if (/^\d*\.\d*$/.test(raw) && /\d/.test(raw)) return say(`「${raw}」有小數點。請填大於 2 的正偶數，只寫數字、不要小數點，例如 100。`);
+      return say(`「${raw}」不是數字。請填大於 2 的正偶數，例如 100。`);
+    }
     if (n % 2) return say(`${n} 是奇數，這一題只問偶數。換一個試試。`);
     if (n <= 2) return say('題目說的是「大於 2」的偶數，從 4 開始。');
     if (n > MAX) return say('這裡最大試到一百萬，換小一點的。');
@@ -74,7 +80,11 @@ export function mount(el, ctx) {
   }
 
   function answer(id) {
-    if (id === 'no') fb.say('<strong>對，還不行。</strong>你試過幾個，就只知道那幾個成立。偶數有無限多個，後面永遠有還沒試過的。', 'ok');
+    if (!id) return;
+    const redo = first !== null && first !== 'no';
+    if (first === null) first = id;
+    if (id === 'no' && redo) fb.say('<strong>這是看過說明之後改的答案，不算第一次就答對。</strong>結論沒錯，還不行：你試過幾個，就只知道那幾個成立。偶數有無限多個，後面永遠有還沒試過的。', 'info');
+    else if (id === 'no') fb.say('<strong>對，還不行。</strong>你試過幾個，就只知道那幾個成立。偶數有無限多個，後面永遠有還沒試過的。', 'ok');
     else if (id === 'more') fb.say('<strong>多試也不夠。</strong>電腦已經試到 4 後面接 18 個 0 那麼大，全部成立，還是不能說「每一個」都成立。偶數沒有盡頭。', 'warn');
     else fb.say('<strong>還不行。</strong>你只看過試過的那幾個，偶數有無限多個。只要後面藏著一個不成立的，「每一個」就不對了。', 'warn');
   }

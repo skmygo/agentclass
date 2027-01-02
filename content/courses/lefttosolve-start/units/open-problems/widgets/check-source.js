@@ -17,7 +17,7 @@ const REPLIES = [
         '到今天，還沒有人證明：相差 2 的質數有無限多對。',
       ] },
     ] },
-    key: [0, 2], answer: 'use',
+    key: [0, 2], answer: 'use', keyName: '網頁上寫著「還沒有人證明」的',
     miss: '把照抄的那一句整句放進搜尋框，就會看到它在網頁上、寫在哪一題底下。',
   },
   {
@@ -33,7 +33,7 @@ const REPLIES = [
         '12 月 20 日更正：這一段之前寫錯了，已經改正。',
       ] },
     ] },
-    key: [0, 2], answer: 'skip',
+    key: [0, 2], answer: 'skip', keyName: '今天網頁上寫著「證明出來」的',
     miss: '整句搜不到時，只留其中幾個字再搜，例如「證明出來」，看今天的網頁上那一句怎麼寫。',
   },
   {
@@ -49,7 +49,7 @@ const REPLIES = [
         '12 月 18 日改寫了這一段。',
       ] },
     ] },
-    key: [0, 1], answer: 'swap',
+    key: [0, 1], answer: 'swap', keyName: '今天網頁上寫著「每一段都找得到」的',
     miss: '整句搜不到時，只留其中幾個字再搜，例如「每一段都找得到」，看今天的網頁上那一句說的是什麼。',
   },
   {
@@ -64,7 +64,7 @@ const REPLIES = [
         '這種質數有沒有無限多個，到今天還沒有人證明。',
       ] },
     ] },
-    key: [0, 2], answer: 'use',
+    key: [0, 2], answer: 'use', keyName: '網頁上寫著「還沒有人證明」的',
     miss: '把照抄的那一句整句放進搜尋框，就會看到它在網頁上、寫在哪一題底下。',
   },
 ];
@@ -140,6 +140,7 @@ const CSS = `
 .ck-bin b { display: block; font-size: .9rem; }
 .ck-bin span { color: var(--ac-fg-muted); font-size: .92rem; }
 .ck-score { margin: 0; font-weight: 700; }
+.ck-line-status { margin: 0; font-size: .92rem; font-weight: 700; }
 `;
 
 // 比對用：不算標點、符號、空白與大小寫；全形半形統一。回傳去掉之後的字，以及每個字在原句的位置。
@@ -190,30 +191,61 @@ export function mount(el, ctx) {
   const { h, choiceGroup, note } = ctx.lib;
   ctx.css(CSS);
 
+  // decided：每份的判斷；found：搜到過關鍵那一句；peeked：判斷錯過、看過說明（之後改對算重答）
   const store = ctx.persist('decisions', {
-    default: {},
-    validate: (v) => v && typeof v === 'object' && Object.values(v).every((x) => DECISIONS.some((d) => d.id === x)),
-    version: 3,
+    default: { decided: {}, found: {}, peeked: {} },
+    validate: (v) => v && typeof v === 'object'
+      && v.decided && typeof v.decided === 'object' && Object.values(v.decided).every((x) => DECISIONS.some((d) => d.id === x))
+      && v.found && typeof v.found === 'object' && v.peeked && typeof v.peeked === 'object',
+    version: 4,
   });
-  const decided = { ...store.get() };
-  // 每份回覆這次在頁面上做過的事：搜了幾次、最後搜的字、有沒有搜到關鍵那一句、整句搜過沒有
+  const saved = store.get();
+  const decided = { ...saved.decided };
+  const found = { ...saved.found };
+  const peeked = { ...saved.peeked };
+  const save = () => store.set({ decided: { ...decided }, found: { ...found }, peeked: { ...peeked } });
+  // 每份回覆這次打開頁面之後做過的事：搜了幾次、最後搜的字（重新載入就重算，限制和第一次一樣）
   const seen = {};
+  // 一份回覆目前的狀態：none 還沒判斷／wrong 還不對／redo 看過說明之後的重答／pending 方向對還差一步／right 判斷對也搜到了
+  const status = (r) => {
+    const d = decided[r.id];
+    if (!d) return 'none';
+    if (d !== r.answer) return 'wrong';
+    if (peeked[r.id]) return 'redo';
+    return found[r.id] ? 'right' : 'pending';
+  };
+  const BADGE = { right: '✓', pending: '…', redo: '↺', wrong: '✗' };
+  const STATUS_TEXT = {
+    none: '還沒判斷',
+    wrong: '還不對',
+    redo: '看過說明之後的重答，不算數',
+    pending: '方向對，還差一步',
+    right: '判斷對了，也搜到關鍵那一句',
+  };
+  const count = (k) => REPLIES.filter((r) => status(r) === k).length;
+  const overallText = () => {
+    const parts = [
+      ['right', '判斷對而且搜到關鍵那一句'], ['pending', '方向對、還差一步'], ['redo', '看過說明之後重答'], ['wrong', '還不對'], ['none', '還沒判斷'],
+    ].filter(([k]) => count(k)).map(([k, t]) => `${t} ${count(k)} 份`);
+    return `四份裡：${parts.join('、')}。`;
+  };
+  let overallEl = null;
   const order = shuffle(DECISIONS);
   let cur = 'r1';
 
   const intro = h('p', { class: 'ck-muted' },
     '下面四份回覆和網頁，都是我們為了練習寫的示意內容，不是哪個 AI 真的回過的，網頁也不存在。回覆是之前存下來的，每一份都照它當時讀到的版本老實照抄；網頁是你今天打開的，這段時間可能改過。其中有的網頁，是我們故意在它讀過之後改掉的不合格示意，只讀回覆看不出來，要到今天的網頁裡搜過才知道。每一份都自己在搜尋框打字，找回覆照抄的那一句，再判斷能不能收。');
-  const badge = (r) => (decided[r.id] ? (decided[r.id] === r.answer ? '✓' : '✗') : null);
+  const badge = (r) => BADGE[status(r)] ?? null;
   const tabItems = () => REPLIES.map((r) => ({ id: r.id, label: r.name, badge: badge(r) }));
   const tabs = choiceGroup(tabItems(), {
     label: '選一份回覆', value: cur, onChange: (id) => { if (id) { cur = id; renderReply(); } },
   });
+  const tabLine = h('p', { class: 'ck-line-status', 'aria-live': 'polite' });
   const body = h('div', {});
   const bins = h('div', { class: 'ck-bins' });
   const score = h('p', { class: 'ck-score', 'aria-live': 'polite' });
   const reset = h('button', { type: 'button', class: 'ac-btn ac-btn--sm', onclick: () => {
-    for (const k of Object.keys(decided)) delete decided[k];
-    for (const k of Object.keys(seen)) delete seen[k];
+    for (const o of [decided, found, peeked, seen]) for (const k of Object.keys(o)) delete o[k];
     store.reset();
     cur = 'r1';
     tabs.setItems(tabItems());
@@ -222,13 +254,13 @@ export function mount(el, ctx) {
     renderSummary();
   } }, '全部重來');
   const sum = h('div', { class: 'ck-card' }, h('h4', {}, '你的判斷'), bins, score, h('div', {}, reset));
-  el.append(h('div', { class: 'ck' }, intro, tabs.el, body, sum));
+  el.append(h('div', { class: 'ck' }, intro, tabs.el, tabLine, body, sum));
   renderReply();
   renderSummary();
 
   function renderReply() {
     const r = REPLIES.find((x) => x.id === cur);
-    const st = (seen[r.id] ||= { count: 0, q: '', sawKey: false, fullTried: false });
+    const st = (seen[r.id] ||= { count: 0, q: '' });
 
     // 回覆本身：只有題目、連結、照抄的原文、日期，不替讀者下結論
     const card = h('div', { class: 'ck-card' },
@@ -291,8 +323,12 @@ export function mount(el, ctx) {
       if (q.length >= 2) {
         st.count += 1;
         const hits = hitsFor(q);
-        if (hits.some((x) => x.si === r.key[0] && x.ti === r.key[1])) st.sawKey = true;
-        if (q === norm(r.quote)) st.fullTried = true;
+        if (!found[r.id] && hits.some((x) => x.si === r.key[0] && x.ti === r.key[1])) {
+          found[r.id] = true;
+          save();
+          tabs.setItems(tabItems());
+          renderSummary();
+        }
       }
       paint();
       paintDecide();
@@ -355,18 +391,22 @@ export function mount(el, ctx) {
     // 判斷
     const fb = note({ tone: 'info' });
     const ask = h('p', {});
+    overallEl = h('p', { class: 'ck-muted', 'aria-live': 'polite' });
     const group = choiceGroup(order.map((d) => ({ ...d })), {
       label: `${r.name}能不能收`, value: decided[r.id] ?? null,
       onChange: (id) => {
         if (!id) return;
-        if (!st.count && !decided[r.id]) {
-          group.set(null);
-          fb.say('<strong>先搜一次。</strong>你還沒在這張網頁上搜過。把照抄的那一句（或其中幾個字）打進上面的搜尋框，看網頁上有沒有、寫在哪一題底下，再判斷。', 'warn');
+        if (!st.count) {
+          group.set(decided[r.id] ?? null);
+          fb.say(decided[r.id]
+            ? '<strong>要改判斷，先搜一次。</strong>這次打開頁面之後，你還沒在這張網頁上搜過，判斷沒有改。把照抄的那一句（或其中幾個字）打進上面的搜尋框，看網頁上有沒有、寫在哪一題底下，再判斷。'
+            : '<strong>先搜一次。</strong>你還沒在這張網頁上搜過。把照抄的那一句（或其中幾個字）打進上面的搜尋框，看網頁上有沒有、寫在哪一題底下，再判斷。', 'warn');
           input.focus();
           return;
         }
         decided[r.id] = id;
-        store.set({ ...decided });
+        if (id !== r.answer) peeked[r.id] = true;
+        save();
         paintFeedback();
         tabs.setItems(tabItems());
         renderSummary();
@@ -383,33 +423,59 @@ export function mount(el, ctx) {
         fb.say(st.count ? '搜過了。看清楚找到的句子寫在哪一題底下、說的是什麼，再選一個。選錯了會說明原因，可以再換。' : '三個選項都可以選，但要先搜過一次。', 'info');
         return;
       }
-      let text = FEEDBACK[r.id][d];
-      if (!st.count) text += '<br>這是你之前的判斷；這一次還沒有搜過，可以再搜一次確認。';
-      else if (!st.sawKey) text += `<br>你目前的搜尋還沒找到關鍵的那一句。${r.miss}`;
-      fb.say(text, d === r.answer ? 'ok' : 'warn');
+      const s = status(r);
+      let text;
+      let tone;
+      if (s === 'wrong') {
+        text = FEEDBACK[r.id][d];
+        if (!found[r.id]) text += `<br>你目前的搜尋還沒找到關鍵的那一句。${r.miss}`;
+        tone = 'warn';
+      } else if (s === 'pending') {
+        text = `<strong>方向對，還差一步：</strong>先搜到${r.keyName}那一句，看它寫在哪一題底下、說的是什麼，這一份才算核對完，分頁上的「…」才會變成 ✓。`;
+        tone = 'warn';
+      } else if (s === 'redo') {
+        text = `<strong>這是看過說明之後的重答，不算數</strong>，分頁上標「↺」，不給 ✓。判斷本身沒錯：${FEEDBACK[r.id][d].replace(/^<strong>對。<\/strong>/, '')}`;
+        if (!found[r.id]) text += `<br>你目前的搜尋還沒找到關鍵的那一句。${r.miss}`;
+        text += '<br>想重新算分，按最下面的「全部重來」。';
+        tone = 'info';
+      } else {
+        text = FEEDBACK[r.id][d];
+        tone = 'ok';
+      }
+      if (!st.count) text += '<br>這是你之前的判斷。要改判斷，先在上面的搜尋框搜過一次。';
+      fb.say(text, tone);
     }
-    const decide = h('div', { class: 'ck-decide' }, ask, group.el, fb);
+    const decide = h('div', { class: 'ck-decide' }, ask, group.el, overallEl, fb);
 
     body.replaceChildren(h('div', { style: 'display:grid;gap:.7rem' }, card, search, pageBox, decide));
     paint();
     paintDecide();
     paintFeedback();
+    renderSummary();
   }
 
   function renderSummary() {
+    const curR = REPLIES.find((x) => x.id === cur);
+    tabLine.textContent = `正在看${curR.name}：${STATUS_TEXT[status(curR)]}。${overallText()}`;
+    if (overallEl) overallEl.textContent = `整體：${overallText()}`;
     bins.replaceChildren(...DECISIONS.map((d) => {
-      const names = REPLIES.filter((r) => decided[r.id] === d.id).map((r) => r.name);
+      const names = REPLIES.filter((r) => decided[r.id] === d.id).map((r) => `${r.name}${badge(r) ? ` ${badge(r)}` : ''}`);
       return h('div', { class: 'ck-bin' }, h('b', {}, d.label), h('span', {}, names.length ? names.join('、') : '（還沒有）'));
     }));
-    const done = REPLIES.filter((r) => decided[r.id]).length;
-    const right = REPLIES.filter((r) => decided[r.id] === r.answer).length;
     const total = REPLIES.length;
+    const done = total - count('none');
+    const right = count('right');
+    const tips = [];
+    if (count('pending')) tips.push('標「…」的，先搜到關鍵那一句');
+    if (count('wrong')) tips.push('標「✗」的，再搜一次看說明');
+    if (count('redo')) tips.push('標「↺」的是看過說明之後的重答，不算數；想重新算分就按「全部重來」');
+    const tipText = tips.length ? `${tips.join('；')}。` : '';
     score.textContent = done === 0
       ? `還沒有判斷任何一份。${total} 份都要先搜過再判斷。`
       : done < total
-        ? `已經判斷 ${done} 份，其中 ${right} 份判斷對了；還有 ${total - done} 份。`
+        ? `已經判斷 ${done} 份，還有 ${total - done} 份。${overallText()}${tipText}`
         : right === total
           ? `${total} 份都判斷對了：兩份採用，一份請它換個來源，一份先不採用這題。照抄的句子要在今天的網頁上找得到、寫在同一題底下、說的是還沒解開，才採用。`
-          : `${total} 份都判斷了，${right} 份對。標 ✗ 的那幾份，再搜一次看說明。`;
+          : `${total} 份都判斷了。${overallText()}${tipText}`;
   }
 }
