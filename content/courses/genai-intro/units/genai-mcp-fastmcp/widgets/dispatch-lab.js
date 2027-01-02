@@ -23,7 +23,7 @@ const DISPATCH = [
 
 // 猜完之後的起始狀態＝題目的情況
 const START = { n: 2, dispatch: 'sticky', client: 'old', restart: true };
-const DEFAULT = { guess: null, ...START, done: {} };
+const DEFAULT = { guess: null, ...START, done: {}, seen: false, reguess: false };
 
 const MISSIONS = [
   { id: 'wrong', text: '只改分派方式，讓舊客戶端改成卡在「走錯台」' },
@@ -87,12 +87,17 @@ const CSS = `
 .gmd-box b { font-size: .95rem; }
 .gmd-box .gmd-mem { color: var(--ac-fg-muted); }
 .gmd-box .gmd-rs { color: var(--ac-warn); font-weight: 700; }
+.gmd-now { margin: .1rem 0 0; font-size: .88rem; line-height: 1.6; color: var(--ac-fg); }
+.gmd-now span { display: block; }
+.gmd-now .gmd-now-chg { font-weight: 700; }
+.gmd-now .gmd-now-all { color: var(--ac-fg-muted); }
 .gmd-fine { margin: 0; font-size: .82rem; line-height: 1.6; color: var(--ac-fg-muted); }
 .gmd-flash { margin: 0; padding: .55rem .75rem; border: 1px dashed var(--ac-accent); border-radius: var(--ac-radius-sm); line-height: 1.65; }
 .gmd-flash[hidden] { display: none; }
 .gmd-ms { display: grid; gap: .45rem; }
 .gmd-ms-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
 .gmd-ms-head p { margin: 0; font-weight: 700; }
+.gmd-ms-head .ac-btn, .gmd-ask-head button { min-height: 44px; }
 .gmd-ms ol { display: grid; gap: .4rem; margin: 0; padding: 0; list-style: none; }
 .gmd-ms li { padding: .45rem .65rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm); background: var(--ac-surface); line-height: 1.6; }
 .gmd-ms li.is-done { border-color: var(--ac-ok); }
@@ -102,7 +107,7 @@ const CSS = `
 .gmd-ask { display: grid; gap: .4rem; padding: .75rem .85rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm); background: var(--ac-surface); }
 .gmd-ask-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .gmd-ask-head p { margin: 0; font-size: .85rem; color: var(--ac-fg-muted); }
-.gmd-ask summary { min-height: 36px; padding: .4rem 0; font-weight: 700; cursor: pointer; line-height: 1.5; }
+.gmd-ask summary { min-height: 44px; padding: .4rem 0; font-weight: 700; cursor: pointer; line-height: 1.5; }
 .gmd-ask:not([open]) { gap: 0; }
 .gmd-ask blockquote { margin: 0; padding: .5rem .7rem; border-left: 3px solid var(--ac-accent); background: var(--ac-bg); line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
 `;
@@ -146,7 +151,7 @@ function simulate(st) {
   const lanes = [];
   if (st.client !== 'old') lanes.push(runLane('new', st));
   if (st.client !== 'new') lanes.push(runLane('old', st));
-  return { lanes, allOk: lanes.every((l) => l.ok), old: lanes.find((l) => l.kind === 'old') || null };
+  return { st: { ...st }, lanes, allOk: lanes.every((l) => l.ok), old: lanes.find((l) => l.kind === 'old') || null };
 }
 
 const laneName = (k) => (k === 'new' ? '新協定的客戶端' : '舊協定的客戶端');
@@ -161,9 +166,15 @@ export function mount(el, ctx) {
     validate: (v) => v && typeof v === 'object'
       && [1, 2, 3].includes(v.n) && DISPATCH.some((d) => d.id === v.dispatch) && CLIENTS.some((c) => c.id === v.client)
       && typeof v.restart === 'boolean'
-      && (v.guess === null || v.guess === 'ok' || v.guess === 'stuck') && v.done && typeof v.done === 'object',
+      && (v.guess === null || v.guess === 'ok' || v.guess === 'stuck') && v.done && typeof v.done === 'object'
+      && (v.seen === undefined || typeof v.seen === 'boolean')
+      && (v.reguess === undefined || typeof v.reguess === 'boolean'),
   });
   let s = { ...DEFAULT, ...store.get(), done: { ...store.get().done } };
+  // 看過答案（猜過一次）就記住，「全部重來」也不清掉；舊存檔沒有 seen 欄位時，猜過就算看過。
+  s.seen = !!s.seen || s.guess != null;
+  // 目前這一次操作：動了哪個控制項、動之前與之後的模擬結果、新完成了哪些任務（控制項下方的結論行用）。
+  let action = null;
   const save = () => store.set({ ...s, done: { ...s.done } });
 
   // ---- 先猜 ----
@@ -175,7 +186,8 @@ export function mount(el, ctx) {
     const b = h('button', { type: 'button', class: 'ac-btn', 'aria-pressed': 'false', 'data-guess': g.id }, g.label);
     b.addEventListener('click', () => {
       if (s.guess != null) return;
-      s = { ...DEFAULT, done: {}, guess: g.id };
+      s = { ...DEFAULT, done: {}, guess: g.id, seen: true, reguess: s.seen };
+      action = null;
       save();
       syncControls();
       renderAll();
@@ -195,7 +207,7 @@ export function mount(el, ctx) {
     const before = simulate(s);
     s[key] = val;
     const after = simulate(s);
-    react(key, before, after);
+    action = { key, before, after, hits: react(key, before, after) };
     save();
     renderAll();
   };
@@ -215,11 +227,15 @@ export function mount(el, ctx) {
     h('span', { class: 'gmd-sw-st' }, rsWord, h('span', { class: 'gmd-knob', 'aria-hidden': 'true' })));
   rsBtn.addEventListener('click', () => onChange('restart', !s.restart));
 
+  const nowLine = {
+    n: h('p', { class: 'gmd-now', 'aria-live': 'polite' }), dispatch: h('p', { class: 'gmd-now', 'aria-live': 'polite' }),
+    client: h('p', { class: 'gmd-now', 'aria-live': 'polite' }), restart: h('p', { class: 'gmd-now', 'aria-live': 'polite' }),
+  };
   const ctl = h('div', { class: 'gmd-ctl' },
-    h('div', { class: 'gmd-row' }, h('p', { class: 'gmd-lab' }, '副本幾台'), nPick.el),
-    h('div', { class: 'gmd-row' }, h('p', { class: 'gmd-lab' }, '負載平衡器怎麼分派'), dPick.el),
-    h('div', { class: 'gmd-row' }, h('p', { class: 'gmd-lab' }, '有哪些客戶端（各做一次「列工具＋呼叫 add」）'), cPick.el),
-    rsBtn);
+    h('div', { class: 'gmd-row' }, h('p', { class: 'gmd-lab' }, '副本幾台'), nPick.el, nowLine.n),
+    h('div', { class: 'gmd-row' }, h('p', { class: 'gmd-lab' }, '負載平衡器怎麼分派'), dPick.el, nowLine.dispatch),
+    h('div', { class: 'gmd-row' }, h('p', { class: 'gmd-lab' }, '有哪些客戶端（各做一次「列工具＋呼叫 add」）'), cPick.el, nowLine.client),
+    h('div', { class: 'gmd-row' }, rsBtn, nowLine.restart));
 
   // ---- 結果 ----
   const lanesEl = h('div', { class: 'gmd-lanes' });
@@ -227,7 +243,7 @@ export function mount(el, ctx) {
   const live = h('p', { class: 'ac-sr-only', 'aria-live': 'polite' });
   const res = h('div', { class: 'gmd-res' },
     lanesEl,
-    h('p', { class: 'gmd-boxes-h' }, '每台副本收到了哪幾發、最後還記不記得舊客戶端的 session'),
+    h('p', { class: 'gmd-boxes-h' }, '每台副本收到了哪幾發、舊客戶端的 session 在不在它那裡'),
     boxes, live,
     h('p', { class: 'gmd-fine' },
       '這是簡化的示意，不是實測。2 台副本下，輪流和黏著分派的落點與結果對得上第 03 節的實測；'
@@ -240,8 +256,11 @@ export function mount(el, ctx) {
   const msCount = h('p', {});
   const reset = h('button', { type: 'button', class: 'ac-btn ac-btn--sm' }, '全部重來');
   reset.addEventListener('click', () => {
+    const seen = s.seen || s.guess != null;
     store.reset();
-    s = { ...DEFAULT, done: {} };
+    s = { ...DEFAULT, done: {}, seen };
+    action = null;
+    save();
     flash.hidden = true;
     syncControls();
     renderAll();
@@ -272,6 +291,22 @@ export function mount(el, ctx) {
   el.append(h('div', { class: 'gmd' }, guessBox, tool));
 
   // ---- 說明文字 ----
+  // 一個客戶端的結果，一律從模擬結果算出來。
+  function result(lane) {
+    if (lane.ok) return `${lane.total} 發全部走完`;
+    const f = lane.fail;
+    return `卡在第 ${f.no} 發（${f.reason === 'wrong' ? `走錯台，落在 ${f.at}` : `${f.at} 重啟過`}）`;
+  }
+  const mark = (lane) => (lane.ok ? '✓ ' : '✗ ');
+  const valueText = (key, st) => {
+    if (key === 'n') return `${st.n} 台`;
+    if (key === 'dispatch') return DISPATCH.find((d) => d.id === st.dispatch).label;
+    if (key === 'client') return CLIENTS.find((c) => c.id === st.client).label;
+    return st.restart ? '會重啟' : '不重啟';
+  };
+  const CTL_NAME = { n: '副本數', dispatch: '分派方式', client: '客戶端', restart: 'A 重啟' };
+  const descState = (st) => `${st.n} 台、${valueText('dispatch', st)}、${valueText('client', st)}、A ${valueText('restart', st)}`;
+
   function why(lane) {
     if (lane.ok) {
       if (lane.kind === 'new') {
@@ -325,15 +360,13 @@ export function mount(el, ctx) {
       s.done = { ...s.done, [m.id]: text };
       hits.push({ id: m.id, text });
     });
-    // 哪個客戶端的結果翻轉了
+    // 哪個客戶端的結果翻轉了：只算「走完」和「卡住」互換；卡在第幾發變了、兩邊都還卡住，不算翻轉。
     const flips = after.lanes.map((l) => {
       const b = before.lanes.find((x) => x.kind === l.kind);
-      if (!b) return null;
-      const bw = b.ok ? '走完' : `卡在第 ${b.fail.no} 發`;
-      const aw = l.ok ? '走完' : `卡在第 ${l.fail.no} 發`;
-      return bw === aw ? null : { l, text: `${laneName(l.kind)}：${bw} → ${aw}` };
+      if (!b || b.ok === l.ok) return null;
+      return { l, text: `${laneName(l.kind)}：${result(b)} → ${result(l)}` };
     }).filter(Boolean);
-    if (!hits.length && !flips.length) { flash.hidden = true; return; }
+    if (!hits.length && !flips.length) { flash.hidden = true; return []; }
     const kids = [h('strong', {}, flips.length ? '結果翻轉了' : '試出來了'), h('br')];
     flips.forEach((f) => { kids.push(f.text, '。', why(f.l), h('br')); });
     hits.forEach((x) => {
@@ -342,6 +375,93 @@ export function mount(el, ctx) {
     kids.pop();
     flash.hidden = false;
     flash.replaceChildren(...kids);
+    return hits.map((x) => x.id);
+  }
+
+  // ---- 控制項正下方的結論行：這一項自己的狀態＋剛動過時這一下改了什麼＋新完成的任務＋整體結論 ----
+  function ownLine(key, sim) {
+    const reps = REPLICAS.slice(0, s.n);
+    const o = sim.old;
+    if (key === 'n') {
+      if (s.n === 1) return '1 台：每一發都只能落在 A，不會走錯台；但也就沒有多副本。';
+      if (!o) return `${s.n} 台（${reps.join('、')}）：新協定的請求照樣一台一台輪流分過去。`;
+      const f = o.fail;
+      if (f && f.reason === 'wrong') return `${s.n} 台（${reps.join('、')}）：舊客戶端的 session 在 ${f.holder}，第 ${f.no} 發卻被分到 ${f.at}。`;
+      if (s.dispatch === 'sticky') return `${s.n} 台（${reps.join('、')}）：黏著分派把舊客戶端帶 session 的請求都送回 ${o.holder}，其他台收不到它的請求。`;
+      return `${s.n} 台（${reps.join('、')}）。`;
+    }
+    if (key === 'dispatch') {
+      if (s.dispatch === 'rr') {
+        if (s.n === 1) return '輪流分派：只有 1 台，輪來輪去都是 A。';
+        return `輪流分派：每一發依序換下一台（從 A 開始）${o ? '，舊客戶端帶 session 的請求也照樣換台' : ''}。`;
+      }
+      if (!o) return '黏著分派：新協定的請求不帶 session，沒有東西可以黏，分得跟輪流一樣。';
+      if (s.n === 1) return '黏著分派：只有 1 台，帶不帶 session 都落在 A。';
+      return `黏著分派：舊客戶端帶 session 的請求都回到發它的 ${o.holder}${sim.lanes.length > 1 ? '；新協定的請求照樣輪流' : ''}。`;
+    }
+    if (key === 'client') {
+      if (s.client === 'new') return '只有新協定：3 發各自帶著版本與能力，不靠 session。';
+      if (s.client === 'old') return '只有舊協定：6 發，第 1 發握手拿到 session，之後每一發都要落在認得它的那台。';
+      return '新舊都有：兩種客戶端分開各跑一次，兩條結果都在下面。';
+    }
+    if (!s.restart) return '不重啟：A 一直開著，記憶體裡的東西都在。';
+    const parts = sim.lanes.map((l) => {
+      const name = l.kind === 'new' ? '新客戶端' : '舊客戶端';
+      if (l.rows[RESTART_BEFORE - 1].status === 'skip') {
+        return `${name}在第 ${l.fail.no} 發就卡住，還沒送到第 ${RESTART_BEFORE} 發，這次重啟對它沒有影響`;
+      }
+      if (l.kind === 'new') return `${name}照樣走完，它的請求不靠任何一台的記憶體`;
+      if (l.fail && l.fail.reason === 'restart') return `${name}的 session 在 A，A 一重啟就沒了，第 ${l.fail.no} 發落在 ${l.fail.at} 就卡住`;
+      return `${name}${result(l)}`;
+    });
+    return `會重啟（A 在第 ${RESTART_BEFORE} 發送出前重啟一次）：${parts.join('；')}。`;
+  }
+
+  function changeLine(key) {
+    if (!action || action.key !== key) return null;
+    const { before, after } = action;
+    const head = `${CTL_NAME[key]}從「${valueText(key, before.st)}」改成「${valueText(key, after.st)}」`;
+    const kinds = ['new', 'old'].filter((k) => before.lanes.some((l) => l.kind === k) || after.lanes.some((l) => l.kind === k));
+    const flips = [];
+    const moved = [];
+    const same = [];
+    kinds.forEach((k) => {
+      const b = before.lanes.find((l) => l.kind === k);
+      const a = after.lanes.find((l) => l.kind === k);
+      const name = laneName(k);
+      if (!b) { moved.push(`加進${name}：${mark(a)}${result(a)}`); return; }
+      if (!a) { moved.push(`拿掉${name}，它原本是「${mark(b)}${result(b)}」`); return; }
+      if (b.ok !== a.ok) { flips.push(`${name} ${mark(b)}${result(b)} → ${mark(a)}${result(a)}`); return; }
+      if (result(b) !== result(a)) {
+        moved.push(`${name}從「${result(b)}」變成「${result(a)}」，兩個都卡住，不算翻轉`);
+        return;
+      }
+      same.push(a);
+    });
+    const bits = [];
+    if (flips.length) bits.push(`結果翻轉了：${flips.join('；')}`);
+    bits.push(...moved);
+    if (!flips.length && !moved.length) {
+      bits.push(`結果沒變：${same.map((l) => `${laneName(l.kind)}還是「${result(l)}」，${why(l).replace(/。$/, '')}`).join('；')}`);
+    } else if (same.length) {
+      bits.push(...same.map((l) => `${laneName(l.kind)}沒變，還是「${result(l)}」`));
+    }
+    return `${head}，${bits.join('；')}。`;
+  }
+
+  function renderNow(sim) {
+    const all = `整體：${sim.lanes.map((l) => `${laneName(l.kind)} ${mark(l)}${result(l)}`).join('；')}。`;
+    Object.keys(nowLine).forEach((key) => {
+      const kids = [h('span', {}, ownLine(key, sim))];
+      const chg = changeLine(key);
+      if (chg) kids.push(h('span', { class: 'gmd-now-chg' }, chg));
+      if (action && action.key === key) {
+        action.hits.forEach((id) => kids.push(h('span', { class: 'gmd-now-chg' },
+          `試出來了：「${MISSIONS.find((m) => m.id === id).text}」（說明在下面的框）。`)));
+      }
+      kids.push(h('span', { class: 'gmd-now-all' }, all));
+      nowLine[key].replaceChildren(...kids);
+    });
   }
 
   function syncControls() {
@@ -376,13 +496,26 @@ export function mount(el, ctx) {
       b.setAttribute('aria-pressed', String(b.dataset.guess === s.guess));
     });
     if (guessed) {
+      const picked = guessOpts.find((g) => g.id === s.guess).label;
+      const diffs = [];
+      if (s.n !== START.n) diffs.push(`副本從 ${s.n} 台調回 ${START.n} 台`);
+      if (s.dispatch !== START.dispatch) diffs.push('分派方式換回黏著分派');
+      if (s.client !== START.client) diffs.push('客戶端換回「只有舊協定」');
+      if (s.restart !== START.restart) diffs.push('重啟開關切回「會重啟」');
+      const tail = diffs.length
+        ? `你已經調過下面的模擬台，現在是「${descState(s)}」，不是題目的情況；要對照題目，把${diffs.join('、')}。`
+        : `下面的模擬台現在就是題目的情況（${descState(s)}），換你自己調，看結果什麼時候會翻轉。`;
       guessMsg.replaceChildren(
-        h('strong', {}, s.guess === 'stuck' ? '猜對了：會卡住。' : '其實會卡住。'),
+        h('strong', {}, s.reguess
+          ? `（看過答案之後的重答，不算數）答案是會卡住；你這次選的是「${picked}」。`
+          : s.guess === 'stuck' ? '猜對了：會卡住。' : '其實會卡住。'),
         ' 第 03 節：黏著分派救得了路由，救不了「那台不見了」。session 活在 A 的記憶體裡，A 一重啟，session 就跟著沒了。'
-        + '下面的模擬台就停在這個狀態，換你自己調，看結果什麼時候會翻轉。',
+        + tail,
       );
     } else {
-      guessMsg.textContent = '選一個答案，下面會出現模擬台。';
+      guessMsg.textContent = s.seen
+        ? '你已經看過答案了，這次再選只是重來，不算猜對猜錯；選一個，下面會出現模擬台。'
+        : '選一個答案，下面會出現模擬台。';
     }
 
     rsBtn.setAttribute('aria-checked', String(s.restart));
@@ -392,18 +525,26 @@ export function mount(el, ctx) {
     lanesEl.replaceChildren(...sim.lanes.map(renderLane));
 
     const reps = REPLICAS.slice(0, s.n);
-    // 有舊客戶端時以它為準：它在第 3 發前就卡住，就還沒輪到重啟
-    const refLane = sim.old || sim.lanes[0];
-    const restarted = s.restart && refLane.rows[RESTART_BEFORE - 1].status !== 'skip';
+    // 兩種客戶端分開各跑一次：哪一輪真的送到第 3 發，那一輪的 A 才重啟過（卡在第 2 發的那一輪還沒輪到）。
+    const rsLanes = s.restart ? sim.lanes.filter((l) => l.rows[RESTART_BEFORE - 1].status !== 'skip') : [];
+    const rsText = !rsLanes.length ? null
+      : sim.lanes.length === 1 ? `第 ${RESTART_BEFORE} 發前重啟過`
+        : `重啟過：${rsLanes.map((l) => `${l.kind === 'new' ? '新' : '舊'}客戶端那一輪的第 ${RESTART_BEFORE} 發前`).join('、')}`
+          + (rsLanes.length < sim.lanes.length ? '（另一輪沒送到第 3 發）' : '');
     boxes.replaceChildren(...reps.map((r) => {
       const parts = sim.lanes.map((l) => (l.got[r].length
         ? `${l.kind === 'new' ? '新' : '舊'} 第 ${l.got[r].join('、')} 發` : null)).filter(Boolean);
       const o = sim.old;
       let memTxt = '（沒有舊客戶端）';
-      if (o) memTxt = o.mem[r] ? '記得舊客戶端的 session' : '不記得這把 session';
+      if (o) {
+        if (r !== o.holder) memTxt = '沒有這把 session';
+        else if (o.ok) memTxt = `session 是它發的，第 ${o.total} 發結束 session 後就收掉了`;
+        else if (o.fail.reason === 'restart') memTxt = 'session 是它發的，重啟後就沒了';
+        else memTxt = `session 是它發的，卡住時還記得（第 ${o.fail.no} 發卻送到了 ${o.fail.at}）`;
+      }
       return h('li', { class: 'gmd-box' },
         h('b', {}, h('span', { class: `gmd-pill gmd-pill--${r}` }, r), '副本'),
-        restarted && r === 'A' ? h('span', { class: 'gmd-rs' }, `第 ${RESTART_BEFORE} 發前重啟過`) : null,
+        rsText && r === 'A' ? h('span', { class: 'gmd-rs' }, rsText) : null,
         h('span', {}, parts.length ? `收到：${parts.join('；')}` : '一發都沒收到'),
         h('span', { class: 'gmd-mem' }, memTxt));
     }));
@@ -420,6 +561,7 @@ export function mount(el, ctx) {
     }));
 
     askQuote.textContent = askText();
+    renderNow(sim);
   }
 
   syncControls();
