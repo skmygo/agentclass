@@ -65,7 +65,7 @@
 ## 已知限制與可以加深的方向
 
 - 沒有實跑紀錄（見上）。有沙盒時第一件事是重錄。
-- Windows 沒有實機輸出，所以 Windows 分頁只給「貼給 AI 的話」與判斷方法，不列指令（見修訂紀錄 w270102084625b850）。
+- Windows 沒有實機輸出：Windows 分頁不列指令，用文字說明要做的事＋貼給 AI 的話＋判斷標準（見修訂紀錄 w270102094347a07c 第 1 輪）。擁有者提供 Windows 實跑紀錄後，可以把指令與輸出放回分頁。
 - 影片後半（錯誤分析、LLM 評審、跑多次取比例、換另一個模型當評審）這門課沒做，擁有者的紀錄也沒有。可以另開一門接續：
   把這套六題換成真的 AI 代理、每題跑多次，再加一個拿人工標記校正過的 LLM 評審。
 
@@ -93,3 +93,20 @@
     官方文件連結留著（Python〈Using Python on Windows〉、微軟 Get-ChildItem）。`py --version`、`$HOME\Downloads\…` 都拿掉了。
     擁有者之後若提供 Windows 上實際跑的紀錄，可以把 Windows 指令與輸出放回分頁裡（當作附上的操作素材）。
     Mac 分頁仍是 Linux 上跑的輸出（課文寫明），檢查員有提到這點但沒有要求改。
+- 2027-01-02（w270102094347a07c）：第 1 單元「準備：一個資料夾、五個檔案」一節（其他章節、互動、測驗、影片沒動）：
+  - 三組 `ac-tabs group="os"` 都改成 Mac 在前（預設分頁）。Windows 開終端機改成「搜 PowerShell」（Win10／11 都內建）。
+  - 分頁前加一段：要確認兩件事（有 Python 3、停在解開的 first-eval 裡）；Mac 指令附實跑輸出，Windows 指令沒在 Windows 跑過、沒有輸出可貼。
+  - Windows 分頁列出 `python --version`、`cd $HOME\Downloads\first-eval`、`ls`，每一行下面寫「這一行我們沒有在 Windows 上實際跑過，沒有輸出可貼」，
+    再用文字寫要看什麼（「Python 3.」開頭；Get-ChildItem 的 Name 欄五個檔名）。依據：docs.python.org〈Using Python on Windows〉（建議 `python`；
+    打 python 開 Store／找不到＝沒裝好）、〈Command line and environment〉`--version`、Microsoft Learn about_Automatic_Variables、Get-ChildItem。
+    原本貼給 AI 的兩段提示詞留作卡住時的備案。
+  - 拿掉「我們手邊沒有 Windows／Mac 電腦」這類製作過程的話，改寫成事實：標「實際跑的輸出」的是 2027-01-02 在 Linux 上打同一行跑的。
+  - 補解壓縮：Mac Finder 點兩下、Windows 右鍵「解壓縮全部」；附「解開後應該長這樣」的樹狀圖。主機仍無 sbx，用 `unzip -l` 列出並在暫存目錄實際解開確認：
+    壓縮檔本身就有頂層 `first-eval/`，五個檔案在它裡面（和 assets/first-eval 用 diff 比過一致）。多包一層的提醒沒有指名是哪一種解壓縮工具。
+  - 390px 橫向捲動：兩段 `ls` 輸出（五個檔名那一行）包進 `<ac-code wrap>`。用 Playwright（請求攔截，不開埠）量過：這一節 390px 淺深色都沒有橫向捲動的 `<pre>`。
+    （第 2、3 步的輸出在 390px 仍會橫向捲動，不在這次範圍。）
+  - 同日第 1 輪品質關卡退回兩項，照擁有者事先給的備案改：
+    - K2：Windows 指令沒有實跑輸出，不接受「沒有輸出可貼」。改成 Windows 分頁**不列指令**，用文字寫要確認的兩件事，給一段貼給 AI 的話
+      （資料夾那段多加一句「只列出一個 first-eval 時要再打哪一行」），再寫判斷標準。多包一層的 `cd first-eval` 改成只說 Mac，Windows 照 AI 給的打。
+    - 名詞順序：解壓縮那段原寫「等一下終端機要進的」，終端機在後面才解釋，改成「等一下要用的」。
+    - `cd`、`ls`、`~`、Downloads 的說明移回 Mac 分頁（Windows 分頁不再列這些指令）。
