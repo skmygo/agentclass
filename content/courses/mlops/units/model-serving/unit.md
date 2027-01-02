@@ -229,7 +229,25 @@ mlflow.models.validate_serving_input(model_uri, payload)   # 不用起伺服器�
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/model-serving/model-serving_ext.py" target="_blank" rel="noopener">到 notebook 的 7️⃣–8️⃣ 節：三項冒煙檢查＋自己拉桿量成本</a>
 
-## 08 · 情境測驗
+## 08 · 換版生效了沒：自己選換版方式，一步步看線上是哪一版
+
+第 06 節說，alias 移了，跑著的服務不會自己換。這一節把它走一遍：服務早上載入 v2，之後 champion 移到 v3，再指回 v2（回滾）。你自己改三樣東西：服務怎麼換版、健康檢查回不回模型版本、走到第幾步；Registry、服務手上那一版、值班的人看到的東西會跟著重算，看它們什麼時候對得上、什麼時候對不上。可以先猜一題，也可以直接動手。
+
+<ac-widget src="./widgets/reload-sim.js" title="換版生效了沒：Registry、服務手上、值班看到的" height="720">
+
+（互動載入不了時的文字版。互動裡可以用下拉選單換換版方式、用開關切換健康檢查回不回模型版本、用拉桿走到第幾步，畫面會重算每一步的三個值，並把四種做法在同一步並排比較。這是簡化的示意，不是實測：把換版前後簡化成七步——服務啟動載入 v2、晉升把 champion 移到 v3、晉升流程的最後一步、下一次背景輪詢、回滾把 champion 指回 v2、回滾流程的最後一步、再下一次輪詢。v3、回滾都是假設的情況；「alias 移了、服務沒重載就還是舊版」是第 06 節的實測。）
+
+- **不通知服務**：Registry 換到 v3 又換回 v2，服務從頭到尾都在算 v2。晉升之後、回滾之前，服務跟 Registry 一直對不上。
+- **晉升流程最後一步打 /reload**：流程一結束就換上 v3，回滾時同一條路換回 v2；沒有停機，只有幾百毫秒的延遲尖峰。對不上的只有「alias 剛移、還沒打 /reload」那一下。
+- **服務背景定時問 Registry**：晉升流程不用通知任何服務，下一次輪詢時服務自己跟上；從 alias 移動到下一次輪詢之間，服務還在算舊的那版。
+- **重啟服務**：流程一結束就換好，但每次換版（回滾也是）都有 7–15 秒沒有回應。
+- **健康檢查只回「活著」時**，上面每一種情況、每一步看到的都一樣，值班的人分不出對不對得上；回模型版本時，一眼就看得出服務手上是哪一版。所以確認換版生效，要看 /health 回的模型版本，不是看 Registry，也不是看服務活著。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/model-serving/model-serving_ext.py" target="_blank" rel="noopener">到 notebook 末節的三個挑戰（附折疊解答）</a>
+
+## 09 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

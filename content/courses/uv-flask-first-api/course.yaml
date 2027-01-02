@@ -1,0 +1,16 @@
+title: 用 uv 做出你的第一支 Flask API
+summary: 跟著一支真的做過的操作影片，用四個指令、十五行程式，讓自己電腦上的程式照網址回你一句話，並看懂成功和連不上各長什麼樣。
+category: programming
+tags: [python, flask, uv, api, 操作課]
+level: 入門
+status: draft
+updated: 2027-01-02
+description: |
+  給第一次自己架 API 的人。會用聊天式 AI、願意打開終端機照著貼指令，不用先會寫程式，也不用先裝 Python。
+  跟著影片做一遍：用 uv 建專案、裝 Flask、寫十五行程式、把伺服器開起來，再用 curl 敲門拿回一句招呼；
+  最後故意關掉伺服器，認得連不上時的訊息。課裡的指令和輸出，都逐字取自影片製作時實際跑過的操作紀錄。
+chapters:
+  - id: follow-along
+    title: 做出第一支 API
+    summary: 四個指令做一遍，看懂成功與連不上，再學怎麼交代 AI。
+    units: [first-flask-api]

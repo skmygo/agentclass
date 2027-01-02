@@ -147,7 +147,7 @@ KV Cache 做的事簡單得有點無趣：Prefill 算好的 K、V 放進顯示�
                 = 131,072 bytes = 128 KiB ≈ 0.13 MB
 ```
 
-這是 Llama 3 8B（GQA）的配置。`0.13 MB` 聽起來很小，但它是**每個 token**、而且要**乘上同時上線的人數**：
+公式裡的 **KV 頭數**是模型規格表上的一個數字，代表每一層要為每個 token 存幾組 K、V：數字越大，每個 token 吃的記憶體越多。層數、每頭維度也都寫在規格表上，不用背，要算的時候請 AI 照規格表代進去就好。上面這組是 Llama 3 8B 的配置。`0.13 MB` 聽起來很小，但它是**每個 token**、而且要**乘上同時上線的人數**：
 
 <ac-legacy>
 <table class="cmp" id="kv-mem-table">
@@ -167,7 +167,23 @@ KV Cache 做的事簡單得有點無趣：Prefill 算好的 K、V 放進顯示�
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/local-llm/kv-cache/lesson.py" target="_blank" rel="noopener">到實驗場算你自己那台機器</a>
 
-## 07 · 情境測驗
+## 07 · 先猜再算：放得下、省多少、怎麼排
+
+三題各對應一個判斷：這張卡放得下幾個人、KV Cache 在哪種工作最省、一段提示怎麼排才能讓下一個請求重用。先選你覺得會怎樣，選完馬上告訴你對不對（第一次答錯先給提示，可以再選一次），答對或看過答案後，再用前面的算法把那個情況算出來；每題下面的試算工具也可以自己拉。
+
+<ac-widget src="./widgets/kv-judge.js" title="先猜再算：KV Cache 的三個判斷" height="640">
+
+（互動載入不了時的文字版）
+
+- **放得下幾個人**：兩顆都是 32 層，KV 頭數一顆 8、一顆 32。卡上剩 10 GB、每人 8k 上下文：KV 頭數 8 那顆每人約 1.05 GB，最多 9 人；32 那顆每 token 吃 4 倍，每人約 4.19 GB，最多 2 人。問 AI 撐得住幾人時，要它拿這顆模型的規格算每個 token 吃多少。
+- **哪種工作最省**：提示 2,000、生成 100 時，沒有快取要多做約 99 倍的工；提示 100、生成 2,000 時要多做約 1,048 倍。每多生一個字就多一整輪重算，所以生成越長，KV Cache 越划算。
+- **開頭怎麼排**：規則 2,000 token、文件 3,000 token 每次一樣，時間與問題每次不同。一樣的放前面，第二個請求能重用 5,000 token；時間放最前面，一個 token 都不能重用。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/local-llm/kv-cache/lesson.py" target="_blank" rel="noopener">到實驗場的實驗區開工</a>
+
+## 08 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

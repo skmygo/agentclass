@@ -26,7 +26,7 @@ const CSS = `
 .ly-ask h4 { margin: 0; font-size: 1rem; }
 .ly-ask p { margin: 0; }
 .ly-opts { display: grid; gap: .4rem; }
-.ly-opts .ac-btn { justify-content: flex-start; text-align: left; min-height: 40px; white-space: normal; height: auto; padding-top: .4rem; padding-bottom: .4rem; }
+.ly-opts .ac-btn { justify-content: flex-start; text-align: left; min-height: 44px; white-space: normal; height: auto; padding-top: .4rem; padding-bottom: .4rem; }
 .ly-opts .ac-btn[data-mark="ok"] { border-color: var(--ac-ok); background: var(--ac-ok-soft); color: var(--ac-fg); opacity: 1; }
 .ly-opts .ac-btn[data-mark="bad"] { border-color: var(--ac-danger); background: var(--ac-danger-soft); color: var(--ac-fg); opacity: 1; }
 .ly-panes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .65rem; }
@@ -52,6 +52,9 @@ const CSS = `
 .ly-pane-note { margin: 0; font-size: .9rem; }
 .ly-take { margin: 0; font-weight: 600; }
 .ly-nav { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: flex-end; }
+/* 手機上可以點的東西至少 44px 高：分頁、版本切換、逐步播放、下一層／重來 */
+.ly .ac-choice__btn, .ly .ac-choice--seg .ac-choice__btn, .ly .ac-stepper .ac-btn, .ly-nav .ac-btn { min-height: 44px; }
+.ly .ac-stepper .ac-btn { min-width: 44px; }
 .ly-sum { border: 1px solid var(--ac-border); border-radius: var(--ac-radius); overflow-x: auto; }
 .ly-sum table { width: 100%; border-collapse: collapse; font-size: .92rem; }
 .ly-sum th, .ly-sum td { padding: .4rem .55rem; border-bottom: 1px solid var(--ac-border); text-align: left; vertical-align: top; }
@@ -100,12 +103,12 @@ mark.ly-hl { background: color-mix(in srgb, var(--ac-ansi-3) 28%, transparent); 
 .ly-cut .ac-choice { flex-wrap: wrap; }
 .ly-cutq { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .ly-cutq p { margin: 0; font-weight: 600; }
-.ly-cutq .ac-btn { min-height: 40px; min-width: 4.5rem; justify-content: center; }
+.ly-cutq .ac-btn { min-height: 44px; min-width: 4.5rem; justify-content: center; }
 .ly-cutq .ac-btn[data-mark="ok"] { border-color: var(--ac-ok); background: var(--ac-ok-soft); color: var(--ac-fg); opacity: 1; }
 .ly-cutq .ac-btn[data-mark="bad"] { border-color: var(--ac-danger); background: var(--ac-danger-soft); color: var(--ac-fg); opacity: 1; }
 /* 選讀：逐行看三個理由、更短的兩行寫法 */
 .ly-more { border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius); background: var(--ac-surface); }
-.ly-more > summary { cursor: pointer; padding: .6rem .75rem; font-weight: 600; min-height: 40px; display: list-item; }
+.ly-more > summary { cursor: pointer; padding: .6rem .75rem; font-weight: 600; min-height: 44px; display: list-item; }
 .ly-more > summary span { font-weight: 400; color: var(--ac-fg-muted); font-size: .9rem; }
 .ly-more[open] > summary { border-bottom: 1px solid var(--ac-border); }
 .ly-more-body { display: grid; gap: .7rem; padding: .7rem .75rem .8rem; }
@@ -125,7 +128,7 @@ mark.ly-hl { background: color-mix(in srgb, var(--ac-ansi-3) 28%, transparent); 
 .ly-flow { display: grid; gap: .45rem; }
 .ly-arrow { color: var(--ac-fg-muted); font-size: .9rem; padding-left: .55rem; }
 .ly-ok { color: var(--ac-ok); font-weight: 700; }
-.ly-raw > summary { cursor: pointer; font-size: .9rem; color: var(--ac-fg-muted); min-height: 36px; display: list-item; padding: .3rem 0; }
+.ly-raw > summary { cursor: pointer; font-size: .9rem; color: var(--ac-fg-muted); min-height: 44px; display: list-item; padding: .3rem 0; }
 .ly-raw > div { display: grid; gap: .4rem; padding-top: .3rem; }
 .ly-raw .ac-wterm-wrap, .ly-more-body .ac-wterm-wrap { margin: 0; }
 .ly-raw .ac-wterm, .ly-more-body .ac-wterm { font-size: .8rem; }
@@ -557,7 +560,7 @@ export async function mount(el, ctx) {
     cutPick.set(C.id, { silent: true });
     const q = h('div', { class: 'ly-cutq', role: 'group', 'aria-label': '你的預測' }, h('p', {}, '這樣交給 Lean，檢查器收不收？'),
       [['yes', '收'], ['no', '不收']].map(([v, t]) => {
-        const b = h('button', { type: 'button', class: 'ac-btn', disabled: answered }, t);
+        const b = h('button', { type: 'button', class: 'ac-btn', disabled: answered, 'aria-label': `預測檢查器${t}` }, t);
         if (answered && (v === pick || (v === 'yes') === C.accept)) b.dataset.mark = (v === 'yes') === C.accept ? 'ok' : 'bad';
         b.addEventListener('click', () => { if (wst.cutPicks[C.id] != null) return; wst.cutPicks = { ...wst.cutPicks, [C.id]: v }; wsave(); drawCut(); cutBody.querySelector('.ac-wnote')?.focus?.(); });
         return b;
@@ -611,6 +614,8 @@ export async function mount(el, ctx) {
     label: '選擇要看的那一行', value: LINES.some((L) => L.id === wst.line) ? wst.line : 'l13',
     onChange: (id) => { if (id) { wst.line = id; wsave(); drawLine(); } },
   });
+  // 收合時 innerText 讀不到字，明確給名稱
+  linePick.el.querySelectorAll('button').forEach((b) => b.setAttribute('aria-label', b.textContent.trim()));
   const shortBody = h('div', { class: 'ly-wcard' });
   const more = h('details', { class: 'ly-more' },
     h('summary', {}, '選讀：這三行 Lean 逐字在寫什麼？還有更短的兩行寫法 ', h('span', {}, '（不讀也不影響後面）')),
@@ -682,7 +687,7 @@ export async function mount(el, ctx) {
     ];
     const q = h('div', { class: 'ly-cutq', role: 'group', 'aria-label': '你的預測' }, h('p', {}, '只有兩行、沒寫任何理由，檢查器收不收？'),
       [['yes', '收'], ['no', '不收']].map(([v, t]) => {
-        const b = h('button', { type: 'button', class: 'ac-btn', disabled: answered }, t);
+        const b = h('button', { type: 'button', class: 'ac-btn', disabled: answered, 'aria-label': `預測檢查器${t}` }, t);
         if (answered && (v === pick || v === 'yes')) b.dataset.mark = v === 'yes' ? 'ok' : 'bad';
         b.addEventListener('click', () => { if (wst.short != null) return; wst.short = v; wsave(); drawShort(); shortBody.querySelector('.ac-wnote')?.focus?.(); });
         return b;

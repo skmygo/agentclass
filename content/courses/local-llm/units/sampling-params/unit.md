@@ -167,26 +167,21 @@ T=1 的五個候選，累積起來是這樣（`top_p = 0.9`）：
 
 調參的順序也是這張表的順序：**先動 temperature，其餘遇到問題再調**。如果四個都調過還是不對，那通常不是取樣參數的問題——換模型的差異會比調參大得多。
 
-## 06 · 換你動手
+## 06 · 先猜再算：三顆參數各動一下
 
-挑戰在實驗場 notebook 的第 6 節，由淺到深：
+三題各動一顆參數：temperature、top\_p、penalty。先選你覺得會怎樣，選完馬上告訴你對不對（第一次答錯先給提示，可以再選一次），答對或看過答案後，再照前面那幾條公式把結果算出來；試算工具的拉桿也可以自己拉。
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>把 2️⃣ 的 <span class="kbd">temperature</span> 拉到 <span class="kbd">0.05</span>，再拉到 <span class="kbd">2.00</span>，各記下「量子」的機率。從「幾乎不可能」變成多少？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>自己寫一個 <span class="kbd">nucleus(probs, p)</span> 函式做 top_p 截斷＋重新歸一化。驗證條件：<span class="kbd">top_p=0.9</span> 時「量子」要<b>恰好是 0</b>，其餘四個相加為 1。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>驗證「presence penalty 寫越長越無效」：把生成長度從 20 拉到 80，分別算前 20 步與後 60 步的最常出現字佔比。先猜，哪一種 penalty 的兩個數字會幾乎一樣？</p>
-</div>
-</ac-legacy>
+<ac-widget src="./widgets/dice-judge.js" title="先猜再算：這樣調，骰子會變怎樣？" height="640">
 
-卡住了？每一題在 notebook 末節都有折疊解答（含預期輸出）——先自己做，再打開對照。
+（互動載入不了時的文字版）三題都用課文裡同一組候選字與公式：
 
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/local-llm/sampling-params/lesson.py" target="_blank" rel="noopener">到實驗場的實驗區開工</a>
+- **temperature 拉到兩端**：「量子」在 T=0.05 時幾乎是 0，T=1 是 0.52%，T=2 變成 3.64%。T 在分母，T 大就把差距抹平、冷門字的機率被放大。要每次都一樣的工作，就請 AI 把 temperature 設低。
+- **top\_p = 0.9**：「量子」變成剛好 0，其他四個重新分配、加起來 100%。top\_p 是改名單，不是把機率壓小；拉到 0.88 連「冷」也會被砍掉。
+- **寫長了誰失效**：連寫 80 步，presence 0.5 的後 60 步最常出現字佔比約 0.42，幾乎等於完全不開（約 0.42）；frequency 0.5 後段壓到約 0.16。長文跳針要開 frequency\_penalty。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/local-llm/sampling-params/lesson.py" target="_blank" rel="noopener">到實驗場的實驗區開工</a>
 
 <ac-callout type="note">
 

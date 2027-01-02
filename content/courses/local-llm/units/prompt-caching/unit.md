@@ -77,7 +77,7 @@ legacy_assets: [legacy.css, legacy.js]
   <tr><th>項目</th><th style="text-align:right">每百萬 tokens</th><th>什麼時候付</th></tr>
   <tr><td>Base Input</td><td class="num">$10</td><td>沒被快取的一般輸入</td></tr>
   <tr><td>Cache Write（5 分鐘）</td><td class="num">$12.50</td><td>新內容第一次寫入快取</td></tr>
-  <tr><td>Cache Write（1 小時）</td><td class="num">$20</td><td>改用長 TTL 時的寫入</td></tr>
+  <tr><td>Cache Write（1 小時）</td><td class="num">$20</td><td>把快取保留時間（TTL：沒人再用多久之後自動過期）從 5 分鐘拉長到 1 小時時的寫入</td></tr>
   <tr class="key"><td><b>Cache Hit</b></td><td class="num">$1</td><td>重複讀取已快取的內容</td></tr>
   <tr><td>Output</td><td class="num">$50</td><td>模型產生的回答</td></tr>
 </table>
@@ -172,7 +172,23 @@ legacy_assets: [legacy.css, legacy.js]
 
 覺得算這些錢小家子氣？2026 年上半年，矽谷掀起一波「**Token 退燒潮**」：特斯拉把員工每週 AI 支出上限設在 200 美元（此前有工程師一週燒掉數千美元）；Uber 的年度 AI 預算 4 月就見底，6 月起每人每工具每月上限 1,500 美元；Meta 發現員工為了內部用量排行榜競相衝 token、成本指數成長，乾脆撤下排行榜；Amazon 警告工程師別「為用而用」，Walmart 給自家開發平台設了 token 上限（2026 年 5–7 月 Financial Times、The Information、CNBC 等公開報導）。當帳單大到公司得立規矩，「懂計費、讓前綴穩定」就不是零頭，是基本素養。
 
-## 06 · 情境測驗
+## 06 · 先猜再算：三筆帳，哪裡多、哪裡少
+
+三題各算一筆帳：快取改保留 1 小時還省不省、省下的比例跟著什麼變、中途換模型多付的錢從哪來。先選你覺得會怎樣，選完馬上告訴你對不對（第一次答錯先給提示，可以再選一次），答對或看過答案後，再照第 02 節的價目表把那段對話算出來；試算工具的拉桿也可以自己拉，換成你自己平常聊的輪數與系統提示長度。
+
+<ac-widget src="./widgets/bill-judge.js" title="先猜再算：這段對話的帳單" height="640">
+
+（互動載入不了時的文字版）三題都照第 02 節的價目表，每輪問 1K、答 2K：
+
+- **1 小時 TTL**：系統提示 10K、聊 3 輪，5 分鐘版省 32%（$0.4915），改成 1 小時版只省 18%（$0.5890）。寫入價變成一般輸入的 2 倍，等於預付保留費；聊到 10 輪時是 57% 對 53%，差距就小了。
+- **輪數還是系統提示**：系統提示 2K 時 3 輪省 22%、20 輪省 65%；40K 時 3 輪省 43%、20 輪省 74%。輪數的影響大得多：別動不動就開新對話。
+- **中途換模型**：系統提示 10K、聊 12 輪，在第 4、8 輪換模型，多付 $0.5750。每換一次，就多付一筆「當下的歷史 ×（寫入價 − 命中價）」，歷史越長越貴。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/local-llm/prompt-caching/lesson.py" target="_blank" rel="noopener">到實驗場的實驗區開工</a>
+
+## 07 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

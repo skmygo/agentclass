@@ -85,7 +85,21 @@ r2 = client.chat.completions.create(model=..., messages=messages, tools=TOOLS)  
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/litellm-tools/litellm-tools_ext.py" target="_blank" rel="noopener">到 notebook 的 6️⃣ 節：畫圖、問圖、掃描</a>
 
-## 05 · 情境測驗
+## 05 · 沒報錯就能收嗎：換模型名、換驗收方式，看收下了什麼
+
+03 節說過兩件事：gateway 遇到某家不認得照 schema 輸出的參數，會把參數悄悄拿掉，呼叫照樣不報錯、輸出卻沒有約束；同一個模型名背後有幾個來源時，這一發照不照 schema，取決於它落到哪家。所以一批抽資料的結果要收下之前，驗收有兩種做法可選：只看呼叫有沒有報錯，或逐欄驗證輸出型別。
+
+下面是一個二選一的練習。先猜，再自己選模型名、設定每個來源認不認得這個參數、調送出幾發、換驗收方式，看哪幾發被收下、收下的裡面有沒有其實不合格的。
+
+<ac-widget src="./widgets/accept.js" title="沒報錯就能收嗎：調設定，看收下了什麼" height="720">
+
+這裡是一個可以調整的試算，需要 JavaScript 才能操作。它照 03 節的規則做簡化的示意（不是實測）：每一發隨機落到模型名底下的一個來源；那家認得照 schema 輸出的參數，就回一行照 schema 的 JSON；不認得，參數被悄悄拿掉，呼叫照樣不報錯，回的是一張欄位名自己取的 markdown 表格。幾種結果：每家都認得時，兩種驗收方式收下的完全一樣；nemotron-3-ultra 三個來源裡有一家不認得、驗收只看有沒有報錯時，落到那家的幾發是 markdown 表格卻全被收下；改成逐欄驗證輸出型別，那幾發被退回，收下的每一欄型別都對；只送一兩發時，可能剛好沒落到不認得的那家，看起來和每家都認得一樣，所以一發合格不能證明之後每一發都合格；gemini-3.5-flash 只有一個來源，它不認得時每一發都不照 schema，逐欄驗證會整批退回。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/litellm-tools/litellm-tools_ext.py" target="_blank" rel="noopener">notebook 末節有原本的三道挑戰</a>
+
+## 06 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

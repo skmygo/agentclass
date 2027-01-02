@@ -10,7 +10,7 @@ legacy_assets: [legacy.css, legacy.js]
 
 <!-- 由 tools/migrate-legacy 從舊課 genai-intro/genai-mcp-fastmcp（tag legacy-2026-12-10）轉換而來。 -->
 
-主線 [AI Agent 與 MCP](../genai-agents/) 那一課說 MCP 是 AI 工具界的 USB。但這個「USB」兩年內改了五版，而現行的 **2026-07-28** 版一口氣拿掉了握手、session 和長連線。下面是同一份 **FastMCP 4.0.8** 伺服器程式、同一件事（列出工具，再呼叫 `add(2, 3)`），用五個年代的協定各做一次的**真實 HTTP 封包**——切換年代，點任何一列看 header 與 body：
+主線 [AI Agent 與 MCP](../genai-agents/) 那一課說 MCP 是 AI 工具界的 USB。但這個「USB」兩年內改了五版，而現行的 **2026-07-28** 版一口氣拿掉了三樣老規矩：**握手**（正式開始前，雙方先來回幾發，互報版本、說好各自會什麼）、**session**（握手後伺服器發給你的一組號碼，之後每一發都要帶著它，伺服器才認得你）和**長連線**（一條一直開著、不掛斷的線）。下面是同一份 **FastMCP 4.0.8**（一套幫你寫 MCP 伺服器的現成工具，4.0.8 是它的版本號）伺服器程式、同一件事（列出工具，再呼叫 `add(2, 3)`），用五個年代的協定各做一次，錄下在網路上實際來回的每一發請求與回應——切換年代，點任何一列看 header 與 body。每個請求像一封信：header 是寫在信封上的幾行資訊（寄給誰、用哪一版協定），body 是信封裡的內文（真正要做的事）；點開一列，兩部分都看得到：
 
 <ac-legacy>
 <div class="hero-demo" id="era-demo">
@@ -207,24 +207,27 @@ session 活在發它的那台伺服器的記憶體裡。副本一多，請求走
 - **Mcp-Session-Id**：握手年代的 session 鑰匙，只有發它的那台認得；2026-07-28 移除。跨請求狀態改由應用層發「顯式鑰匙」（FastMCP 的 SessionId）。
 - **FastMCP 4**：一台伺服器同時服務新舊年代；stateless transport, stateful application。4.0.0 正式版 2026-08-31。
 
-## 07 · 換你動手
+## 07 · 哪一發會卡住：自己調副本、分派和客戶端
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>在實驗場 4️⃣ 轉出唯一回 200 的組合。接著把版本 header 和 <span class="kbd">_meta</span> 都換成 2025-11-25——錯誤訊息變成什麼？伺服器為什麼跟你要 session？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>在 3️⃣ 把副本拉到 3、策略選「輪流分派」，舊協定大約多少 session 能整段成功？換成「黏著分派」呢？黏著救得了「那台副本重啟」嗎？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>在 2️⃣ 對照情境 ④ 與 ⑤：兩邊各有幾發 HTTP、伺服器有沒有反過來發 request？說明為什麼新協定的「確認刪除」可以跨副本、跨重啟，舊的不行。</p>
-</div>
-</ac-legacy>
+第 03 節只實測了兩台副本的三種組合。下面先猜一題，再自己調副本幾台、怎麼分派、有哪些客戶端、要不要中途重啟一台，看每一發落在哪一台、哪一發會卡在 Session not found，也看什麼時候結果會翻轉。
 
-卡住了？三題在實驗場最後一格都有折疊解答——先自己做，再打開對照。
+<ac-widget src="./widgets/dispatch-lab.js" title="分派模擬台：每一發落在哪一台" height="1100">
 
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/genai-intro/genai-mcp-fastmcp/lesson.py" target="_blank" rel="noopener">到實驗場 6️⃣ 對照解答</a>
+（互動載入失敗時的文字版。規則照第 03 節：session 只活在發它的那台記憶體裡，請求走錯台、或那台重啟過，就是 Session not found；新協定每一發自帶一切，任何一台都接得住。舊客戶端做「列工具＋呼叫 add」共 6 發，新客戶端 3 發。2 台的結果對得上第 03 節的實測，其他組合是照同一條規則推的簡化示意，不是實測。）
+
+- **2 台、輪流分派、舊客戶端**：握手落在 A，第 2 發被輪到 B，B 不認得這把 session，卡在第 2 發（第 03 節實測）。
+- **2 台、黏著分派、舊客戶端**：6 發全送 A，全部走完（第 03 節實測）。
+- **同上，但送到一半 A 重啟**：第 3 發回到 A，A 已經不記得 session，卡住。黏著分派救得了路由，救不了那台不見了。
+- **1 台、輪流分派、舊客戶端**：不會走錯台，走得完；但放棄了多副本，而且只用一台測，也測不出走錯台的問題。
+- **2 台以上、輪流分派、A 重啟、只有新客戶端**：3 發全部走完。客戶端全部升級後，一般的輪流分派就夠了；只要還有舊客戶端，就要替它們留黏著分派。
+
+可以直接貼給 AI 的交代：「我要把 MCP 伺服器升級成 FastMCP 4，請先在正式環境的樣子下測過再交給我。正式環境：3 台副本，前面的負載平衡器用黏著分派；有用新協定的客戶端，也有還沒升級的舊客戶端。請照這個樣子起伺服器，新、舊客戶端各做一次『列工具＋呼叫 add』，而且在中途把其中一台重啟一次。交回時，列出每一發落在哪一台、回了什麼；有卡住的，寫出卡在第幾發、你認為的原因。」
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場。
+
+<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/genai-intro/genai-mcp-fastmcp/lesson.py" target="_blank" rel="noopener">到實驗場 6️⃣ 自己跑一次</a>
 
 <ac-legacy>
 <div class="box">

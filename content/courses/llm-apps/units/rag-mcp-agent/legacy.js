@@ -15,7 +15,7 @@
       { b: "llm", cls: "final", k: "STEP 2 · 最終回答", t: "手冊中的章節有：營業時間、入場規定、Wi-Fi、店貓介紹：麻糬、店貓介紹：煤球、店貓介紹：奶蓋、會員制度、交通與停車、貓咪領養、特殊活動（來源：章節列表）" },
     ]},
     { q: "1+1 等於多少？", steps: [
-      { b: "llm", cls: "final", k: "STEP 1 · 零次工具呼叫", t: "1+1 等於 2。（來源：手冊中未找到相關章節）　← 沒查手冊、直接回答；偶爾它會字面地先搜一次 1+1 再說沒有——LEVEL 3 挑戰就是調這裡" },
+      { b: "llm", cls: "final", k: "STEP 1 · 零次工具呼叫", t: "1+1 等於 2。（來源：手冊中未找到相關章節）　← 沒查手冊、直接回答；偶爾它會字面地先搜一次 1+1 再說沒有——實驗場裡刪掉 system prompt「先用工具查手冊」那道挑戰題就是調這裡" },
     ]},
   ];
   const qs = document.getElementById("ag-qs"), trace = document.getElementById("ag-trace");

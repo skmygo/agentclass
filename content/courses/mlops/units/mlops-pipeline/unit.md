@@ -230,7 +230,26 @@ production_defs = dg.Definitions(assets=[...], asset_checks=[quality_gate], reso
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/mlops-pipeline/mlops-pipeline_ext.py" target="_blank" rel="noopener">到 notebook 的 9️⃣ 節：job、排程、感測器、Definitions</a>
 
-## 09 · 情境測驗
+## 09 · 門檻與補記：自己調，看四次跑完線上是哪一版
+
+第 04、05 節各講了一件會讓閘門失靈的事：絕對門檻定在哪裡，以及上線時有沒有補記評估分數。下面把第 06 節那四次照原順序再跑一遍，這次由你調這兩樣，看每一次過不過、線上最後留下哪一版。先猜一題，再動手。
+
+<ac-widget src="./widgets/gate-replay.js" title="四次執行重播：拉門檻、開關補記" height="640">
+
+（互動載入不了時的文字版。四次的 AUC 照第 06 節：run 1 0.9684、run 2 0.9508、run 3 0.9698、run 4 0.8641；規則照第 04、05 節：AUC 要同時不低於絕對門檻、不低於閘門讀到的現任分數才通過，Registry 空的或上線時沒補記評估分數，讀到的現任分數就是 0.0。這是簡化的示意，不是實測。）
+
+- **門檻 0.95、有補記**（第 06 節的情況）：run 1 上線成為 v1；run 2 輸給現任被擋；run 3 晉升 v2；run 4 低於絕對門檻被擋。線上是 run 3（0.9698）。
+- **門檻 0.95、沒補記**：run 2 讀到的現任分數是 0.0，0.9508 過了絕對門檻，就把 0.9684 的 v1 換掉，而且那次執行是成功的。比現任差的模型上線了。
+- **門檻拉到 0.864 以下、有補記**：run 4 過了絕對門檻，卻輸給現任的 0.9698，照樣被相對門檻擋下。
+- **門檻拉到 0.864 以下、沒補記**：兩道門檻同時失守，資料漂移的 run 4（0.8641）成了線上那一版，四次全部成功。
+- **門檻高過 0.9698**：四次全擋，Registry 一直是空的。閘門照規則做事，只是一直沒有模型上線。
+- **要確認補記真的有效**：拿「過得了絕對門檻、但比現任差」的 run 2 那組接在 run 1 後面跑，看它有沒有被擋。只跑 run 1 看不出來（第一次上線本來就讀到 0.0）；拿 run 4 也看不出來（門檻 0.95 時擋下它的是絕對門檻）。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/mlops-pipeline/mlops-pipeline_ext.py" target="_blank" rel="noopener">到 notebook 末節的三個挑戰（附折疊解答）</a>
+
+## 10 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 
