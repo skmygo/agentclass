@@ -3,7 +3,8 @@
 // 「只能回到發 session 的那台」；新協定沒有 session id、「任何一台」都能處理）、開頭互動（呼叫一次 add(1, 2)、副本 1–3 台）。
 // 「有一發卡住，後面的就不發」是為了看清楚而做的簡化；互動裡有一句話寫明這是簡化的示意，不是實測。
 // 請求的說明用白話，括號裡附上 02 節表格裡的名字，讓讀者對得上表格；不放新的名詞、參數。
-// 兩題小題的選項每次載入都打亂，三個選項字數相近。
+// 兩題小題的選項每次載入都打亂，同一題選項字數相近；第一次答錯只給提示，第二次答錯或答對才亮出全部解說。
+// 畫面上的結論、提示、回饋都從目前的狀態算出來；「試過」與「剛才」只在讀者動了控制項、狀態真的改變時才記。
 
 const LETTERS = ['A', 'B', 'C'];
 
@@ -34,25 +35,29 @@ const QUIZ = [
   {
     id: 'pick',
     q: '你要開三台副本，而且沒辦法安排同一位客人的每一發都回到同一台。該選哪一種協定？',
+    hint: '把上面調成 3 台、按「輪流落到每一台」，舊協定和新協定各看一次結果那一行（add(1, 2)：…）。',
     options: [
-      { k: 'a', t: '新協定：每一發自帶一切，落到哪台都能處理', ok: true,
-        why: '剛才試過：新協定不管怎麼分，add 都拿得到 3。請求裡沒有 session id，哪一台都不必「認得」它。' },
-      { k: 'b', t: '舊協定：副本開越多台，接得住的請求就越多',
-        why: '剛才試過：舊協定只要有一發落到不是發 session id 的那台，就卡住。台數越多，每一發越容易落到別台。' },
-      { k: 'c', t: '舊協定：先握手拿到 session id，之後換台不怕',
-        why: 'session id 只有發它的那一台認得。02 節的表格：舊協定的請求只能回到發 session 的那台。' },
+      { k: 'a', t: '新協定：每一發都不帶 session id，落到哪台都能處理', ok: true,
+        why: '把上面調成新協定、3 台，按「輪流落到每一台」：結果是「add(1, 2)：拿到 3」。請求裡沒有 session id，哪一台都不必「認得」它。' },
+      { k: 'b', t: '新協定：但還是要安排每一發都回到同一台才行',
+        why: '把上面調成新協定、3 台，按「輪流落到每一台」：3 發落在副本 A、副本 B、副本 C，每一列都是「處理了」。新協定不必回到同一台。' },
+      { k: 'c', t: '舊協定：握手那台發了 session id，之後落到哪台都認得',
+        why: '把上面調成舊協定、3 台，按「輪流落到每一台」：第 2 發那一列是「✗ 卡住：副本 B 沒發過這把 session id，不認得它。」session id 只有發它的那台認得。' },
+      { k: 'd', t: '兩種都行：副本都開著，每一發落到哪台都拿得到 3',
+        why: '把上面調成舊協定、3 台，按「輪流落到每一台」：結果是「add(1, 2)：沒拿到結果」。舊協定換了台就卡住。' },
     ],
   },
   {
     id: 'accept',
     q: '你請 AI 把伺服器開成三台副本。要看到什麼，才算證明請求落到哪一台都沒問題？',
+    hint: '把上面調成舊協定、3 台，按「全部落在 A」，看結果那一行；再想想這一次有沒有換過台。',
     options: [
       { k: 'a', t: '連續呼叫好幾次，三台都處理過，每次結果都對', ok: true,
-        why: '要親眼看到請求真的落到每一台，而且每次都拿到對的結果，才證明換台也接得住。' },
+        why: '要看到請求真的落到不同台，而且每次都拿到對的結果，才證明換台也接得住。把上面調成新協定、3 台、按「輪流落到每一台」，三台副本都寫著「處理了第…發」，結果也是「add(1, 2)：拿到 3」，這就是要看到的樣子。' },
       { k: 'b', t: '呼叫一次 add 拿到 3，代表三台都能正常處理',
-        why: '剛才試過：舊協定只要每一發剛好落在同一台，也拿得到 3。一次成功，看不出請求有沒有換過台。' },
+        why: '把上面調成舊協定、3 台，按「全部落在 A」：6 發都在副本 A，結果也是「add(1, 2)：拿到 3」。一次成功，看不出請求有沒有換過台。' },
       { k: 'c', t: '確認三台副本都已經啟動，而且都在等待請求',
-        why: '開起來不代表請求換台時還接得住。要看到請求真的落到每一台、而且結果都對。' },
+        why: '開起來不代表換台也接得住：把上面調成舊協定、3 台、按「輪流落到每一台」，三台都開著，還是卡在第 2 發。' },
     ],
   },
 ];
@@ -63,17 +68,22 @@ const CSS = `
 .sp-box { display: grid; gap: .6rem; padding: .75rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius);
   background: var(--ac-bg-elev, var(--ac-surface)); min-width: 0; }
 .sp-h { font-weight: 700; }
-.sp .ac-choice__btn { min-height: 40px; min-width: 44px; }
+.sp .ac-choice__btn { min-height: 44px; min-width: 44px; }
 .sp-guess { display: flex; flex-wrap: wrap; gap: .4rem; }
-.sp-chip { min-height: 40px; padding: .35rem .8rem; border: 1px solid var(--ac-border); border-radius: 999px;
+.sp-chip { min-height: 44px; padding: .35rem .8rem; border: 1px solid var(--ac-border); border-radius: 999px;
   background: var(--ac-surface); color: var(--ac-fg); font: inherit; font-size: .92rem; cursor: pointer; }
 .sp-chip[aria-pressed="true"] { border-color: var(--ac-accent); background: var(--ac-accent-soft); font-weight: 700; }
 .sp-chip:focus-visible, .sp-opt:focus-visible, .sp-quick:focus-visible { outline: none; box-shadow: var(--ac-focus-ring); }
-.sp-ctl { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; align-items: center; }
+.sp-ctl { display: grid; gap: .6rem; }
+.sp-item { display: grid; gap: .3rem; min-width: 0; }
+.sp-line { font-size: .88rem; line-height: 1.6; padding-left: .5rem; border-left: 3px solid var(--ac-border); }
+.sp-line[data-tone="ok"] { border-left-color: var(--ac-ok); }
+.sp-line[data-tone="bad"] { border-left-color: var(--ac-danger); }
+.sp-line[data-tone="warn"] { border-left-color: var(--ac-warn); }
 .sp-ctl-item { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
 .sp-lab { font-size: .9rem; color: var(--ac-fg-muted); }
 .sp-quicks { display: flex; flex-wrap: wrap; gap: .4rem; }
-.sp-quick { min-height: 40px; }
+.sp-quick, .sp .ac-btn { min-height: 44px; }
 .sp-rows { display: grid; gap: .4rem; margin: 0; padding: 0; list-style: none; }
 .sp-row { display: grid; grid-template-columns: 1fr auto; gap: .35rem .6rem; align-items: center; padding: .5rem .6rem;
   border: 1px solid var(--ac-border); border-left-width: 4px; border-radius: var(--ac-radius-sm); background: var(--ac-surface); min-width: 0; }
@@ -148,20 +158,46 @@ function simulate(proto, n, land) {
   return { rows, owner, stuck, gotResult, used };
 }
 
+// 整趟的結果，一句話（結論行與「剛才」都用它）
+function outcome(proto, sim) {
+  const total = sim.rows.length;
+  if (sim.stuck < 0) return `${total} 發都通，add 拿到 3`;
+  return `卡在第 ${sim.stuck + 1} 發（副本 ${LETTERS[sim.rows[sim.stuck].at]}），add ${sim.gotResult ? '已經拿到 3，但整趟沒走完' : '沒拿到結果'}`;
+}
+const toneOf = (sim) => (sim.stuck < 0 ? 'ok' : 'bad');
+const rrLand = (len, n) => Array.from({ length: len }, (_, i) => i % n);
+const isRR3 = (land) => land.every((x, i) => x === i % 3);
+
 export function mount(el, ctx) {
   const { h, choiceGroup } = ctx.lib;
   const store = ctx.persist('split', {
     default: { proto: 'legacy', n: 1, land: { legacy: [0, 0, 0, 0, 0, 0], modern: [0, 0, 0] },
-      guess: null, seenOldFail: false, seenNewSpread: false, picks: {} },
+      guess: null, tried: { legacy: false, modern: false }, picks: {} },
     validate: (v) => v && (v.proto === 'legacy' || v.proto === 'modern') && [1, 2, 3].includes(v.n)
-      && v.land && okArr(v.land.legacy, 6) && okArr(v.land.modern, 3) && v.picks && typeof v.picks === 'object',
-    version: 1,
+      && v.land && okArr(v.land.legacy, 6) && okArr(v.land.modern, 3) && v.picks && typeof v.picks === 'object'
+      && v.tried && typeof v.tried === 'object',
+    version: 2,
   });
   let st = store.get();
   const save = () => store.set(st);
   const orders = Object.fromEntries(QUIZ.map((qz) => [qz.id, shuffle(qz.options)]));
 
   el.append(h('style', {}, CSS));
+
+  // 讀者每動一次控制項都經過 act()：狀態真的改變了才記「試過」與「剛才」；一載入、按已選著的那一邊都不算。
+  let last = null; // { key, same } 或 { key, before }
+  const snap = () => JSON.stringify({ proto: st.proto, n: st.n, land: st.land });
+  const act = (key, mutate, { rebuild = false } = {}) => {
+    const before = snap();
+    const prev = outcome(st.proto, simulate(st.proto, st.n, st.land[st.proto]));
+    mutate();
+    if (snap() === before) { last = { key, same: true }; render(); return; }
+    last = { key, before: prev };
+    if (st.n === 3 && isRR3(st.land[st.proto])) st.tried[st.proto] = true;
+    save();
+    if (rebuild) buildRows();
+    render();
+  };
 
   // ① 先猜
   const guessBtns = GUESS.map((g) => h('button', {
@@ -177,25 +213,29 @@ export function mount(el, ctx) {
   // ② 分請求
   const protoPick = choiceGroup([{ id: 'legacy', label: '舊協定' }, { id: 'modern', label: '新協定' }], {
     label: '協定', variant: 'seg', value: st.proto,
-    onChange: (id) => { if (!id) return; st.proto = id; save(); buildRows(); render(); },
+    onChange: (id) => { if (!id) return; act('proto', () => { st.proto = id; }, { rebuild: true }); },
   });
   const nPick = choiceGroup([{ id: '1', label: '1 台' }, { id: '2', label: '2 台' }, { id: '3', label: '3 台' }], {
     label: '副本數', variant: 'seg', value: String(st.n),
     onChange: (id) => {
       if (!id) return;
-      st.n = Number(id);
-      for (const p of ['legacy', 'modern']) st.land[p] = st.land[p].map((x) => Math.min(x, st.n - 1));
-      save(); buildRows(); render();
+      act('n', () => {
+        st.n = Number(id);
+        for (const p of ['legacy', 'modern']) st.land[p] = st.land[p].map((x) => Math.min(x, st.n - 1));
+      }, { rebuild: true });
     },
   });
-  const setAll = (fn) => {
-    st.land[st.proto] = st.land[st.proto].map((_, i) => fn(i));
-    save(); buildRows(); render();
-  };
-  const quicks = h('div', { class: 'sp-quicks' },
-    h('button', { type: 'button', class: 'ac-btn ac-btn--sm sp-quick', onclick: () => setAll(() => 0) }, '全部落在 A'),
-    h('button', { type: 'button', class: 'ac-btn ac-btn--sm sp-quick', onclick: () => setAll((i) => i % st.n) }, '輪流落到每一台'),
-    h('button', { type: 'button', class: 'ac-btn ac-btn--sm sp-quick', onclick: () => setAll(() => Math.floor(Math.random() * st.n)) }, '隨機分一次'));
+  const setAll = (key, fn) => act(key, () => { st.land[st.proto] = st.land[st.proto].map((_, i) => fn(i)); }, { rebuild: true });
+
+  // 每個控制項正下方一行跟著變的結論
+  const lines = {};
+  const lineEl = (key) => (lines[key] = h('p', { class: 'sp-line', 'aria-live': 'polite', 'data-line': key }));
+  const quicks = h('div', { class: 'sp-item' },
+    h('div', { class: 'sp-quicks' },
+      h('button', { type: 'button', class: 'ac-btn ac-btn--sm sp-quick', onclick: () => setAll('quick', () => 0) }, '全部落在 A'),
+      h('button', { type: 'button', class: 'ac-btn ac-btn--sm sp-quick', onclick: () => setAll('quick', (i) => i % st.n) }, '輪流落到每一台'),
+      h('button', { type: 'button', class: 'ac-btn ac-btn--sm sp-quick', onclick: () => setAll('random', () => Math.floor(Math.random() * st.n)) }, '隨機分一次')),
+    lineEl('quick'));
   const rowsEl = h('ol', { class: 'sp-rows', 'aria-label': '每一發請求落到哪一台' });
   const res = h('div', { class: 'sp-res' });
   const srvEl = h('div', { class: 'sp-srv', 'aria-label': '每台副本處理了哪幾發' });
@@ -203,8 +243,10 @@ export function mount(el, ctx) {
   const workBox = h('div', { class: 'sp-box' },
     h('p', { class: 'sp-h' }, '② 動手分：選協定和副本數，再決定每一發落到哪一台'),
     h('div', { class: 'sp-ctl' },
-      h('div', { class: 'sp-ctl-item' }, h('span', { class: 'sp-lab' }, '協定'), protoPick.el),
-      h('div', { class: 'sp-ctl-item' }, h('span', { class: 'sp-lab' }, '副本數'), nPick.el)),
+      h('div', { class: 'sp-item' },
+        h('div', { class: 'sp-ctl-item' }, h('span', { class: 'sp-lab' }, '協定'), protoPick.el), lineEl('proto')),
+      h('div', { class: 'sp-item' },
+        h('div', { class: 'sp-ctl-item' }, h('span', { class: 'sp-lab' }, '副本數'), nPick.el), lineEl('n'))),
     quicks, rowsEl, res, msg, srvEl,
     h('p', { class: 'sp-note' }, '這是簡化的示意，不是實測：請求數，和「舊協定只能回到發 session 的那台、新協定落到哪台都行」，取自 02 節的表格；「有一發卡住，後面的就不發」是為了看清楚而做的簡化。'));
 
@@ -212,14 +254,14 @@ export function mount(el, ctx) {
   const quizBox = h('div', { class: 'sp-box' });
 
   const reset = h('button', { type: 'button', class: 'ac-btn ac-btn--sm', onclick: () => {
-    store.reset(); st = store.get();
+    store.reset(); st = store.get(); last = null;
     protoPick.set(st.proto); nPick.set(String(st.n));
     buildRows(); render();
   } }, '重來');
 
   el.append(h('div', { class: 'sp' }, guessBox, workBox, quizBox, h('div', { class: 'sp-foot' }, reset)));
 
-  // 每一發一列，列上有「落到哪一台」的按鈕組；協定或副本數變了才重建
+  // 每一發一列，列上有「落到哪一台」的按鈕組；協定、副本數或整批分法變了才重建
   let rowEls = [];
   function buildRows() {
     const reqs = REQS[st.proto];
@@ -227,9 +269,9 @@ export function mount(el, ctx) {
     rowEls = reqs.map((r, i) => {
       const pick = choiceGroup(items, {
         label: `第 ${i + 1} 發落到哪一台`, variant: 'seg', value: String(st.land[st.proto][i]),
-        onChange: (id) => { if (id == null) return; st.land[st.proto][i] = Number(id); save(); render(); },
+        onChange: (id) => { if (id == null) return; act(`row${i}`, () => { st.land[st.proto][i] = Number(id); }); },
       });
-      const status = h('p', { class: 'sp-rs' });
+      const status = h('p', { class: 'sp-rs', 'aria-live': 'polite' });
       const li = h('li', { class: 'sp-row' },
         h('div', { class: 'sp-rt' },
           h('span', {}, `第 ${i + 1} 發：${r.t}`), ' ',
@@ -245,16 +287,20 @@ export function mount(el, ctx) {
     const items = QUIZ.map((qz, qi) => {
       const picks = Array.isArray(st.picks[qz.id]) ? st.picks[qz.id] : [];
       const solved = picks.some((k) => qz.options.find((o) => o.k === k)?.ok);
+      const wrong = picks.filter((k) => !qz.options.find((o) => o.k === k)?.ok).length;
+      const revealed = solved || wrong >= 2;
       const opts = orders[qz.id].map((o) => {
         const picked = picks.includes(o.k);
-        const show = picked || solved;
-        const cls = show ? (o.ok ? ' is-right' : (picked ? ' is-wrong' : '')) : '';
-        const mark = show ? (o.ok ? '✓' : (picked ? '✗' : '・')) : '○';
+        const cls = revealed ? (o.ok ? ' is-right' : (picked ? ' is-wrong' : '')) : (picked ? ' is-wrong' : '');
+        const mark = revealed ? (o.ok ? '✓' : (picked ? '✗' : '・')) : (picked ? '✗' : '○');
+        let sr = null;
+        if (revealed) sr = o.ok ? '正確：' : (picked ? '你選過，不對：' : '不是這個：');
+        else if (picked) sr = '你選過，不對：';
         return h('li', {}, h('button', {
-          type: 'button', class: `sp-opt${cls}`, 'aria-disabled': solved || picked ? 'true' : null,
+          type: 'button', class: `sp-opt${cls}`, 'aria-disabled': revealed || picked ? 'true' : null,
           'data-k': `${qz.id}-${o.k}`,
           onclick: () => {
-            if (solved || picked) return;
+            if (revealed || picked) return;
             st.picks[qz.id] = [...picks, o.k];
             save();
             renderQuiz();
@@ -263,14 +309,17 @@ export function mount(el, ctx) {
         },
         h('span', { 'aria-hidden': 'true' }, mark),
         h('span', {},
-          show ? h('span', { class: 'ac-sr-only' }, o.ok ? '正確：' : (picked ? '你選過，不對：' : '不是這個：')) : null,
+          sr ? h('span', { class: 'ac-sr-only' }, sr) : null,
           o.t,
-          show ? h('span', { class: 'sp-why' }, o.why) : null)));
+          revealed ? h('span', { class: 'sp-why' }, o.why) : null)));
       });
+      let foot = null;
+      if (!revealed && wrong === 1) foot = h('p', { class: 'sp-note', 'aria-live': 'polite' }, `還不對。提示：${qz.hint}再選一個。`);
+      else if (revealed && !solved) foot = h('p', { class: 'sp-note', 'aria-live': 'polite' }, '兩次都不對，答案是標 ✓ 的那一個；每個選項下面寫了原因。');
       return h('div', { style: { display: 'grid', gap: '.4rem' } },
         h('p', {}, `${qi + 1}. ${qz.q}`),
         h('ul', { class: 'sp-opts' }, opts),
-        picks.length && !solved ? h('p', { class: 'sp-note' }, '還不是這個，原因寫在你選的選項下面。可以回上面再分一次，再選一個。') : null);
+        foot);
     });
     quizBox.replaceChildren(h('p', { class: 'sp-h' }, '③ 分完之後，回答兩個問題'), ...items);
   }
@@ -279,20 +328,39 @@ export function mount(el, ctx) {
     const { proto, n } = st;
     const land = st.land[proto];
     const sim = simulate(proto, n, land);
+    const total = sim.rows.length;
+    const out = outcome(proto, sim);
+    const tone = toneOf(sim);
 
-    // 記下讀者試過的翻轉
-    if (proto === 'legacy' && sim.stuck >= 0) st.seenOldFail = true;
-    if (proto === 'modern' && sim.used.size >= 2) st.seenNewSpread = true;
-    save();
+    // 「剛才」：只標在讀者剛動過的那一格下面
+    const suffix = (key) => {
+      if (!last || last.key !== key) return '';
+      if (last.same) return key === 'random' ? '（隨機分到的跟原本一模一樣，可以再按一次）' : '（本來就是這樣，沒有改變）';
+      return last.before !== out ? `（剛才：${last.before}）` : '（結果跟剛才一樣）';
+    };
 
     // 每一列
     sim.rows.forEach((x, i) => {
       rowEls[i].li.dataset.tone = x.tone;
-      rowEls[i].status.textContent = `${x.tone === 'ok' ? '✓ ' : (x.tone === 'bad' ? '✗ ' : '… ')}${x.text}`;
+      let t = `${x.tone === 'ok' ? '✓ ' : (x.tone === 'bad' ? '✗ ' : '… ')}${x.text}`;
+      if (last && last.key === `row${i}`) t += ` 整趟：${out}${suffix(`row${i}`)}`;
+      rowEls[i].status.textContent = t;
+    });
+
+    // 控制項下面的結論行
+    const landTxt = land.map((x) => LETTERS[x]).join('、');
+    const lineTxt = {
+      proto: proto === 'legacy' ? '舊協定：6 發，握手後每一發都帶 session id' : '新協定：3 發，每一發都不帶 session id',
+      n: n === 1 ? '1 台：每一發都只能落在 A' : `${n} 台：每一發可以落到 ${LETTERS.slice(0, n).join('、')}`,
+      quick: `現在第 1～${total} 發依序落在 ${landTxt}`,
+    };
+    Object.entries(lines).forEach(([k, node]) => {
+      const key = k === 'quick' && last && last.key === 'random' ? 'random' : k;
+      node.textContent = `${lineTxt[k]} → ${out}${suffix(key)}`;
+      node.dataset.tone = tone;
     });
 
     // 結果
-    const total = sim.rows.length;
     const done = sim.rows.filter((x) => x.tone === 'ok').length;
     res.replaceChildren(
       h('span', {}, `add(1, 2)：${sim.gotResult ? '拿到 3' : '沒拿到結果'}`),
@@ -301,10 +369,14 @@ export function mount(el, ctx) {
     // 每台副本
     srvEl.replaceChildren(...LETTERS.slice(0, n).map((L, k) => {
       const handled = sim.rows.map((x, i) => (x.at === k && x.tone === 'ok' ? i + 1 : null)).filter(Boolean);
+      const blocked = sim.stuck >= 0 && sim.rows[sim.stuck].at === k;
       const hasSid = proto === 'legacy' && sim.owner === k;
+      const parts = [];
+      if (handled.length) parts.push(`處理了第 ${handled.join('、')} 發`);
+      if (blocked) parts.push(`擋下了第 ${sim.stuck + 1} 發`);
       return h('div', { class: `sp-s${hasSid ? ' has-sid' : ''}` },
         h('b', {}, `副本 ${L}${hasSid ? '（發了 session id）' : ''}`),
-        handled.length ? `處理了第 ${handled.join('、')} 發` : '沒有處理任何一發');
+        parts.length ? parts.join('，') : '沒有處理任何一發');
     }));
 
     // 說明
@@ -315,37 +387,45 @@ export function mount(el, ctx) {
       msg.dataset.tone = 'warn';
       msg.textContent = `6 發剛好都落在副本 ${LETTERS[sim.owner]}，所以照樣通、拿到 3。這是因為每一發都回到發 session id 的那台；把其中一發改到別台看看。`;
     } else if (proto === 'legacy') {
+      const left = total - sim.stuck - 1;
       msg.dataset.tone = 'bad';
-      msg.textContent = `第 ${sim.stuck + 1} 發落到副本 ${LETTERS[sim.rows[sim.stuck].at]}，可是 session id 是副本 ${LETTERS[sim.owner]} 發的。舊協定的請求只能回到發 session 的那台，這一發卡住，後面的都沒發出去。`
+      msg.textContent = `第 ${sim.stuck + 1} 發落到副本 ${LETTERS[sim.rows[sim.stuck].at]}，可是 session id 是副本 ${LETTERS[sim.owner]} 發的。舊協定的請求只能回到發 session 的那台，這一發卡住`
+        + (left > 1 ? `，後面 ${left} 發都沒發出去。` : (left === 1 ? '，後面那 1 發沒有發出去。' : '；它是最後一發，整趟停在這裡。'))
         + (sim.gotResult
-          ? '這次 add 在卡住之前已經拿到 3，但整趟沒有走完。'
+          ? 'add 在卡住之前已經拿到 3，但整趟沒有走完。'
           : 'add 沒拿到結果。')
-        + '切到新協定，用同樣的分法再試一次。';
+        + '新協定會怎樣？切過去，也把請求分到不同台看看。';
     } else if (sim.used.size >= 2) {
       msg.dataset.tone = 'ok';
-      msg.textContent = `3 發分別落在${[...sim.used].sort().map((k) => `副本 ${LETTERS[k]}`).join('、')}，每一發都自帶一切、不帶 session id，哪一台都能處理：add 拿到 3。這就是新協定可以放心多開副本的原因。`;
+      const list = [...sim.used].sort().map((k) => `副本 ${LETTERS[k]}`).join('、');
+      msg.textContent = `3 發落在${list}${sim.used.size === 3 ? '三台' : '兩台'}，每一發都自帶一切、不帶 session id，哪一台都能處理：add 拿到 3。這就是新協定可以放心多開副本的原因。`;
     } else {
       msg.dataset.tone = 'ok';
       msg.textContent = `3 發都落在副本 ${LETTERS[[...sim.used][0]]}，add 拿到 3。${n > 1 ? '把其中一發改到別台看看，結果會不會變。' : '把副本數改成 2 台或 3 台，再把請求分開看看。'}`;
     }
 
-    // 猜測
+    // 猜測：對照的是題目那種分法（三台、輪流），讀者兩種協定都親手調出過才亮出來
     guessBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === st.guess)));
+    const tried = st.tried || {};
     if (!st.guess) {
       guessMsg.textContent = '猜一個再往下動手分；不猜也可以直接分。';
-    } else if (!(st.seenOldFail && st.seenNewSpread)) {
+    } else if (!(tried.legacy && tried.modern)) {
       const g = GUESS.find((x) => x.id === st.guess);
-      const todo = [
-        st.seenOldFail ? null : '舊協定、把請求分到不同台',
-        st.seenNewSpread ? null : '新協定、把請求分到不同台',
-      ].filter(Boolean).join('，以及');
-      guessMsg.textContent = `你猜「${g.t}」。還沒試過：${todo}。兩種都試過，這裡會對照你的猜測。`;
+      const todo = ['legacy', 'modern'].filter((p) => !tried[p]).map((p) => (p === 'legacy' ? '舊協定' : '新協定')).join('和');
+      guessMsg.textContent = `你猜「${g.t}」。要對照，請在下面調成 3 台、按「輪流落到每一台」（或自己把每一發依序分到 A、B、C），`
+        + `還沒這樣看過的是：${todo}。兩種都看過，這裡會對照你的猜測。`;
     } else {
       const g = GUESS.find((x) => x.id === st.guess);
-      guessMsg.textContent = (st.guess === 'modern'
-        ? `猜對了：${g.t}。`
-        : `你猜「${g.t}」；試出來是只有新協定拿得到。`)
-        + '舊協定輪流分到 A、B、C，第 2 發就落到不認得 session id 的副本 B，卡在握手之後；新協定每一發自帶一切，落到哪台都能處理。';
+      const L = simulate('legacy', 3, rrLand(6, 3));
+      const M = simulate('modern', 3, rrLand(3, 3));
+      const ans = L.gotResult ? (M.gotResult ? 'both' : 'legacy') : (M.gotResult ? 'modern' : 'none');
+      const ansT = GUESS.find((x) => x.id === ans).t;
+      const oldTxt = L.stuck >= 0
+        ? `舊協定第 ${L.stuck + 1} 發落到副本 ${LETTERS[L.rows[L.stuck].at]}，它沒發過這把 session id，卡住，add ${L.gotResult ? '已經拿到 3' : '沒拿到結果'}`
+        : '舊協定 6 發都通，add 拿到 3';
+      const newTxt = `新協定 3 發落在${[...M.used].sort().map((k) => `副本 ${LETTERS[k]}`).join('、')}，都處理了，add 拿到 3`;
+      guessMsg.textContent = (st.guess === ans ? `猜對了：${g.t}。` : `你猜「${g.t}」；試出來是「${ansT}」。`)
+        + `三台輪流分的時候，${oldTxt}；${newTxt}。`;
     }
 
     renderQuiz();
