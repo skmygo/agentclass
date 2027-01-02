@@ -232,7 +232,7 @@ export function mount(el, ctx) {
       q: 'temperature 放回 1，**top_p 設成 0.9**。「量子」的機率會變成多少？',
       options: [
         { text: '比 0.52% 小一點，偶爾還抽得到', why: '「壓小」是 temperature 的做法；top_p 是改名單，名單外的字直接出局。' },
-        { text: '剛好 0，再怎麼抽都抽不到', why: '前四個字累積已經跨過 0.9，「量子」在名單外，其他四個重新分配、加起來 100%。' },
+        { text: '剛好 0，再怎麼抽都抽不到', why: '「量子」是最冷門的字，落在 top_p 劃的線外出局，其他四個重新分配、加起來 100%。' },
         { text: '還是 0.52%，top_p 只動前幾名', why: 'top_p 砍的正好是排在後面、長尾的那些字。' },
       ],
       answer: 1,
@@ -241,11 +241,7 @@ export function mount(el, ctx) {
         const p = nucleus(softmax(LOGITS, 1), 0.9);
         return `算出來：「好」${pct(p[0])}、「不錯」${pct(p[1])}、「熱」${pct(p[2])}、「冷」${pct(p[3])}、「量子」<strong>0%</strong>，留下的四個重新分配、加起來 100%。`;
       },
-      tip: () => {
-        const p88 = nucleus(softmax(LOGITS, 1), 0.88);
-        const gone = WORDS.filter((_, i) => !p88.keep.has(i) && i !== 4);
-        return `再試試看：temperature 留在 1.00，把 top_p 拉到 0.88，「${gone.join('、')}」那一條也會變成「0%（砍掉了）」，名單只剩 ${p88.keep.size} 個字：門檻只差一點，名單就短一個。`;
-      },
+      tip: () => `再試試看：temperature 留在 1.00，把 top_p 拉回 1.00，「量子」那一條回到 ${pct(nucleus(softmax(LOGITS, 1), 1)[4])}：線劃在最底，沒有字被砍掉。`,
       case: { t: 1, tp: 0.9 },
       panel: 'p',
     },
