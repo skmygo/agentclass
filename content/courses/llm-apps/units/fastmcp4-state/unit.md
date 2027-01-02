@@ -32,7 +32,7 @@ legacy_assets: [legacy.css, legacy.js]
 <ac-legacy>
 <div class="mem">
   <div class="m a"><h4>請求內狀態</h4><p><span class="kbd">ctx.set_state</span>／<span class="kbd">get_state</span></p><p>活在伺服器記憶體、<b>一個請求</b>就沒了：middleware 算好的東西給工具用。</p><p>跨副本：不需要。</p></div>
-  <div class="m b"><h4>Session 狀態</h4><p><span class="kbd">SessionId</span>／<span class="kbd">UserSession</span></p><p>資料在<b>伺服器端的 store</b>，客戶端只拿鑰匙；活到 <span class="kbd">end_session</span> 或 store 的 TTL。</p><p>跨副本：共用 store。</p></div>
+  <div class="m b"><h4>Session 狀態</h4><p><span class="kbd">SessionId</span>／<span class="kbd">UserSession</span></p><p>資料在<b>伺服器端的 store</b>（伺服器端專門存放 session 資料的地方：可以是一台副本自己的記憶體，也可以是所有副本都連得到的共用資料庫），客戶端只拿鑰匙；活到 <span class="kbd">end_session</span>（主動結束這個 session）或 store 的 TTL（存放期限，時間到自動清掉）。</p><p>跨副本：共用 store。</p></div>
   <div class="m c"><h4>請求狀態</h4><p><span class="kbd">InputRequiredResult.request_state</span></p><p><b>真的經過客戶端</b>：伺服器發、客戶端下一回合帶回；預設 10 分鐘。</p><p>跨副本：共用金鑰。</p></div>
 </div>
 </ac-legacy>
@@ -113,7 +113,7 @@ notebook 證明：共用金鑰的副本 C 發的 token，到副本 D 照樣完�
 
 ## 06 · 訂位跨副本：人數放哪、副本要共用什麼
 
-02 節的訂位工具要走三回合：第 1 回合問人數，第 2 回合拿到人數、再問日期，第 3 回合才用得到人數。上線時開了好幾台副本，同一段訂位的每一回合可能落到不同台。你要決定兩件事：人數放在哪一種記憶，副本之間要共用什麼。
+02 節的訂位工具要走三回合：第 1 回合問人數，第 2 回合拿到人數、再問日期，第 3 回合才用得到人數。上線時開了好幾台副本，同一段訂位的每一回合可能落到不同台。你要決定兩件事：人數放在哪一種記憶，副本之間要共用什麼。這裡說的 store，是伺服器端專門存放 session 資料的地方：可以是某一台副本自己的記憶體，也可以是所有副本都連得到的一個共用資料庫；客戶端手上只有一把對應的鑰匙。
 
 下面先猜一個情況，再自己動手：改人數記在哪、副本數、共不共用 store 和金鑰，再決定每一回合落到哪一台，看第 3 回合拿不拿得到人數、卡在哪一句。
 

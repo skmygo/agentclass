@@ -32,25 +32,27 @@ const QUIZ = [
   {
     id: 'deploy',
     q: '訂位工具照 02 節把人數放在請求狀態，要開三台副本，沒辦法保證同一段訂位的每一回合都落在同一台。請 AI 部署時，哪一件一定要交代？',
+    hint: '想一想：人數放在請求狀態時，第 3 回合靠什麼拿回人數？上面選請求狀態、2 台、第 3 回合換到別台，store 和金鑰輪流只開一個試試。',
     options: [
       { k: 'a', t: '三台副本用同一把金鑰', ok: true,
-        why: '剛才試過：人數放在請求狀態時，第 3 回合換到別台，只有共用金鑰才解得開。05 節：所有副本同一把金鑰。' },
+        why: '把上面調成請求狀態、2 台、第 2 回合 A、第 3 回合 B，只把金鑰切成共用：結果那一行是「結果：已訂位：4 位，8/30」。05 節：所有副本同一把金鑰。' },
       { k: 'b', t: '三台副本接同一個 store',
-        why: '剛才試過：人數放在請求狀態時，打開共用 store，第 3 回合換台照樣卡住。store 是 session 狀態用的。' },
+        why: '把上面調成請求狀態、2 台、第 2 回合 A、第 3 回合 B，只把 store 切成共用：結果那一行還是「結果：沒訂成，卡在第 3 回合（Invalid or expired requestState）」。store 放的是 session 狀態的資料。' },
       { k: 'c', t: '改把人數記在請求內狀態',
-        why: '剛才試過：請求內狀態連只開一台都帶不到第 3 回合，它只活一個請求，每一回合都是新的請求。' },
+        why: '把上面調成請求內狀態、1 台：結果那一行是「結果：沒訂成，卡在第 3 回合（拿不到人數）」。它只活一個請求，每一回合都是新的請求。' },
     ],
   },
   {
     id: 'accept',
     q: '你請 AI 把三台副本改成共用金鑰，它說改好了。要看到什麼，才算證明換台也接得住？',
+    hint: '想一想：要挑一個「金鑰沒共用就一定會卡住」的驗法。上面選請求狀態、3 台、金鑰不共用，三種落法各試一次，看哪一種會卡住。',
     options: [
-      { k: 'a', t: '一段訂位中途換到別台，照樣訂好', ok: true,
-        why: '要親眼看到第 2、3 回合真的落在不同副本，最後照樣訂好，才證明金鑰是共用的。' },
-      { k: 'b', t: '連續訂三次位，三次都順利訂好',
-        why: '剛才試過：每一回合剛好都落在同一台時，不共用金鑰也訂得好。連訂三次，看不出中途有沒有換台。' },
-      { k: 'c', t: '三台各自從頭訂一次，都訂好了',
-        why: '每台自己從頭訂到尾，人數在同一台封、同一台解，不共用金鑰也會成功。要看的是中途換台。' },
+      { k: 'a', t: '第 2、3 回合落在不同台，照樣訂好', ok: true,
+        why: '把上面調成請求狀態、3 台、金鑰不共用，按「輪流落到每一台」：第 2 回合在 B、第 3 回合在 C，結果是「結果：沒訂成，卡在第 3 回合（Invalid or expired requestState）」；只把金鑰切成共用，同一種落法就是「結果：已訂位：4 位，8/30」。這種驗法分得出有沒有共用。' },
+      { k: 'b', t: '三個回合都落在同一台，照樣訂好',
+        why: '把上面調成請求狀態、3 台、金鑰不共用，按「三回合都落在 A」：結果還是「結果：已訂位：4 位，8/30」。金鑰沒共用也訂得好，分不出來。' },
+      { k: 'c', t: '只有第 1 回合換到別台，照樣訂好',
+        why: '把上面調成請求狀態、3 台、金鑰不共用，第 1 回合 B、第 2 和第 3 回合都 A：結果還是「結果：已訂位：4 位，8/30」。第 1 回合還沒有人數要記，換不換台都沒差。' },
     ],
   },
 ];
@@ -61,9 +63,10 @@ const CSS = `
 .rt-box { display: grid; gap: .6rem; padding: .75rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius);
   background: var(--ac-bg-elev, var(--ac-surface)); min-width: 0; }
 .rt-h { font-weight: 700; }
-.rt .ac-choice__btn { min-height: 40px; min-width: 44px; }
+.rt .ac-choice__btn { min-height: 44px; min-width: 44px; }
+.rt .ac-btn { min-height: 44px; }
 .rt-guess { display: flex; flex-wrap: wrap; gap: .4rem; }
-.rt-chip { min-height: 40px; padding: .35rem .8rem; border: 1px solid var(--ac-border); border-radius: 999px;
+.rt-chip { min-height: 44px; padding: .35rem .8rem; border: 1px solid var(--ac-border); border-radius: 999px;
   background: var(--ac-surface); color: var(--ac-fg); font: inherit; font-size: .92rem; cursor: pointer; text-align: left;
   overflow-wrap: anywhere; }
 .rt-chip[aria-pressed="true"] { border-color: var(--ac-accent); background: var(--ac-accent-soft); font-weight: 700; }
@@ -75,7 +78,10 @@ const CSS = `
 @container (max-width: 30rem) { .rt-ctl-item > .rt-lab { flex-basis: 100%; } }
 .rt .ac-choice { flex-wrap: wrap; }
 .rt-quicks { display: flex; flex-wrap: wrap; gap: .4rem; }
-.rt-quick { min-height: 40px; }
+.rt-quick { min-height: 44px; }
+.rt-live { flex-basis: 100%; margin: 0; font-size: .88rem; line-height: 1.6; padding: .3rem .5rem; border-left: 3px solid var(--ac-border); overflow-wrap: anywhere; }
+.rt-live[data-tone="ok"] { border-left-color: var(--ac-ok); }
+.rt-live[data-tone="bad"] { border-left-color: var(--ac-danger); }
 .rt-rows { display: grid; gap: .4rem; margin: 0; padding: 0; list-style: none; }
 .rt-row { display: grid; grid-template-columns: 1fr auto; gap: .35rem .6rem; align-items: center; padding: .5rem .6rem;
   border: 1px solid var(--ac-border); border-left-width: 4px; border-radius: var(--ac-radius-sm); background: var(--ac-surface); min-width: 0; }
@@ -103,6 +109,13 @@ const CSS = `
 .rt-why { display: block; margin-top: .2rem; font-size: .9rem; }
 .rt-foot { display: flex; justify-content: flex-end; }
 `;
+
+const tidy = (t) => t
+  .replace(/([\u4e00-\u9fff])([A-Za-z])/g, '$1 $2')
+  .replace(/([A-Za-z])([\u4e00-\u9fff])/g, '$1 $2')
+  .replace(/ +([，。；、：」）])/g, '$1')
+  .replace(/([，。；、：「（]) +/g, '$1')
+  .replace(/ {2,}/g, ' ');
 
 function shuffle(a) {
   const b = a.slice();
@@ -140,7 +153,7 @@ export function simulate({ mem, n, store, key, land }) {
     why = `副本 ${LETTERS[r3]} 接到的是一個新的請求，第 2 回合記的已經沒了，拿不到人數。`;
   } else if (mem === 'session') {
     ok = same || store;
-    if (ok) why = `副本 ${LETTERS[r3]} 從${same ? '自己' : '共用'}的 store 讀到 4 位，訂位完成。`;
+    if (ok) why = `副本 ${LETTERS[r3]} 從${store ? '共用' : '自己'}的 store 讀到 4 位，訂位完成。`;
     else {
       err = 'Invalid or unknown session';
       why = `副本 ${LETTERS[r3]} 自己的 store 裡沒有這筆，回「${err}」。`;
@@ -160,14 +173,28 @@ export function simulate({ mem, n, store, key, land }) {
 export function mount(el, ctx) {
   const { h, choiceGroup } = ctx.lib;
   const store = ctx.persist('route', {
-    default: { mem: 'rstate', n: 1, store: false, key: false, land: [0, 0, 0], guess: null, seenGuess: false, picks: {} },
+    default: { mem: 'rstate', n: 1, store: false, key: false, land: [0, 0, 0], guess: null, seenAt: null, picks: {} },
     validate: (v) => v && MEMS.some((m) => m.id === v.mem) && [1, 2, 3].includes(v.n)
       && typeof v.store === 'boolean' && typeof v.key === 'boolean' && okLand(v.land)
-      && v.picks && typeof v.picks === 'object',
-    version: 1,
+      && v.picks && typeof v.picks === 'object'
+      && (v.seenAt === null || (Array.isArray(v.seenAt) && v.seenAt.length === 2)),
+    version: 2,
   });
   let st = store.get();
   const save = () => store.set(st);
+  // 讀者剛才動的是哪個控制項、動之前的結果（只留在頁面上，給控制項下面那一行寫「結果變了沒」）
+  let last = null;
+  // 讀者動了控制項：先記下動之前的結果，改完再看是不是調出了「先猜」的那個狀態
+  const act = (ctl, fn) => {
+    const before = simulate(st);
+    const prev = JSON.stringify([st.mem, st.n, st.store, st.key, st.land]);
+    fn();
+    if (JSON.stringify([st.mem, st.n, st.store, st.key, st.land]) === prev) return;
+    last = { ctl, ok: before.ok, err: before.err };
+    const now = simulate(st);
+    if (st.mem === 'rstate' && st.n >= 2 && !now.same && !st.key) st.seenAt = [now.at[1], now.at[2]];
+    save();
+  };
   const guessOrder = shuffle(GUESS);
   const orders = Object.fromEntries(QUIZ.map((qz) => [qz.id, shuffle(qz.options)]));
 
@@ -187,29 +214,31 @@ export function mount(el, ctx) {
   // ② 動手調
   const memPick = choiceGroup(MEMS, {
     label: '人數記在哪一種記憶', variant: 'seg', value: st.mem,
-    onChange: (id) => { if (!id) return; st.mem = id; save(); render(); },
+    onChange: (id) => { if (!id) return; act('mem', () => { st.mem = id; }); render(); },
   });
   const nPick = choiceGroup([{ id: '1', label: '1 台' }, { id: '2', label: '2 台' }, { id: '3', label: '3 台' }], {
     label: '副本數', variant: 'seg', value: String(st.n),
     onChange: (id) => {
       if (!id) return;
-      st.n = Number(id);
-      st.land = st.land.map((x) => Math.min(x, st.n - 1));
-      save(); buildRows(); render();
+      act('n', () => { st.n = Number(id); st.land = st.land.map((x) => Math.min(x, st.n - 1)); });
+      buildRows(); render();
     },
   });
   const yesNo = [{ id: 'no', label: '不共用' }, { id: 'yes', label: '共用' }];
   const storePick = choiceGroup(yesNo, {
     label: '副本之間共不共用 store', variant: 'seg', value: st.store ? 'yes' : 'no',
-    onChange: (id) => { if (!id) return; st.store = id === 'yes'; save(); render(); },
+    onChange: (id) => { if (!id) return; act('store', () => { st.store = id === 'yes'; }); render(); },
   });
   const keyPick = choiceGroup(yesNo, {
     label: '副本之間共不共用金鑰', variant: 'seg', value: st.key ? 'yes' : 'no',
-    onChange: (id) => { if (!id) return; st.key = id === 'yes'; save(); render(); },
+    onChange: (id) => { if (!id) return; act('key', () => { st.key = id === 'yes'; }); render(); },
   });
-  const ctlItem = (label, node) => h('div', { class: 'rt-ctl-item' }, h('span', { class: 'rt-lab' }, label), node);
+  // 每個控制項正下方一行跟著變的結論
+  const live = { mem: null, n: null, store: null, key: null, land: null };
+  Object.keys(live).forEach((k) => { live[k] = h('p', { class: 'rt-live', 'aria-live': 'polite' }); });
+  const ctlItem = (label, node, k) => h('div', { class: 'rt-ctl-item' }, h('span', { class: 'rt-lab' }, label), node, live[k]);
 
-  const setAll = (fn) => { st.land = st.land.map((_, i) => fn(i)); save(); buildRows(); render(); };
+  const setAll = (fn) => { act('land', () => { st.land = st.land.map((_, i) => fn(i)); }); buildRows(); render(); };
   const quicks = h('div', { class: 'rt-quicks' },
     h('button', { type: 'button', class: 'ac-btn ac-btn--sm rt-quick', onclick: () => setAll(() => 0) }, '三回合都落在 A'),
     h('button', { type: 'button', class: 'ac-btn ac-btn--sm rt-quick', onclick: () => setAll((i) => i % st.n) }, '輪流落到每一台'),
@@ -220,18 +249,18 @@ export function mount(el, ctx) {
   const workBox = h('div', { class: 'rt-box' },
     h('p', { class: 'rt-h' }, '② 動手調：人數記在哪、開幾台、共用什麼，再決定每一回合落到哪一台'),
     h('div', { class: 'rt-ctl' },
-      ctlItem('人數記在哪一種記憶', memPick.el),
-      ctlItem('副本數', nPick.el),
-      ctlItem('副本之間的 store', storePick.el),
-      ctlItem('副本之間的金鑰', keyPick.el)),
-    quicks, rowsEl, res, msg,
+      ctlItem('人數記在哪一種記憶', memPick.el, 'mem'),
+      ctlItem('副本數', nPick.el, 'n'),
+      ctlItem('副本之間的 store', storePick.el, 'store'),
+      ctlItem('副本之間的金鑰', keyPick.el, 'key')),
+    quicks, live.land, rowsEl, res, msg,
     h('p', { class: 'rt-note' }, '這是簡化的示意，不是實測：只照 01、05 節的規則算——請求內狀態只活一個請求；session 狀態的資料在副本接的 store，別台要接同一個 store 才讀得到；請求狀態用發它那台的金鑰封，別台要有同一把金鑰才解得開。不考慮過期與重啟。兩句錯誤訊息照抄前文；真的跑過的只有 01 節的副本 B、C 和 05 節的副本 C、D。'));
 
   // ③ 兩題小題
   const quizBox = h('div', { class: 'rt-box' });
 
   const reset = h('button', { type: 'button', class: 'ac-btn ac-btn--sm', onclick: () => {
-    store.reset(); st = store.get();
+    store.reset(); st = store.get(); last = null;
     memPick.set(st.mem); nPick.set(String(st.n));
     storePick.set(st.store ? 'yes' : 'no'); keyPick.set(st.key ? 'yes' : 'no');
     buildRows(); render();
@@ -246,7 +275,7 @@ export function mount(el, ctx) {
     rowEls = ROUNDS.map((t, i) => {
       const pick = choiceGroup(items, {
         label: `第 ${i + 1} 回合落到哪一台`, variant: 'seg', value: String(st.land[i]),
-        onChange: (id) => { if (id == null) return; st.land[i] = Number(id); save(); render(); },
+        onChange: (id) => { if (id == null) return; act(`land${i}`, () => { st.land[i] = Number(id); }); render(); },
       });
       const status = h('p', { class: 'rt-rs' });
       const li = h('li', { class: 'rt-row' },
@@ -287,7 +316,7 @@ export function mount(el, ctx) {
       return h('div', { style: { display: 'grid', gap: '.4rem' } },
         h('p', {}, `${qi + 1}. ${qz.q}`),
         h('ul', { class: 'rt-opts' }, opts),
-        picks.length && !solved ? h('p', { class: 'rt-note' }, '還不是這個，原因寫在你選的選項下面。可以回上面再調一次，再選一個。') : null);
+        picks.length && !solved ? h('p', { class: 'rt-note' }, `還不是這個，原因寫在你選的選項下面。提示：${qz.hint}`) : null);
     });
     quizBox.replaceChildren(h('p', { class: 'rt-h' }, '③ 調完之後，回答兩個問題'), ...items);
   }
@@ -297,13 +326,42 @@ export function mount(el, ctx) {
     const { mem, n } = st;
     const [, r2, r3] = sim.at;
 
-    // 讀者調出了「先猜」的那個狀態
-    if (mem === 'rstate' && n >= 2 && !sim.same && !st.key) st.seenGuess = true;
-    save();
+    const short = (ok, err) => (ok ? '已訂位：4 位，8/30' : `卡在第 3 回合（${err || '拿不到人數'}）`);
+    const now = short(sim.ok, sim.err);
+    // 剛動的是這個控制項時，補一句結果變了沒
+    const delta = (ctl) => {
+      if (!last || last.ctl !== ctl) return '';
+      const before = short(last.ok, last.err);
+      return before === now ? '（剛才改了這裡：結果沒變）' : `（剛才改了這裡：結果從「${before}」變成「${now}」）`;
+    };
+    const setLive = (k, text, ctl = k) => {
+      live[k].dataset.tone = sim.ok ? 'ok' : 'bad';
+      live[k].textContent = tidy(`${text} → ${now}${delta(ctl)}`);
+    };
+    const Ls = sim.at.map((x) => LETTERS[x]);
+    const memLine = {
+      req: '請求內狀態只活一個請求，每一回合都是新的請求',
+      session: 'session 狀態的資料在 store，第 3 回合換台要共用 store',
+      rstate: '請求狀態用金鑰封好交給客戶端，第 3 回合換台要共用金鑰',
+    }[mem];
+    setLive('mem', memLine);
+    setLive('n', n === 1 ? '1 台：每一回合都落在 A，不會換台'
+      : `${n} 台：第 2 回合在 ${Ls[1]}、第 3 回合在 ${Ls[2]}，${sim.same ? '沒有換台' : '第 3 回合換台'}`);
+    const memLabel = MEMS.find((m) => m.id === mem).label;
+    const shareLine = (what, on, matters, okWord, badWord) => {
+      const head = `${on ? '共用' : '不共用'}${what}：`;
+      if (!matters) return `${head}人數記在${memLabel}，${what}對它沒有作用`;
+      if (sim.same) return `${head}這次第 2、3 回合在同一台，共不共用結果都一樣`;
+      return `${head}第 3 回合換到 ${Ls[2]}，${on ? okWord : badWord}`;
+    };
+    setLive('store', shareLine(' store ', st.store, mem === 'session', '讀得到人數', '讀不到人數'));
+    setLive('key', shareLine('金鑰', st.key, mem === 'rstate', '解得開密文', '解不開密文'));
+    live.land.dataset.tone = sim.ok ? 'ok' : 'bad';
+    live.land.textContent = `現在：第 1 回合 ${Ls[0]}、第 2 回合 ${Ls[1]}、第 3 回合 ${Ls[2]}（${sim.same ? '第 2、3 回合同一台' : '第 3 回合換台'}） → ${now}${delta('land')}`;
 
     sim.rows.forEach((x, i) => {
       rowEls[i].li.dataset.tone = x.tone;
-      rowEls[i].status.textContent = `${x.tone === 'ok' ? '✓ ' : '✗ '}${x.text}`;
+      rowEls[i].status.textContent = `${x.tone === 'ok' ? '✓ ' : '✗ '}${x.text}${i < 2 && last && last.ctl === `land${i}` ? `　整段結果 → ${now}${delta(`land${i}`)}` : ''}${i === 2 ? delta('land2') : ''}`;
     });
 
     res.dataset.tone = sim.ok ? 'ok' : 'bad';
@@ -321,7 +379,7 @@ export function mount(el, ctx) {
       msg.textContent = `只有一台：每一回合都落在 A，人數在 A 記、也在 A 拿，照樣訂好。只開一台時，共不共用都看不出差別；把副本數改成 2 台或 3 台。`;
     } else if (sim.same) {
       msg.dataset.tone = 'warn';
-      msg.textContent = `第 2、3 回合剛好都落在副本 ${LETTERS[r2]}，人數在同一台記、同一台拿，所以照樣訂好——這不代表換台也沒問題。把第 3 回合改到別台看看。第 1 回合落在哪台都沒差，那時還沒有人數要記。`;
+      msg.textContent = `第 2、3 回合都落在副本 ${LETTERS[r2]}，人數在同一台記、同一台拿，所以照樣訂好。這一次沒有換台，看不出副本之間共不共用${need}有沒有差。把第 3 回合改到別台看看。第 1 回合落在哪台都沒差，那時還沒有人數要記。`;
     } else if (sim.ok) {
       msg.dataset.tone = 'ok';
       msg.textContent = `第 2 回合在副本 ${LETTERS[r2]}、第 3 回合換到副本 ${LETTERS[r3]}，照樣訂好，因為副本之間共用${need}。${otherOn ? `另外打開的共用${other}，對這種記憶沒有作用，關掉也一樣。` : `試試把共用${need}關掉、改開共用${other}，看結果會不會變。`}`;
@@ -330,16 +388,23 @@ export function mount(el, ctx) {
       msg.textContent = `第 2 回合在副本 ${LETTERS[r2]}、第 3 回合換到副本 ${LETTERS[r3]}，卡住了。人數放在${mem === 'session' ? 'session 狀態，資料在 store 裡' : '請求狀態，是用金鑰封的密文'}，要換台也拿得到，副本之間得共用${need}。${otherOn ? `你打開的是共用${other}，對這種記憶沒有作用。` : ''}把共用${need}打開再看一次。`;
     }
 
+    msg.textContent = tidy(msg.textContent);
+
     // 猜測
     guessBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === st.guess)));
     const g = GUESS.find((x) => x.id === st.guess);
     if (!g) {
       guessMsg.textContent = '猜一個再往下調；不猜也可以直接調。';
-    } else if (!st.seenGuess) {
+    } else if (!st.seenAt) {
       guessMsg.textContent = `你猜「${g.t}」。在下面選請求狀態、開 2 台以上、不共用金鑰，讓第 2、3 回合落在不同台，這裡就會對照你的猜測。`;
     } else {
+      const cur = mem === 'rstate' && n >= 2 && !sim.same && !st.key;
+      const [sA, sB] = (cur ? [r2, r3] : st.seenAt).map((x) => LETTERS[x]);
       guessMsg.textContent = (st.guess === 'rstate' ? `猜對了：${g.t}。` : `你猜「${g.t}」；試出來是收到 Invalid or expired requestState。`)
-        + '人數是副本 A 用自己的金鑰封的，B 的金鑰不一樣，解不開；store 共不共用都跟它無關。把金鑰改成共用，換台也照樣訂好。';
+        + `${cur ? '現在' : '你調出的那一次，'}第 2 回合在副本 ${sA}、第 3 回合在副本 ${sB}：人數是副本 ${sA} 用自己的金鑰封的，副本 ${sB} 的金鑰不一樣，解不開；store 共不共用都跟它無關。`
+        + (mem === 'rstate' && n >= 2 && !sim.same && st.key
+          ? `你現在把金鑰改成共用，第 2 回合在副本 ${LETTERS[r2]}、第 3 回合換到副本 ${LETTERS[r3]}，照樣訂好。`
+          : '把金鑰改成共用，換台也會照樣訂好。');
     }
 
     renderQuiz();

@@ -4,6 +4,8 @@
 // 實測連列三次伺服器只收到 1 次、沒開的收到 3 次。「過期了才再問伺服器」「剛好到時間就算過期」是簡化，
 // 互動裡有一句話寫明這是簡化的示意，不是實測。不引入新的名詞、參數名。
 // 兩題小題的選項每次載入都打亂，三個選項字數相近。
+// 畫面上的結論、提示、回饋都從目前的狀態算；「你試出來的」只在讀者動過控制項、狀態真的改變時才記。
+// 6 次之內新工具還沒出現時，另外算出照同樣間隔接著列、手上那份過期的那一次，讓過期後的結果看得到。
 
 const CALLS = 6;
 const TTLS = [1, 10, 30, 60, 120, 300, 600];
@@ -21,12 +23,13 @@ const QUIZ = [
     q: '你的工具清單一天會改好幾次，改了之後希望客戶端一分鐘內就看到；客戶端大約每 10 秒列一次清單。請 AI 開快取時，要它留多久比較合適？',
     options: [
       { k: 'a', t: '留 60 秒：還是省下大部分請求', ok: true,
-        why: '新工具最晚 60 秒就看得到，合你要的一分鐘；每 10 秒列一次，6 次裡只打 1 次伺服器。上面調成「留 60 秒、每 10 秒列一次」就看得到。' },
+        why: '新工具最晚 60 秒就看得到，合你要的一分鐘，同時省下大部分請求。把上面調成開快取、留 60 秒、每 10 秒列一次：長條是「1 次」，列表最後多一列「第 7 次・第 60 秒」，手上那份過期、再問伺服器，這一次就「✓ 看得到新工具」。' },
       { k: 'b', t: '留 600 秒：省下的請求最多',
         why: '省得多，但手上那份要 600 秒才過期，新工具最晚要等 10 分鐘才看得到，超過你要的一分鐘。' },
       { k: 'c', t: '不開快取：開了就看不到新工具',
         why: '開了快取不會永遠看不到：手上那份一過期，客戶端就會再問伺服器。留得越久，只是看到得越晚。' },
     ],
+    hint: '回上面把快取打開、每 10 秒列一次，換幾種「留多久」，看新工具第幾秒才出現、伺服器收到幾次。',
   },
   {
     id: 'accept',
@@ -34,11 +37,12 @@ const QUIZ = [
     options: [
       { k: 'a', t: '開與沒開各連列三次，伺服器收到一次對三次', ok: true,
         why: '02 節的實測就是這樣對照：開快取的客戶端三次只打伺服器 1 次，沒開的打 3 次。並排比，才看得出省下了請求。' },
-      { k: 'b', t: '客戶端連列三次清單，三次拿到的內容都一樣',
-        why: '沒開快取也會三次都一樣：清單沒改，伺服器每次回的都相同。這看不出請求有沒有省下來。' },
+      { k: 'b', t: '開與沒開各連列三次，兩邊拿到的清單一樣',
+        why: '清單沒改時，開不開快取拿到的內容本來就一樣。內容一樣只說明沒拿錯，看不出開了快取有沒有差別。' },
       { k: 'c', t: '程式裡看得到快取已經打開，執行也沒有出錯',
-        why: '打開了不代表有省到：上面試過，間隔比留的時間長，開了也一次都省不到。要看伺服器實際收到幾次。' },
+        why: '打開了不代表有省到：把上面調成開快取、留 60 秒、每 100 秒列一次，長條還是「6 次」，跟不開一樣。' },
     ],
+    hint: '想想開快取是為了省下什麼，02 節的實測又是拿什麼跟什麼比。',
   },
 ];
 
@@ -48,9 +52,9 @@ const CSS = `
 .cq-box { display: grid; gap: .6rem; padding: .75rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius);
   background: var(--ac-bg-elev, var(--ac-surface)); min-width: 0; }
 .cq-h { font-weight: 700; }
-.cq .ac-choice__btn { min-height: 40px; min-width: 44px; }
+.cq .ac-choice__btn { min-height: 44px; min-width: 52px; }
 .cq-guess { display: flex; flex-wrap: wrap; gap: .4rem; }
-.cq-chip { min-height: 40px; padding: .35rem .8rem; border: 1px solid var(--ac-border); border-radius: 999px;
+.cq-chip { min-height: 44px; padding: .35rem .8rem; border: 1px solid var(--ac-border); border-radius: 999px;
   background: var(--ac-surface); color: var(--ac-fg); font: inherit; font-size: .92rem; cursor: pointer; }
 .cq-chip[aria-pressed="true"] { border-color: var(--ac-accent); background: var(--ac-accent-soft); font-weight: 700; }
 .cq-chip:focus-visible, .cq-opt:focus-visible, .cq-step:focus-visible { outline: none; box-shadow: var(--ac-focus-ring); }
@@ -59,8 +63,12 @@ const CSS = `
 .cq-lab { font-size: .9rem; color: var(--ac-fg-muted); }
 .cq-lab b { color: var(--ac-fg); font-variant-numeric: tabular-nums; }
 .cq-slide { display: grid; grid-template-columns: auto 1fr auto; gap: .5rem; align-items: center; }
-.cq-slide input[type="range"] { width: 100%; min-height: 36px; accent-color: var(--ac-accent); }
-.cq-step { min-width: 40px; min-height: 40px; padding: 0; }
+.cq-slide input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--ac-accent); }
+.cq-step { min-width: 44px; min-height: 44px; padding: 0; }
+.cq-now { margin: 0; font-size: .88rem; line-height: 1.6; padding: .3rem .55rem; border-left: 3px solid var(--ac-accent);
+  background: var(--ac-surface); border-radius: var(--ac-radius-sm); }
+.cq-now .cq-was { color: var(--ac-fg-muted); }
+.cq-row--ext { border-style: dashed; }
 .cq-rows { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; }
 .cq-row { display: grid; grid-template-columns: 9rem 1fr auto; gap: .2rem .6rem; align-items: center; padding: .45rem .6rem;
   border: 1px solid var(--ac-border); border-left-width: 4px; border-radius: var(--ac-radius-sm); background: var(--ac-surface);
@@ -93,6 +101,7 @@ const CSS = `
 .cq-opt.is-wrong { border-color: var(--ac-danger); background: var(--ac-danger-soft); }
 .cq-why { display: block; margin-top: .2rem; font-size: .9rem; }
 .cq-foot { display: flex; justify-content: flex-end; }
+.cq-foot .ac-btn { min-height: 44px; }
 `;
 
 function shuffle(a) {
@@ -125,23 +134,44 @@ export function simulate(cache, ttl, gap) {
   const hits = rows.filter((r) => r.hit === 'server').length;
   const firstSee = rows.findIndex((r, i) => i >= 1 && r.sees);
   const missed = rows.some((r, i) => i >= 1 && !r.sees);
-  return { rows, hits, firstSee, missed };
+  // 6 次內新工具都沒出現（手上那份一直沒過期）：照同樣間隔接著列，算出過期、再問伺服器的那一次。
+  // 間隔是 0 時時間不會往前走，手上那份一直不過期，ext 是 'never'。
+  let ext = null;
+  if (cache && firstSee < 0) {
+    if (gap === 0) ext = 'never';
+    else {
+      const k = Math.ceil((at + ttl) / gap);
+      ext = { n: k + 1, t: k * gap };
+    }
+  }
+  return { rows, hits, firstSee, missed, ext };
+}
+
+// 新工具什麼時候出現，一句話（每個控制項下面那一行用）
+function seeText(cache, sim) {
+  if (!cache) return '新工具下一次就看得到';
+  if (sim.firstSee === 1) return `新工具下一次（第 ${sim.rows[1].t} 秒）就看得到`;
+  if (sim.firstSee > 1) return `新工具第 ${sim.firstSee + 1} 次（第 ${sim.rows[sim.firstSee].t} 秒）才出現`;
+  if (sim.ext === 'never') return '新工具一直不會出現';
+  return `新工具 6 次內沒出現，要到第 ${sim.ext.n} 次（第 ${sim.ext.t} 秒）`;
 }
 
 export function mount(el, ctx) {
   const { h, choiceGroup } = ctx.lib;
   const store = ctx.persist('cache', {
-    default: { guess: null, cache: false, ttl: 5, gap: 3, seenMiss: false, seenLate: false, seenNoSave: false, picks: {} },
+    default: { guess: null, cache: false, ttl: 5, gap: 3, seenLate: null, picks: {} },
     validate: (v) => v && typeof v.cache === 'boolean'
       && Number.isInteger(v.ttl) && v.ttl >= 0 && v.ttl < TTLS.length
       && Number.isInteger(v.gap) && v.gap >= 0 && v.gap < GAPS.length
       && v.picks && typeof v.picks === 'object',
-    version: 1,
+    version: 2,
   });
   let st = store.get();
   const save = () => store.set(st);
   const guessOrder = shuffle(GUESS);
   const orders = Object.fromEntries(QUIZ.map((qz) => [qz.id, shuffle(qz.options)]));
+  // 最後動的是哪個控制項、動之前伺服器收到幾次（只留在這次載入，用來在那一行寫「剛才」）
+  let last = null;
 
   el.append(h('style', {}, CSS));
 
@@ -156,23 +186,48 @@ export function mount(el, ctx) {
     h('div', { class: 'cq-guess', role: 'group', 'aria-label': '你的猜測' }, guessBtns),
     guessMsg);
 
-  // ② 調設定
+  // 讀者動了某個控制項：狀態真的變了才記，並記下這個設定試出了什麼
+  function changed(key, before) {
+    const now = { cache: st.cache, ttl: st.ttl, gap: st.gap };
+    if (now[key] === before[key]) { render(); return; }
+    const prev = simulate(before.cache, TTLS[before.ttl], GAPS[before.gap]);
+    last = { key, hits: prev.hits, see: seeText(before.cache, prev) };
+    const sim = simulate(st.cache, TTLS[st.ttl], GAPS[st.gap]);
+    const late = st.cache && (sim.firstSee > 1 || (sim.ext && sim.ext !== 'never'));
+    if (late) {
+      const at = sim.firstSee > 1 ? { n: sim.firstSee + 1, t: sim.rows[sim.firstSee].t } : sim.ext;
+      st.seenLate = { ttl: TTLS[st.ttl], gap: GAPS[st.gap], n: at.n, t: at.t };
+    }
+    save();
+    render();
+  }
+  const snap = () => ({ cache: st.cache, ttl: st.ttl, gap: st.gap });
+
+  // ② 調設定：每個控制項正下方一行跟著變的結論
+  const cacheNow = h('p', { class: 'cq-now' });
   const cachePick = choiceGroup([{ id: 'on', label: '開' }, { id: 'off', label: '不開' }], {
     label: '客戶端開不開快取', variant: 'seg', value: st.cache ? 'on' : 'off',
-    onChange: (id) => { if (!id) return; st.cache = id === 'on'; save(); render(); },
+    onChange: (id) => { if (!id) return; const b = snap(); st.cache = id === 'on'; changed('cache', b); },
   });
 
   function slider(key, list, label) {
     const val = h('b', {});
+    const now = h('p', { class: 'cq-now' });
     const input = h('input', { type: 'range', min: 0, max: list.length - 1, step: 1, value: st[key], 'aria-label': label });
-    const set = (i) => { st[key] = Math.max(0, Math.min(list.length - 1, i)); input.value = st[key]; save(); render(); };
+    const set = (i) => {
+      const b = snap();
+      st[key] = Math.max(0, Math.min(list.length - 1, i));
+      input.value = st[key];
+      changed(key, b);
+    };
     input.addEventListener('input', () => set(Number(input.value)));
     const minus = h('button', { type: 'button', class: 'ac-btn ac-btn--sm cq-step', 'aria-label': `${label}：少一格`, onclick: () => set(st[key] - 1) }, '−');
     const plus = h('button', { type: 'button', class: 'ac-btn ac-btn--sm cq-step', 'aria-label': `${label}：多一格`, onclick: () => set(st[key] + 1) }, '＋');
     const wrap = h('div', { class: 'cq-ctl-item' },
       h('span', { class: 'cq-lab' }, `${label}：`, val),
-      h('div', { class: 'cq-slide' }, minus, input, plus));
-    return { wrap, input, val };
+      h('div', { class: 'cq-slide' }, minus, input, plus),
+      now);
+    return { wrap, input, val, now };
   }
   const ttlS = slider('ttl', TTLS, '伺服器說清單可以留多久');
   const gapS = slider('gap', GAPS, '客戶端多久列一次清單');
@@ -183,7 +238,7 @@ export function mount(el, ctx) {
   const workBox = h('div', { class: 'cq-box' },
     h('p', { class: 'cq-h' }, '② 動手調：客戶端一共列 6 次清單，伺服器在第 1 次列完後加了一個新工具'),
     h('div', { class: 'cq-ctl' },
-      h('div', { class: 'cq-ctl-item' }, h('span', { class: 'cq-lab' }, '客戶端開不開快取'), cachePick.el),
+      h('div', { class: 'cq-ctl-item' }, h('span', { class: 'cq-lab' }, '客戶端開不開快取'), cachePick.el, cacheNow),
       ttlS.wrap, gapS.wrap),
     barsEl, msg, rowsEl,
     h('p', { class: 'cq-note' }, '這是簡化的示意，不是實測：只照「手上那份還沒過期就直接用，過期了才再問伺服器」這條規則算，剛好到時間就算過期。實測的數字只有 02 節那一組：開快取連列三次，伺服器收到 1 次；沒開收到 3 次。'));
@@ -192,7 +247,7 @@ export function mount(el, ctx) {
   const quizBox = h('div', { class: 'cq-box' });
 
   const reset = h('button', { type: 'button', class: 'ac-btn ac-btn--sm', onclick: () => {
-    store.reset(); st = store.get();
+    store.reset(); st = store.get(); last = null;
     cachePick.set(st.cache ? 'on' : 'off');
     ttlS.input.value = st.ttl; gapS.input.value = st.gap;
     render();
@@ -229,7 +284,9 @@ export function mount(el, ctx) {
       return h('div', { style: { display: 'grid', gap: '.4rem' } },
         h('p', {}, `${qi + 1}. ${qz.q}`),
         h('ul', { class: 'cq-opts' }, opts),
-        picks.length && !solved ? h('p', { class: 'cq-note' }, '還不是這個，原因寫在你選的選項下面。可以回上面調一調，再選一個。') : null);
+        picks.length && !solved
+          ? h('p', { class: 'cq-note', 'aria-live': 'polite' }, `還不是這個，原因寫在你選的選項下面。提示：${qz.hint}`)
+          : null);
     });
     quizBox.replaceChildren(h('p', { class: 'cq-h' }, '③ 調完之後，回答兩個問題'), ...items);
   }
@@ -238,17 +295,28 @@ export function mount(el, ctx) {
     const ttl = TTLS[st.ttl];
     const gap = GAPS[st.gap];
     const sim = simulate(st.cache, ttl, gap);
+    const saved = CALLS - sim.hits;
 
     ttlS.val.textContent = fmtSec(ttl);
     ttlS.input.setAttribute('aria-valuetext', fmtSec(ttl));
     gapS.val.textContent = gap === 0 ? '一次接一次，中間不停' : `每 ${fmtSec(gap)}`;
     gapS.input.setAttribute('aria-valuetext', gapS.val.textContent);
 
-    // 記下讀者試過的翻轉
-    if (st.cache && sim.missed) st.seenMiss = true;
-    if (st.cache && sim.missed && sim.firstSee > 1) st.seenLate = true;
-    if (st.cache && sim.hits === CALLS) st.seenNoSave = true;
-    save();
+    // 每個控制項下面那一行：這個控制項現在的意思 → 目前的結果（剛動過的那一個，附上動之前的結果）
+    const result = st.cache
+      ? `伺服器收到 ${sim.hits} 次${saved > 0 ? `（省 ${saved} 次）` : '（一次都沒省）'}，${seeText(true, sim)}`
+      : `伺服器收到 ${CALLS} 次，新工具下一次就看得到`;
+    const line = (node, key, lead) => {
+      const nowSee = seeText(st.cache, sim);
+      const was = last && last.key === key && (last.hits !== sim.hits || last.see !== nowSee)
+        ? h('span', { class: 'cq-was' }, `（剛才：伺服器收到 ${last.hits} 次，${last.see}）`) : null;
+      node.replaceChildren(`${lead} → ${result}`, was ? ' ' : '', was || '');
+    };
+    line(cacheNow, 'cache', st.cache ? '開：還沒過期就用手上那份' : '不開：每次都問伺服器');
+    line(ttlS.now, 'ttl', st.cache
+      ? `手上那份拿到後 ${ttl} 秒內都直接用`
+      : '快取沒開，這個數字現在不起作用');
+    line(gapS.now, 'gap', gap === 0 ? '6 次都在第 0 秒，中間不停' : `6 次列在第 0～${(CALLS - 1) * gap} 秒`);
 
     // 長條：這個設定 vs 不開快取
     const bar = (label, n, base) => h('div', { class: 'cq-bar' },
@@ -261,8 +329,8 @@ export function mount(el, ctx) {
       bar('這個設定', sim.hits, false),
       bar('不開快取', CALLS, true));
 
-    // 每一次
-    rowsEl.replaceChildren(...sim.rows.map((r, i) => {
+    // 每一次；6 次內沒看到新工具時，多一列「接著列、手上那份過期」的那一次
+    const rowEls = sim.rows.map((r, i) => {
       const what = r.hit === 'server'
         ? '問伺服器，拿一份新的'
         : `用手上那份（還剩 ${r.left} 秒過期）`;
@@ -273,10 +341,16 @@ export function mount(el, ctx) {
         h('span', { class: 'cq-when' }, `第 ${i + 1} 次・第 ${r.t} 秒`),
         h('span', {}, what),
         newCell);
-    }));
+    });
+    if (sim.ext && sim.ext !== 'never') {
+      rowEls.push(h('li', { class: 'cq-row cq-row--ext', 'data-hit': 'server' },
+        h('span', { class: 'cq-when' }, `第 ${sim.ext.n} 次・第 ${sim.ext.t} 秒`),
+        h('span', {}, '6 次之後照同樣間隔接著列：手上那份過期，問伺服器'),
+        h('span', { class: 'cq-new', 'data-ok': 'true' }, '✓ 看得到新工具')));
+    }
+    rowsEl.replaceChildren(...rowEls);
 
     // 說明
-    const saved = CALLS - sim.hits;
     if (!st.cache) {
       msg.dataset.tone = 'warn';
       msg.textContent = '沒開快取：6 次都問伺服器，伺服器收到 6 次；新工具下一次列清單就看得到。把快取打開看看，同樣的間隔會變成怎樣。';
@@ -285,7 +359,13 @@ export function mount(el, ctx) {
       msg.textContent = `每兩次之間隔 ${gap} 秒，${gap === ttl ? '剛好等於' : '比'}伺服器說的 ${ttl} 秒${gap === ttl ? '' : '還長'}：每次要用時手上那份都已經過期，6 次全都問伺服器，跟沒開一樣，一次都沒省到。要省，得讓留的時間比列清單的間隔長。`;
     } else if (sim.firstSee < 0) {
       msg.dataset.tone = 'ok';
-      msg.textContent = `6 次只問了伺服器 ${sim.hits} 次，省下 ${saved} 次。代價是：伺服器第 1 次之後加的新工具，這 6 次一次都沒出現——手上那份直到最後一次都還沒過期。留得越久，省得越多，新東西也越晚看到。把間隔拉長或把留的時間縮短，看新工具從第幾次出現。`;
+      const tries = [];
+      if (st.gap < GAPS.length - 1) tries.push('把間隔拉長');
+      if (st.ttl > 0) tries.push('把留的時間縮短');
+      const after = sim.ext === 'never'
+        ? '中間不停的話時間不會往前走，手上那份一直不過期，照這樣列下去新工具也不會出現。'
+        : `照每 ${gap} 秒接著列，要到第 ${sim.ext.n} 次（第 ${sim.ext.t} 秒）手上那份過期、再問伺服器，新工具才出現。`;
+      msg.textContent = `6 次只問了伺服器 ${sim.hits} 次，省下 ${saved} 次。代價是：伺服器第 1 次之後加的新工具，這 6 次一次都沒出現——手上那份直到最後一次都還沒過期。${after}留得越久，省得越多，新東西也越晚看到。${tries.length ? `${tries.join('或')}，看新工具從第幾次出現。` : ''}`;
     } else if (sim.missed) {
       msg.dataset.tone = 'ok';
       msg.textContent = `6 次只問了伺服器 ${sim.hits} 次，省下 ${saved} 次。新工具到第 ${sim.firstSee + 1} 次（第 ${sim.rows[sim.firstSee].t} 秒）才出現：在那之前用的都是手上那份，過期後再問伺服器才拿到新的。`;
@@ -294,16 +374,18 @@ export function mount(el, ctx) {
       msg.textContent = `6 次只問了伺服器 ${sim.hits} 次，省下 ${saved} 次；這個間隔下，每次手上那份剛好都是加了新工具之後才拿的，所以每次都看得到。`;
     }
 
-    // 猜測
+    // 猜測：讀者自己調出「過期後才看到」之後才對照
     guessBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === st.guess)));
-    if (!st.guess) {
+    const g = GUESS.find((x) => x.id === st.guess);
+    const seen = st.seenLate && typeof st.seenLate === 'object' ? st.seenLate : null;
+    if (!g) {
       guessMsg.textContent = '猜一個再往下調；不猜也可以直接調。';
-    } else if (!st.seenLate) {
-      const g = GUESS.find((x) => x.id === st.guess);
+    } else if (!seen) {
       guessMsg.textContent = `你猜「${g.t}」。下面把快取打開、留 300 秒、每 60 秒列一次，看新工具第幾次才出現，這裡就會對照你的猜測。`;
     } else {
-      const g = GUESS.find((x) => x.id === st.guess);
-      guessMsg.textContent = (st.guess === 'expire' ? `猜對了：${g.t}。` : `你猜「${g.t}」；試出來是手上那份過期後才看得到。`)
+      const where = `你調過「開快取、留 ${seen.ttl} 秒、每 ${seen.gap} 秒列一次」，新工具到第 ${seen.n} 次（第 ${seen.t} 秒）才出現。`;
+      guessMsg.textContent = where
+        + (st.guess === 'expire' ? `猜對了：${g.t}。` : `你猜「${g.t}」；試出來是手上那份過期後才看得到。`)
         + '還沒過期時，客戶端直接用手上那份，不問伺服器，所以看不到新工具；一過期就再問伺服器，新工具跟著出現，不用重新連線。';
     }
 
