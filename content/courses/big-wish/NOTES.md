@@ -310,6 +310,7 @@ node bots.mjs --file checkout.fixed.mjs
 - iPhone、Android（Gboard）、Windows、Mac 的步驟與 ChatGPT Skills 的開放對象，都是 2026-12-18 查的官方說明，之後要重查。
 - 內容依 2026-12-16 的快照：0.15.51 版、60 個 skill、MIT 授權。
 - `pstack-cards`、`pstack-make`、`pstack-twice`、`pstack-ios` 這些 id 不要改，改了讀者的進度會不見。
+- 「這門課的五句話，排成五天」（2027-01-02 改）：原本是「從明天開始，一天一件小事」的打勾清單（`ac-checklist`，id `pstack-five-days`），頁面上看不到結果。第 1–4 天都要貼給自己的 AI，改寫成課文（每天一兩句：做什麼、應該看到什麼）；第 5 天連到 `#換你做一個`（做自己的按鈕，聊天視窗模式的按鈕字是「複製這段話」，框下面寫存進備忘錄）。沒有另做互動。改那一節的標題時，連結的錨點跟著改。
 
 ## 實跑紀錄沒有沙盒簽章
 
