@@ -25,11 +25,12 @@ const QUIZ = [
   {
     id: 'log',
     q: '呼叫一直收到 401 invalid_token，你請 AI 找出原因。它交回什麼，你才收？',
+    hint: '上面三個地方，哪一個會跟著壞法不同而改變？一次只調壞一項，換不同的項目比比看。',
     options: [
       { k: 'a', t: '附上伺服器 log 裡寫出真正原因的那一行', ok: true,
-        why: '剛才試過：三種壞法在客戶端收到的是同一句，只有伺服器 log 寫得出是哪一種。' },
+        why: '把上面的 token 一次只調壞一項（發給別的 app、已經過期、別組金鑰簽的），客戶端那一欄都是同一句 401 invalid_token，只有伺服器 log 那一欄寫得出是哪一種。' },
       { k: 'b', t: '把客戶端收到的那句回應，逐字再讀一遍',
-        why: '剛才試過：不管是過期、發給別的 app 還是別組金鑰簽的，客戶端那兩行一個字都不變，讀幾遍都分不出來。' },
+        why: '把上面的 token 一次只調壞一項，三種壞法在客戶端那一欄都是「← 401」和「← WWW-Authenticate: Bearer error="invalid_token"」，一個字都不變，讀幾遍都分不出來。' },
       { k: 'c', t: '換一把新的 token 重試，成功了就算找到',
         why: '新 token 可能同時改對了好幾項，成功只說明現在這把沒問題，說不出原來那把壞在哪一項。' },
     ],
@@ -37,13 +38,14 @@ const QUIZ = [
   {
     id: 'hide',
     q: '你請 AI 把打烊設成只有 admin 能用。要看到什麼，你才收？',
+    hint: '只試一種 token 夠嗎？上面按「alice 的 token」和「guest 的 token」各看一次客戶端那一欄。',
     options: [
       { k: 'a', t: '有 admin 的叫得動，沒有的清單上看不到它', ok: true,
-        why: '兩邊都要試：有 admin 的 token 清單上有打烊、呼叫回「已打烊」；沒有 admin 的 token 清單上根本沒有它。' },
+        why: '兩邊都要試：上面按「alice 的 token」，清單上有打烊、呼叫回「已打烊」；按「guest 的 token」，清單是「[remember, whoami]   （沒有 close_shop）」。' },
       { k: 'b', t: '沒有 admin 的 token 一呼叫，就收到 401',
-        why: '剛才試過：token 本身算數時不會是 401。scope 不夠的人看到的是清單上沒有打烊，硬呼叫得到 Unknown tool。' },
+        why: '上面按「guest 的 token」看客戶端那一欄：token 本身算數，沒有出現 401，呼叫打烊得到的是「Unknown tool: \'close_shop\'」。' },
       { k: 'c', t: '用 alice 的 token 呼叫一次，回已打烊',
-        why: '這只證明有 admin 的人叫得動，沒證明沒有 admin 的人被擋下。兩種 token 都要試過。' },
+        why: '這只證明有 admin 的人叫得動；沒有 admin 的 token 會怎樣，這樣看不出來。' },
     ],
   },
 ];
@@ -54,15 +56,20 @@ const CSS = `
 .tk-box { display: grid; gap: .6rem; padding: .75rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius);
   background: var(--ac-bg-elev, var(--ac-surface)); min-width: 0; }
 .tk-h { font-weight: 700; }
-.tk .ac-choice__btn { min-height: 40px; min-width: 44px; }
+.tk .ac-choice__btn { min-height: 44px; min-width: 44px; }
 .tk-guess { display: flex; flex-wrap: wrap; gap: .4rem; }
-.tk-chip { min-height: 40px; padding: .35rem .8rem; border: 1px solid var(--ac-border); border-radius: 999px;
+.tk-chip { min-height: 44px; padding: .35rem .8rem; border: 1px solid var(--ac-border); border-radius: 999px;
   background: var(--ac-surface); color: var(--ac-fg); font: inherit; font-size: .92rem; cursor: pointer; }
 .tk-chip[aria-pressed="true"] { border-color: var(--ac-accent); background: var(--ac-accent-soft); font-weight: 700; }
 .tk-chip:focus-visible, .tk-opt:focus-visible { outline: none; box-shadow: var(--ac-focus-ring); }
 .tk-presets { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
-.tk-presets .ac-btn { min-height: 40px; }
+.tk .ac-btn { min-height: 44px; }
 .tk-ctl { display: grid; gap: .5rem; }
+.tk-item { display: grid; gap: .25rem; }
+.tk-line { margin: 0; padding-left: .55rem; border-left: 3px solid var(--ac-border); font-size: .88rem; line-height: 1.6; }
+.tk-line[data-tone="bad"] { border-left-color: var(--ac-danger); }
+.tk-line[data-tone="ok"] { border-left-color: var(--ac-ok); }
+.tk-line[data-tone="warn"] { border-left-color: var(--ac-warn); }
 .tk-row { display: flex; flex-wrap: wrap; gap: .3rem .6rem; align-items: center; }
 .tk-lab { font-size: .9rem; color: var(--ac-fg-muted); min-width: 7.5em; }
 .tk-scopes { display: flex; flex-wrap: wrap; gap: .4rem; }
@@ -129,7 +136,7 @@ export function mount(el, ctx) {
     validate: (v) => v && typeof v.send === 'boolean' && ['sso', 'other'].includes(v.sig) && ['tea', 'other'].includes(v.aud)
       && ['ok', 'past'].includes(v.exp) && ['admin', 'both'].includes(v.need) && v.scopes && typeof v.scopes === 'object'
       && v.seen && typeof v.seen === 'object' && v.picks && typeof v.picks === 'object',
-    version: 1,
+    version: 2,
   });
   let st = store.get();
   const save = () => store.set(st);
@@ -149,13 +156,26 @@ export function mount(el, ctx) {
     guessMsg);
 
   // ② 調一把 token
+  // 讀者每動一次控制項都經過 act()：狀態真的改變了才記「試過」與「剛才」，一載入或按已選著的那一邊都不算。
+  let last = null; // { key, before: { out, log } }
+  const snap = () => JSON.stringify({ send: st.send, sig: st.sig, aud: st.aud, exp: st.exp, need: st.need, scopes: st.scopes });
+  const act = (key, mutate) => {
+    const before = snap();
+    const r0 = evaluate(st);
+    const prev = { out: outcome(r0), log: logText(r0, st) };
+    mutate();
+    if (snap() === before) { last = { key, same: true }; render(); return; }
+    last = { key, before: prev };
+    recordSeen();
+    save(); render();
+  };
   const seg = (items, label, key) => choiceGroup(items, {
     label, variant: 'seg', value: st[key],
-    onChange: (id) => { if (!id) return; st[key] = id; save(); render(); },
+    onChange: (id) => { if (!id) return; act(key, () => { st[key] = id; }); },
   });
   const sendPick = choiceGroup([{ id: 'yes', label: '帶 token' }, { id: 'no', label: '不帶' }], {
     label: '帶不帶 token', variant: 'seg', value: st.send ? 'yes' : 'no',
-    onChange: (id) => { if (!id) return; st.send = id === 'yes'; save(); render(); },
+    onChange: (id) => { if (!id) return; act('send', () => { st.send = id === 'yes'; }); },
   });
 
   const sigPick = seg([{ id: 'sso', label: 'SSO 的私鑰' }, { id: 'other', label: '別組金鑰' }], '誰簽的', 'sig');
@@ -163,29 +183,37 @@ export function mount(el, ctx) {
   const expPick = seg([{ id: 'ok', label: '還沒過期' }, { id: 'past', label: '已經過期' }], '過期了沒', 'exp');
   const scopeBtns = ['read', 'write', 'admin'].map((s) => h('button', {
     type: 'button', class: 'tk-chip', 'data-s': s,
-    onclick: () => { st.scopes[s] = !st.scopes[s]; save(); render(); },
+    onclick: () => act('scopes', () => { st.scopes = { ...st.scopes, [s]: !st.scopes[s] }; }),
   }, s));
   const needPick = seg([{ id: 'admin', label: '只要 admin' }, { id: 'both', label: 'admin 和 write 都要' }], '打烊要求哪些權限標籤', 'need');
 
+  // 每個控制項正下方一行跟著變的結論
+  const lines = {};
+  const item = (key, ...row) => {
+    lines[key] = h('p', { class: 'tk-line', 'aria-live': 'polite', 'data-line': key });
+    return h('div', { class: 'tk-item' }, h('div', { class: 'tk-row' }, ...row), lines[key]);
+  };
+
   const tokenRows = h('div', { class: 'tk-ctl' },
-    h('div', { class: 'tk-row' }, h('span', { class: 'tk-lab' }, '誰簽的'), sigPick.el),
-    h('div', { class: 'tk-row' }, h('span', { class: 'tk-lab' }, '發給哪個 app'), audPick.el),
-    h('div', { class: 'tk-row' }, h('span', { class: 'tk-lab' }, '過期了沒'), expPick.el),
-    h('div', { class: 'tk-row' }, h('span', { class: 'tk-lab' }, '裡面的權限標籤（scope）'),
+    item('sig', h('span', { class: 'tk-lab' }, '誰簽的'), sigPick.el),
+    item('aud', h('span', { class: 'tk-lab' }, '發給哪個 app'), audPick.el),
+    item('exp', h('span', { class: 'tk-lab' }, '過期了沒'), expPick.el),
+    item('scopes', h('span', { class: 'tk-lab' }, '裡面的權限標籤（scope）'),
       h('div', { class: 'tk-scopes', role: 'group', 'aria-label': '裡面的權限標籤（scope，可多選）' }, scopeBtns)));
 
   const applyPreset = (p) => {
-    Object.assign(st, p);
-    st.scopes = { ...p.scopes };
-    save(); syncControls(); render();
+    act('preset', () => { Object.assign(st, p); st.scopes = { ...p.scopes }; });
+    syncControls();
   };
   const base = { send: true, sig: 'sso', aud: 'tea', exp: 'ok' };
-  const presets = h('div', { class: 'tk-presets' },
+  const ALICE = { read: true, write: true, admin: true };
+  const GUEST = { read: true, write: false, admin: false };
+  const presets = item('preset',
     h('span', { class: 'tk-lab' }, '從這裡開始'),
     h('button', { type: 'button', class: 'ac-btn ac-btn--sm',
-      onclick: () => applyPreset({ ...base, scopes: { read: true, write: true, admin: true } }) }, 'alice 的 token'),
+      onclick: () => applyPreset({ ...base, scopes: ALICE }) }, 'alice 的 token'),
     h('button', { type: 'button', class: 'ac-btn ac-btn--sm',
-      onclick: () => applyPreset({ ...base, scopes: { read: true, write: false, admin: false } }) }, 'guest 的 token'));
+      onclick: () => applyPreset({ ...base, scopes: GUEST }) }, 'guest 的 token'));
 
   const payloadP = h('div', { class: 'tk-p' }, h('span', { class: 'tk-pt' }, 'token 裡寫了什麼（任何人都能解開看）'));
   const payloadPre = h('pre', { class: 'tk-pre' });
@@ -204,10 +232,10 @@ export function mount(el, ctx) {
   const workBox = h('div', { class: 'tk-box' },
     h('p', { class: 'tk-h' }, '② 自己調一把 token，看三個地方怎麼變'),
     presets,
-    h('div', { class: 'tk-row' }, h('span', { class: 'tk-lab' }, '帶不帶 token'), sendPick.el),
+    item('send', h('span', { class: 'tk-lab' }, '帶不帶 token'), sendPick.el),
     tokenRows,
     h('p', { class: 'tk-note' }, '權限標籤（scope）寫在 token 裡，像 read、write、admin；伺服器看這把 token 有哪些標籤，決定它能用哪些工具。'),
-    h('div', { class: 'tk-row' }, h('span', { class: 'tk-lab' }, '伺服器這邊：打烊要求哪些權限標籤（scope）'), needPick.el),
+    item('need', h('span', { class: 'tk-lab' }, '伺服器這邊：打烊要求哪些權限標籤（scope）'), needPick.el),
     h('div', { class: 'tk-panels' }, payloadP, clientP, logP),
     msg, tried,
     h('p', { class: 'tk-note' }, '這是簡化的示意，不是實測：客戶端收到的那幾行取自本頁開頭的實測紀錄與 02 節的表格，規則取自 01–03 節；伺服器 log 那一欄用白話寫出原因，實際的 log 寫法不同。'));
@@ -215,7 +243,7 @@ export function mount(el, ctx) {
   const quizBox = h('div', { class: 'tk-box' });
 
   const reset = h('button', { type: 'button', class: 'ac-btn ac-btn--sm', onclick: () => {
-    store.reset(); st = store.get();
+    store.reset(); st = store.get(); last = null;
     syncControls(); render();
   } }, '重來');
 
@@ -224,6 +252,16 @@ export function mount(el, ctx) {
   function syncControls() {
     sendPick.set(st.send ? 'yes' : 'no');
     sigPick.set(st.sig); audPick.set(st.aud); expPick.set(st.exp); needPick.set(st.need);
+  }
+
+  // 記下讀者試過的翻轉（只在讀者動了控制項、狀態真的改變時呼叫）
+  function recordSeen() {
+    const r = evaluate(st);
+    if (r.kind === 'none') st.seen.none = true;
+    if (r.kind === 'bad' && r.faults.length === 1) st.seen[r.faults[0]] = true;
+    if (r.kind === 'ok' && r.canClose) st.seen.open = true;
+    if (r.kind === 'ok' && !r.canClose) st.seen.hidden = true;
+    if (r.kind === 'ok' && !r.canClose && st.need === 'both' && st.scopes.admin) st.seen.and = true;
   }
 
   function renderQuiz() {
@@ -255,7 +293,7 @@ export function mount(el, ctx) {
       return h('div', { style: { display: 'grid', gap: '.4rem' } },
         h('p', {}, `${qi + 1}. ${qz.q}`),
         h('ul', { class: 'tk-opts' }, opts),
-        picks.length && !solved ? h('p', { class: 'tk-note' }, '還不是這個，原因寫在你選的選項下面。可以回上面再調一次，再選一個。') : null);
+        picks.length && !solved ? h('p', { class: 'tk-note' }, `還不是這個，原因寫在你選的選項下面。提示：${qz.hint}`) : null);
     });
     quizBox.replaceChildren(h('p', { class: 'tk-h' }, '③ 調完之後，回答兩個問題'), ...items);
   }
@@ -263,19 +301,53 @@ export function mount(el, ctx) {
   function render() {
     const r = evaluate(st);
     const scopeList = ['read', 'write', 'admin'].filter((s) => st.scopes[s]);
-
-    // 記下讀者試過的翻轉
-    if (r.kind === 'none') st.seen.none = true;
-    if (r.kind === 'bad' && r.faults.length === 1) st.seen[r.faults[0]] = true;
-    if (r.kind === 'ok' && r.canClose) st.seen.open = true;
-    if (r.kind === 'ok' && !r.canClose) st.seen.hidden = true;
-    if (r.kind === 'ok' && !r.canClose && st.need === 'both' && st.scopes.admin) st.seen.and = true;
-    save();
+    const scopeTxt = scopeList.length ? scopeList.join(' ') : '（沒有）';
+    const scopeIs = scopeList.length ? ` ${scopeTxt}` : '（沒有）'; // 接在「scope 是」後面
+    const out = outcome(r);
+    const tone = r.kind === 'ok' ? (r.canClose ? 'ok' : 'warn') : 'bad';
 
     // 控制項的樣子
     tokenRows.classList.toggle('tk-off', !st.send);
     scopeBtns.forEach((b) => b.setAttribute('aria-pressed', String(!!st.scopes[b.dataset.s])));
     guessBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === st.guess)));
+
+    // 每個控制項正下方的結論
+    const otherFaults = (k) => r.faults.filter((f) => f !== k).map((f) => `「${FAULT_NAME[f]}」`).join('、');
+    const faultLine = (k, okTxt, badTxt) => {
+      if (!st.send) return '沒帶 token，這一項現在不起作用';
+      if (r.faults.includes(k)) return `${badTxt}（客戶端看不出是這一項，伺服器 log 才寫）`;
+      const others = otherFaults(k);
+      return others ? `${okTxt}，但還有${others}沒改對` : okTxt;
+    };
+    const needTxt = st.need === 'both' ? 'admin 和 write' : 'admin';
+    const scopeVsNeed = () => (r.kind === 'ok'
+      ? (r.missing.length ? `打烊要 ${needTxt}，少了 ${r.missing.join(' 和 ')}` : `打烊要 ${needTxt}，這把${st.need === 'both' ? '都' : ''}有`)
+      : (st.send ? 'token 先在門口被擋，scope 還派不上用場' : '沒帶 token，scope 還派不上用場'));
+    const isAlice = st.send && st.sig === 'sso' && st.aud === 'tea' && st.exp === 'ok' && scopeList.join(' ') === 'read write admin';
+    const isGuest = st.send && st.sig === 'sso' && st.aud === 'tea' && st.exp === 'ok' && scopeList.join(' ') === 'read';
+    const lineTxt = {
+      preset: !st.send ? '現在沒帶 token（alice、guest 的 token 都要帶上才算）'
+        : (isAlice ? '現在這把就是 alice 的 token（read write admin）'
+          : (isGuest ? '現在這把就是 guest 的 token（read）' : '現在這把不是 alice 也不是 guest 的 token（下面有幾項跟它們不同）')),
+      send: st.send ? '帶了 token' : '沒帶 token',
+      sig: faultLine('sig', '簽章驗得過', '簽章驗不過'),
+      aud: faultLine('aud', '是發給這台的', '是發給別的 app 的'),
+      exp: faultLine('exp', '還在期限內', '已經過期'),
+      scopes: `這把的 scope：${scopeTxt}；${scopeVsNeed()}`,
+      need: `打烊要 ${needTxt}；${r.kind === 'ok' ? `這把的 scope 是${scopeIs}，${r.missing.length ? `少了 ${r.missing.join(' 和 ')}` : (st.need === 'both' ? '都有' : '有 admin')}` : (st.send ? 'token 先在門口被擋，這一項還派不上用場' : '沒帶 token，這一項還派不上用場')}`,
+    };
+    const curLog = logText(r, st);
+    Object.entries(lines).forEach(([k, node]) => {
+      let t = `${lineTxt[k]} → ${out}`;
+      if (last && last.key === k) {
+        if (last.same) t += '（這一項本來就是這樣，沒有改變）';
+        else if (last.before.out !== out) t += `（剛才：${last.before.out}）`;
+        else if (r.kind === 'bad' && last.before.log !== curLog) t += '（客戶端收到的跟剛才一模一樣，只有伺服器 log 變了）';
+        else t += '（客戶端收到的跟剛才一樣）';
+      }
+      node.textContent = t;
+      node.dataset.tone = tone;
+    });
 
     // token 裡寫了什麼
     if (!st.send) {
@@ -285,48 +357,55 @@ export function mount(el, ctx) {
       payloadPre.textContent = [
         `aud: ${st.aud === 'tea' ? 'tea-shop' : '別的 app'}`,
         `exp: ${st.exp === 'ok' ? '還沒到' : '已經過了'}`,
-        `scope: ${scopeList.length ? scopeList.join(' ') : '（沒有）'}`,
+        `scope: ${scopeTxt}`,
       ].join('\n');
       payloadNote.textContent = `簽章：${st.sig === 'sso' ? 'SSO 的私鑰' : '別組金鑰'}簽的。解開內容只看得到上面幾行；簽章是不是真的，要伺服器用公鑰驗過才知道。`;
     }
 
     // 客戶端與伺服器 log
+    logPre.textContent = curLog;
     if (r.kind === 'none') {
       clientP.dataset.tone = 'bad';
       clientPre.textContent = 'POST /mcp  tools/call close_shop  （沒有 Authorization）\n← 401\n← WWW-Authenticate: Bearer';
       logP.dataset.tone = 'warn';
-      logPre.textContent = '沒有帶 token';
     } else if (r.kind === 'bad') {
       clientP.dataset.tone = 'bad';
       clientPre.textContent = 'POST /mcp  tools/call close_shop  Authorization: Bearer eyJ…\n← 401\n← WWW-Authenticate: Bearer error="invalid_token"';
       logP.dataset.tone = 'warn';
-      logPre.textContent = r.faults.map((f) => `・${FAULT_LOG[f]}`).join('\n');
     } else {
       clientP.dataset.tone = r.canClose ? 'ok' : 'warn';
       const list = r.canClose ? '[close_shop, remember, whoami]' : '[remember, whoami]   （沒有 close_shop）';
       const call = r.canClose ? '← "已打烊"' : "← Unknown tool: 'close_shop'";
       clientPre.textContent = `POST /mcp  tools/list  Authorization: Bearer eyJ…\n← ${list}\nPOST /mcp  tools/call close_shop\n${call}`;
       logP.dataset.tone = 'ok';
-      logPre.textContent = `token 驗過：簽章、audience、期限都對\n這把 token 的 scope：${scopeList.length ? scopeList.join(' ') : '（沒有）'}`;
     }
 
     // 說明
+    const untried = ['aud', 'exp', 'sig'].filter((k) => !st.seen[k] && !r.faults.includes(k));
+    const names = (ks) => ks.map((k) => `「${FAULT_NAME[k]}」`).join('、');
     if (r.kind === 'none') {
       msg.dataset.tone = 'bad';
       msg.textContent = '沒帶 token：門口就擋下，回 401，連工具清單都拿不到。改成「帶 token」，再把其中一項調壞看看。';
     } else if (r.kind === 'bad' && r.faults.length === 1) {
       msg.dataset.tone = 'bad';
-      msg.textContent = `這把 token 只有一個問題：${FAULT_NAME[r.faults[0]]}。客戶端只收到 401 invalid_token，真正原因只寫在伺服器 log。把這一項改回來、換另一項調壞，比比看客戶端那兩行有沒有變。`;
+      msg.textContent = `這把 token 只有一個問題：${FAULT_NAME[r.faults[0]]}。客戶端只收到 401 invalid_token，真正原因只寫在伺服器 log。`
+        + (untried.length
+          ? `把這一項改回來、換${untried.map((k) => `「${FAULT_NAME[k]}」`).join('或')}調壞，比比看客戶端那兩行有沒有變。`
+          : '三種壞法你都一次只壞一項試過了：客戶端那兩行每一次都一樣。');
     } else if (r.kind === 'bad') {
       msg.dataset.tone = 'bad';
-      msg.textContent = `這把 token 有 ${r.faults.length} 個問題，客戶端收到的還是同一句 401 invalid_token。要全部改對才會通過；光看客戶端的回應，看不出還剩哪一項不對，要看伺服器 log。`;
+      msg.textContent = `這把 token 有 ${r.faults.length} 個問題（${names(r.faults)}），客戶端收到的還是同一句 401 invalid_token。要全部改對才會通過；光看客戶端的回應，看不出還剩哪一項不對，要看伺服器 log。`;
     } else if (r.canClose) {
       msg.dataset.tone = 'ok';
-      msg.textContent = `token 算數，scope 也夠（打烊要${st.need === 'both' ? ' admin 和 write' : ' admin'}，這把都有）：清單上有打烊，呼叫回「已打烊」。把 admin 拿掉看看，打烊會怎樣。`;
+      let next = '';
+      if (!st.seen.hidden) next = '把 admin 拿掉看看，打烊會怎樣。';
+      else if (!st.seen.and && st.need === 'admin') next = '再把伺服器這邊改成「admin 和 write 都要」，留 admin、拿掉 write 看看。';
+      else if (!st.seen.and) next = '留 admin、拿掉 write 看看。';
+      msg.textContent = `token 算數，scope 也夠（打烊要 ${needTxt}，這把的 scope 是${scopeIs}）：清單上有打烊，呼叫回「已打烊」。${next}`;
     } else {
       msg.dataset.tone = 'warn';
-      let why = `打烊要 ${r.need.join(' 和 ')}，這把少了 ${r.missing.join('、')}。`;
-      if (st.need === 'both' && st.scopes.admin) why = '打烊要 admin 和 write 兩個都有；這把只有 admin，還不夠。';
+      let why = `打烊要 ${needTxt}，這把的 scope 是${scopeIs}，少了 ${r.missing.join(' 和 ')}。`;
+      if (st.need === 'both' && st.scopes.admin) why += '有 admin 也不夠，兩個都要有。';
       else if (st.scopes.write && !st.scopes.admin) why = `有 write 不等於有 admin。${why}`;
       msg.textContent = `token 本身算數，所以不是 401。${why}打烊直接從清單上消失，硬呼叫得到 Unknown tool：對這把 token 來說，這個工具不存在。`;
     }
@@ -339,21 +418,47 @@ export function mount(el, ctx) {
     tried.replaceChildren(h('span', { class: 'tk-lab' }, '試過：'),
       ...marks.map(([k, t]) => h('span', {}, `${st.seen[k] ? '✓' : '○'} ${t}`)));
 
-    // 猜測
+    // 猜測：只拿讀者真的調出來的壞法對照
     const badSeen = ['aud', 'exp', 'sig'].filter((k) => st.seen[k]);
-    if (!st.guess) {
+    const g = GUESS.find((x) => x.id === st.guess);
+    if (!g) {
       guessMsg.textContent = '猜一個再往下調；不猜也可以直接調。';
     } else if (badSeen.length < 2) {
-      const g = GUESS.find((x) => x.id === st.guess);
-      guessMsg.textContent = `你猜「${g.t}」。用 alice 的 token 當起點，一次只把一項調壞（發給哪個 app、過期了沒、誰簽的），至少試兩種，這裡會對照你的猜測。`;
+      guessMsg.textContent = `你猜「${g.t}」。用 alice 的 token 當起點，一次只把一項調壞（發給哪個 app、過期了沒、誰簽的），至少試兩種，這裡會對照你的猜測。`
+        + (badSeen.length === 1 ? `你已經試過${names(badSeen)}，再試一種。` : '');
     } else {
-      const g = GUESS.find((x) => x.id === st.guess);
-      guessMsg.textContent = (st.guess === 'same' ? `猜對了：${g.t}。` : `你猜「${g.t}」；試出來是三把收到的回應一模一樣。`)
-        + '客戶端只看到 401 invalid_token，分不出是哪一種壞法；真正原因只寫在伺服器 log。所以查 401，要看伺服器 log。';
+      const rest = ['aud', 'exp', 'sig'].filter((k) => !st.seen[k]);
+      const n = badSeen.length === 3 ? '三' : '兩';
+      let head;
+      if (st.guess === 'same') {
+        head = rest.length ? `到目前為止跟你猜的一樣：你試過的${n}種（${names(badSeen)}）收到的回應一模一樣。`
+          : '猜對了：三把收到的回應一模一樣。';
+      } else if (st.guess === 'diff') {
+        head = `你猜「${g.t}」；你試過的${n}種（${names(badSeen)}），客戶端收到的卻是同一句 401 invalid_token。`;
+      } else {
+        const nonSig = badSeen.filter((k) => k !== 'sig');
+        head = `你猜「${g.t}」；你試的${names(nonSig)}也被擋了，收到的跟${st.seen.sig ? '別組金鑰簽的' : '其他壞法'}是同一句 401 invalid_token。`;
+      }
+      guessMsg.textContent = `${head}客戶端分不出是哪一種壞法；真正原因只寫在伺服器 log。所以查 401，要看伺服器 log。`
+        + (rest.length ? `還沒試${names(rest)}，可以再試一次。` : '');
     }
 
     renderQuiz();
   }
 
   render();
+}
+
+function outcome(r) {
+  if (r.kind === 'none') return '客戶端收到 401，連工具清單都拿不到';
+  if (r.kind === 'bad') return '客戶端收到 401 invalid_token';
+  if (r.canClose) return '清單上有打烊，呼叫回「已打烊」';
+  return '清單上沒有打烊，硬呼叫得到 Unknown tool';
+}
+
+function logText(r, st) {
+  if (r.kind === 'none') return '沒有帶 token';
+  if (r.kind === 'bad') return r.faults.map((f) => `・${FAULT_LOG[f]}`).join('\n');
+  const scopeList = ['read', 'write', 'admin'].filter((s) => st.scopes[s]);
+  return `token 驗過：簽章、audience、期限都對\n這把 token 的 scope：${scopeList.length ? scopeList.join(' ') : '（沒有）'}`;
 }

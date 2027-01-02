@@ -70,7 +70,7 @@ async def remember(fact: str, session: UserSession) -> list[str]:   # 有身分 
 | alice（read write admin） | close\_shop, remember, whoami | ✅ 已打烊 |
 | guest（read） | remember, whoami | 🛑 `Unknown tool: 'close_shop'` |
 
-對沒權限的人來說那個工具**不存在**——模型看不到就不會一直撞 403。多個 scope 是 AND；要改成「明確拒絕並說缺哪個 scope」用伺服器層的 `AuthMiddleware`（4.0 的 `InsufficientScopeError`，挑戰 LEVEL 2）。第 3 課留的伏筆也在這裡兌現：`session: UserSession` 自動注入、不進 schema、不用傳任何鑰匙，alice 記兩件、guest 記一件，各拿各的；沒有身分時 FastMCP **明確報錯**而不是默默開匿名桶。
+對沒權限的人來說那個工具**不存在**——模型看不到就不會一直撞 403。這裡的 scope 是寫在 token 裡的權限標籤（像 read、write、admin），伺服器看這把 token 有哪些標籤，決定它能用哪些工具；一個工具要求好幾個 scope 時，要全部都有才算。想改成明確拒絕、並告訴對方缺哪個權限標籤，要在整台伺服器的門口加一道檢查，所有工具都先過這一關（實驗場裡的挑戰題有一題就是把「隱形」改成這種明確拒絕）。第 3 課留的伏筆也在這裡兌現：`session: UserSession` 自動注入、不進 schema、不用傳任何鑰匙，alice 記兩件、guest 記一件，各拿各的；沒有身分時 FastMCP **明確報錯**而不是默默開匿名桶。
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/fastmcp4-auth/fastmcp4-auth_ext.py" target="_blank" rel="noopener">到 notebook 的 3️⃣–4️⃣ 節：隱形的工具、每人一個桶</a>
 
