@@ -24,7 +24,7 @@ const QS = [
   { id: 'cold', label: '這台能不能做冰滴咖啡？', need: [], where: '手冊 12 段裡沒有一段寫到冰滴咖啡。' },
 ];
 
-const DEFAULT = { guess: null, q: 'cold', k: 3, rule: true, src: true, done: {} };
+const DEFAULT = { guess: null, retry: false, q: 'cold', k: 3, rule: true, src: true, done: {} };
 
 const MISSIONS = [
   { id: 'k', text: '其他都不動，只改取回幾段，讓「能不能收」翻轉' },
@@ -49,6 +49,9 @@ const CSS = `
 .grl-lab output { font-weight: 400; color: var(--ac-fg-muted); font-variant-numeric: tabular-nums; }
 .grl-row .ac-choice__btn { min-height: 44px; }
 .grl-live { margin: 0; font-size: .88rem; line-height: 1.6; color: var(--ac-fg-muted); }
+.grl-live span { display: block; }
+.grl-live .grl-now { color: var(--ac-fg); font-weight: 700; }
+.grl-live .grl-all { color: var(--ac-fg); }
 .grl-slide { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .45rem; align-items: center; }
 .grl-slide input { width: 100%; min-height: 44px; accent-color: var(--ac-accent); }
 .grl-slide .ac-btn { min-width: 44px; min-height: 44px; justify-content: center; }
@@ -83,7 +86,8 @@ const CSS = `
 .grl-ms li p { margin: .3rem 0 0; font-size: .92rem; }
 .grl-ask { display: grid; gap: .4rem; padding: .75rem .85rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm); background: var(--ac-surface); }
 .grl-ask:not([open]) { gap: 0; }
-.grl-ask summary { min-height: 36px; padding: .4rem 0; font-weight: 700; cursor: pointer; line-height: 1.5; }
+.grl-ms-head button, .grl-ask-head button { min-height: 44px; }
+.grl-ask summary { min-height: 44px; padding: .4rem 0; font-weight: 700; cursor: pointer; line-height: 1.5; }
 .grl-ask-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
 .grl-ask-head p { margin: 0; font-size: .85rem; color: var(--ac-fg-muted); }
 .grl-ask blockquote { margin: 0; padding: .5rem .7rem; border-left: 3px solid var(--ac-accent); background: var(--ac-bg); line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -92,6 +96,9 @@ const CSS = `
 const qOf = (id) => QS.find((q) => q.id === id);
 const segLabel = (n) => `${SEGS[n].name}（${SEGS[n].topic}）`;
 const joinNames = (arr) => arr.map(segLabel).join('和');
+
+// 三種結論的短標籤：翻轉只看「能不能收」，但△和✗字不同時要照實寫
+const SHORT = { ok: '✓ 可以收', 'none-honest': '✓ 可以收', nosrc: '△ 先別收', 'partial-honest': '△ 先別收', unsupported: '✗ 不能收' };
 
 function calc(st) {
   const q = qOf(st.q);
@@ -118,10 +125,17 @@ export function mount(el, ctx) {
       && Number.isInteger(v.k) && v.k >= 1 && v.k <= TOTAL
       && typeof v.rule === 'boolean' && typeof v.src === 'boolean'
       && (v.guess === null || v.guess === 'some' || v.guess === 'none')
+      && (v.retry === undefined || typeof v.retry === 'boolean')
       && v.done && typeof v.done === 'object',
   });
   let s = { ...DEFAULT, ...store.get(), done: { ...store.get().done } };
   const save = () => store.set({ ...s, done: { ...s.done } });
+  // 猜過一次答案就揭曉了；「全部重來」不清掉這個紀錄，之後再猜只算重來、不算猜對猜錯
+  let seen = ctx.state.get('seen', false) === true || s.guess != null;
+  // 最近一次改了哪個控制項、改出什麼結果（只留在頁面上，給控制項正下方那行用）
+  let last = null;
+  // 拖拉桿時，從按下去那一刻的狀態算「改了什麼」，不被拖的過程中每一格蓋掉
+  let dragBase = null;
 
   // ---- 先猜 ----
   const guessMsg = h('p', { 'aria-live': 'polite' });
@@ -132,7 +146,10 @@ export function mount(el, ctx) {
     const b = h('button', { type: 'button', class: 'ac-btn', 'aria-pressed': 'false', 'data-guess': g.id }, g.label);
     b.addEventListener('click', () => {
       if (s.guess != null) return;
-      s = { ...DEFAULT, done: {}, guess: g.id };
+      s = { ...DEFAULT, done: {}, guess: g.id, retry: seen };
+      seen = true;
+      ctx.state.set('seen', true);
+      last = null;
       flash.hidden = true;
       save();
       syncControls();
@@ -147,12 +164,16 @@ export function mount(el, ctx) {
     guessBtns, guessMsg);
 
   // ---- 控制項 ----
-  const onChange = (key, val) => {
+  const onChange = (key, val, drag = false) => {
     if (s[key] === val) return;
-    const before = calc(s);
+    if (drag && !dragBase) dragBase = { c: calc(s), val: s[key], hits: [], crossed: false };
+    const base = drag ? dragBase : { c: calc(s), val: s[key], hits: [], crossed: false };
+    const stepBefore = calc(s);
     s[key] = val;
     const after = calc(s);
-    checkMission(key, before, after);
+    if (stepBefore.accept !== after.accept) base.crossed = true;
+    base.hits.push(...newHits(key, stepBefore, after));
+    showChange(key, base, after);
     save();
     renderAll();
   };
@@ -160,29 +181,37 @@ export function mount(el, ctx) {
   const qPick = choiceGroup(QS.map((q) => ({ id: q.id, label: q.label })), {
     label: '問哪一題', value: s.q, variant: 'pill', onChange: (id) => { if (id) onChange('q', id); },
   });
-  const qLive = h('p', { class: 'grl-live', 'aria-live': 'polite' });
+  const qLive = h('p', { class: 'grl-live' });
 
   const kOut = h('output', {});
   const kInput = h('input', { type: 'range', min: 1, max: TOTAL, step: 1, value: s.k, 'aria-label': '取回幾段' });
   const kMinus = h('button', { type: 'button', class: 'ac-btn ac-btn--sm', 'aria-label': '少取一段' }, '－');
   const kPlus = h('button', { type: 'button', class: 'ac-btn ac-btn--sm', 'aria-label': '多取一段' }, '＋');
   const setK = (n) => onChange('k', Math.max(1, Math.min(TOTAL, n)));
-  kInput.addEventListener('input', () => setK(Number(kInput.value)));
+  kInput.addEventListener('input', () => {
+    const n = Math.max(1, Math.min(TOTAL, Number(kInput.value)));
+    if (n === s.k) return;
+    onChange('k', n, true);
+  });
+  // 放開拉桿（或鍵盤按完一下）就結束這一次拖拉
+  const endDrag = () => { dragBase = null; };
+  ['change', 'pointerup', 'pointercancel', 'keyup', 'blur'].forEach((t) => ctx.on(kInput, t, endDrag));
+  ctx.on(window, 'pointerup', endDrag);
   kMinus.addEventListener('click', () => setK(s.k - 1));
   kPlus.addEventListener('click', () => setK(s.k + 1));
-  const kLive = h('p', { class: 'grl-live', 'aria-live': 'polite' });
+  const kLive = h('p', { class: 'grl-live' });
 
   const rulePick = choiceGroup([{ id: 'on', label: '有寫這條' }, { id: 'off', label: '沒寫' }], {
     label: 'prompt 裡有沒有寫「手冊裡沒有的資訊，要說『手冊中沒有提到』」', value: s.rule ? 'on' : 'off', variant: 'seg',
     onChange: (id) => { if (id) onChange('rule', id === 'on'); },
   });
-  const ruleLive = h('p', { class: 'grl-live', 'aria-live': 'polite' });
+  const ruleLive = h('p', { class: 'grl-live' });
 
   const srcPick = choiceGroup([{ id: 'on', label: '要標出處' }, { id: 'off', label: '不用標' }], {
     label: '回答要不要標出自哪一段', value: s.src ? 'on' : 'off', variant: 'seg',
     onChange: (id) => { if (id) onChange('src', id === 'on'); },
   });
-  const srcLive = h('p', { class: 'grl-live', 'aria-live': 'polite' });
+  const srcLive = h('p', { class: 'grl-live' });
 
   const ctl = h('div', { class: 'grl-ctl' },
     h('div', { class: 'grl-row' }, h('p', { class: 'grl-lab' }, '問哪一題'), qPick.el, qLive),
@@ -211,6 +240,8 @@ export function mount(el, ctx) {
   reset.addEventListener('click', () => {
     store.reset();
     s = { ...DEFAULT, done: {} };
+    last = null;
+    dragBase = null;
     flash.hidden = true;
     syncControls();
     renderAll();
@@ -245,11 +276,12 @@ export function mount(el, ctx) {
   function insight(id, before, after) {
     if (id === 'k') {
       const n = after.q.need.length;
-      return `這題的答案分在 ${n} 段：取回 ${before.k} 段時，有答案的段落拿到 ${before.got.length} 段；取回 ${after.k} 段時，拿到 ${after.got.length} 段。`
+      return `「${after.q.label}」的答案分在 ${n} 段：取回 ${before.k} 段時，有答案的段落拿到 ${before.got.length} 段；取回 ${after.k} 段時，拿到 ${after.got.length} 段。`
         + '取幾段要看問題：答案分得越散，要取得越多；多取的段落如果跟問題無關，只是讓 prompt 變長。想確認時，請 AI 把取回的每一段列出來看。';
     }
     if (id === 'rule') {
-      return '這題取回的段落裡找不到答案。寫了那條規則，它會明說「手冊中沒有提到」；拿掉規則，就沒有東西擋住它自己補一個答案（第 03 節）。'
+      return `「${after.q.label}」取回的段落裡找不到答案。寫了那條規則`
+        + '，它會明說「手冊中沒有提到」；拿掉規則，就沒有東西擋住它自己補一個答案（第 03 節）。'
         + '所以交代 AI 做手冊問答時，要把這條規則寫進去。';
     }
     if (id === 'src') {
@@ -262,36 +294,87 @@ export function mount(el, ctx) {
   function record(id, before, after) {
     if (s.done[id]) return null;
     const text = insight(id, before, after);
-    s.done = { ...s.done, [id]: text };
+    s.done = { ...s.done, [id]: `你做到的那一步：${text}` };
     return { id, text };
   }
 
-  function checkMission(key, before, after) {
+  // 這一步（拉桿的每一格、按鈕的每一下）有沒有完成新任務
+  function newHits(key, before, after) {
     const hits = [];
-    const flipped = before.accept !== after.accept;
-    if (['k', 'rule', 'src'].includes(key) && flipped) {
+    if (['k', 'rule', 'src'].includes(key) && before.accept !== after.accept) {
       const r = record(key, before, after); if (r) hits.push(r);
     }
     if (after.q.id === 'cold' && s.k === TOTAL && (key === 'k' || key === 'q')) {
       const r = record('all12', before, after); if (r) hits.push(r);
     }
+    return hits;
+  }
+
+  const valWord = (key, v) => {
+    if (key === 'q') return `「${qOf(v).label}」`;
+    if (key === 'k') return ` ${v} 段`;
+    if (key === 'rule') return v ? '「有寫這條」' : '「沒寫」';
+    return v ? '「要標出處」' : '「不用標」';
+  };
+  const CTL = { q: '問題', k: '取回幾段', rule: '規則', src: '出處' };
+
+  // 控制項正下方那行的變化訊息：從 base（拖拉桿前、或按下前）比到現在
+  function showChange(key, base, after) {
+    const b = base.c;
+    const moved = base.val === s[key]
+      ? `${CTL[key]}拉動後又回到${valWord(key, s[key])}`
+      : `${CTL[key]}從${valWord(key, base.val)}改成${valWord(key, s[key])}`;
+    const flipped = b.accept !== after.accept;
+    let line;
+    if (flipped) line = `${moved}，結論翻轉了：${SHORT[b.verdict]} → ${SHORT[after.verdict]}。`;
+    else if (base.crossed && b.accept === after.accept) line = `${moved}，途中翻轉過，現在又回到「${SHORT[after.verdict]}」。`;
+    else if (SHORT[b.verdict] === SHORT[after.verdict]) line = `${moved}，結論沒有翻轉，還是「${SHORT[after.verdict]}」。`;
+    else line = `${moved}，結論從「${SHORT[b.verdict]}」變成「${SHORT[after.verdict]}」，兩個都還不能收，不算翻轉。`;
+    const hits = base.hits;
+    last = { key, line, hits: hits.map((x) => MISSIONS.find((m) => m.id === x.id).text) };
+
+    // 下面的詳細說明框
     if (!hits.length && !flipped) { flash.hidden = true; return; }
-    if (!hits.length) {
-      hits.push({ id: null, text: key === 'q' ? `換了問題。${after.q.where}` : insight(key, before, after) });
-    }
-    flash.hidden = false;
+    const shown = hits.length ? hits
+      : [{ id: null, text: key === 'q' ? `換成「${after.q.label}」。${after.q.where}` : insight(key, b, after) }];
     const kids = [];
     if (flipped) {
-      kids.push(h('strong', {}, `結果翻轉了：${before.accept ? '可以收' : '還不能收'} → ${after.accept ? '可以收' : '還不能收'}`), h('br'));
+      kids.push(h('strong', {}, `結果翻轉了：${b.accept ? '可以收' : '還不能收'} → ${after.accept ? '可以收' : '還不能收'}`), h('br'));
     } else {
       kids.push(h('strong', {}, '試出來了'), h('br'));
     }
-    hits.forEach((x, i) => {
+    shown.forEach((x, i) => {
       if (i) kids.push(h('br'));
       if (x.id) kids.push(`（${MISSIONS.find((m) => m.id === x.id).text}）`, h('br'));
       kids.push(x.text);
     });
+    flash.hidden = false;
     flash.replaceChildren(...kids);
+  }
+
+  function overall(c) {
+    const gotNames = joinNames(c.got);
+    let why;
+    const all = c.got.length > 1 ? '都' : '';
+    if (c.verdict === 'ok') why = `有答案的${gotNames}${all}取回了，也標了出處。`;
+    else if (c.verdict === 'none-honest') why = '手冊沒寫，它照規則明說查不到。';
+    else if (c.verdict === 'nosrc') why = `有答案的${gotNames}${all}取回了，但沒有出處可以對。`;
+    else if (c.verdict === 'partial-honest') why = `還缺${joinNames(c.missing)}，它照規則說查不到，答得不完整。`;
+    else why = c.q.need.length
+      ? `還缺${joinNames(c.missing)}，又沒有規則要它明說查不到。`
+      : `取回的 ${c.k} 段都跟問題無關，又沒有規則要它明說查不到。`;
+    return `整體：${SHORT[c.verdict]}：${why}`;
+  }
+
+  // 控制項正下方：這一項自己的狀態＋（剛動過的話）變化訊息＋整體結論
+  function liveLine(p, key, own, c) {
+    const kids = [h('span', {}, own)];
+    if (last && last.key === key) {
+      kids.push(h('span', { class: 'grl-now' }, last.line));
+      last.hits.forEach((t) => kids.push(h('span', { class: 'grl-now' }, `試出來了：${t}（說明在下面的框）`)));
+    }
+    kids.push(h('span', { class: 'grl-all' }, overall(c)));
+    p.replaceChildren(...kids);
   }
 
   function syncControls() {
@@ -326,29 +409,47 @@ export function mount(el, ctx) {
       b.setAttribute('aria-pressed', String(b.dataset.guess === s.guess));
     });
     if (guessed) {
+      const picked = guessOpts.find((g) => g.id === s.guess).label;
+      const atStart = s.q === 'cold' && s.k === 3;
       guessMsg.replaceChildren(
-        h('strong', {}, s.guess === 'some' ? '猜對了：照樣交回 3 段。' : '其實會照樣交回 3 段。'),
+        h('strong', {}, s.retry ? '（看過答案之後的重答，不算數）'
+          : s.guess === 'some' ? '猜對了：照樣交回 3 段。' : '其實會照樣交回 3 段。'),
+        s.retry ? ` 答案是照樣交回 3 段；你這次選的是「${picked}」。` : '',
         ' 第 03 節：檢索是把段落依照跟問題像不像排好，取最前面幾段。再不相關，也總有 3 段排在最前面，只是都跟冰滴咖啡無關。'
-        + '所以擋住編造要靠別的東西。下面的工具一開始就是這個情況，換你自己調，看「能不能收」什麼時候會翻轉。',
+        + '所以擋住編造要靠別的東西。',
+        atStart
+          ? '下面的工具現在就是這個情況（問冰滴咖啡、取回 3 段），換你自己調，看「能不能收」什麼時候會翻轉。'
+          : '你已經調過下面的工具，畫面上的不是這個情況了；要對照，把問題換回「這台能不能做冰滴咖啡？」、取回幾段調回 3 段。',
       );
     } else {
-      guessMsg.textContent = '選一個答案，下面會出現試算工具。';
+      guessMsg.textContent = seen
+        ? '你已經看過答案了，這次再選只是重來，不算猜對猜錯；選一個，下面會出現試算工具。'
+        : '選一個答案，下面會出現試算工具。';
     }
 
     const c = calc(s);
-    kInput.value = s.k;
+    if (kInput.value !== String(s.k)) kInput.value = s.k;
     kOut.textContent = `：${s.k} 段`;
     kInput.setAttribute('aria-valuetext', `${s.k} 段`);
     kMinus.disabled = s.k <= 1;
     kPlus.disabled = s.k >= TOTAL;
 
-    qLive.textContent = c.q.where;
-    kLive.textContent = `取回 ${s.k} 段：有答案的 ${c.got.length} 段、跟問題無關的 ${c.irrelevant} 段`
-      + (c.missing.length ? `；還缺${joinNames(c.missing)}。` : '。');
-    ruleLive.textContent = s.rule
-      ? '寫了：取回的段落裡沒有的，它會明說「手冊中沒有提到」。'
-      : '沒寫：取回的段落不夠時，沒有東西擋住它自己補一個答案。';
-    srcLive.textContent = s.src ? '回答會寫出每一句出自哪一段，你可以打開那一段對照。' : '回答不寫出處，你沒辦法打開那一段對照。';
+    liveLine(qLive, 'q', c.q.where, c);
+    liveLine(kLive, 'k', `取回 ${s.k} 段：有答案的 ${c.got.length} 段、跟問題無關的 ${c.irrelevant} 段`
+      + (c.missing.length ? `；還缺${joinNames(c.missing)}。` : '。'), c);
+    const gap = !c.q.need.length || c.missing.length;
+    liveLine(ruleLive, 'rule', s.rule
+      ? (gap ? '寫了：取回的段落裡沒有的，它會明說「手冊中沒有提到」。'
+        : '寫了。這題有答案的段落都取回了，這條規則這次用不上。')
+      : (gap ? '沒寫：取回的段落裡沒有的，沒有東西擋住它自己補一個答案。'
+        : '沒寫。這題有答案的段落都取回了，少了這條規則這次不影響。'), c);
+    liveLine(srcLive, 'src', !c.got.length
+      ? (s.src ? '要標出處，但這次取回的段落裡沒有答案，回答沒有段落可以標；這一項這次不影響結論。'
+        : '不用標。這次取回的段落裡沒有答案，本來就沒有段落可以標；這一項這次不影響結論。')
+      : c.missing.length
+        ? `${s.src ? `要標出處：拿到的${joinNames(c.got)}會標出來` : '不用標'}；但還缺${joinNames(c.missing)}，這一項這次不影響結論。`
+        : s.src ? `回答會寫出每一句出自哪一段，你可以打開${joinNames(c.got)}對照。`
+          : '回答不寫出處，你沒辦法打開那一段對照。', c);
 
     // 排名
     const rows = [];
