@@ -2,6 +2,7 @@
 // （加起來是不是大於 2 的偶數、兩個是不是都是奇數、兩個是不是都是質數），再揭曉畫面從輸入算出來的結果對照。
 // 每一項都寫出怎麼算的；三項都判斷對才給 ✓，只有結論碰巧對不算。所有文字都從目前的輸入與作答算出來。
 // 快速填入的四組是我們準備的示意（畫面上有寫明），其中 7 和 13 乍看可以，算了才發現兩個都是質數。
+// 看過答案的那一組數（不分先後）記在 seen：之後同一組再判斷、再揭曉都標明是看過答案後的重答，不給 ✓。
 
 const MAX = 999999999;
 
@@ -19,6 +20,7 @@ const CHECKS = [
 ];
 
 const fmt = (n) => n.toLocaleString('en-US');
+const pairKey = (a, b) => (a <= b ? `${a},${b}` : `${b},${a}`); // 7 和 13、13 和 7 算同一組
 const word = (v) => (v ? '是' : '不是');
 
 // 讀一個輸入框：回傳 {n} 或 {err}
@@ -134,12 +136,23 @@ export function mount(el, ctx) {
   const { h, choiceGroup, note, copyButton, escapeHtml } = ctx.lib;
   ctx.css(CSS);
 
-  const DEF = { a: '', b: '', key: null, j: {}, revealed: false, hist: [] };
+  const DEF = { a: '', b: '', key: null, j: {}, revealed: false, hist: [], seen: [] };
   const valid = (v) => v && typeof v === 'object' && typeof v.a === 'string' && typeof v.b === 'string'
     && v.j && typeof v.j === 'object' && Object.values(v.j).every((x) => x === 'yes' || x === 'no')
-    && typeof v.revealed === 'boolean' && Array.isArray(v.hist);
+    && typeof v.revealed === 'boolean' && Array.isArray(v.hist)
+    && (v.seen === undefined || (Array.isArray(v.seen) && v.seen.every((x) => typeof x === 'string')));
   const store = ctx.persist('pair', { default: DEF, validate: valid, version: 1 });
   const st = JSON.parse(JSON.stringify(store.get()));
+  // 舊存檔沒有 seen：從「你驗過的」補回來（那些都已經揭曉過）
+  if (!Array.isArray(st.seen)) {
+    st.seen = st.hist.filter((x) => Number.isInteger(x?.a) && Number.isInteger(x?.b)).map((x) => pairKey(x.a, x.b));
+  }
+  const isSeen = (a, b) => st.seen.includes(pairKey(a, b));
+  // 目前這一次揭曉是不是看過答案之後的重答（揭曉時記下，之後畫面都照它寫）
+  const retryNote = '這一組你已經看過答案，換一組數再試才算。';
+  function unseenPresets() {
+    return PRESETS.filter((p) => !isSeen(Number(p.a), Number(p.b))).map((p) => `${p.a} 和 ${p.b}`);
+  }
   const save = () => store.set(JSON.parse(JSON.stringify(st)));
   const yesNo = shuffle([{ id: 'yes', label: '是' }, { id: 'no', label: '不是' }]);
   const uid = Math.random().toString(36).slice(2, 8);
@@ -185,7 +198,7 @@ export function mount(el, ctx) {
   function onNumbers() {
     const cur = current();
     const key = cur.key ?? null;
-    if (key !== st.key) { st.key = key; st.j = {}; st.revealed = false; }
+    if (key !== st.key) { st.key = key; st.j = {}; st.revealed = false; st.retry = false; }
     save();
     render();
   }
@@ -207,18 +220,23 @@ export function mount(el, ctx) {
     } else if (!st.revealed) {
       const n = CHECKS.filter((c) => st.j[c.id]).length;
       status.dataset.tone = 'info';
-      status.textContent = n < 3
+      const again = isSeen(cur.a, cur.b);
+      status.dataset.tone = again ? 'warn' : 'info';
+      status.textContent = (n < 3
         ? `要驗的是 ${fmt(cur.a)} 和 ${fmt(cur.b)}。下面三項你判斷了 ${n} 項，判斷完再按「揭曉算出來的結果」。`
-        : `要驗的是 ${fmt(cur.a)} 和 ${fmt(cur.b)}。照你的判斷，這個例子${readerUsable() ? '能用' : '不能用'}。按「揭曉算出來的結果」對照。`;
+        : `要驗的是 ${fmt(cur.a)} 和 ${fmt(cur.b)}。照你的判斷，這個例子${readerUsable() ? '能用' : '不能用'}。按「揭曉算出來的結果」對照。`)
+        + (again ? `${retryNote}這次可以再練，但不算數、不給 ✓。` : '');
     } else {
       const t = truth(cur.a, cur.b);
       const ok = usable(t);
       const right = CHECKS.filter((c) => st.j[c.id] && (st.j[c.id] === 'yes') === t[c.id]).length;
       const all = right === 3;
       const bad = CHECKS.map((c, i) => (passes(c, t[c.id]) ? null : i + 1)).filter(Boolean);
-      status.dataset.tone = all ? 'ok' : 'warn';
+      status.dataset.tone = all && !st.retry ? 'ok' : 'warn';
       status.textContent = `算出來：${fmt(cur.a)} 和 ${fmt(cur.b)} ${ok ? '能用，在乙算數、在甲不算數' : `不能用，第 ${bad.join('、')} 項不符合`}。`
-        + (all ? '你三項都判斷對了 ✓' : `你三項判斷對了 ${right} 項，這次不給 ✓。`);
+        + (st.retry
+          ? `這是看過答案之後的重答：${right} 項和算出來的一樣，不算數，不給 ✓。${retryNote}`
+          : (all ? '你三項都判斷對了 ✓' : `你三項判斷對了 ${right} 項，這次不給 ✓。`));
     }
 
     renderCard(cur);
@@ -251,8 +269,10 @@ export function mount(el, ctx) {
         const mineRight = mine && (mine === 'yes') === v;
         const box = note({ tone: mineRight ? 'ok' : 'warn', live: false });
         box.say(`<strong>算出來：${word(v)}，${passes(c, v) ? '符合' : '不符合'}。</strong>${escapeHtml(howText(c.id, cur.a, cur.b))}`
-          + `<br><span class="cx-mine">${mine ? `你判斷「${mine === 'yes' ? '是' : '不是'}」：${mineRight ? '對 ✓' : '不對'}` : '你沒有判斷這一項。'}</span>`,
-        mineRight ? 'ok' : 'warn');
+          + `<br><span class="cx-mine">${mine
+            ? `你判斷「${mine === 'yes' ? '是' : '不是'}」：${st.retry ? `${mineRight ? '和算出來的一樣' : '不對'}（看過答案之後的重答，不算數）` : (mineRight ? '對 ✓' : '不對')}`
+            : '你沒有判斷這一項。'}</span>`,
+        mineRight && !st.retry ? 'ok' : 'warn');
         parts.push(box);
       }
       return h('div', { class: 'cx-row', 'data-row': c.id }, ...parts);
@@ -267,11 +287,16 @@ export function mount(el, ctx) {
       verdict.append(h('p', { 'aria-live': 'polite' }, n < 3
         ? `還有 ${3 - n} 項沒判斷。沒判斷的項目不算對，揭曉後這次就不給 ✓。`
         : `照你的判斷：這個例子${readerUsable() ? '能用，在乙算數、在甲不算數' : `不能用，第 ${CHECKS.map((c, i) => (passes(c, st.j[c.id] === 'yes') ? null : i + 1)).filter(Boolean).join('、')} 項不符合`}。`));
+      if (isSeen(cur.a, cur.b)) {
+        verdict.append(h('p', { class: 'cx-hint' }, `${retryNote}這次判斷完揭曉，只給你對照，不算數、不給 ✓。`));
+      }
       actions.append(h('button', { type: 'button', class: 'ac-btn ac-btn--primary', onclick: () => {
         st.revealed = true;
+        st.retry = isSeen(cur.a, cur.b);
+        if (!st.retry) st.seen = [...st.seen, pairKey(cur.a, cur.b)];
         const tt = truth(cur.a, cur.b);
         const right = CHECKS.filter((c) => st.j[c.id] && (st.j[c.id] === 'yes') === tt[c.id]).length;
-        st.hist = [{ a: cur.a, b: cur.b, right, n: CHECKS.filter((c) => st.j[c.id]).length, ok: usable(tt) }, ...st.hist].slice(0, 6);
+        st.hist = [{ a: cur.a, b: cur.b, right, n: CHECKS.filter((c) => st.j[c.id]).length, ok: usable(tt), retry: st.retry }, ...st.hist].slice(0, 6);
         save();
         render();
         status.scrollIntoView?.({ block: 'nearest', behavior: ctx.reducedMotion ? 'auto' : 'smooth' });
@@ -281,9 +306,14 @@ export function mount(el, ctx) {
       const right = CHECKS.filter((c) => st.j[c.id] && (st.j[c.id] === 'yes') === t[c.id]).length;
       const missing = CHECKS.map((c, i) => (st.j[c.id] ? null : i + 1)).filter(Boolean);
       const wrong = CHECKS.map((c, i) => (st.j[c.id] && (st.j[c.id] === 'yes') !== t[c.id] ? i + 1 : null)).filter(Boolean);
-      const fb = note({ tone: right === 3 ? 'ok' : 'warn' });
+      const fb = note({ tone: right === 3 && !st.retry ? 'ok' : 'warn' });
       let msg;
-      if (right === 3) {
+      if (st.retry) {
+        const left = unseenPresets();
+        msg = `<strong>這一組你已經看過答案，這次不給 ✓。</strong>`
+          + `這次的判斷有 ${right} 項和算出來的一樣，可是你先看過了答案，不算數。算出來的結論：這個例子${ok ? '能用' : '不能用'}。`
+          + `換一組數再試才算：${left.length ? `自己想兩個數，或按快速填入裡還沒驗過的（${escapeHtml(left.join('、'))}）。` : '自己想兩個數（快速填入的四組你都看過答案了）。'}`;
+      } else if (right === 3) {
         msg = `<strong>✓ 三項都判斷對了。</strong>結論也跟著對：這個例子${ok ? '能用' : '不能用'}。`;
       } else {
         const bits = [];
@@ -298,7 +328,7 @@ export function mount(el, ctx) {
         }
         msg += '看上面每一項怎麼算的，再換一組試試。';
       }
-      fb.say(msg, right === 3 ? 'ok' : 'warn');
+      fb.say(msg, right === 3 && !st.retry ? 'ok' : 'warn');
       verdict.append(fb);
       if (!ok) {
         const failing = CHECKS.filter((c) => !passes(c, t[c.id]));
@@ -311,7 +341,7 @@ export function mount(el, ctx) {
           h('div', {}, copyButton(() => text, { label: '複製這段話', text: true }))));
       }
       actions.append(h('button', { type: 'button', class: 'ac-btn', onclick: () => {
-        st.j = {}; st.revealed = false; save(); render();
+        st.j = {}; st.revealed = false; st.retry = false; save(); render();
       } }, '藏起結果，重新判斷'));
     }
 
@@ -325,16 +355,21 @@ export function mount(el, ctx) {
     histBox.replaceChildren(
       h('h4', {}, '你驗過的'),
       h('ul', {}, ...st.hist.map((x) => h('li', {},
-        `${fmt(x.a)} 和 ${fmt(x.b)}：${x.ok ? '能用' : '不能用'}；${x.n === 0 ? '你沒有先判斷' : `你判斷對了 ${x.right}／3 項${x.right === 3 ? ' ✓' : ''}`}`))),
+        `${fmt(x.a)} 和 ${fmt(x.b)}：${x.ok ? '能用' : '不能用'}；${x.retry
+          ? `看過答案之後的重答，${x.right}／3 項和算出來的一樣，不算數`
+          : (x.n === 0 ? '你沒有先判斷' : `你判斷對了 ${x.right}／3 項${x.right === 3 ? ' ✓' : ''}`)}`))),
       h('div', {}, h('button', { type: 'button', class: 'ac-btn ac-btn--sm', onclick: () => {
+        const keepSeen = st.seen; // 看過答案的組數不因清掉紀錄而變回沒看過
         store.reset();
-        Object.assign(st, JSON.parse(JSON.stringify(DEF)));
+        Object.assign(st, JSON.parse(JSON.stringify(DEF)), { seen: keepSeen });
+        save();
         inA.input.value = ''; inB.input.value = '';
         render();
       } }, '全部清掉重來')));
   }
 
   // 載入時：存檔裡的數字若和 key 對不上（例如被改過），以目前輸入為準
-  if ((current().key ?? null) !== st.key) { st.key = current().key ?? null; st.j = {}; st.revealed = false; }
+  if ((current().key ?? null) !== st.key) { st.key = current().key ?? null; st.j = {}; st.revealed = false; st.retry = false; }
+  if (typeof st.retry !== 'boolean') st.retry = false;
   render();
 }
