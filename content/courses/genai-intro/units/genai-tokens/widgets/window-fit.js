@@ -24,7 +24,7 @@ const DEFAULT = { guess: null, model: '8k', doc: DOC_STEPS.indexOf(8000), lang: 
 const MISSIONS = [
   { id: 'doc', text: '只改文件長度，找到「放得下」和「放不下」的分界' },
   { id: 'lang', text: '文件長度不動，只切換中文／英文，讓結果翻轉' },
-  { id: 'extra', text: '文件不動，只拉長回答或對話歷史，讓結果翻轉' },
+  { id: 'extra', text: '文件不動，只調回答或對話歷史的長度，讓結果翻轉' },
   { id: 'model', text: '只換模型，把「放不下」變成「放得下」' },
 ];
 
@@ -76,6 +76,9 @@ const CSS = `
 .wf-ms li p { margin: .3rem 0 0; font-size: .92rem; }
 .wf-flash { margin: 0; padding: .55rem .75rem; border: 1px dashed var(--ac-accent); border-radius: var(--ac-radius-sm); line-height: 1.65; }
 .wf-flash[hidden] { display: none; }
+.wf-now { margin: 0; font-size: .88rem; line-height: 1.55; color: var(--ac-fg); font-variant-numeric: tabular-nums; }
+.wf-now.is-over { color: var(--ac-danger); }
+.wf-ms-head .ac-btn { min-height: 44px; }
 `;
 
 const fmt = (n) => n.toLocaleString('en-US');
@@ -86,7 +89,7 @@ export function mount(el, ctx) {
 
   const store = ctx.persist('fit', {
     default: DEFAULT,
-    version: 1,
+    version: 2,
     validate: (v) => v && typeof v === 'object'
       && MODELS.some((m) => m.id === v.model) && (v.lang === 'zh' || v.lang === 'en')
       && [['doc', DOC_STEPS], ['ans', ANS_STEPS], ['his', HIS_STEPS]].every(([k, arr]) => Number.isInteger(v[k]) && v[k] >= 0 && v[k] < arr.length)
@@ -129,9 +132,10 @@ export function mount(el, ctx) {
   // ---- 控制項 ----
   const onChange = (key, val) => {
     const before = calc();
+    const prev = s[key];
     s[key] = val;
     const after = calc();
-    checkMission(key, before, after);
+    checkMission(key, prev, val, before, after);
     save();
     renderAll();
   };
@@ -160,17 +164,20 @@ export function mount(el, ctx) {
       minus.disabled = s[key] === 0;
       plus.disabled = s[key] === steps.length - 1;
     };
-    const row = h('div', { class: 'wf-row' }, h('p', { class: 'wf-lab' }, label, out), h('div', { class: 'wf-slide' }, minus, input, plus));
-    return { row, paint };
+    const now = h('p', { class: 'wf-now', 'aria-live': 'polite' });
+    const row = h('div', { class: 'wf-row' }, h('p', { class: 'wf-lab' }, label, out), h('div', { class: 'wf-slide' }, minus, input, plus), now);
+    return { row, paint, now };
   }
   const docS = slider('doc', DOC_STEPS, '文件長度', '個中文字的內容');
   const ansS = slider('ans', ANS_STEPS, '要它寫的回答', '個中文字');
   const hisS = slider('his', HIS_STEPS, '對話歷史（含 system prompt）', '個中文字');
 
+  const nowModel = h('p', { class: 'wf-now', 'aria-live': 'polite' });
+  const nowLang = h('p', { class: 'wf-now', 'aria-live': 'polite' });
   const ctl = h('div', { class: 'wf-ctl' },
-    h('div', { class: 'wf-row' }, h('p', { class: 'wf-lab' }, '模型的上下文窗（第 03 節的表）'), modelPick.el),
+    h('div', { class: 'wf-row' }, h('p', { class: 'wf-lab' }, '模型的上下文窗（第 03 節的表）'), modelPick.el, nowModel),
     docS.row,
-    h('div', { class: 'wf-row' }, h('p', { class: 'wf-lab' }, '文件的語言'), langPick.el),
+    h('div', { class: 'wf-row' }, h('p', { class: 'wf-lab' }, '文件的語言'), langPick.el, nowLang),
     ansS.row, hisS.row);
 
   // ---- 結果 ----
@@ -208,47 +215,68 @@ export function mount(el, ctx) {
   const tool = h('div', { class: 'wf-tool' }, ctl, res, flash, ms);
   el.append(h('div', { class: 'wf' }, guessBox, tool));
 
-  function insight(id, info) {
-    if (id === 'doc') {
-      const unit = info.lang === 'zh' ? '個中文字' : '個中文字份量的內容（英文版）';
-      return `${fmt(info.fitChars)} ${unit}放得下、${fmt(info.overChars)} 就放不下（這個窗是 ${fmt(info.limit)} token）。`
-        + '窗是照 token 數算的，不是照字數：8K 的窗放不下 8,000 個中文字。離分界這麼近時，照比例估的數字不夠準，請 AI 用這個模型的 tokenizer 實際切一次再決定。';
-    }
-    if (id === 'lang') {
-      return `同樣的內容，中文版約 ${fmt(info.zh)} token、英文版約 ${fmt(info.en)} token，只換語言結果就翻轉。`
-        + '所以估 token 要先講清楚是什麼語言的文件；看字數不等於看 token 數。';
-    }
-    if (id === 'extra') {
-      return '文件一個字都沒改，結果卻翻轉了：回答和對話歷史也擠在同一個窗裡。文件放得下，不代表加上要它寫的回答、加上前面聊過的內容也放得下；'
-        + '放不下的部分，不是 API 直接回錯誤，就是最舊的內容被默默裁掉，模型根本沒看到。';
-    }
-    return `換成更大的窗就放得下了。但裝得下不等於該全塞：這約 ${fmt(info.total)} 個 token 每送一次都照 token 計費，塞一堆無關內容還會稀釋重點。`;
+  const fitsWord = (f) => (f ? '放得下' : '放不下');
+  const modelLabel = (id) => MODELS.find((m) => m.id === id).label;
+
+  function showFlash(head, text) {
+    flash.hidden = false;
+    flash.replaceChildren(h('strong', {}, head), h('br'), text);
   }
 
-  function checkMission(key, before, after) {
-    if (before.fits === after.fits) return;
+  // 每一句都用這一步前後的實際數字組出來
+  function checkMission(key, prev, val, before, after) {
+    if (before.fits === after.fits) { flash.hidden = true; return; }
+    const sumTxt = key === 'model'
+      ? `合計約 ${fmt(after.total)} token 沒變，上限從 ${fmt(before.limit)} 變成 ${fmt(after.limit)}，從${fitsWord(before.fits)}變成${fitsWord(after.fits)}`
+      : `合計從約 ${fmt(before.total)} 變成約 ${fmt(after.total)} token（上限 ${fmt(after.limit)}），從${fitsWord(before.fits)}變成${fitsWord(after.fits)}`;
     let id = null;
-    let info = {};
+    let text = '';
     if (key === 'doc') {
+      const jump = Math.abs(val - prev);
+      if (jump > 1) {
+        const lo = Math.min(before.chars, after.chars);
+        const hi = Math.max(before.chars, after.chars);
+        showFlash('結果翻轉了，但還不算找到分界',
+          `文件從 ${fmt(before.chars)} 一次跳到 ${fmt(after.chars)}（跨了 ${jump} 格），${sumTxt}。`
+          + `分界在 ${fmt(lo)} 和 ${fmt(hi)} 之間某處；用＋／－一格一格調，調到相鄰兩格一邊放得下、一邊放不下，才算找到分界。`);
+        return;
+      }
       id = 'doc';
-      const fitChars = before.fits ? before.chars : after.chars;
-      const overChars = before.fits ? after.chars : before.chars;
-      info = { fitChars, overChars, limit: after.limit, lang: s.lang };
+      const fit = before.fits ? before : after;
+      const ov = before.fits ? after : before;
+      const unit = s.lang === 'zh' ? '個中文字' : '個中文字份量的內容（英文版）';
+      text = `${fmt(fit.chars)} ${unit}合計約 ${fmt(fit.total)} token，放得下；${fmt(ov.chars)} ${unit}合計約 ${fmt(ov.total)} token，放不下（這個窗是 ${fmt(ov.limit)} token）。分界就在這兩格之間。`;
+      if (s.lang === 'zh' && ov.ans === 0 && ov.his === 0 && ov.chars <= ov.limit) {
+        text += `${fmt(ov.chars)} 個字沒超過 ${fmt(ov.limit)}，token 數卻超過了：窗是照 token 數算的，不是照字數。`;
+      }
+      const room = fit.limit - fit.total;
+      const roomPct = (room / fit.limit) * 100;
+      text += roomPct < 10
+        ? `放得下的那一格只剩約 ${fmt(room)} token（不到上限的一成），離上限這麼近，照比例估的數字不夠準，請 AI 用這個模型的 tokenizer 實際切一次再決定。`
+        : `放得下的那一格還剩約 ${fmt(room)} token（上限的 ${Math.floor(roomPct)}%）。`;
     } else if (key === 'lang') {
       id = 'lang';
-      info = { zh: zhTok(after.chars), en: enTok(after.chars) };
+      text = `同樣 ${fmt(after.chars)} 字份量的內容，中文版約 ${fmt(zhTok(after.chars))} token、英文版約 ${fmt(enTok(after.chars))} token。`
+        + `換成${val === 'zh' ? '中文版' : '英文版'}後，${sumTxt}。所以估 token 要先講清楚是什麼語言的文件；看字數不等於看 token 數。`;
     } else if (key === 'ans' || key === 'his') {
       id = 'extra';
-    } else if (key === 'model' && !before.fits && after.fits) {
+      const which = key === 'ans' ? '要它寫的回答' : '對話歷史';
+      text = `文件一個字都沒改，只把${which}從約 ${fmt(before[key])} 調成約 ${fmt(after[key])} token，${sumTxt}。`
+        + '回答和對話歷史也擠在同一個窗裡：文件放得下，不代表加上它們也放得下；放不下的部分，不是 API 直接回錯誤，就是最舊的內容被默默裁掉，模型根本沒看到。';
+    } else if (key === 'model') {
+      if (before.fits) {
+        showFlash('結果翻轉了，方向和任務相反',
+          `從 ${modelLabel(prev)} 換成 ${modelLabel(val)}，${sumTxt}。任務要的是反過來：只換模型，把放不下變成放得下。`);
+        return;
+      }
       id = 'model';
-      info = { total: after.total };
+      text = `從 ${modelLabel(prev)} 換成 ${modelLabel(val)}，合計約 ${fmt(after.total)} token 就放得下了（上限 ${fmt(after.limit)}）。`
+        + `但裝得下不等於該全塞：這約 ${fmt(after.total)} 個 token 每送一次都照 token 計費，塞一堆無關內容還會稀釋重點。`;
     }
-    if (!id) return;
-    const text = insight(id, info);
+    if (!id) { flash.hidden = true; return; }
     s.done = { ...s.done, [id]: text };
     const m = MISSIONS.find((x) => x.id === id);
-    flash.hidden = false;
-    flash.replaceChildren(h('strong', {}, `結果翻轉了（${m.text}）`), h('br'), text);
+    showFlash(`結果翻轉了（任務：${m.text}）`, text);
   }
 
   function syncControls() {
@@ -265,11 +293,18 @@ export function mount(el, ctx) {
       b.setAttribute('aria-pressed', String(b.dataset.guess === s.guess));
     });
     if (guessed) {
-      const right = s.guess === 'over';
-      guessMsg.replaceChildren(
-        h('strong', {}, right ? '猜對了：放不下。' : '其實放不下。'),
-        ' 8,000 個中文字照第 01 節的比例約 9,067 個 token，已經超過 8K。下面的工具就停在這個狀態，換你自己調，看結果什麼時候會翻轉。',
-      );
+      if (s.guess === 'over') {
+        guessMsg.replaceChildren(
+          h('strong', {}, '猜對了：放不下。'),
+          ' 8,000 個中文字照第 01 節的比例約 9,067 個 token，已經超過 8K。下面的工具一開始就是這個狀態，換你自己調，看結果什麼時候會翻轉。',
+        );
+      } else {
+        guessMsg.replaceChildren(
+          h('strong', {}, '先別急著看答案，想一下這一點：'),
+          ' 第 01 節說中文 15 個字會切成 17 個 token。8,000 個中文字切出來的 token 會比 8,000 多還是少？'
+          + '下面的工具一開始就是題目的狀態，看長條有沒有越過「上限」那條線。',
+        );
+      }
     } else {
       guessMsg.textContent = '選一個答案，下面會出現試算工具。';
     }
@@ -297,10 +332,30 @@ export function mount(el, ctx) {
       h('li', {}, h('i', { style: 'background: var(--ac-cat-2)' }), '回答 ', h('b', {}, `約 ${fmt(c.ans)}`)),
     );
     const used = (c.total / c.limit) * 100;
-    sum.replaceChildren('合計 ', h('strong', {}, `約 ${fmt(c.total)} token`), `／上限 ${fmt(c.limit)} token（用掉上限的 ${used < 10 ? used.toFixed(1) : Math.round(used)}%）`);
+    let usedTxt = used < 10 ? used.toFixed(1) : String(Math.round(used));
+    // 四捨五入不能把「超過一點點」寫成 100%，也不能把「差一點點」寫成 100%
+    if (c.total > c.limit && Number(usedTxt) <= 100) usedTxt = (Math.ceil(used * 10) / 10).toFixed(1);
+    if (c.total < c.limit && Number(usedTxt) >= 100) usedTxt = (Math.floor(used * 10) / 10).toFixed(1);
+    if (c.total === c.limit) usedTxt = '100';
+    sum.replaceChildren('合計 ', h('strong', {}, `約 ${fmt(c.total)} token`), `／上限 ${fmt(c.limit)} token（用掉上限的 ${usedTxt}%）`);
+
+    // 每個控制項正下方的即時結論
+    const status = c.total === c.limit ? '剛好塞滿上限，放得下'
+      : c.fits ? `放得下，剩約 ${fmt(c.limit - c.total)}` : `放不下，超過約 ${fmt(c.total - c.limit)}`;
+    const tail = `合計約 ${fmt(c.total)}／${fmt(c.limit)} token：${status}`;
+    const langName = s.lang === 'zh' ? '中文' : '英文版';
+    nowModel.textContent = `→ 上限 ${fmt(c.limit)} token；${tail}`;
+    docS.now.textContent = `→ 文件約 ${fmt(c.doc)} token（${langName}）；${tail}`;
+    nowLang.textContent = `→ 這份文件中文版約 ${fmt(zhTok(c.chars))}、英文版約 ${fmt(enTok(c.chars))} token，現在算${langName}；${tail}`;
+    ansS.now.textContent = `→ 回答約 ${fmt(c.ans)} token；${tail}`;
+    hisS.now.textContent = `→ 對話歷史約 ${fmt(c.his)} token；${tail}`;
+    [nowModel, docS.now, nowLang, ansS.now, hisS.now].forEach((n) => n.classList.toggle('is-over', !c.fits));
 
     verdict.classList.toggle('is-over', !c.fits);
-    if (c.fits) {
+    if (c.total === c.limit) {
+      verdict.replaceChildren(h('strong', {}, '✓ 照這個估法剛好塞滿上限，放得下'),
+        '一個 token 都沒剩，再多 1 個就放不下；離上限這麼近，要請 AI 用這個模型的 tokenizer 實際切一次。裝得下不等於該全塞：送進去的每個 token 都照 token 計費。');
+    } else if (c.fits) {
       verdict.replaceChildren(h('strong', {}, `✓ 放得下，還剩約 ${fmt(c.limit - c.total)} token`),
         '裝得下不等於該全塞：送進去的每個 token 都照 token 計費。');
     } else {
@@ -315,7 +370,7 @@ export function mount(el, ctx) {
       const d = s.done[m.id];
       return h('li', { class: d ? 'is-done' : '' },
         h('span', { class: 'wf-st' }, d ? '✓ 做到了' : '○ 還沒'), m.text,
-        d ? h('p', {}, d) : null);
+        d ? h('p', {}, '你做到的那一步：', d) : null);
     }));
   }
 
