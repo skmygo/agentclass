@@ -7,6 +7,7 @@
 //   3. 沒通過時上線資產不執行、這次執行標成失敗，線上維持原來那版（第 04、06 節）。
 // 每次的 AUC 不受門檻影響（訓練與評估都在閘門之前），所以重算只動閘門的判斷；這點畫面上也說明是簡化的示意。
 // 舊的 widgets/pipeline-judge.js（三題選擇題）已刪除；它的 ctx.persist('judge') 存檔不再使用。
+// 結論、任務說明、回饋一律從目前狀態算；任務只在讀者動了控制項、畫面「從不是變成是」時打勾；狀態不存檔。
 // 改數字或文字時，unit.md 裡 <ac-widget> 的替代說明要一起改。
 
 const RUNS = [
@@ -43,27 +44,46 @@ function replay(min, logged) {
   return { rows, final: champ, promoted: ver };
 }
 
+// 任務的說明一律用「完成當下」的狀態算，不照預設的 0.95 寫死。
+const runWord = (rows) => rows.map((r) => r.name).join('、');
 const MISSIONS = [
   { id: 'nolog', text: '一個比現任差的模型，把現任換掉了',
-    found: '沒補記時，閘門讀到的現任分數一律是 0.0，相對門檻形同虛設。run 2 的 0.9508 過得了 0.95 的絕對門檻，就把 0.9684 的 v1 換掉，而且這次執行是成功的，沒有紅字。要翻回來：把補記打開。' },
+    hit: (res) => res.rows.some((r) => r.worse),
+    found: (res, min) => {
+      const worse = res.rows.filter((r) => r.worse);
+      const each = worse.map((r) => `${r.name} 的 ${f4(r.auc)} 過得了 ${f3(min)} 的絕對門檻，就把 ${f4(r.before.auc)} 的 v${r.before.ver} 換掉`).join('；');
+      return `沒補記時，閘門讀到的現任分數一律是 0.0，相對門檻形同虛設。${each}，${worse.length > 1 ? '這幾次' : '這次'}執行是成功的，沒有紅字。要翻回來：把補記打開。`;
+    } },
   { id: 'relonly', text: '絕對門檻低到擋不住資料漂移，run 4 卻還是被擋下',
-    found: '有補記時，閘門拿 run 4 的 0.8641 跟現任的 0.9698 比，相對門檻就把它擋下了。兩道門檻各守一邊：絕對門檻管「夠不夠好」，相對門檻管「有沒有比線上那版差」。' },
+    hit: (res) => !res.rows[3].pass && res.rows[3].absOk,
+    found: (res, min) => {
+      const r4 = res.rows[3];
+      return `絕對門檻 ${f3(min)} 擋不住 run 4 的 ${f4(r4.auc)}；但有補記，閘門拿它跟現任 v${r4.before.ver}（${r4.before.name}）的 ${f4(r4.read)} 比，相對門檻就把它擋下了。兩道門檻各守一邊：絕對門檻管「夠不夠好」，相對門檻管「有沒有比線上那版差」。`;
+    } },
   { id: 'drift', text: '資料漂移的 run 4 上線了',
-    found: '兩道門檻同時失守：絕對門檻拉到 0.864 以下，又沒補記，相對門檻等於不存在。AUC 0.8641 的模型成了線上那一版，四次執行全部成功。把任何一道補回來，它就被擋下。' },
+    hit: (res) => res.rows[3].pass,
+    found: (res, min) => {
+      const ok = res.rows.filter((r) => r.pass);
+      const all = ok.length === res.rows.length ? '四次執行全部成功' : `成功的是 ${runWord(ok)}`;
+      return `兩道門檻同時失守：絕對門檻 ${f3(min)} 比 run 4 的 ${f4(res.rows[3].auc)} 低，又沒補記，相對門檻等於不存在。AUC ${f4(res.rows[3].auc)} 的模型成了線上那一版，${all}。把任何一道補回來，它就被擋下。`;
+    } },
   { id: 'allblock', text: '四次全部被擋，Registry 一直是空的',
-    found: '門檻高過 0.9698，連最好的 run 3 也過不了。閘門照規則做事，每次都標成失敗、該叫的人會被叫；只是一直沒有模型上線。門檻是有後果的決策，調之前先把過去幾次放到新門檻下重看一遍。' },
+    hit: (res) => res.promoted === 0,
+    found: (res, min) => `門檻 ${f3(min)} 高過最好的 run 3（${f4(RUNS[2].auc)}），四次都過不了。閘門照規則做事，每次都標成失敗、該叫的人會被叫；只是一直沒有模型上線。門檻是有後果的決策，調之前先把過去幾次放到新門檻下重看一遍。` },
 ];
 
+// 最後一小題。解說照「門檻 0.950 時把補記開關切一下」畫面上實際出現的字寫。
 const Q = {
   q: '你請人把上線資產補上「補記評估分數」這一步。交回來時，哪一種做法最能確認它真的有效？',
   answer: 'run2',
+  hint: '還不對。想一想：這一組不管有沒有補記，結果會不會不一樣？把門檻放在 0.950，再把上面的補記開關切一下，看那一次是通過還是擋下有沒有跟著變。',
   options: [
     { id: 'run2', text: '把 run 2 那組接在 run 1 後面跑，看它有沒有被擋',
-      why: '對。剛才試過：沒補記時，run 2 會把比它好的 v1 換掉；有補記時，它輸給現任被擋下。只有這種「過了絕對門檻、但比現任差」的模型，才分得出有沒有補記。' },
+      why: '門檻 0.950 時把補記開關切一下就看得到：沒補記，run 2 寫「通過 → 晉升 v2」、旁邊標「比前一版（0.9684）差」；有補記，它寫「輸給現任 → 擋」。只有這種「過了絕對門檻、但比現任差」的模型，才分得出有沒有補記。' },
     { id: 'run1', text: '跑 run 1 那組，看它有沒有順利上線、沒有紅字',
-      why: 'run 1 是第一次上線，Registry 空的，閘門讀到的現任分數本來就是 0.0。有沒有補記，它都會順利上線，看不出差別。' },
+      why: 'run 1 是第一次上線，Registry 空的，閘門讀到的現任分數本來就是 0.0。只要過得了絕對門檻，有沒有補記它都寫「通過 → 成為 v1」，看不出差別。' },
     { id: 'run4', text: '跑 run 4 那組（資料漂移），看它有沒有被擋',
-      why: '門檻 0.95 時，run 4 的 0.8641 連絕對門檻都過不了，有沒有補記都會被擋。擋下它的是絕對門檻，證明不了相對門檻有在作用。' },
+      why: '門檻 0.950 時，run 4 的 0.8641 連絕對門檻都過不了：沒補記寫「低於絕對門檻 → 擋」，有補記寫「兩道都沒過 → 擋」。兩種都被擋，分不出補記有沒有作用。' },
   ],
 };
 
@@ -82,9 +102,12 @@ const CSS = `
 .gr-ctl-l { font-weight: 600; }
 .gr-range label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem .6rem; font-weight: 600; }
 .gr-range output { font-variant-numeric: tabular-nums; font-weight: 700; }
-.gr-range input { width: 100%; min-height: 36px; accent-color: var(--ac-accent); }
+.gr-range input { width: 100%; min-height: 44px; accent-color: var(--ac-accent); }
 .gr-nudge { display: flex; flex-wrap: wrap; gap: .4rem; }
-.gr-nudge .ac-btn { min-height: 40px; min-width: 60px; }
+.gr-nudge .ac-btn { min-height: 44px; min-width: 60px; }
+.gr-live { margin: 0; padding: .4rem .6rem; border-left: 3px solid var(--ac-accent); background: var(--ac-bg); font-size: .92rem; overflow-wrap: anywhere; }
+.gr .ac-btn--sm { min-height: 44px; }
+.gr [hidden] { display: none !important; }
 .gr-sw { display: flex; align-items: center; gap: .6rem; min-height: 44px; padding: .2rem .6rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm); background: var(--ac-bg); cursor: pointer; font-weight: 600; }
 .gr-sw input { width: 1.3rem; height: 1.3rem; accent-color: var(--ac-accent); flex: none; }
 .gr small, .gr-fine { font-size: .84rem; color: var(--ac-fg-muted); }
@@ -130,25 +153,67 @@ const shuffle = (arr) => {
   return a;
 };
 
+const champText = (c) => (c ? `v${c.ver}（${c.name}，${f4(c.auc)}）` : '沒有（Registry 空的）');
+const onlineText = (c) => (c ? `線上是 ${champText(c)}` : '線上沒有模型（Registry 空的）');
+const sameChamp = (a, b) => (a && b ? a.name === b.name && a.ver === b.ver : a === b);
+
+// 整體結論：長句給結果區，短句接在每個控制項下面。全部從 replay() 的結果算。
+function verdict(res) {
+  const worse = res.rows.filter((r) => r.worse);
+  const ok = res.rows.filter((r) => r.pass);
+  const blocked = res.rows.length - ok.length;
+  const head = `四次跑完：上線 ${ok.length} 次、擋下 ${blocked} 次，${onlineText(res.final)}。`;
+  const worseText = worse.map((r) => `${r.name}（${f4(r.auc)}）換掉了比它好的 v${r.before.ver}（${f4(r.before.auc)}）`).join('、');
+  const okWord = ok.length === res.rows.length ? '四次執行都是成功的' : `${runWord(ok)} 那幾次執行都是成功的`;
+  if (res.rows[3].pass) {
+    return { tone: 'bad', tag: '資料漂移的 run 4 上線了',
+      long: `${head}資料漂移的模型成了線上那一版；途中 ${worseText}，${okWord}。` };
+  }
+  if (worse.length) {
+    return { tone: 'bad', tag: '中途有比現任差的模型換上去',
+      long: `${head}${worseText}，${worse.length > 1 ? '那幾次' : '那次'}執行是成功的，沒有紅字。` };
+  }
+  if (ok.length === 0) {
+    return { tone: 'bad', tag: '一直沒有模型上線',
+      long: `${head}閘門每次都擋，四次都標成失敗，一直沒有模型上線。` };
+  }
+  if (ok.length === 1) {
+    return { tone: 'ok', tag: '沒有比現任差的換上去',
+      long: `${head}只有 ${ok[0].name} 上線過一次，其他 ${blocked} 次都被擋下，沒有比現任差的模型換上去。` };
+  }
+  return { tone: 'ok', tag: '沒有比現任差的換上去',
+    long: `${head}每次上線的都比前一版好，沒有比現任差的模型換上去。` };
+}
+const overall = (res) => `整體：上線 ${res.promoted} 次，${onlineText(res.final)}；${verdict(res).tag}。`;
+
+// 跟上一個狀態比，哪幾次從通過變擋下（或反過來）、線上那版有沒有換。
+function deltaText(prev, res) {
+  const changed = res.rows.filter((r, i) => r.pass !== prev.rows[i].pass);
+  if (!changed.length) return `四次的通過／擋下跟剛才一模一樣，${res.final ? `線上還是 ${champText(res.final)}` : '線上還是沒有模型'}。`;
+  const list = changed.map((r) => `${r.name} ${r.pass ? '擋下→通過' : '通過→擋下'}`).join('、');
+  let fin;
+  if (sameChamp(prev.final, res.final)) fin = `線上還是 ${champText(res.final)}`;
+  else if (prev.final && res.final && prev.final.name === res.final.name) {
+    fin = `線上還是 ${res.final.name}（${f4(res.final.auc)}），只是前面上線的次數不同，版本號從 v${prev.final.ver} 變成 v${res.final.ver}`;
+  } else if (!res.final) fin = `線上從 ${champText(prev.final)}變成沒有模型（Registry 空的）`;
+  else fin = prev.final ? `線上從 ${champText(prev.final)}變成 ${champText(res.final)}` : `線上從沒有模型變成 ${champText(res.final)}`;
+  return `${list}；${fin}。`;
+}
+
 export function mount(el, ctx) {
   const { h } = ctx.lib;
   ctx.css(CSS);
   const uid = Math.random().toString(36).slice(2, 8);
 
-  const store = ctx.persist('replay', {
-    default: { guess: null, q: null, done: {} },
-    version: 1,
-    validate: (v) => v && typeof v === 'object'
-      && (v.guess === null || v.guess === 'swap' || v.guess === 'keep')
-      && (v.q === null || Q.options.some((o) => o.id === v.q))
-      && v.done && typeof v.done === 'object',
-  });
-  let st = { ...store.get(), done: { ...store.get().done } };
-  const save = () => store.set({ ...st, done: { ...st.done } });
+  // 狀態一律不存：重新整理就回到起點，不會一載入就是完成的樣子。
+  // 舊版存在 ctx.persist('replay') 的猜題與任務不再讀取。
+  const fresh = () => ({ guess: null, q: null, qTries: 0, qDone: false, done: {}, doneText: {} });
+  let st = fresh();
 
   // 一開始就是先猜題的情況：門檻 0.95、沒補記
   let min = MIN_START;
   let logged = false;
+  let last = null; // { ctl: 'min' | 'log', prevMin, prevLogged, prevRes }
 
   // ── 先猜 ──
   const guessOpts = shuffle([
@@ -162,10 +227,11 @@ export function mount(el, ctx) {
     b.addEventListener('click', () => {
       if (st.guess != null) return;
       st.guess = g.id;
-      save();
-      min = MIN_START; logged = false;
+      min = MIN_START; logged = false; last = null;
       syncInputs();
-      update();
+      // 猜題只打開重播，不跑任務判定：起點剛好是「比現任差的換上去」，那不算讀者調出來的。
+      flash.hidden = true;
+      renderAll();
       minInput.focus();
     });
     guessBtns.append(b);
@@ -184,15 +250,17 @@ export function mount(el, ctx) {
     'aria-valuetext': f3(min),
   });
   const minOut = h('output', { for: rangeId }, f3(min));
-  minInput.addEventListener('input', () => { min = clamp(Number(minInput.value)); update(); });
+  const minLive = h('p', { class: 'gr-live' });
+  const logLive = h('p', { class: 'gr-live' });
+  minInput.addEventListener('input', () => change('min', clamp(Number(minInput.value)), logged));
   const nudge = (d) => {
     const t = (Math.abs(d) / 1000).toFixed(3);
     const b = h('button', { type: 'button', class: 'ac-btn ac-btn--sm', 'aria-label': `絕對門檻${d > 0 ? '加' : '減'} ${t}` }, `${d > 0 ? '+' : '−'}${t}`);
-    b.addEventListener('click', () => { min = clamp(min + d); syncInputs(); update(); });
+    b.addEventListener('click', () => change('min', clamp(min + d), logged));
     return b;
   };
   const logInput = h('input', { type: 'checkbox' });
-  logInput.addEventListener('change', () => { logged = logInput.checked; update(); });
+  logInput.addEventListener('change', () => change('log', min, logInput.checked));
 
   const controls = h('div', { class: 'gr-box' },
     h('p', { class: 'gr-h' }, '你可以改的兩樣'),
@@ -200,10 +268,12 @@ export function mount(el, ctx) {
       h('label', { for: rangeId }, h('span', {}, '① 絕對門檻：AUC 至少要'), minOut),
       minInput,
       h('div', { class: 'gr-nudge' }, nudge(-10), nudge(-1), nudge(1), nudge(10)),
+      minLive,
       h('small', {}, `範圍 ${f3(MIN_LO)}–${f3(MIN_HI)}；拉桿有焦點時方向鍵一次調 0.001。第 04 節寫的是 0.950。`)),
     h('div', { class: 'gr-ctl' },
       h('span', { class: 'gr-ctl-l' }, '② 上線資產有沒有做第 05 節的第 2 步'),
-      h('label', { class: 'gr-sw' }, logInput, h('span', {}, '上線時補記評估分數'))),
+      h('label', { class: 'gr-sw' }, logInput, h('span', {}, '上線時補記評估分數')),
+      logLive),
     h('small', {}, '相對門檻（不能輸給現任）一直都在，拿來比的是閘門讀到的現任分數。'));
 
   // ── 結果 ──
@@ -216,12 +286,20 @@ export function mount(el, ctx) {
   const qOpts = shuffle(Q.options);
   const qBtns = h('div', { class: 'gr-btns' });
   const qMsg = h('p', { 'aria-live': 'polite' });
+  const qShow = h('button', { type: 'button', class: 'ac-btn ac-btn--sm', hidden: true }, '看答案');
   const qBtnEls = qOpts.map((o) => {
     const b = h('button', { type: 'button', class: 'ac-btn', 'aria-pressed': 'false' }, o.text);
-    b.addEventListener('click', () => { st.q = o.id; save(); renderAll(); });
+    b.addEventListener('click', () => {
+      if (st.qDone) return;
+      st.q = o.id;
+      if (o.id === Q.answer) st.qDone = true;
+      else { st.qTries += 1; if (st.qTries >= 2) st.qDone = true; }
+      renderAll();
+    });
     qBtns.append(b);
     return [o.id, b];
   });
+  qShow.addEventListener('click', () => { st.qDone = true; renderAll(); });
 
   const resetAll = h('button', { type: 'button', class: 'ac-btn ac-btn--sm' }, '全部重來');
   const foot = h('small', {});
@@ -230,12 +308,14 @@ export function mount(el, ctx) {
     controls,
     h('div', { class: 'gr-box' },
       h('p', { class: 'gr-h' }, '照第 06 節的順序跑四次'),
-      runList, sum, flash,
+      sum, flash, runList,
       h('p', { class: 'gr-fine' }, '這是簡化的示意，不是實測：四個 AUC 是第 06 節的 notebook 實測，門檻和有沒有補記是你調的，這裡只照課文的規則重算閘門——AUC 要同時不低於絕對門檻、不低於閘門讀到的現任分數才通過；Registry 空的或沒補記時，讀到的現任分數是 0.0。每次的 AUC 在閘門之前就算好了，不會因為門檻改變。長條從 0.850 畫起，直線是絕對門檻。')),
     h('div', { class: 'gr-box' },
-      h('p', { class: 'gr-h' }, '試試看，把這四種情況都調出來'), msList),
+      h('p', { class: 'gr-h' }, '試試看，把這四種情況都調出來'),
+      h('small', {}, '要你動了上面的設定、畫面從別的情況變成這個情況，才算調出來。'),
+      msList),
     h('div', { class: 'gr-box' },
-      h('p', {}, h('strong', {}, '最後一小題：'), Q.q), qBtns, qMsg));
+      h('p', {}, h('strong', {}, '最後一小題：'), Q.q), qBtns, qMsg, h('div', {}, qShow)));
 
   el.append(h('div', { class: 'gr' }, guessBox, tool, h('div', { class: 'gr-foot' }, foot, resetAll)));
 
@@ -244,37 +324,25 @@ export function mount(el, ctx) {
     logInput.checked = logged;
   }
 
-  function checkMissions(res) {
-    const [, r2, , r4] = res.rows;
-    const hit = [];
-    if (res.rows.some((r) => r.worse)) hit.push('nolog');
-    if (!r4.pass && r4.absOk) hit.push('relonly');
-    if (r4.pass) hit.push('drift');
-    if (res.promoted === 0) hit.push('allblock');
-    const fresh = hit.filter((id) => !st.done[id]);
-    fresh.forEach((id) => { st.done[id] = true; });
-    if (fresh.length) {
-      save();
-      flash.hidden = false;
-      flash.replaceChildren(...fresh.map((id) => {
-        const m = MISSIONS.find((x) => x.id === id);
-        let extra = '';
-        if (id === 'nolog' && st.guess && r2.worse) extra = st.guess === 'swap' ? '跟你一開始猜的一樣。' : '跟你一開始猜的不一樣。';
-        return h('span', {}, `調出來了：${m.text}。${extra}${m.found}`);
-      }));
+  // 讀者動了控制項：先記下舊狀態，再算新狀態；任務只在「剛才不是、現在是」時打勾。
+  function change(ctl, nextMin, nextLogged) {
+    const prevRes = replay(min, logged);
+    last = { ctl, prevMin: min, prevLogged: logged, prevRes };
+    min = nextMin; logged = nextLogged;
+    syncInputs();
+    const res = replay(min, logged);
+    const newly = MISSIONS.filter((m) => !st.done[m.id] && m.hit(res) && !m.hit(prevRes));
+    newly.forEach((m) => { st.done[m.id] = true; st.doneText[m.id] = m.found(res, min); });
+    flash.hidden = !newly.length;
+    if (newly.length) {
+      flash.replaceChildren(...newly.map((m) => h('span', {}, `調出來了：${m.text}。${st.doneText[m.id]}`)));
     }
-  }
-
-  function update() {
-    flash.hidden = true;
-    checkMissions(replay(min, logged));
     renderAll();
   }
 
   resetAll.addEventListener('click', () => {
-    store.reset();
-    st = { guess: null, q: null, done: {} };
-    min = MIN_START; logged = false;
+    st = fresh();
+    min = MIN_START; logged = false; last = null;
     syncInputs();
     flash.hidden = true;
     renderAll();
@@ -282,7 +350,6 @@ export function mount(el, ctx) {
   });
 
   const pct = (v) => `${(((Math.min(Math.max(v, BAR_LO), BAR_HI) - BAR_LO) / (BAR_HI - BAR_LO)) * 100).toFixed(1)}%`;
-  const champText = (c) => (c ? `v${c.ver}（${c.name}，${f4(c.auc)}）` : '沒有（Registry 空的）');
 
   function runEl(r) {
     let status;
@@ -312,14 +379,26 @@ export function mount(el, ctx) {
       h('p', { class: 'gr-det' }, ...det));
   }
 
+  function guessText() {
+    if (st.guess == null) return '猜完會打開下面的重播，一開始就是這一題的情況。';
+    const g = guessOpts.find((x) => x.id === st.guess);
+    const r2 = replay(MIN_START, false).rows[1];
+    const actual = r2.pass ? 'swap' : 'keep';
+    const what = r2.pass
+      ? `run 2 通過，線上換成 ${champText(r2.after)}`
+      : `run 2 被擋下，線上還是 ${champText(r2.after)}`;
+    const here = min === MIN_START && !logged
+      ? '下面現在就是這個情況；接著自己拉門檻、開關補記，看線上那一版什麼時候翻過來。'
+      : `下面已照你現在的設定（門檻 ${f3(min)}、${logged ? '有' : '沒'}補記）重算。`;
+    return `你猜「${g.label}」。照題目的情況（門檻 ${f3(MIN_START)}、沒補記）跑出來：${what}——${st.guess === actual ? '猜對了' : '跟你猜的不一樣'}。${here}`;
+  }
+
   function renderAll() {
     for (const [id, b] of guessBtnEls) {
       b.setAttribute('aria-pressed', String(st.guess === id));
       b.disabled = st.guess != null;
     }
-    guessMsg.textContent = st.guess == null
-      ? '猜完會打開下面的重播，一開始就是這一題的情況。'
-      : '猜好了。下面先照題目的情況跑一次；接著自己拉門檻、開關補記，看線上那一版什麼時候翻過來。';
+    guessMsg.textContent = guessText();
     tool.hidden = st.guess == null;
 
     minOut.textContent = f3(min);
@@ -327,40 +406,59 @@ export function mount(el, ctx) {
     const res = replay(min, logged);
     runList.replaceChildren(...res.rows.map(runEl));
 
-    const blocked = res.rows.length - res.promoted;
-    const head = `四次跑完：上線 ${res.promoted} 次、擋下 ${blocked} 次，線上是 ${champText(res.final)}。`;
-    let tone;
-    let text;
-    if (res.rows[3].pass) {
-      tone = 'bad';
-      text = `${head}資料漂移的模型成了線上那一版，而且每次執行都是成功的。`;
-    } else if (res.rows.some((r) => r.worse)) {
-      tone = 'bad';
-      text = `${head}中途有一次比現任差的模型換掉了現任，那次執行是成功的，沒有紅字。`;
-    } else if (res.promoted === 0) {
-      tone = 'bad';
-      text = `${head}閘門每次都擋，四次都標成失敗，一直沒有模型上線。`;
-    } else {
-      tone = 'ok';
-      text = `${head}每次上線的都比前一版好，沒有比現任差的模型換上去。`;
+    const v = verdict(res);
+    sum.className = `gr-sum is-${v.tone}`;
+    sum.textContent = v.long;
+
+    // 每個控制項正下方：這一項現在代表什麼＋整體；剛動過的那一項多一句「剛才…」。
+    const absOk = res.rows.filter((r) => r.absOk);
+    let minText = absOk.length === res.rows.length
+      ? `門檻 ${f3(min)}：四次都過得了絕對門檻。`
+      : absOk.length
+        ? `門檻 ${f3(min)}：過得了絕對門檻的是 ${runWord(absOk)}。`
+        : `門檻 ${f3(min)}：四次都過不了絕對門檻。`;
+    let logText = logged
+      ? '有補記：閘門拿現任當初的評估分數來比，比現任差的過不了相對門檻。'
+      : '沒補記：閘門讀到的現任分數一律是 0.0，相對門檻擋不住任何一次。';
+    if (last && last.ctl === 'min') {
+      const pre = last.prevMin === min
+        ? `${min === MIN_LO || min === MIN_HI ? `已經是${min === MIN_LO ? '最小' : '最大'}的 ${f3(min)}，` : ''}這次沒有變。`
+        : `剛才 ${f3(last.prevMin)} → 現在 ${f3(min)}：${deltaText(last.prevRes, res)}`;
+      minText = `${pre}${last.prevMin === min ? '' : minText}`;
     }
-    sum.className = `gr-sum is-${tone}`;
-    sum.textContent = text;
+    if (last && last.ctl === 'log') {
+      logText = `剛才${last.prevLogged ? '有' : '沒'}補記 → 現在${logged ? '有' : '沒'}補記：${deltaText(last.prevRes, res)}${logText}`;
+    }
+    minLive.textContent = `${minText}${overall(res)}`;
+    logLive.textContent = `${logText}${overall(res)}`;
 
     msList.replaceChildren(...MISSIONS.map((m) => {
       const done = !!st.done[m.id];
+      let note = null;
+      if (done) note = h('p', {}, st.doneText[m.id]);
+      else if (m.hit(res)) note = h('p', {}, '畫面現在就是這個情況，可是從起點到現在一直都是，還不算你調出來的。先調到別的情況，再調回來。');
       return h('li', { class: done ? 'is-done' : '' },
         h('span', { class: 'gr-mk' }, done ? '✓ 調出來了' : '還沒調出來'),
-        m.text,
-        done ? h('p', {}, m.found) : null);
+        m.text, note);
     }));
 
-    for (const [id, b] of qBtnEls) b.setAttribute('aria-pressed', String(st.q === id));
-    if (st.q == null) {
+    for (const [id, b] of qBtnEls) {
+      b.setAttribute('aria-pressed', String(st.q === id));
+      b.disabled = st.qDone;
+    }
+    qShow.hidden = !(st.q != null && !st.qDone);
+    if (st.q == null && !st.qDone) {
       qMsg.textContent = '';
+    } else if (!st.qDone) {
+      qMsg.textContent = Q.hint;
     } else {
-      const o = Q.options.find((x) => x.id === st.q);
-      qMsg.textContent = st.q === Q.answer ? o.why : `還不對。${o.why}`;
+      const right = Q.options.find((x) => x.id === Q.answer);
+      const mine = Q.options.find((x) => x.id === st.q);
+      if (st.q === Q.answer) qMsg.textContent = `答對了。${right.why}`;
+      else {
+        const lead = mine ? `你選的「${mine.text}」：${mine.why}` : '';
+        qMsg.textContent = `正解是「${right.text}」。${right.why}${lead ? ` ${lead}` : ''}`;
+      }
     }
 
     const n = MISSIONS.filter((m) => st.done[m.id]).length;
