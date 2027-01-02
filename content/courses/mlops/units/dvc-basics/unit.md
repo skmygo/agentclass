@@ -296,17 +296,20 @@ with mlflow.start_run():
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/dvc-basics/dvc-basics_ext.py" target="_blank" rel="noopener">到 notebook 的 8️⃣ 節：把 md5 記進 MLflow run</a>
 
-## 09 · 三個判斷：新參數、新 stage、半年後的 run
+## 09 · 哪一步會重跑：自己改、自己按 dvc repro
 
-把前面八節放在一起用一次：下面三題各是一件請人做完、交回來給你看的事，選完就看得到結果。
+第 04、05 節的規則只有一條：DVC 只比對每個 stage 宣告過的東西，對得上就跳過，對不上才跑。下面是一條 prepare → train → 評估的示意管線：先猜一題，再自己開關 dvc.yaml 的宣告、改工作區，按 dvc repro，看每一步重跑還是跳過，以及模型和評估結果有沒有跟上。
 
-<ac-widget src="./widgets/dvc-judge.js" title="三個判斷：新參數、新 stage、半年後的 run" height="640">
+<ac-widget src="./widgets/repro-sim.js" title="示意管線：改一樣東西，按 dvc repro" height="720">
 
-（互動載入不了時的文字版。三題裡交回來的寫法與紀錄都是假設的情況，判準照第 02、04、05、08 節的說明。）
+（互動載入不了時的文字版。這是照第 04、05 節的規則做的簡化示意，不是實測；評估 stage 是假設你請人在 train 後面加的，讀 model.pkl 和 data/test.csv 做評估。）
 
-- **新參數有沒有生效**：你請人在訓練裡加一個新的參數，交回來說程式讀了它、params.yaml 也寫了。你換了它的值再 dvc repro，train 這一步卻寫著 didn't change, skipping。這代表 dvc.yaml 的 params 沒宣告它，DVC 看不見它變了（第 04 節），模型還是舊的，dvc.lock 也沒記到它；請他補上宣告再重跑。反過來，宣告了但程式沒讀，train 會重跑，可是程式沒用到這個值，模型不會因為它而不同，重跑了不代表換值有作用。兩處都做到，換值才會重跑、模型才會換。
-- **新的 stage 接好了沒**：你請人在 train 後面加一個讀 model.pkl 和 data/test.csv 的評估 stage，交回來說 dvc repro 有跑到、沒報錯。新的 stage 第一次一定會跑，兩種寫法的 dvc repro 結果一樣，分不出好壞。要看 dvc dag 裡它接在 train 下面（第 05 節：DVC 照誰吃誰的產物推出順序，不用另外寫順序），再改一次 max_depth 重跑，它要跟著 train 重跑。若它只宣告了評估程式，改參數時 train 重跑、評估卻被跳過，留下的評估結果是上一個模型的，而且沒有任何錯誤訊息。
-- **這個 run 半年後重現得出來嗎**：交回來的 MLflow run 記了 auc、資料檔名、訓練日期。先不接受，請他補上資料的 md5 和當時的 git commit。檔名不算證據：改一格，檔名沒變、內容已經是另一份，DVC 只認 md5（第 02 節）。commit 讓你找得到程式、參數和記著模型 md5 的 dvc.lock；資料的 md5 讓你當場比對用的是不是同一份資料，不必靠「當時工作區應該是對的」。auc 只是拿來對照的：重跑出來數字一樣，不代表用的是同一份資料和程式。程式、資料、參數、產物四樣都能指名道姓，加上 auc 可以對照，才叫可重現（第 08 節）。
+起點是 prepare 和 train 已經用「資料原版、max_depth 4、新參數舊值」跑過一次，評估 stage 剛加上、還沒跑過。互動裡可以開關兩個宣告（train 宣告了新參數、評估宣告吃 model.pkl），改三樣工作區（raw.csv 改一格標籤、max_depth、新參數換值），再按 dvc repro。試得出四種情況：
+
+- **新參數換了值，train 卻被跳過**：train 沒宣告新參數時，換值後 train 寫著 didn't change, skipping，模型還是舊值做的，也沒有錯誤訊息。打開宣告再換一次，train 就重跑。
+- **模型換了，評估卻被跳過**：評估沒宣告吃 model.pkl 時，改 max_depth 後 train 重跑，評估卻被跳過，留下的評估結果是上一個模型的。打開宣告，它會跟著重跑。所以評估 stage 交回來說「有跑到、沒報錯」還不夠：第一次一定會跑，要改一次 max_depth，看它有沒有跟著重跑。
+- **改回以前跑過的 max_depth**：train 是 is cached，直接撈回當時的模型，不用再訓練。
+- **改到資料**：prepare 和 train 都重跑；只改參數時 prepare 會跳過。
 
 </ac-widget>
 
