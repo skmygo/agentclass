@@ -23,7 +23,7 @@ AI 不會自己記得上一次收到什麼。小幫手每次呼叫 AI，都要�
 
 Anthropic 的說明頁把這件事畫成一張圖：每一輪送出的內容，是前面全部的對話，再加上這一次的新訊息（出處：[Anthropic〈Context windows〉](https://platform.claude.com/docs/en/build-with-claude/context-windows)，2027-01-02 查閱）。所以來回到第 6 次，系統說明和退貨規定已經各送了 6 次。來回越多、前面越長，重複送的就越多。
 
-這次的素材是 Hugging Face 的一支影片，從章節標題看，它一開頭談的就是這件事：會自己反覆呼叫 AI、一做就好幾輪的程式，跑越久越貴。這種程式叫 **AI 代理**，客服小幫手就是一個小小的例子。出處：[Prompt Caching Explained: Stop Overpaying for AI Agents](https://www.youtube.com/watch?v=SkM4k4SKvCM)（Hugging Face，2026-08-10，17 分鐘，英文）；想先看中文整理，可以讀 [AI 武林的介紹頁](https://aiwulin.itsmygo.uk/c/6dbcd6a402/)。
+Hugging Face 有一支講提示快取的影片，開頭談的正是這件事：會自己反覆呼叫 AI、一做就好幾輪的程式，為什麼跑越久越貴。這種程式叫 **AI 代理**，客服小幫手就是一個小小的例子。出處：[Prompt Caching Explained: Stop Overpaying for AI Agents](https://www.youtube.com/watch?v=SkM4k4SKvCM)（Hugging Face，2026-08-10，17 分鐘，英文）；想先看中文整理，可以讀 [AI 武林的介紹頁](https://aiwulin.itsmygo.uk/c/6dbcd6a402/)。
 
 <ac-callout type="note" title="你平常用的聊天 App 呢？">
 
