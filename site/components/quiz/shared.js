@@ -205,6 +205,18 @@ export function seededOrder(n, seed) {
   return a;
 }
 
+const POSITIONAL_RE = /選項\s*[A-Da-d1-4１-４]|[A-D]\s*選項|第\s*[一二三四1-4]\s*個(?:選項|答案)|以上|上述|上面[兩三四]|前[兩二三]個|[A-D]\s*[和與跟、]\s*[A-D]/;
+
+/** 單選、多選的選項在畫面上的順序（顯示位置 → 原本的索引）。作者寫的順序常常讓正解落在同一格，所以每一題固定打亂一次；
+    題目、選項或解說提到選項位置（「以上皆是」「選項 B」）的，或寫了 `"shuffle": false` 的，照原本的順序。 */
+export function optionOrder(q, seed = '') {
+  const options = Array.isArray(q?.options) ? q.options : [];
+  const keep = options.map((_, i) => i);
+  if (options.length < 3 || q.shuffle === false) return keep;
+  const text = [q.q, q.explain, q.hint, ...options].filter((x) => typeof x === 'string').join('\n');
+  return POSITIONAL_RE.test(text) ? keep : seededOrder(options.length, `${seed}:${q.q}`);
+}
+
 /** 資料檢查：回傳 [{level, message}] */
 export function validateQuiz(data) {
   const out = [];
