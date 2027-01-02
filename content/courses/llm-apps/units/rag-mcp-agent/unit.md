@@ -82,7 +82,7 @@ msgs.append({"role": "tool", "tool_call_id": tc.id, "content": json.dumps(res.da
 </div>
 </ac-legacy>
 
-這三個行為都不是我們寫的 if-else，是模型讀了說明書與 system prompt 之後的判斷。說明書是有用的：沒加「query 請用繁體中文」那句之前，它會用英文 `"parking"` 去搜繁中手冊、漏掉週二公休；加一句就改掉了。第三個問題則示範小模型對規矩更字面，LEVEL 3 讓你調它。notebook 末尾有輸入框，換你問客服。
+這三個行為都不是我們事先寫死的規則（像「問到停車就去查手冊」這種），是模型讀了說明書與 system prompt 之後自己的判斷。說明書是有用的：沒加「query 請用繁體中文」那句之前，它會用英文 `"parking"` 去搜繁中手冊、漏掉週二公休；加一句就改掉了。第三個問題則示範小模型對規矩更字面，實驗場裡的挑戰題（刪掉 system prompt 裡「先用工具查手冊」那句、重跑這三個問題）讓你調它。notebook 末尾有輸入框，換你問客服。
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/rag-mcp-agent/rag-mcp-agent_ext.py" target="_blank" rel="noopener">到 notebook 的 5️⃣ 節：三個問題的時間軸、換你問</a>
 
@@ -100,24 +100,20 @@ Claude Code 會看到 `search_handbook` 與 `list_sections`，問它山茶屋的
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/rag-mcp-agent/rag-mcp-agent_ext.py" target="_blank" rel="noopener">到 notebook 的 6️⃣ 節：部署與 4.0 的兌現</a>
 
-## 05 · 選哪個、代表什麼、能不能收
+## 05 · 「先查手冊」寫在哪：兩條路線的模型讀不讀得到
 
-前面四節講了把檢索包成工具、說明書寫給模型看、模型自己決定查不查、接給 Claude Code。下面十張情境卡把它們拿來用：每張選一個你認為對的，選了馬上看到為什麼；選錯可以再選。
+同一台伺服器有兩種用法：接上你自己寫的 agent 迴圈（02 節），或接給 Claude Code（04 節）。要提醒模型「回答店務問題前先查手冊」，前面出現過三個可以寫的地方：搜尋工具的說明書，跟著工具走，模型看到工具就看到它（01 節）；伺服器說明，客戶端**可以**拿去當 system prompt 的一部分（01 節）；還有你自己迴圈裡的 system prompt，只在你的迴圈裡。
 
-<ac-widget src="./widgets/judge.js" title="十張情境卡：先判斷，再看為什麼" height="480">
+你要決定這句寫在哪，兩條路線才都帶得到。下面先猜一個情況，再自己打開、關掉這三個地方，看兩條路線的模型各讀得到哪幾處的提醒。
 
-這裡是十張可以點選的情境卡，需要 JavaScript 才能操作。十個情境與答案：
+<ac-widget src="./widgets/where.js" title="提醒寫在哪：兩條路線各讀得到什麼" height="900">
 
-- 「先查手冊」的提醒要兩種用法都看得到 → 寫在伺服器這一邊：伺服器說明和搜尋工具的說明書。
-- 只想在自己電腦上用 Claude Code 問山茶屋 → 把伺服器接給 Claude Code，不用自己寫 agent 迴圈。
-- 手冊沒提的問題搜尋分數都很低 → 在搜尋工具裡加判斷：最高分太低就回「手冊裡沒有相關內容」。
-- 問 1+1 時零次工具呼叫 → 正常，模型判斷跟店務無關、不用翻手冊。
-- 問有哪些章節時改用列出章節的工具 → 模型讀了兩個說明書，挑了比較合適的那個。
-- 只搜一次卻引了兩個章節 → 一次搜尋回了好幾段，兩個章節都在裡面。
-- 刪掉 system prompt 的提醒後它照樣先查 → 伺服器說明和說明書還寫著要先查。
-- 請 AI 加了念整節的工具 → 要看時間軸：該念整節時用新工具、問停車時照樣用搜尋。
-- 請 AI 加了「分數太低就說沒有」→ 除了手冊沒有的問題，也要試手冊有寫的問題照樣答得對。
-- 客服回答「週二公休」並附來源 → 到時間軸上對照那段原文有沒有寫。
+這裡是一個可以操作的試算，需要 JavaScript。它照 01、02、04 節的說法算模型讀不讀得到這句提醒（簡化的示意，不是實測，不模擬模型會不會真的去查），試得出這幾種結果：
+
+- 只寫在自己迴圈的 system prompt：自己的迴圈讀得到；接給 Claude Code 時一句都讀不到，因為那條路線沒有你寫的迴圈。
+- 只寫在伺服器說明：兩條路線都是「不一定」，要看客戶端有沒有拿去用。
+- 寫進搜尋工具的說明書：兩條路線都一定讀得到，說明書跟著工具走。其他兩個地方開不開，都不改變這一點。
+- 驗收時要在 Claude Code 那條路線實際問一題店務，看它有沒有先查；在自己的迴圈裡問，system prompt 還在，分不出是哪一句的功勞。
 
 </ac-widget>
 
@@ -139,15 +135,15 @@ Claude Code 會看到 `search_handbook` 與 `list_sections`，問它山茶屋的
  "questions": [
   {
    "type": "single",
-   "q": "你照 LEVEL 1 加了第三個工具 `get_section(title)`，可是問「把會員制度完整念給我聽」，模型還是呼叫 `search_handbook`、只拿到節錄。最佳做法是？",
+   "q": "你照實驗場裡的挑戰題加了第三個工具 `get_section(title)`（依章節標題取回整段原文），可是問「把會員制度完整念給我聽」，模型還是呼叫 `search_handbook`、只拿到節錄。最佳做法是？",
    "options": [
     "把 `search_handbook` 從伺服器移除，強迫模型只剩 `get_section` 可用",
-    "在 agent 迴圈加 if-else：問題含「完整」「全文」就改呼叫 `get_section`",
+    "在 agent 迴圈裡寫死規則：問題含「完整」「全文」就改呼叫 `get_section`",
     "在 `get_section` 的 docstring 寫清楚觸發時機：「當顧客要求完整唸出／全文／整段某個章節時呼叫」",
     "換更大的模型，模型夠大自然會選對工具"
    ],
    "answer": 2,
-   "explain": "docstring 就是給模型看的使用說明——LEVEL 1 解答實測：說明書裡「完整唸出／全文／整段」那句就是模型選 `get_section` 的依據，把那句拿掉它多半退回 `search_handbook`。A 是玉石俱焚——其他所有問題都失去語意搜尋；B 能動，但把決策搬回自己寫死的規則，而且 Claude Code 那條路線根本沒有你的迴圈可加 if-else；D 說明書寫不清楚，多大的模型都只能用猜的。"
+   "explain": "docstring 就是給模型看的使用說明——實驗場裡加 `get_section` 那道挑戰題的解答實測：說明書裡「完整唸出／全文／整段」那句就是模型選 `get_section` 的依據，把那句拿掉它多半退回 `search_handbook`。A 是玉石俱焚——其他所有問題都失去語意搜尋；B 能動，但把決策搬回自己寫死的規則，而且 Claude Code 那條路線根本沒有你的迴圈可以寫死規則；D 說明書寫不清楚，多大的模型都只能用猜的。"
   },
   {
    "type": "single",
@@ -172,7 +168,7 @@ Claude Code 會看到 `search_handbook` 與 `list_sections`，問它山茶屋的
     "接住例外，把錯誤訊息當 tool 結果以 `role: \"tool\"` 餵回去，讓模型自我修正"
    ],
    "answer": 3,
-   "explain": "這正是 notebook 的 `ask_agent` 裡那行 `except` 的用意：錯誤訊息餵回去，模型看到「沒有這個章節，可用 list_sections 查看標題」就會自己換工具重試——所以 LEVEL 1 的 `ToolError` 訊息刻意寫成給模型的指引。A 把一個可自癒的小錯變成整段對話陣亡；B 又把決策搬回自己手上，模型明明會修；C 最危險——每個 tool_call 都必須有對應的 tool 訊息，跳過會讓對話缺一塊，模型根本不知道工具失敗了。"
+   "explain": "這正是 notebook 的 `ask_agent` 裡那行 `except` 的用意：錯誤訊息餵回去，模型看到「沒有這個章節，可用 list_sections 查看標題」就會自己換工具重試——所以實驗場裡加 `get_section` 那道挑戰題的解答，把 `ToolError` 訊息刻意寫成給模型的指引。A 把一個可自癒的小錯變成整段對話陣亡；B 又把決策搬回自己手上，模型明明會修；C 最危險——每個 tool_call 都必須有對應的 tool 訊息，跳過會讓對話缺一塊，模型根本不知道工具失敗了。"
   },
   {
    "type": "single",
@@ -185,7 +181,7 @@ Claude Code 會看到 `search_handbook` 與 `list_sections`，問它山茶屋的
    ],
    "answer": 0,
    "code": "step 1 · tool → search_handbook {'query': '1+1'}\nstep 2 · answer 1+1 等於 2。（來源：手冊中未找到相關章節）",
-   "explain": "實測 `nemotron-3.5-lightning` 多數時候直接答 2，但偶爾會字面地遵守「先查手冊」去搜一次 `1+1` 再說手冊裡沒有——該修的是提示詞：加一句「跟店務無關的問題直接回答，不用查手冊」（LEVEL 3 的驗證方法之一）。B 是誤解，給它自由它多數時候直接答 2；C 症狀相似但原因不同——本課迴圈沒有強制工具呼叫，強制的話會是每次、不會是偶爾；D 只是把「偶爾」固定成某一種行為，規矩本身沒改，不算修好。"
+   "explain": "實測 `nemotron-3.5-lightning` 多數時候直接答 2，但偶爾會字面地遵守「先查手冊」去搜一次 `1+1` 再說手冊裡沒有——該修的是提示詞：加一句「跟店務無關的問題直接回答，不用查手冊」（實驗場裡刪掉 system prompt「先用工具查手冊」那道挑戰題的驗證方法之一）。B 是誤解，給它自由它多數時候直接答 2；C 症狀相似但原因不同——本課迴圈沒有強制工具呼叫，強制的話會是每次、不會是偶爾；D 只是把「偶爾」固定成某一種行為，規矩本身沒改，不算修好。"
   },
   {
    "type": "single",
