@@ -334,6 +334,13 @@
 - `layers.js`：分頁、逐步播放器、版本切換、下一層／重來、收／不收、選讀的 summary 都 44px 高。
   「收／不收」加 `aria-label`（預測檢查器收／不收），選讀的逐行切換鈕也補 `aria-label`：它們在收合的 `<details>` 裡時 innerText 是空的，自動檢查會當成沒有文字。
 
+`concepts` 兩個互動與課文的小修（2027-01-02，願望 w2701021127186c83）：
+- `verdict.js`（AI 交卷）：底部那句改成每份檔案各一個連結（minicheck.sh 與四份 .lean，都在 assets/）。存檔改成 version 2（`g` 猜測、`seen` 看過、`retry` 重答）：
+  「全部重來」只清猜測，看過答案的份數再猜會標「看過答案之後的重答，不算數」、分頁徽章寫「重答」、不算分。每份回饋正下方加一行整體進度（`.vd-prog`）。分頁、猜測、重來、下載連結 44px 高。
+- `_shared/decide.js` 加第三個參數 `opts`：`big`（題號鈕、選項、上一個／下一個／重來 44px）、`redo`（記住看過的情境，重來後重答不算分、不打 ✓；揭曉句附整體分數）。
+  **只有 `concepts/widgets/roles.js` 傳 `{ big: true, redo: true }`**；setup／pick-problem／submit-and-track 沒傳，行為與存檔格式和原本一樣。
+- 課文「想在自己電腦上看原始檔案」：補上第 3、4 份證明的連結；補回 agent.txt 兩個標題原文「STEP 0: CHECK THAT IT IS NOT ALREADY SOLVED」「THE EXACT LEAN TARGET」（2027-01-02 重新抓頁面確認還在），用「」不用行內程式碼，避免行內識別字增加。
+
 原本的第 6 章（`ai-math-leap`、`said-cant`、`math-creators`、`ai-math-mess`）的設計意圖搬到 `ai-math-stories/NOTES.md`。
 
 ## 已知限制
