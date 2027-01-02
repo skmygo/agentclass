@@ -129,9 +129,10 @@ export function outBox(ctx, text, { hl = [], exit, empty = '（沒有任何訊�
 
 /**
  * 先猜再看。opts：{q（行內 Markdown）, options: [{t（行內 Markdown）, ok}], picked（已選的索引或 null）, onPick(i),
- * explain（揭曉後顯示，行內 Markdown；也可以是函式 (i) => 字串）, row（選項橫排）}
+ * explain（揭曉後顯示，行內 Markdown；也可以是函式 (i) => 字串）, row（選項橫排）,
+ * retry（選填，預設 false：true＝讀者之前已經看過這題的答案，這次作答標成「看過答案之後的重答，不算數」，不寫猜對、不打 ✓）}
  */
-export function ask(ctx, { q, options, picked = null, onPick, explain, row = false }) {
+export function ask(ctx, { q, options, picked = null, onPick, explain, row = false, retry = false }) {
   const { h, inlineMd } = ctx.lib;
   const box = h('div', { class: 'lk-ask', role: 'group', 'aria-label': '先猜再看' });
   const qEl = h('p', { html: inlineMd(q) });
@@ -144,7 +145,7 @@ export function ask(ctx, { q, options, picked = null, onPick, explain, row = fal
       if (p != null) {
         b.disabled = true;
         b.dataset.mark = o.ok ? 'ok' : i === p ? 'bad' : 'dim';
-        const tag = o.ok ? '✓ ' : i === p ? '✗ ' : '';
+        const tag = retry ? (o.ok ? '正解：' : '') : o.ok ? '✓ ' : i === p ? '✗ ' : '';
         if (tag) b.prepend(h('span', { 'aria-hidden': 'true' }, tag));
         if (i === p) b.append(h('span', { class: 'ac-sr-only' }, '（你選的）'));
       } else {
@@ -155,7 +156,8 @@ export function ask(ctx, { q, options, picked = null, onPick, explain, row = fal
     exp.hidden = p == null;
     if (p != null) {
       const okI = options.findIndex((o) => o.ok);
-      const lead = p === okI ? '<strong>猜對了。</strong>' : '<strong>不對。</strong>';
+      const lead = retry ? '<strong>（看過答案之後的重答，不算數。）</strong>'
+        : p === okI ? '<strong>猜對了。</strong>' : '<strong>不對。</strong>';
       const txt = typeof explain === 'function' ? explain(p) : explain;
       exp.innerHTML = `${lead}${txt ? inlineMd(txt) : ''}`;
     }

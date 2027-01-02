@@ -341,6 +341,13 @@
   **只有 `concepts/widgets/roles.js` 傳 `{ big: true, redo: true }`**；setup／pick-problem／submit-and-track 沒傳，行為與存檔格式和原本一樣。
 - 課文「想在自己電腦上看原始檔案」：補上第 3、4 份證明的連結；補回 agent.txt 兩個標題原文「STEP 0: CHECK THAT IT IS NOT ALREADY SOLVED」「THE EXACT LEAN TARGET」（2027-01-02 重新抓頁面確認還在），用「」不用行內程式碼，避免行內識別字增加。
 
+`mathlib` 的小修（2027-01-02，願望 w2701021136428fdb）：
+- 課文「想在自己電腦上查」：補回舊清單的具體內容——官方文件搜 sq_nonneg 應看到「0 ≤ a ^ 2」；請 Claude Code 對 mul_comm、sub_nonneg 跑 #check，結尾分別是「a * b = b * a」「0 ≤ a - b ↔ b ≤ a」
+  （和 runs/names.json 第 3 步、runs/decode.json 第 1、2 步一致）。名字與結果用純文字／「」，不加行內程式碼，避免行內識別字增加。
+- `names.js`（定理名字解碼器）：分頁鈕（最小 44×44）、選項、上一個／重來／下一個 44px 高。存檔多一個 `seen`：「重來」只清猜測，
+  看過答案的名字再猜標「看過答案之後的重答，不算數」、分頁徽章寫「重答」、不打 ✓、不算分。解說後面接整體進度；上一個／重來／下一個正下方多一行 `.nm-navnote`（第幾個、猜了沒、整體進度）。
+- `_shared/leankit.js` 的 `ask()` 加選填 `retry`（預設 false）：true 時不寫猜對／不對、不打 ✓／✗，正解前標「正解：」。只有 `names.js` 傳，其他單元行為不變。
+
 原本的第 6 章（`ai-math-leap`、`said-cant`、`math-creators`、`ai-math-mess`）的設計意圖搬到 `ai-math-stories/NOTES.md`。
 
 ## 已知限制
