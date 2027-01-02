@@ -57,12 +57,12 @@
 | who-checks | `two-routes.js` | 兩條 16 步的路線，乙在第 11 步故意斷掉；比較「問寫的人」和「一步一步核對」哪個分得出好壞 |
 | who-checks | `sort-methods.js` | 五個示意的核對方法：切換「假如總數是對的／錯的」看自己會看到什麼，再分成算是證據／再說一次；照分類組出「請它換一個方法」的話；最後在頁面上把 6 張示意收據自己加一次 |
 | right-question | `same-question.js` | 四種改寫是不是同一題；檢查器放行三次，原題一次都沒解開 |
-| right-question | `check-example.js` | 五組示意例子：自己做三項檢查（加起來是大於 2 的偶數、兩個都是奇數、兩個都是質數），畫面照讀者的檢查算出收下／請它換一個 |
+| right-question | `check-example.js` | 讀者輸入兩個數（或快速填入），先自己判斷三項，再揭曉從輸入算出來的三項結果、算法與結論；三項都對才給 ✓ |
 | read-the-news | `split-number.js` | 先猜，再一句一句問，把 78,719 拆到 3,921 |
 | read-the-news | `check-quotes.js` | 一份示意回覆的四題＋一份「打不開網頁」：在示意網頁上自己搜原句（可改字、拿掉數字），再分成收下並寫日期／照寫找不到／這份先不用 |
 | brief-your-agent | `brief-builder.js` | 四格對應四件事，組出可以複製的交代；全部選完才能複製 |
 
-作答保存在瀏覽器的有 `same-question.js`、`brief-builder.js`、`check-source.js`、`check-quotes.js`（後兩者都是 `ctx.persist('decisions')`，依 widget 分開存；`check-source.js` 是 version 3，`check-quotes.js` 是 version 1）與 `check-example.js`（`ctx.persist('checks')`，version 1）、`sort-methods.js`（`ctx.persist('evidence')`，version 1）。
+作答保存在瀏覽器的有 `same-question.js`、`brief-builder.js`、`check-source.js`、`check-quotes.js`（後兩者都是 `ctx.persist('decisions')`，依 widget 分開存；`check-source.js` 是 version 3，`check-quotes.js` 是 version 1）與 `check-example.js`（`ctx.persist('pair')`，version 1；舊的 `checks` 存檔已不用）、`sort-methods.js`（`ctx.persist('evidence')`，version 1）。
 
 ## 還能加深的方向
 
@@ -148,3 +148,17 @@
 - 方法順序與「算是證據／再說一次」按鈕順序每次載入打亂（兩個選項都是 4 個字）。只用單元前面出現過的詞（證據、再說一次、核對、計算機、我確定），沒有新名詞。
 - 2027-01-02 用 390px 寬、淺深色各點過一遍：沒有橫向捲動、沒有執行錯誤，分類、組出的話與加總都照預期變化。
 - 還能加深：第二部分目前一定會加出 2,430（按鈕加總），之後可以改成讀者自己輸入用計算機加出的數字，練「不一樣時怎麼辦」。
+
+## 2027-01-02：right-question 的 check-example 互動重做（修正願望）
+
+- 學生回報：舊版是五組固定的數、15 題是非，不能輸入自己的數；而且三項全答錯也可能因結論碰巧對而拿到 ✓。
+- 新版 `widgets/check-example.js`：兩個輸入框（接受全形數字、前導零），輸入框正下方的狀態列即時說明目前狀態：
+  空的、不是數字、有小數點、負數、超過 999,999,999 都給提示，不算結論。兩個數都合格後，讀者先在三項各判斷「是／不是」
+  （按鈕順序每次載入打亂），狀態列與下方會照讀者的判斷寫出「照你的判斷能用／不能用」；按「揭曉算出來的結果」後，
+  每一項顯示算出來的是／不是、符不符合、怎麼算的（加法與 ÷2；質數用「拆得開／用 2 到 r 去除都除不盡」，r 是平方根取整），
+  以及讀者判斷對不對。三項都判斷對才給 ✓；結論碰巧對會明說「那是碰巧」。不能用的例子產生一段可複製、貼回給 AI 的話。
+- 揭曉後判斷按鈕鎖住；改數字（含快速填入）會清掉判斷並藏起結果，要重新判斷。「藏起結果，重新判斷」可重來同一組。
+  「你驗過的」列出最近 6 次揭曉（沒先判斷的標「你沒有先判斷」），「全部清掉重來」清空。
+- 快速填入四組（我們準備的示意，畫面寫明）：1 和 7、9 和 15 能用；7 和 13 乍看可以，但兩個都是質數，不能用；1 和 1 加起來 2 沒有大於 2。
+- 只改了這個互動、它前面那一句導言（原「下面用五組示意的例子先練一次。」）、widget 標題與沒有 JS 時的替代表格。
+- 2027-01-02 用 390px、淺深色、鍵盤 Tab 走過一遍：無橫向捲動，可點元素都 ≥ 44px，沒有執行錯誤，邊界輸入都有提示。
