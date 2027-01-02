@@ -135,23 +135,22 @@ mlflow ui --backend-store-uri sqlite:///mlflow.db --port 5000    # 讀同一個 
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/mlflow-tracking/mlflow-tracking_ext.py" target="_blank" rel="noopener">到 notebook 的 8️⃣ 節：自動標籤、刪除與還原</a>
 
-## 05 · 三個判斷：比新設定、挑出候選、驗收一個 run
+## 05 · 挑出候選：換一個數字排，名單就跟著變
 
-把前面四節放在一起用一次。三題各是一個你會碰到的選擇：
+開頭表格裡的 run，想挑出幾個當候選，最直接的做法是照分數由高到低排、再訂一個門檻。麻煩在 rf-autolog 有兩個分數：第 02 節說過，autolog 記的是訓練集的 0.992，測試集的 0.966 是自己補記的；其他 run 記的都是測試集 AUC。
 
-1. 想試另一組設定時，該怎麼記、怎麼比。
-2. 想把挑出來的幾個 run 之後找回來，該記成什麼。
-3. 別人說「已經包成 run 了」，看到什麼才收。
+下面先猜一題，再自己切換 rf-autolog 這一列用哪個數字、拉門檻，看第一名和候選名單什麼時候翻轉。
 
-先選你會怎麼做。選完馬上告訴你對不對、為什麼，並在下面放一個可以點點看的結果。
+<ac-widget src="./widgets/run-rank.js" title="換一個數字排：第一名與候選名單" height="640">
 
-<ac-widget src="./widgets/run-judge.js" title="三個判斷：怎麼記、怎麼找、怎麼收" height="620">
+（互動載入不了時的文字版。數字是本課開頭表格與第 02 節的實測結果，這裡只照數字排序、比門檻。）
 
-（互動載入不了時的文字版。數字是本課前面各節的實測結果。）
+- **拿 rf-autolog 的訓練集分數 0.992 排**：它排第一。但其他列量的都是測試集（模型沒看過的資料），它這一列量的是訓練時看過的資料，不是同一把尺。
+- **換成它的測試集 AUC 0.9656**：第一名變成 depth=16（0.9685），depth=8（0.9674）第二，rf-autolog 掉到第三。模型沒變，只換了拿來比的數字，排名就翻了。
+- **門檻拉到 0.970**：用訓練集分數時，候選名單只剩 rf-autolog 一個；換成測試集 AUC，名單是空的。
+- **只開 autolog、沒補記測試集 AUC（假設的情況）**：rf-autolog 沒有能跟別人並排的數字，排不進來。
 
-- **比新設定**：想知道另一組設定的 LogisticRegression 會不會比 baseline（測試集 AUC 0.9508）好，就另開一個 run，兩個 run 都記同一份測試集算的 AUC，再用 search_runs 把兩列並排。不要回到 baseline 那個 run 改設定：同一個 run 裡 params 同名只能記一次。也不要拿 autolog 記的訓練集分數去比 baseline 的測試集 AUC：rf-autolog 的訓練集分數是 0.992、測試集 AUC 是 0.966，拿哪一個比，結論就不一樣。
-- **挑出候選**：想把 max_depth 掃描裡「model 是 rf、AUC 高於 0.96」的 run（depth=8、depth=16）標成候選、之後一查就找回來，就貼 tag、用 tags 查。tags 是拿來篩選的標籤，run 結束後還能改，改主意時撤下就好。記成 param 不對：params 是訓練設定，同名只能記一次；把名字貼進聊天群組也不對：紀錄簿查不到它。
-- **驗收一個 run**：看的是紀錄簿裡找得到什麼，不是程式裡寫了什麼。從網頁 UI 或另一支程式查得到這個 run、params 裡有設定、metrics 裡有指標、artifacts 下載得回來，四件都驗到才收。只看腳本寫了那幾行，或只看訓練時印在畫面上的數字，都不算。
+所以照分數挑候選之前，先確認每一列都是用同一份測試集算的，門檻拉在哪裡才有意義。
 
 </ac-widget>
 

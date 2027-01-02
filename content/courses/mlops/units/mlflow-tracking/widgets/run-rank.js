@@ -1,0 +1,353 @@
+// 第 05 節：換一個數字排，第一名與候選名單就跟著變。
+// 讀者先猜，再自己切換 rf-autolog 用哪個數字（autolog 記的訓練集分數／自己補記的測試集 AUC／沒補記）、
+// 拉候選門檻，看排名第一與候選名單什麼時候翻轉。
+// 數字全部照抄課文，這裡只做排序與比門檻，不重新計算：
+//   - 八個 run 的 AUC：課文開頭查詢表（legacy.js 的 RUNS，notebook 實測）；rf-depth-sweep 這個 parent run 自己沒記 AUC，不列。
+//   - rf-autolog 的訓練集分數 0.992、測試集 AUC 0.966（開頭表格是 0.9656）：第 02 節。
+//   - 「沒補記」是假設的情況：只開 autolog、沒自己補記測試集 AUC（第 02 節「測試集要自己補」）。
+// 舊的 widgets/run-judge.js（三題選擇題）已刪除；它的 ctx.persist('judge') 存檔不再使用。
+// 改數字或文字時，unit.md 裡 <ac-widget> 的替代說明要一起改。
+
+const RUNS = [
+  { name: 'logreg-baseline', auc: 0.9508 },
+  { name: 'logreg-with-artifacts', auc: 0.9508 },
+  { name: 'gbdt-curve', auc: 0.9641 },
+  { name: 'depth=2', auc: 0.9252 },
+  { name: 'depth=4', auc: 0.9564 },
+  { name: 'depth=8', auc: 0.9674 },
+  { name: 'depth=16', auc: 0.9685 },
+];
+const RF = 'rf-autolog';
+const RF_TRAIN = 0.992;
+const RF_TEST = 0.9656;
+const LO = 0.9; // 長條從 0.90 畫起
+const HI = 1.0;
+const TH_MIN = 0.9;
+const TH_MAX = 0.995;
+const TH_STEP = 0.005;
+const TH_DEFAULT = 0.96;
+
+const RULERS = [
+  { id: 'train', label: 'autolog 記的訓練集分數（0.992）' },
+  { id: 'test', label: '自己補記的測試集 AUC（0.9656）' },
+  { id: 'none', label: '沒補記測試集 AUC（假設）' },
+];
+
+const MISSIONS = [
+  { id: 'top-train', text: '讓 rf-autolog 排第一',
+    found: 'rf-autolog 拿 autolog 記的訓練集分數 0.992 排，一下子跳到第一。可是其他七列量的都是測試集（模型沒看過的資料），它這一列量的是訓練時看過的資料，不是同一把尺。這個第一名是比法造成的。' },
+  { id: 'top-test', text: '讓第一名換人',
+    found: '換成自己補記的測試集 AUC 0.9656，第一名變成 depth=16（0.9685），depth=8（0.9674）第二，rf-autolog 掉到第三。模型一樣、run 一樣，只換了拿來比的數字，排名就翻了。0.992 和 0.966 的落差，就是第 02 節說的訓練集、測試集差距。' },
+  { id: 'none', text: '讓 rf-autolog 排不進來',
+    found: '只開 autolog、沒自己補記測試集 AUC，rf-autolog 就沒有能跟別人並排的數字，只能列在外面。autolog 只看得到訓練那一步（第 02 節），要比就得自己補記同一份測試集算的 AUC。' },
+  { id: 'only-train', text: '讓候選名單只剩 rf-autolog 一個',
+    found: '門檻拉到 0.970 以上，用測試集 AUC 的 run 全部沒過，只剩 rf-autolog 靠訓練集分數留在名單上。同一個門檻，把它換成測試集 AUC，名單就變成空的：名單長什麼樣，取決於每一列用的是不是同一把尺。' },
+];
+
+const Q = {
+  q: '門檻訂在 0.970，候選名單上只剩 rf-autolog 一個。要接受這份名單之前，先確認什麼？',
+  answer: 'a',
+  explain: '剛才試過：門檻 0.970 時，rf-autolog 是靠 autolog 記的訓練集分數進來的；換成測試集 AUC，名單是空的。先確認每一列都是同一份測試集算的，門檻拉在哪裡才有意義。',
+  options: [
+    { id: 'a', text: '每一列的分數是不是都用同一份測試集算的',
+      why: '對。名單只剩它一個，正是因為它用的數字跟別人不一樣；換成同一把尺，這份名單就不成立了。' },
+    { id: 'b', text: '門檻要不要再往下拉一點，讓名單多留幾個',
+      why: '門檻往下拉，名單會變長，但 rf-autolog 還是拿訓練集分數在跟別人的測試集 AUC 比，排名照樣不可信。先把尺對齊，再談門檻。' },
+    { id: 'c', text: '名單上那個 run 的名字是不是取得夠好找',
+      why: '名字好不好找是之後的事。這份名單的問題在分數：它那一列量的是訓練集，跟其他列不是同一件事。' },
+  ],
+};
+
+const CSS = `
+.rk { display: grid; gap: .85rem; line-height: 1.6; }
+.rk p { margin: 0; }
+.rk-box { display: grid; gap: .55rem; padding: .75rem .85rem; border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm); background: var(--ac-surface); min-width: 0; }
+.rk-h { font-weight: 700; }
+.rk-btns { display: flex; flex-wrap: wrap; gap: .5rem; }
+.rk-btns .ac-btn { min-height: 44px; white-space: normal; text-align: left; }
+.rk-btns .ac-btn[aria-pressed="true"] { border-color: var(--ac-accent); background: var(--ac-accent-soft); color: var(--ac-fg); font-weight: 700; }
+.rk-btns .ac-btn:disabled { cursor: default; opacity: 1; }
+.rk-col { display: grid; }
+.rk-col .ac-btn { width: 100%; justify-content: flex-start; }
+.rk-tool { display: grid; gap: .85rem; }
+.rk-tool[hidden] { display: none; }
+.rk .ac-choice { display: flex; flex-wrap: wrap; gap: .45rem; }
+.rk .ac-choice__btn { min-height: 44px; white-space: normal; text-align: left; }
+.rk-range { display: grid; gap: .3rem; }
+.rk-range label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem .6rem; font-weight: 600; }
+.rk-range output { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ac-fg); }
+.rk-range input { width: 100%; min-height: 36px; accent-color: var(--ac-accent); }
+.rk-range small, .rk-fine { font-size: .82rem; color: var(--ac-fg-muted); }
+.rk-top { font-size: 1.02rem; }
+.rk-top strong { overflow-wrap: anywhere; }
+.rk-rows { display: grid; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+.rk-row { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) auto; gap: .15rem .5rem; align-items: baseline; padding: .4rem .55rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm); background: var(--ac-bg); }
+.rk-row.is-cand { border-color: var(--ac-accent); }
+.rk-row.is-train { border-style: dashed; border-color: var(--ac-warn); }
+.rk-rank { font-weight: 700; color: var(--ac-fg-muted); font-variant-numeric: tabular-nums; }
+.rk-name { font-weight: 600; overflow-wrap: anywhere; }
+.rk-name small { display: inline-block; margin-left: .35rem; font-weight: 400; font-size: .82rem; color: var(--ac-fg-muted); }
+.rk-row.is-train .rk-name small { color: var(--ac-fg); font-weight: 700; }
+.rk-val { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rk-badge { display: inline-block; margin-left: .35rem; padding: 0 .45rem; border: 1px solid var(--ac-accent); border-radius: 999px; font-size: .8rem; font-weight: 600; color: var(--ac-fg); background: var(--ac-accent-soft); }
+.rk-bar { grid-column: 2 / -1; position: relative; height: .6rem; border-radius: 999px; background: var(--ac-surface); border: 1px solid var(--ac-border); overflow: hidden; }
+.rk-bar i { position: absolute; inset: 0 auto 0 0; background: var(--ac-border-strong); border-radius: 999px; }
+.rk-row.is-cand .rk-bar i { background: var(--ac-accent); }
+.rk-row.is-train .rk-bar i { background: var(--ac-warn); }
+.rk-bar b { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--ac-fg); }
+.rk-out { padding: .4rem .55rem; border: 1px dashed var(--ac-border-strong); border-radius: var(--ac-radius-sm); font-size: .92rem; }
+.rk-sum { padding: .55rem .75rem; border-left: 4px solid var(--ac-accent); border-radius: 0 var(--ac-radius-sm) var(--ac-radius-sm) 0; background: var(--ac-bg); }
+.rk-sum.is-bad { border-left-color: var(--ac-danger); }
+.rk-sum.is-ok { border-left-color: var(--ac-ok); }
+.rk-ms { display: grid; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+.rk-ms li { padding: .45rem .65rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm); background: var(--ac-bg); }
+.rk-ms li.is-done { border-color: var(--ac-ok); }
+.rk-ms .rk-mk { font-weight: 700; margin-right: .3rem; color: var(--ac-fg-muted); }
+.rk-ms li.is-done .rk-mk { color: var(--ac-ok); }
+.rk-ms li p { margin-top: .3rem; font-size: .92rem; }
+.rk-flash { padding: .55rem .75rem; border: 1px dashed var(--ac-accent); border-radius: var(--ac-radius-sm); }
+.rk-flash[hidden] { display: none; }
+.rk-flash { display: grid; gap: .45rem; }
+.rk-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; }
+.rk-foot small { color: var(--ac-fg-muted); font-size: .86rem; }
+`;
+
+const shuffle = (arr) => {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+const fmt = (v) => (v === RF_TRAIN ? v.toFixed(3) : v.toFixed(4));
+const fmtTh = (v) => v.toFixed(3);
+
+// 依目前的尺與門檻排出名單（只排序、比門檻）
+function rank(ruler, th) {
+  const rows = RUNS.map((r) => ({ ...r, kind: 'test' }));
+  let outside = null;
+  if (ruler === 'train') rows.push({ name: RF, auc: RF_TRAIN, kind: 'train' });
+  else if (ruler === 'test') rows.push({ name: RF, auc: RF_TEST, kind: 'test' });
+  else outside = RF;
+  rows.sort((a, b) => b.auc - a.auc);
+  // 同分同名次
+  rows.forEach((r, i) => { r.pos = i > 0 && rows[i - 1].auc === r.auc ? rows[i - 1].pos : i + 1; });
+  const cands = rows.filter((r) => r.auc > th + 1e-9);
+  return { rows, cands, outside };
+}
+
+export function mount(el, ctx) {
+  const { h, choiceGroup } = ctx.lib;
+  ctx.css(CSS);
+
+  const store = ctx.persist('rank', {
+    default: { guess: null, q: null, done: {} },
+    version: 1,
+    validate: (v) => v && typeof v === 'object'
+      && (v.guess === null || v.guess === 'flip' || v.guess === 'stay')
+      && (v.q === null || Q.options.some((o) => o.id === v.q))
+      && v.done && typeof v.done === 'object',
+  });
+  let st = { ...store.get(), done: { ...store.get().done } };
+  const save = () => store.set({ ...st, done: { ...st.done } });
+
+  let ruler = 'train';
+  let th = TH_DEFAULT;
+
+  // ── 先猜 ──
+  const guessOpts = shuffle([
+    { id: 'flip', label: '會換人，它就不是第一名了' },
+    { id: 'stay', label: '不會換人，它還是第一名' },
+  ]);
+  const guessBtns = h('div', { class: 'rk-btns' });
+  const guessMsg = h('p', { 'aria-live': 'polite' });
+  const guessBtnEls = guessOpts.map((g) => {
+    const b = h('button', { type: 'button', class: 'ac-btn', 'aria-pressed': 'false' }, g.label);
+    b.addEventListener('click', () => {
+      if (st.guess != null) return;
+      st.guess = g.id;
+      save();
+      renderAll();
+      rulerPick.el.querySelector('[aria-pressed="true"]')?.focus();
+    });
+    guessBtns.append(b);
+    return [g.id, b];
+  });
+  const guessBox = h('div', { class: 'rk-box' },
+    h('p', {}, h('strong', {}, '先猜一下：'),
+      'rf-autolog 有兩個數字：autolog 記的訓練集分數 0.992，和自己補記的測試集 AUC 0.9656；其他 run 記的都是測試集 AUC。'
+      + '拿訓練集分數跟大家排在一起，rf-autolog 是第一名。換成它的測試集 AUC，第一名會不會換人？'),
+    guessBtns, guessMsg);
+
+  // ── 控制項 ──
+  const rulerPick = choiceGroup(RULERS, {
+    label: 'rf-autolog 這一列用哪個數字', value: ruler,
+    onChange: (id) => { if (id == null) return; ruler = id; update(); },
+  });
+  const rangeId = `rk-th-${Math.random().toString(36).slice(2, 8)}`;
+  const thInput = h('input', {
+    type: 'range', id: rangeId, min: String(TH_MIN), max: String(TH_MAX), step: String(TH_STEP), value: String(TH_DEFAULT),
+  });
+  const thOut = h('output', { for: rangeId }, fmtTh(th));
+  thInput.addEventListener('input', () => { th = Math.round(Number(thInput.value) * 1000) / 1000; update(); });
+  const rangeBox = h('div', { class: 'rk-range' },
+    h('label', { for: rangeId }, h('span', {}, '候選門檻：分數高於'), thOut),
+    thInput,
+    h('small', {}, `可以用方向鍵一次調 ${TH_STEP}，範圍 ${fmtTh(TH_MIN)}–${fmtTh(TH_MAX)}。`));
+
+  // ── 結果 ──
+  const topLine = h('p', { class: 'rk-top' });
+  const rowsList = h('ol', { class: 'rk-rows', 'aria-label': '依分數由高到低排的 run' });
+  const outBox = h('p', { class: 'rk-out', hidden: true });
+  const sum = h('p', { class: 'rk-sum', role: 'status' });
+  const msFlash = h('div', { class: 'rk-flash', 'aria-live': 'polite', hidden: true });
+  const msList = h('ol', { class: 'rk-ms' });
+
+  // ── 最後一小題 ──
+  const qOpts = shuffle(Q.options);
+  const qBtns = h('div', { class: 'rk-btns rk-col' });
+  const qMsg = h('p', { 'aria-live': 'polite' });
+  const qBtnEls = qOpts.map((o) => {
+    const b = h('button', { type: 'button', class: 'ac-btn', 'aria-pressed': 'false' }, o.text);
+    b.addEventListener('click', () => { st.q = o.id; save(); renderAll(); });
+    qBtns.append(b);
+    return [o.id, b];
+  });
+
+  const resetAll = h('button', { type: 'button', class: 'ac-btn ac-btn--sm' }, '全部重來');
+  const foot = h('small', {});
+
+  const tool = h('div', { class: 'rk-tool' },
+    h('div', { class: 'rk-box' },
+      h('p', { class: 'rk-h' }, 'rf-autolog 這一列用哪個數字'), rulerPick.el,
+      rangeBox),
+    h('div', { class: 'rk-box' },
+      h('p', { class: 'rk-h' }, '照分數由高到低排，高於門檻的標成候選'),
+      topLine, rowsList, outBox, sum, msFlash,
+      h('p', { class: 'rk-fine' }, '這是照課文數字排的簡化示意，不是重新實測：分數是本課開頭表格與第 02 節的 notebook 實測紀錄，這裡只做排序、比門檻；「沒補記」是假設的情況。長條從 0.90 畫起，把差距放大了。')),
+    h('div', { class: 'rk-box' },
+      h('p', { class: 'rk-h' }, '試試看，把這四種情況都調出來'), msList),
+    h('div', { class: 'rk-box' },
+      h('p', {}, h('strong', {}, '最後一小題：'), Q.q), qBtns, qMsg));
+
+  el.append(h('div', { class: 'rk' }, guessBox, tool, h('div', { class: 'rk-foot' }, foot, resetAll)));
+
+  function checkMissions(res) {
+    const hit = [];
+    const top = res.rows[0];
+    if (ruler === 'train' && top.name === RF) hit.push('top-train');
+    if (ruler === 'test' && top.name !== RF) hit.push('top-test');
+    if (ruler === 'none') hit.push('none');
+    if (ruler === 'train' && res.cands.length === 1 && res.cands[0].name === RF) hit.push('only-train');
+    const fresh = hit.filter((id) => !st.done[id]);
+    fresh.forEach((id) => { st.done[id] = true; });
+    if (fresh.length) {
+      save();
+      msFlash.hidden = false;
+      msFlash.replaceChildren(...fresh.map((id) => {
+        const m = MISSIONS.find((x) => x.id === id);
+        let extra = '';
+        if (id === 'top-test' && st.guess) extra = st.guess === 'flip' ? '跟你一開始猜的一樣。' : '跟你一開始猜的不一樣。';
+        return ctx.lib.h('span', { class: 'rk-fl' }, `調出來了：${m.text}。${extra}${m.found}`);
+      }));
+    }
+  }
+
+  function update() {
+    msFlash.hidden = true;
+    const res = rank(ruler, th);
+    checkMissions(res);
+    renderAll();
+  }
+
+  resetAll.addEventListener('click', () => {
+    store.reset();
+    st = { guess: null, q: null, done: {} };
+    ruler = 'train';
+    th = TH_DEFAULT;
+    rulerPick.set(ruler);
+    thInput.value = String(TH_DEFAULT);
+    msFlash.hidden = true;
+    renderAll();
+    guessBtnEls[0][1].focus();
+  });
+
+  function renderAll() {
+    // 先猜
+    for (const [id, b] of guessBtnEls) {
+      b.setAttribute('aria-pressed', String(st.guess === id));
+      b.disabled = st.guess != null;
+    }
+    guessMsg.textContent = st.guess == null
+      ? '猜完會打開下面的排名，自己切換一次就知道。'
+      : '猜好了。下面一開始用的是訓練集分數：把 rf-autolog 換成測試集 AUC，看第一名是誰。';
+    tool.hidden = st.guess == null;
+
+    // 排名
+    const res = rank(ruler, th);
+    thOut.textContent = fmtTh(th);
+    const top = res.rows[0];
+    topLine.replaceChildren('第一名：', h('strong', {}, top.name), `（${fmt(top.auc)}，${top.kind === 'train' ? '訓練集分數' : '測試集 AUC'}）`);
+    const pct = (v) => `${Math.max(0, Math.min(100, ((v - LO) / (HI - LO)) * 100)).toFixed(1)}%`;
+    const candSet = new Set(res.cands.map((r) => r.name));
+    rowsList.replaceChildren(...res.rows.map((r) => {
+      const cand = candSet.has(r.name);
+      const cls = ['rk-row', cand ? 'is-cand' : '', r.kind === 'train' ? 'is-train' : ''].filter(Boolean).join(' ');
+      return h('li', { class: cls },
+        h('span', { class: 'rk-rank' }, String(r.pos)),
+        h('span', { class: 'rk-name' }, r.name,
+          h('small', {}, r.kind === 'train' ? '訓練集分數' : '測試集 AUC'),
+          cand ? h('span', { class: 'rk-badge' }, '候選') : null),
+        h('span', { class: 'rk-val' }, fmt(r.auc)),
+        h('span', { class: 'rk-bar', 'aria-hidden': 'true' }, h('i', { style: `width:${pct(r.auc)}` }), h('b', { style: `left:${pct(th)}` })));
+    }));
+    if (res.outside) {
+      outBox.hidden = false;
+      outBox.textContent = `${res.outside}：沒有測試集 AUC，排不進來（autolog 只記了訓練集分數）。`;
+    } else {
+      outBox.hidden = true;
+    }
+
+    const names = res.cands.map((r) => r.name);
+    const mixed = ruler === 'train' && candSet.has(RF);
+    const topMixed = ruler === 'train' && top.name === RF;
+    let text = names.length
+      ? `高於 ${fmtTh(th)} 的候選有 ${names.length} 個：${names.join('、')}。`
+      : `高於 ${fmtTh(th)} 的候選一個都沒有。`;
+    if (mixed || topMixed) {
+      text += ' 注意虛線那一列：rf-autolog 用的是訓練集分數，跟其他列不是同一把尺，它的名次和候選資格都不能直接算數。';
+      sum.className = 'rk-sum is-bad';
+    } else if (ruler === 'none') {
+      text += ' 排進來的每一列都是測試集 AUC，比得公平；只是 rf-autolog 缺了可比的數字，要補記才能一起比。';
+      sum.className = 'rk-sum';
+    } else {
+      text += ' 每一列都是同一份測試集算的 AUC，這張排名比得公平。';
+      sum.className = 'rk-sum is-ok';
+    }
+    sum.textContent = text;
+
+    // 試出來的
+    msList.replaceChildren(...MISSIONS.map((m) => {
+      const done = !!st.done[m.id];
+      return h('li', { class: done ? 'is-done' : '' },
+        h('span', { class: 'rk-mk' }, done ? '✓ 調出來了' : '還沒調出來'),
+        m.text,
+        done ? h('p', {}, m.found) : null);
+    }));
+
+    // 小題
+    for (const [id, b] of qBtnEls) b.setAttribute('aria-pressed', String(st.q === id));
+    if (st.q == null) {
+      qMsg.textContent = '';
+    } else {
+      const o = Q.options.find((x) => x.id === st.q);
+      qMsg.textContent = st.q === Q.answer ? `${o.why}` : `還不對。${o.why} ${Q.explain}`;
+    }
+
+    const n = MISSIONS.filter((m) => st.done[m.id]).length;
+    foot.textContent = st.guess == null ? '' : `四種情況已調出 ${n} 種。`;
+  }
+
+  renderAll();
+}
