@@ -88,10 +88,13 @@ const CSS = `
 .gtt-desc { margin: 0; padding: .45rem .6rem; border-left: 3px solid var(--ac-border-strong); background: var(--ac-surface); font-size: .86rem; line-height: 1.6; overflow-wrap: anywhere; }
 .gtt-quick { display: flex; flex-wrap: wrap; gap: .45rem; }
 .gtt-quick .ac-btn { min-height: 44px; }
+.gtt-top { position: sticky; top: 3.6rem; z-index: 2; padding: .4rem .55rem; border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm); background: var(--ac-bg-elev); color: var(--ac-fg); }
+.gtt-top .gtt-top-flip { display: block; color: var(--ac-accent); }
 .gtt-grp { margin: .35rem 0 0; font-size: .84rem; font-weight: 700; color: var(--ac-fg-muted); }
 .gtt-qs { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; }
 .gtt-q { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); gap: .45rem; align-items: start; width: 100%; min-height: 44px; padding: .45rem .6rem; text-align: left;
   border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm); background: var(--ac-bg); color: var(--ac-fg); font: inherit; cursor: pointer; }
+.gtt-q { scroll-margin-top: 9rem; }
 .gtt-q:focus-visible { outline: 2px solid var(--ac-accent); outline-offset: 2px; }
 .gtt-q[aria-pressed="true"] { border-color: var(--ac-accent); background: var(--ac-surface); }
 .gtt-box { font-size: 1.15rem; line-height: 1.3; color: var(--ac-fg-muted); }
@@ -193,7 +196,8 @@ function rowResult(row, n) {
 
 function hiddenLine(row, n) {
   const verb = row.q.should ? '沒叫到' : '叫到了';
-  const idx = [...row.str].map((c, i) => ((row.q.should ? c === '0' : c === '1') ? i + 1 : 0)).filter(Boolean);
+  const idx = [...row.str].map((c, i) => ((row.q.should ? c === '0' : c === '1') ? i + 1 : 0)).filter(Boolean)
+    .filter((i) => !row.on || i > n);
   const which = idx.map((i) => `第 ${i} 次`).join('、');
   if (!row.on) return `${row.q.short}（${KIND[row.q.kind]}句子，你沒測）：3 次裡 ${which}${verb}`;
   return `${row.q.short}（你只看前 ${n} 次）：${which}${verb}`;
@@ -235,6 +239,9 @@ function askGap(r) {
 export function mount(el, ctx) {
   const { h, choiceGroup, copyButton } = ctx.lib;
   ctx.css(CSS);
+  // 外框預設 overflow: hidden 會讓句子清單上方的結論行黏不住；改成 clip（一樣裁掉圓角外的內容，但不擋 sticky）
+  const prevOverflow = el.style.overflow;
+  el.style.overflow = 'clip';
 
   const valid = (v) => v && typeof v === 'object'
     && DESCS.some((d) => d.id === v.desc) && MODELS.some((m) => m.id === v.model)
@@ -257,6 +264,7 @@ export function mount(el, ctx) {
       if (s.guess != null) return;
       s = clone({ ...DEFAULT, guess: g.id });
       flash.hidden = true;
+      lastSent = '';
       save();
       renderAll();
       qBtns.s2?.focus();
@@ -317,6 +325,8 @@ export function mount(el, ctx) {
   quickOne.addEventListener('click', () => change({ sel: ['s1'] }, 'sent'));
   quickNone.addEventListener('click', () => change({ sel: [] }, 'sent'));
   const sLive = h('p', { class: 'gtt-live', 'aria-live': 'polite' });
+  const sTop = h('p', { class: 'gtt-live gtt-top', 'aria-live': 'polite' });
+  let lastSent = '';
 
   const ctl = h('div', { class: 'gtt-ctl' },
     h('div', { class: 'gtt-row' }, h('p', { class: 'gtt-lab' }, 'description 用哪一版'), dGroup.el, dLive, dText),
@@ -325,6 +335,7 @@ export function mount(el, ctx) {
     h('div', { class: 'gtt-row' },
       h('p', { class: 'gtt-lab' }, '拿哪幾句來測（點一下勾選或取消）'),
       h('div', { class: 'gtt-quick' }, quickAll, quickOne, quickNone),
+      sTop,
       h('p', { class: 'gtt-grp' }, '該觸發：要的就是週報'), mkList(true),
       h('p', { class: 'gtt-grp' }, '差一點、不該觸發：沾邊，但要的不是週報'), mkList(false),
       sLive));
@@ -347,6 +358,7 @@ export function mount(el, ctx) {
     store.reset();
     s = clone(DEFAULT);
     flash.hidden = true;
+    lastSent = '';
     renderAll();
     guessBtns.querySelector('button')?.focus();
   });
@@ -406,8 +418,16 @@ export function mount(el, ctx) {
 
   const KEYNAME = { desc: 'description', model: '模型', runs: '每句跑幾次', sent: '測試句' };
 
+  // 沒翻轉時照實寫：前後結論一樣寫「還是」，不一樣（例如「沒抓到問題」↔「什麼都沒測」）寫從哪個變成哪個
+  const sameLine = (b, a) => (verdictWord(b) === verdictWord(a)
+    ? `結論沒有翻轉，還是「${verdictWord(a)}」`
+    : `結論從「${verdictWord(b)}」變成「${verdictWord(a)}」，兩個都不是「抓到問題」，不算翻轉`);
+
   function react(key, b, a) {
     const flipped = b.fail !== a.fail;
+    lastSent = key === 'sent'
+      ? (flipped ? `結論翻轉了：${verdictWord(b)} → ${verdictWord(a)}` : sameLine(b, a))
+      : '';
     const hits = [];
     if (flipped && (key === 'sent' || key === 'runs' || key === 'model')) { const r = record(key, b, a); if (r) hits.push(r); }
     if (a.fullCover && a.state === 'pass') { const r = record('clean', b, a); if (r) hits.push(r); }
@@ -418,7 +438,7 @@ export function mount(el, ctx) {
         `這次你改的是「${KEYNAME[key]}」。`);
       if (!hits.length) kids.push(shortVerdict(a));
     } else if (!hits.length) {
-      kids.push(`改了「${KEYNAME[key]}」，結論沒有翻轉，還是「${verdictWord(a)}」。`, h('br'), shortVerdict(a));
+      kids.push(`改了「${KEYNAME[key]}」，${sameLine(b, a)}。`, h('br'), shortVerdict(a));
     }
     if (hits.length) {
       if (kids.length) kids.push(h('br'));
@@ -499,6 +519,8 @@ export function mount(el, ctx) {
     quickOne.disabled = s.sel.length === 1 && s.sel[0] === 's1';
     quickNone.disabled = s.sel.length === 0;
     const gap = r.missingKinds.length ? `少了${r.missingKinds.map((k) => KIND[k]).join('、')}句子。` : '四種說法都有。';
+    sTop.replaceChildren(...(lastSent ? [h('strong', { class: 'gtt-top-flip' }, `剛才：${lastSent}。`)] : []),
+      `勾了 ${r.shouldOn.length} 句該觸發、${r.nearOn.length} 句差一點 → `, h('strong', {}, sv));
     sLive.replaceChildren(`勾了 ${r.shouldOn.length} 句該觸發、${r.nearOn.length} 句差一點；${gap}→ `, h('strong', {}, sv));
 
     verdict.className = `gtt-verdict${r.state === 'fail' ? ' is-fail' : r.state === 'pass' ? '' : ' is-part'}`;
@@ -527,4 +549,5 @@ export function mount(el, ctx) {
   }
 
   renderAll();
+  return () => { el.style.overflow = prevOverflow; };
 }
