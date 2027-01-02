@@ -65,7 +65,7 @@
 ## 已知限制與可以加深的方向
 
 - 沒有實跑紀錄（見上）。有沙盒時第一件事是重錄。
-- Windows 上 `python3` 可能叫不起來；課文只給「卡住時把指令和整段訊息貼給 AI」的做法，沒有列各系統的安裝步驟（不想寫沒驗證過的指令）。
+- Windows 沒有實機輸出，所以 Windows 分頁只給「貼給 AI 的話」與判斷方法，不列指令（見修訂紀錄 w270102084625b850）。
 - 影片後半（錯誤分析、LLM 評審、跑多次取比例、換另一個模型當評審）這門課沒做，擁有者的紀錄也沒有。可以另開一門接續：
   把這套六題換成真的 AI 代理、每題跑多次，再加一個拿人工標記校正過的 LLM 評審。
 
@@ -75,3 +75,21 @@
 - 2027-01-02（w2701020256290773）：第 1 單元「準備」一節第一次叫讀者打開終端機的地方，加了 Windows／Mac 分頁（`ac-tabs group="os"`），
   各寫怎麼打開終端機（Windows：Windows 鍵搜「終端機」，Windows 10 改搜 PowerShell；Mac：Command＋空白鍵搜「終端機」或 Finder→應用程式→工具程式）。
   原本那句「先進到 first-eval 資料夾裡」移到分頁後面，改成「打開了，還要讓它進到 first-eval 資料夾裡……」，後面問 AI 的那句照舊。其他內容沒動。
+- 2027-01-02（w270102084625b850）：第 1 單元「準備」一節，在打開終端機的分頁後面加了兩小節（其他章節、互動、測驗、影片沒動）：
+  - 「確認電腦上有 Python 3」：Windows／Mac 分頁（`group="os"`）。Windows 打 `python --version`，看到 Python 3 開頭就把後面每一步的 python3 改打 python；
+    打開 Microsoft Store 或找不到＝還沒裝，連 python.org Windows 下載頁；`python` 不行但 `py --version` 可以就改打 py。
+    Mac 打 `python3 --version`，沒有就連 python.org macOS 下載頁。開頭那句「不用另外安裝任何東西」改成「電腦上要有 Python 3……除此之外不用另外安裝」。
+  - 「進到 first-eval 資料夾」：Windows `cd $HOME\Downloads\first-eval`＋`ls`、Mac `cd ~/Downloads/first-eval`＋`ls`；
+    列出剛好五個檔名才算對；只列出一個 first-eval＝解壓縮多包一層，再 `cd first-eval`。原本「問 AI」那句留作備案。
+  - **依據**：這次主機上仍然沒有 `sbx`，所以沒有簽章的 `runs/*.json`。Mac 分頁的三段「實際跑的輸出」（`Python 3.12.3`、五個檔名、多包一層時的兩行）
+    是 2027-01-02 在工作暫存目錄裡、用 Linux 主機上的 zsh 5.9（Mac 預設 shell）透過 `script` 取得終端機寬度實際跑的唯讀指令
+    （查版本、換資料夾、列檔案；HOME 指到暫存目錄，解壓縮課程的 first-eval.zip），輸出原樣貼上，課文寫明是 Linux 跑的、沒有 Mac。
+    Windows 部分沒有實機跑過，照官方文件寫並附連結：docs.python.org〈Using Python on Windows〉（裝好後 python、py 可用，建議 python；
+    python 打開 Store＝沒裝好）、Microsoft Learn Set-Location／Get-ChildItem（Windows 上 ls 是別名，預設 Mode、LastWriteTime、Length、Name 四欄）／
+    about_Automatic_Variables（$HOME）。有沙盒或 Windows 機器時，應重錄成 `<ac-run>` 並補 Windows 實機輸出。
+  - 「解壓縮時多包一層」是一般情況的提醒，沒有指明哪一種解壓縮工具會這樣（沒有官方依據）。
+  - 同日第 1 輪品質關卡退回（K2：Windows 分頁的指令沒有實跑輸出）。改成：Windows 兩個分頁**不列出任何沒跑過的指令**，
+    各放一段可以貼給 AI 的話（確認 Python 3／進到 first-eval 資料夾），再寫怎麼判斷 AI 給的做法對不對（要看到「Python 3.」開頭、要列出五個檔名，Windows 看 Name 欄）。
+    官方文件連結留著（Python〈Using Python on Windows〉、微軟 Get-ChildItem）。`py --version`、`$HOME\Downloads\…` 都拿掉了。
+    擁有者之後若提供 Windows 上實際跑的紀錄，可以把 Windows 指令與輸出放回分頁裡（當作附上的操作素材）。
+    Mac 分頁仍是 Linux 上跑的輸出（課文寫明），檢查員有提到這點但沒有要求改。
