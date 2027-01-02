@@ -191,7 +191,7 @@ const M3 = {
   },
 };
 const TONE_WORD = { ok: '最合適', warn: '用得了，但有缺點', bad: '不行' };
-const slowOnline = (f, w) => M3[f][w][1][0] === '來不及回答';
+const slowOnline = (f, w) => Boolean(w) && M3[f][w][1][0] === '來不及回答';
 
 const CASES = [
   { no: 1, title: '新欄位上線了沒' },
@@ -202,7 +202,7 @@ const CASES = [
 const defaultEv = () => ({
   1: { log: true, offline: true, online: false, fill: false },
   2: { ttl: 1, err: true, isna: true, count: false },
-  3: { feat: 'cart', way: 'store' },
+  3: { feat: 'cart', way: null }, // way 一開始沒選：讀者自己選了放法，才標出合不合適
 });
 
 // 先猜：只放第 1、2 件。揭曉時用同一個模擬算讀者猜的那一種驗法
@@ -230,7 +230,7 @@ const TASKS = [
   { id: 't2', c: 1, text: '第 1 件：調出「線上查了，乙、丙卻還是混過去」的驗法', ok: (ev) => ev.online && misfits(observe1(ev)).length > 0 },
   { id: 't3', c: 2, text: '第 2 件：讓畫面看得出 ttl 1 天少了幾筆', ok: (ev) => ev.ttl === 1 && reveal2(ev) },
   { id: 't4', c: 2, text: '第 2 件：把 ttl 調進第 04 節說的起點範圍', ok: (ev, touched) => touched.ttl && ev.ttl >= 2 && ev.ttl <= 3 },
-  { id: 't5', c: 3, text: '第 3 件：替「這次購物車金額 ÷ 平均客單價」找到兩邊都拿得到、又是同一份邏輯的放法', ok: (ev) => ev.feat === 'cart' && M3.cart[ev.way][3][0] === 'ok' },
+  { id: 't5', c: 3, text: '第 3 件：替「這次購物車金額 ÷ 平均客單價」找到兩邊都拿得到、又是同一份邏輯的放法', ok: (ev) => ev.feat === 'cart' && Boolean(ev.way) && M3.cart[ev.way][3][0] === 'ok' },
   { id: 't6', c: 3, text: '第 3 件：找出一個該每天批次算好存起來的特徵', ok: (ev) => ev.way === 'store' && M3[ev.feat].store[3][0] === 'ok' },
   { id: 't7', c: 3, text: '第 3 件：找出一個線上來不及回答的組合', ok: (ev) => slowOnline(ev.feat, ev.way) },
 ];
@@ -246,6 +246,9 @@ export function mount(el, ctx) {
   let guess = { 1: null, 2: null };
   let locked = { 1: false, 2: false };
   let judged = { 1: null, 2: null };
+  // 動過控制項＝看過答案；按「全部重來」不清掉，之後重猜標成看過答案之後的重答、不算數
+  let seen = { 1: false, 2: false };
+  let guessedAfterSeen = { 1: false, 2: false };
   let done = {};
   let order = {};
   const reshuffle = () => { order = { 1: shuffle(GUESS[1].options), 2: shuffle(GUESS[2].options) }; };
@@ -255,7 +258,7 @@ export function mount(el, ctx) {
   const metric = {
     1: () => misfits(observe1(ev[1])).length,
     2: () => lossView2(ev[2]),
-    3: () => `${W3[ev[3].way]}：${TONE_WORD[M3[ev[3].feat][ev[3].way][3][0]]}`,
+    3: () => (ev[3].way ? `${W3[ev[3].way]}：${TONE_WORD[M3[ev[3].feat][ev[3].way][3][0]]}` : '還沒選放法'),
   };
   function deltaText(c, ctl) {
     const l = last[c];
@@ -272,11 +275,20 @@ export function mount(el, ctx) {
     fn();
     last = { ...last, [c]: { ctl, before, after: metric[c]() } };
     touched = { ...touched, [c]: true, ...(ctl === 'ttl' ? { ttl: true } : {}) };
-    if (c in locked) locked = { ...locked, [c]: true };
+    if (c in locked) {
+      locked = { ...locked, [c]: true };
+      seen = { ...seen, [c]: true };
+    }
     for (const t of TASKS) {
       if (t.c === c && !done[t.id] && t.ok(ev[c], touched)) done = { ...done, [t.id]: true };
     }
     render();
+    // 手機上：動過的控制項正下方那行結論在畫面外時，捲到剛好看得到
+    const line = c === 1 ? line1[ctl] : c === 2 ? (ctl === 'ttl' ? lineTtl : line2[ctl]) : (ctl === 'feat' ? lineFeat : lineWay);
+    if (line && typeof window !== 'undefined') {
+      const r = line.getBoundingClientRect();
+      if (r.bottom > window.innerHeight) line.scrollIntoView({ block: 'nearest', behavior: ctx.reducedMotion ? 'auto' : 'smooth' });
+    }
   }
 
   // ── 共用元素 ──
@@ -319,11 +331,12 @@ export function mount(el, ctx) {
   const sum1 = h('div', { class: 'fb-sum', role: 'status' });
   const cards1 = h('ul', { class: 'fb-cards' });
   const tasks1 = h('ul', { class: 'fb-tasks' });
+  // 這段小字就是第 1 件的答案：動手之後才顯示
+  const foot1 = h('p', { class: 'fb-fine' }, '離線每次重讀來源；apply 之後什麼都不做，線上沒有；只跑 materialize_incremental，線上是 None；補跑全量才有值，照第 07 節那張表。線上查不到是回 None、不報錯，被補成 0 會看起來很正常，照第 06 節。');
   const panel1 = h('div', { class: 'fb' },
     h('div', { class: 'fb-box' }, ask1), g1.el,
     h('div', { class: 'fb-box' }, h('p', { class: 'fb-h' }, '你要看哪幾項'), ...ctlEls1),
-    sum1, h('p', { class: 'fb-h' }, '三份版本各看到什麼'), cards1, tasks1,
-    h('p', { class: 'fb-fine' }, '離線每次重讀來源；apply 之後什麼都不做，線上沒有；只跑 materialize_incremental，線上是 None；補跑全量才有值，照第 07 節那張表。線上查不到是回 None、不報錯，被補成 0 會看起來很正常，照第 06 節。'));
+    sum1, h('p', { class: 'fb-h' }, '三份版本各看到什麼'), cards1, tasks1, foot1);
 
   // ── 第 2 件 ──
   const ask2 = h('p', {}, '你請人把 ttl 從 3 天改成 1 天，想讓模型只用比較新的特徵。交回來說：「改好了，查詢沒報錯，缺值檢查是 0。」這份資料每天更新一次，進去的事件是 360 筆。你來決定 ttl 給幾天、看哪幾項。');
@@ -354,19 +367,21 @@ export function mount(el, ctx) {
   });
   const sum2 = h('div', { class: 'fb-sum', role: 'status' });
   const cards2 = h('ul', { class: 'fb-cards' });
+  const cardsH2 = h('p', { class: 'fb-h' });
+  const foot2 = h('p', { class: 'fb-fine' });
   const tasks2 = h('ul', { class: 'fb-tasks' });
   const panel2 = h('div', { class: 'fb' },
     h('div', { class: 'fb-box' }, ask2), g2.el,
     h('div', { class: 'fb-box' },
       h('div', { class: 'fb-ctl' }, h('span', { class: 'fb-ctl-l' }, 'ttl 給幾天'), h('div', { class: 'fb-rng' }, ttlMinus, ttlRange, ttlPlus, ttlVal), lineTtl),
       h('p', { class: 'fb-h' }, '你要看哪幾項'), ...ctlEls2),
-    sum2, h('p', { class: 'fb-h' }, 'ttl 1 天和 3 天的實測筆數，跟你現在調的比一比'), cards2, tasks2,
-    h('p', { class: 'fb-fine' }, '筆數只有 1 天和 3 天是第 04 節的實測（360 → 341、356）；其他天數課文沒有實測，畫面只給推得出的範圍：ttl 越長，被拿掉的只會一樣或更少。起點「更新週期 × 2～3」也照第 04 節。'));
+    sum2, cardsH2, cards2, tasks2, foot2);
 
   // ── 第 3 件 ──
   const ask3 = h('p', {}, '你想加一個特徵：「這次購物車金額 ÷ 這位客戶的平均客單價」。購物車金額要到查詢當下（客戶結帳那一刻）才拿得到。另外兩個特徵放在一起比：換特徵、換放法，看訓練和線上兩邊各拿不拿得到、是不是同一份邏輯。');
   const featSel = sel('哪一個特徵', Object.entries(F3).map(([id, f]) => [id, f.label]), (v) => change(3, 'feat', () => { ev[3] = { ...ev[3], feat: v }; }));
-  const waySel = sel('放在哪裡算', Object.entries(W3), (v) => change(3, 'way', () => { ev[3] = { ...ev[3], way: v }; }));
+  const waySel = sel('放在哪裡算', [['', '請選一種放法'], ...Object.entries(W3)], (v) => change(3, 'way', () => { ev[3] = { ...ev[3], way: v || null }; }));
+  waySel.options[0].disabled = true;
   const lineFeat = lineEl();
   const lineWay = lineEl();
   const sum3 = h('div', { class: 'fb-sum', role: 'status' });
@@ -390,6 +405,7 @@ export function mount(el, ctx) {
     guess = { 1: null, 2: null };
     locked = { 1: false, 2: false };
     judged = { 1: null, 2: null };
+    guessedAfterSeen = { 1: false, 2: false };
     done = {};
     reshuffle();
     render();
@@ -415,25 +431,35 @@ export function mount(el, ctx) {
   }
   // 什麼時候揭曉：讀者自己調出「看得出來」的畫面之後
   const canJudge = { 1: () => misfits(observe1(ev[1])).length === 0, 2: () => reveal2(ev[2]) };
+  const redoTag = (c) => (guessedAfterSeen[c] ? '（這是看過答案之後的重答，不算數）' : '');
   function renderGuess(c, g) {
     const pick = guess[c];
     g.btns.replaceChildren(...order[c].map((o) => {
       const b = h('button', { type: 'button', class: 'ac-btn', 'aria-pressed': String(pick === o.id) }, o.label);
       b.disabled = locked[c];
-      b.addEventListener('click', () => { if (locked[c]) return; guess = { ...guess, [c]: o.id }; render(); });
+      b.addEventListener('click', () => {
+        if (locked[c]) return;
+        guess = { ...guess, [c]: o.id };
+        guessedAfterSeen = { ...guessedAfterSeen, [c]: seen[c] };
+        render();
+      });
       return b;
     }));
     if (pick && !judged[c] && canJudge[c]()) {
       const opt = GUESS[c].options.find((o) => o.id === pick);
-      judged = { ...judged, [c]: { label: opt.label, ...judge(c, opt) } };
+      judged = { ...judged, [c]: { label: opt.label, redo: guessedAfterSeen[c], ...judge(c, opt) } };
     }
     const j = judged[c];
-    if (j) {
+    if (j && j.redo) {
+      g.msg.textContent = `你猜「${j.label}」（這是看過答案之後的重答，不算數）。${j.text}`;
+    } else if (j) {
       g.msg.textContent = `你猜「${j.label}」。${j.text}${j.ok ? '猜對了。' : '所以猜的這一項不夠；你剛才調出來的畫面才看得出來。'}`;
+    } else if (!pick && !locked[c] && seen[c]) {
+      g.msg.textContent = '你按過「全部重來」，之前已經動手看過結果；這次重猜只是重新來一次，不算猜對猜錯。';
     } else if (pick && locked[c]) {
-      g.msg.textContent = `你猜「${GUESS[c].options.find((o) => o.id === pick).label}」，已經鎖住。等你調出看得出差別的畫面，這裡會用同一個模擬對答案。`;
+      g.msg.textContent = `你猜「${GUESS[c].options.find((o) => o.id === pick).label}」${redoTag(c)}，已經鎖住。等你調出看得出差別的畫面，這裡會用同一個模擬對答案。`;
     } else if (pick) {
-      g.msg.textContent = `你猜「${GUESS[c].options.find((o) => o.id === pick).label}」。動手調下面任何一項，猜測就鎖住；調出看得出差別的畫面時，這裡會對答案。`;
+      g.msg.textContent = `你猜「${GUESS[c].options.find((o) => o.id === pick).label}」${redoTag(c)}。動手調下面任何一項，猜測就鎖住；調出看得出差別的畫面時，這裡會對答案。`;
     } else if (locked[c]) {
       g.msg.textContent = '你已經動手調了，這一題不猜了。';
     } else {
@@ -455,15 +481,35 @@ export function mount(el, ctx) {
     for (const c of C1) ctl1[c.key].input.checked = e[c.key];
     const obs = observe1(e);
     const m = misfits(obs);
-    const verdict = m.length ? `→ ${names(m)}看起來跟甲一樣，會被收下。` : '→ 乙、丙都跟甲不一樣，挑得出來。';
+    const seen = C1.filter((c) => c.key !== 'fill' && e[c.key]).map((c) => C1_LABEL[c.key]);
     const tone = m.length ? 'bad' : 'ok';
-    setLine(line1.log, `${e.log ? '三份都是「沒有錯誤」：分不出來。' : '沒看錯誤紀錄。'}${verdict}${deltaText(1, 'log')}`, tone);
-    setLine(line1.offline, `${e.offline ? '三份都「有值」：離線每次重讀來源，分不出來。' : '沒查離線。'}${verdict}${deltaText(1, 'offline')}`, tone);
+    foot1.hidden = !touched[1];
+    // 還沒動手（也就是還沒猜或剛猜完）：各項只寫勾了沒，不寫看到什麼、分不分得出來
+    if (!touched[1]) {
+      const pre = (on, off) => (on ? '勾著。勾選或取消任何一項之後，這裡才寫出這一項看到什麼、分不分得出來。' : off);
+      setLine(line1.log, pre(e.log, '沒看錯誤紀錄。'), '');
+      setLine(line1.offline, pre(e.offline, '沒查離線。'), '');
+      setLine(line1.online, pre(e.online, '沒查線上。'), '');
+      setLine(line1.fill, pre(e.fill, '沒補 0。'), '');
+      sum1.className = 'fb-sum';
+      sum1.replaceChildren(h('p', {}, '還沒動手。可以先猜上面那題，或直接勾選下面幾項；動手之後，這裡才寫出三份各看到什麼、乙、丙會不會被收下。'));
+      cards1.replaceChildren(...obs.map((o) => h('li', { class: `fb-card${o.good ? ' is-good' : ''}` },
+        h('p', { class: 'fb-card-h' }, o.name, h('small', {}, o.desc)),
+        o.good ? h('span', { class: 'fb-tag is-ok' }, '合格') : null,
+        h('p', { class: 'fb-fine' }, '動手之後才列出這一份看到什麼。'))));
+      renderGuess(1, g1);
+      renderTasks(1, tasks1);
+      return '還沒動手：可以先猜，也可以直接勾選下面幾項。';
+    }
+    // 箭頭後面是目前勾的幾項合起來的整體結論，不是這一項單看的結果
+    const verdict = `→ ${seen.length ? '目前勾的幾項合起來' : '一項都沒看'}：${m.length ? `${names(m)}看起來跟甲一樣，會被收下。` : '乙、丙都跟甲不一樣，挑得出來。'}`;
+    setLine(line1.log, `${e.log ? '單看這一項：三份都是「沒有錯誤」，分不出來。' : '沒看錯誤紀錄。'}${verdict}${deltaText(1, 'log')}`, tone);
+    setLine(line1.offline, `${e.offline ? '單看這一項：三份都「有值」，離線每次重讀來源，分不出來。' : '沒查離線。'}${verdict}${deltaText(1, 'offline')}`, tone);
     let onText = '沒查線上。';
     if (e.online) {
       onText = e.fill
-        ? '三份都看到一個數字（乙、丙是補出來的 0）：分不出來。'
-        : `${obs.map((o) => `${o.name}「${o.rows[o.rows.length - 1][1]}」`).join('、')}：乙、丙露出馬腳。`;
+        ? '單看這一項：三份都看到一個數字（乙、丙是補出來的 0），分不出來。'
+        : `單看這一項：${obs.map((o) => `${o.name}「${o.rows[o.rows.length - 1][1]}」`).join('、')}，乙、丙露出馬腳。`;
     }
     setLine(line1.online, `${onText}${verdict}${deltaText(1, 'online')}`, tone);
     let fillText;
@@ -471,7 +517,6 @@ export function mount(el, ctx) {
     else fillText = e.fill ? '乙、丙拿不到的值被補成 0，看起來跟甲的真的值一樣是個數字。' : '沒有補：乙看到「沒有值」、丙看到 None。';
     setLine(line1.fill, `${fillText}${verdict}${deltaText(1, 'fill')}`, tone);
 
-    const seen = C1.filter((c) => c.key !== 'fill' && e[c.key]).map((c) => C1_LABEL[c.key]);
     const ps = [];
     if (!seen.length) ps.push('你什麼都沒看，三份只剩交件時那句話，乙、丙都會被收下。');
     else if (!m.length) ps.push('線上查了、也沒補 0：只有甲在線上有真的值，乙是「沒有值」、丙是 None。驗收要查上線那條路，看沒補過的原始值。');
@@ -505,11 +550,44 @@ export function mount(el, ctx) {
     const vTone = reveal2(e) ? 'ok' : e.count ? 'warn' : 'bad';
     const edge = e.ttl === TTL_MIN ? '（已經是最短的 1 天）' : e.ttl === TTL_MAX ? `（已經是這裡最長的 ${TTL_MAX} 天）` : '';
     const o = out2(e.ttl);
-    const outShort = o.exact ? `實測出來 ${o.exact} 筆` : `課文沒有實測，出來 ${o.lo}～${o.hi} 筆`;
-    setLine(lineTtl, `ttl ${e.ttl} 天${edge}：${r.short}，${outShort}。目前看的幾項：${view}。${deltaText(2, 'ttl')}`, r.tone === 'ok' && reveal2(e) ? 'ok' : r.tone);
-    setLine(line2.err, `${e.err ? ERR2 : '沒看報錯。'}→ ${view}。${deltaText(2, 'err')}`, vTone);
-    setLine(line2.isna, `${e.isna ? isnaText(e.ttl) : '沒看缺值檢查。'}→ ${view}。${deltaText(2, 'isna')}`, vTone);
-    setLine(line2.count, `${e.count ? countText(e.ttl) : '沒比對筆數。'}→ ${view}。${deltaText(2, 'count')}`, vTone);
+    // 筆數（少了幾筆）只在勾了「比對進去和出來的筆數」之後出現
+    cardsH2.textContent = e.count ? 'ttl 1 天和 3 天的實測筆數，跟你現在調的比一比' : 'ttl 1 天和 3 天，跟你現在調的比一比（勾了「比對進去和出來的筆數」才列出筆數）';
+    foot2.textContent = `筆數只有 1 天和 3 天是第 04 節的實測${e.count ? '（360 → 341、356）' : ''}；其他天數課文沒有實測，畫面只給推得出的範圍：ttl 越長，被拿掉的只會一樣或更少。起點「更新週期 × 2～3」也照第 04 節。`;
+    const card = (title, sub, ttl, cur2) => {
+      const oo = out2(ttl);
+      const rows = [];
+      if (touched[2] && e.err) rows.push(['查詢有沒有報錯', '沒有', '']);
+      if (touched[2] && e.isna) rows.push(['缺值檢查', OUT2[ttl] ? '0' : '不會因為過期出現缺值', '']);
+      if (touched[2] && e.count) rows.push(['出來的筆數', oo.exact ? `${oo.exact} 筆（少了 ${IN2 - oo.exact} 筆）` : `${oo.lo}～${oo.hi} 筆（沒有實測）`, oo.exact ? (ttl === 1 ? 'warn' : '') : 'warn']);
+      rows.push(['跟起點比', rule2(ttl).short, rule2(ttl).tone]);
+      return h('li', { class: `fb-card${cur2 ? ' is-cur' : ''}` },
+        h('p', { class: 'fb-card-h' }, title, h('small', {}, sub)), kvList(rows));
+    };
+    const list = [card('ttl 3 天', '原本的設定（第 04 節實測）', 3, e.ttl === 3), card('ttl 1 天', '交回來的設定（第 04 節實測）', 1, e.ttl === 1)];
+    if (e.ttl !== 1 && e.ttl !== 3) list.push(card(`ttl ${e.ttl} 天`, '你現在調的（課文沒有實測）', e.ttl, true));
+    cards2.replaceChildren(...list);
+
+    // 還沒動手（也就是還沒猜或剛猜完）：各項只寫勾了沒，不寫看不看得出少了幾筆
+    if (!touched[2]) {
+      const pre = (on, off) => (on ? '勾著。調 ttl、勾選或取消任何一項之後，這裡才寫出這一項看得出什麼。' : off);
+      setLine(lineTtl, `ttl ${e.ttl} 天${edge}：${r.short}。動手調任何一項之後，這裡才寫出目前看的幾項看不看得出少了幾筆。`, r.tone);
+      setLine(line2.err, pre(e.err, '沒看報錯。'), '');
+      setLine(line2.isna, pre(e.isna, '沒看缺值檢查。'), '');
+      setLine(line2.count, pre(e.count, '沒比對筆數。'), '');
+      sum2.className = 'fb-sum';
+      sum2.replaceChildren(h('p', {}, '還沒動手。可以先猜上面那題，或直接拉 ttl、勾選下面幾項；動手之後，這裡才寫出目前看的幾項看不看得出訓練集少了幾筆。'), h('p', {}, r.text));
+      renderGuess(2, g2);
+      renderTasks(2, tasks2);
+      return '還沒動手：可以先猜，也可以直接拉 ttl、勾選下面幾項。';
+    }
+    const outShort = e.count ? (o.exact ? `，實測出來 ${o.exact} 筆` : `，課文沒有實測，出來 ${o.lo}～${o.hi} 筆`) : '';
+    setLine(lineTtl, `ttl ${e.ttl} 天${edge}：${r.short}${outShort}。目前看的幾項：${view}。${deltaText(2, 'ttl')}`, r.tone === 'ok' && reveal2(e) ? 'ok' : r.tone);
+    // 箭頭後面是目前勾的幾項合起來的整體結論，不是這一項單看的結果
+    const anySeen = e.err || e.isna || e.count;
+    const verdict = `→ ${anySeen ? '目前勾的幾項合起來' : '一項都沒看'}：${view}。`;
+    setLine(line2.err, `${e.err ? `單看這一項：${ERR2}` : '沒看報錯。'}${verdict}${deltaText(2, 'err')}`, vTone);
+    setLine(line2.isna, `${e.isna ? `單看這一項：${isnaText(e.ttl)}` : '沒看缺值檢查。'}${verdict}${deltaText(2, 'isna')}`, vTone);
+    setLine(line2.count, `${e.count ? `單看這一項：${countText(e.ttl)}` : '沒比對筆數。'}${verdict}${deltaText(2, 'count')}`, vTone);
 
     const ps = [];
     if (e.count) {
@@ -526,21 +604,6 @@ export function mount(el, ctx) {
     ps.push(r.text);
     sum2.className = `fb-sum is-${vTone === 'ok' ? r.tone : vTone === 'warn' ? 'warn' : 'bad'}`;
     sum2.replaceChildren(...ps.map((t) => h('p', {}, t)));
-
-    const card = (title, sub, ttl, cur2) => {
-      const oo = out2(ttl);
-      const rows = [
-        ['查詢有沒有報錯', '沒有', ''],
-        ['缺值檢查', OUT2[ttl] ? '0' : '不會因為過期出現缺值', ''],
-        ['出來的筆數', oo.exact ? `${oo.exact} 筆（少了 ${IN2 - oo.exact} 筆）` : `${oo.lo}～${oo.hi} 筆（沒有實測）`, oo.exact ? (ttl === 1 ? 'warn' : '') : 'warn'],
-        ['跟起點比', rule2(ttl).short, rule2(ttl).tone],
-      ];
-      return h('li', { class: `fb-card${cur2 ? ' is-cur' : ''}` },
-        h('p', { class: 'fb-card-h' }, title, h('small', {}, sub)), kvList(rows));
-    };
-    const list = [card('ttl 3 天', '原本的設定（第 04 節實測）', 3, e.ttl === 3), card('ttl 1 天', '交回來的設定（第 04 節實測）', 1, e.ttl === 1)];
-    if (e.ttl !== 1 && e.ttl !== 3) list.push(card(`ttl ${e.ttl} 天`, '你現在調的（課文沒有實測）', e.ttl, true));
-    cards2.replaceChildren(...list);
     renderGuess(2, g2);
     renderTasks(2, tasks2);
     return `ttl ${e.ttl} 天，${view}；${r.short}。`;
@@ -550,7 +613,19 @@ export function mount(el, ctx) {
   function render3() {
     const { feat, way } = ev[3];
     featSel.value = feat;
-    waySel.value = way;
+    waySel.value = way || '';
+    // 讀者還沒選放法：不標哪一種合適、也不列兩邊拿不拿得到
+    if (!way) {
+      setLine(lineFeat, `「${F3[feat].label}」：${F3[feat].sub}。在下面選一種放法之後，這裡才寫出三種放法裡哪一種最合適。${deltaText(3, 'feat')}`, '');
+      setLine(lineWay, '還沒選放法。選一種，這裡就寫出訓練那邊、線上那邊拿不拿得到，是不是同一份邏輯。', '');
+      sum3.className = 'fb-sum';
+      sum3.replaceChildren(h('p', {}, `你還沒選「${F3[feat].label}」要放在哪裡算。先自己想一想，再從「放在哪裡算」選一種。`));
+      cards3.replaceChildren(...Object.keys(W3).map((w) => h('li', { class: 'fb-card' },
+        h('p', { class: 'fb-card-h' }, W3[w]),
+        h('p', { class: 'fb-fine' }, '選了放法之後才列出兩邊拿不拿得到。'))));
+      renderTasks(3, tasks3);
+      return `「${F3[feat].label}」還沒選放法。`;
+    }
     const row = M3[feat][way];
     const [train, online, same, [tone, text]] = row;
     const best = Object.keys(W3).filter((w) => M3[feat][w][3][0] === 'ok').map((w) => W3[w]);

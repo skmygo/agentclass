@@ -35,6 +35,7 @@ const RULERS = [
 
 const MISSIONS = [
   { id: 'top-train', text: '讓 rf-autolog 排第一',
+    note: '一載入時它就排第一，這不算：要從別的數字切回「autolog 記的訓練集分數」才算。',
     found: 'rf-autolog 拿 autolog 記的訓練集分數 0.992 排，一下子跳到第一。可是其他七列量的都是測試集（模型沒看過的資料），它這一列量的是訓練時看過的資料，不是同一把尺。這個第一名是比法造成的。' },
   { id: 'top-test', text: '從訓練集分數換成測試集 AUC，讓第一名換人',
     found: '換成自己補記的測試集 AUC 0.9656，第一名變成 depth=16（0.9685），depth=8（0.9674）第二，rf-autolog 掉到第三。模型一樣、run 一樣，只換了拿來比的數字，排名就翻了。0.992 和 0.966 的落差，就是第 02 節說的訓練集、測試集差距。' },
@@ -145,7 +146,7 @@ export function mount(el, ctx) {
   ctx.css(CSS);
 
   const store = ctx.persist('rank', {
-    default: { guess: null, q: null, qWrong: 0, done: {} },
+    default: { guess: null, q: null, qWrong: 0, done: {}, replay: false },
     version: 1,
     validate: (v) => v && typeof v === 'object'
       && (v.guess === null || v.guess === 'flip' || v.guess === 'stay')
@@ -156,6 +157,10 @@ export function mount(el, ctx) {
   let st = { ...store.get(), done: { ...store.get().done } };
   // 舊存檔沒有 qWrong：已選了錯的選項就當作錯過一次
   if (!Number.isInteger(st.qWrong)) st.qWrong = st.q != null && st.q !== Q.answer ? 1 : 0;
+  // replay：按過「全部重來」而且之前已經看過結果，之後的猜測與小題作答都是看過答案之後的重答，不算數
+  st.replay = st.replay === true;
+  // 小題的答案亮出來了（答對，或答錯兩次）：之後就鎖住，不能再改選
+  const qRevealed = () => st.q === Q.answer || st.qWrong >= 2;
   const save = () => store.set({ ...st, done: { ...st.done } });
 
   let ruler = 'train';
@@ -191,14 +196,19 @@ export function mount(el, ctx) {
   // ── 控制項 ──
   const rulerPick = choiceGroup(RULERS, {
     label: 'rf-autolog 這一列用哪個數字', value: ruler,
-    onChange: (id) => { if (id == null) return; ruler = id; update(); },
+    onChange: (id) => { if (id == null) return; ruler = id; update(); showLine(rulerNow); },
   });
   const rangeId = `rk-th-${Math.random().toString(36).slice(2, 8)}`;
   const thInput = h('input', {
     type: 'range', id: rangeId, min: String(TH_MIN), max: String(TH_MAX), step: String(TH_STEP), value: String(TH_DEFAULT),
   });
   const thOut = h('output', { for: rangeId }, fmtTh(th));
-  thInput.addEventListener('input', () => { th = Math.round(Number(thInput.value) * 1000) / 1000; update(); });
+  thInput.addEventListener('input', () => { th = Math.round(Number(thInput.value) * 1000) / 1000; update(); showLine(thNow); });
+  // 動了控制項之後，正下方那行結論若在畫面外，捲到剛好看得到（手機上控制項常在畫面底部）
+  const showLine = (line) => {
+    const r = line.getBoundingClientRect();
+    if (r.bottom > window.innerHeight || r.top < 0) line.scrollIntoView({ block: 'nearest', behavior: ctx.reducedMotion ? 'auto' : 'smooth' });
+  };
   const rulerNow = h('p', { class: 'rk-now', 'aria-live': 'polite' });
   const thNow = h('p', { class: 'rk-now', 'aria-live': 'polite' });
   const rangeBox = h('div', { class: 'rk-range' },
@@ -221,6 +231,7 @@ export function mount(el, ctx) {
   const qBtnEls = qOpts.map((o) => {
     const b = h('button', { type: 'button', class: 'ac-btn', 'aria-pressed': 'false' }, o.text);
     b.addEventListener('click', () => {
+      if (qRevealed()) return;
       st.q = o.id;
       if (o.id !== Q.answer) st.qWrong += 1;
       save();
@@ -264,7 +275,7 @@ export function mount(el, ctx) {
       msFlash.replaceChildren(...fresh.map((id) => {
         const m = MISSIONS.find((x) => x.id === id);
         let extra = '';
-        if (id === 'top-test' && st.guess) extra = st.guess === 'flip' ? '跟你一開始猜的一樣。' : '跟你一開始猜的不一樣。';
+        if (id === 'top-test' && st.guess && !st.replay) extra = st.guess === 'flip' ? '跟你一開始猜的一樣。' : '跟你一開始猜的不一樣。';
         return ctx.lib.h('span', { class: 'rk-fl' }, `調出來了：${m.text}。${extra}${m.found}`);
       }));
     }
@@ -279,8 +290,10 @@ export function mount(el, ctx) {
   }
 
   resetAll.addEventListener('click', () => {
+    const seen = st.replay || st.guess != null || st.q != null || Object.keys(st.done).length > 0;
     store.reset();
-    st = { guess: null, q: null, qWrong: 0, done: {} };
+    st = { guess: null, q: null, qWrong: 0, done: {}, replay: seen };
+    if (seen) save();
     ruler = 'train';
     th = TH_DEFAULT;
     prevTop = rank(ruler, th).rows[0].name;
@@ -300,12 +313,16 @@ export function mount(el, ctx) {
     const res = rank(ruler, th);
     const top = res.rows[0];
     if (st.guess == null) {
-      guessMsg.textContent = '猜完會打開下面的排名，自己切換一次就知道。';
+      guessMsg.textContent = st.replay
+        ? '你按過「全部重來」，之前已經看過結果；這次重猜只是重新來一次，不算猜對猜錯。猜完會打開下面的排名。'
+        : '猜完會打開下面的排名，自己切換一次就知道。';
     } else if (st.done['top-test']) {
       const testTop = rank('test', th).rows[0].name;
       const mine = st.guess === 'flip' ? '會換人' : '不會換人';
-      guessMsg.textContent = `你猜的是「${mine}」。從訓練集分數換成測試集 AUC，第一名從 ${RF} 換成 ${testTop}，`
-        + (st.guess === 'flip' ? '跟你猜的一樣。' : '跟你猜的不一樣。');
+      guessMsg.textContent = st.replay
+        ? `你猜的是「${mine}」（這是看過答案之後的重答，不算數）。從訓練集分數換成測試集 AUC，第一名從 ${RF} 換成 ${testTop}。`
+        : `你猜的是「${mine}」。從訓練集分數換成測試集 AUC，第一名從 ${RF} 換成 ${testTop}，`
+          + (st.guess === 'flip' ? '跟你猜的一樣。' : '跟你猜的不一樣。');
     } else if (ruler === 'train') {
       guessMsg.textContent = `猜好了。現在 ${RF} 用的是訓練集分數、排第一：把它換成測試集 AUC，看第一名是誰。`;
     } else {
@@ -314,15 +331,25 @@ export function mount(el, ctx) {
     }
     tool.hidden = st.guess == null;
 
-    // 控制項正下方的一行結論
+    // 控制項正下方的一行結論：先寫這一項，再接整體結論（手機上不用往下捲就看得到）
     const rfRow = res.rows.find((r) => r.name === RF);
-    if (ruler === 'train') rulerNow.textContent = `${RF} 現在用訓練集分數 ${fmt(RF_TRAIN)}，排第 ${rfRow.pos} 名；其他七列都是測試集 AUC。`;
-    else if (ruler === 'test') rulerNow.textContent = `${RF} 現在用測試集 AUC ${fmt(RF_TEST)}，排第 ${rfRow.pos} 名；第一名是 ${top.name}。`;
-    else rulerNow.textContent = `${RF} 現在沒有可比的數字，排不進來；第一名是 ${top.name}。`;
     const cn = res.cands.map((r) => r.name);
-    thNow.textContent = cn.length
+    const rfMixed = ruler === 'train' && (top.name === RF || cn.includes(RF));
+    const fair = rfMixed
+      ? `${RF} 這一列不是同一把尺，不能直接算數。`
+      : (ruler === 'none' ? `排進來的都是測試集 AUC，只是 ${RF} 缺了可比的數字。` : '每一列都是同一份測試集算的 AUC，比得公平。');
+    const overall = ` 整體：第一名 ${top.name}，候選 ${cn.length} 個；${fair}`;
+    let rulerLine;
+    if (ruler === 'train') rulerLine = `${RF} 現在用訓練集分數 ${fmt(RF_TRAIN)}，排第 ${rfRow.pos} 名；其他七列都是測試集 AUC。`;
+    else if (ruler === 'test') rulerLine = `${RF} 現在用測試集 AUC ${fmt(RF_TEST)}，排第 ${rfRow.pos} 名；第一名是 ${top.name}。`;
+    else rulerLine = `${RF} 現在沒有可比的數字，排不進來；第一名是 ${top.name}。`;
+    if (ruler === 'train' && top.name === RF && !st.done['top-train']) {
+      rulerLine += `（任務「讓 ${RF} 排第一」要從別的數字切回來才算，只拉門檻或再按這顆不算。）`;
+    }
+    rulerNow.textContent = rulerLine + overall;
+    thNow.textContent = (cn.length
       ? `高於 ${fmtTh(th)} 的候選 ${cn.length} 個：${cn.join('、')}${cn.includes(RF) && ruler === 'train' ? `（${RF} 用的是訓練集分數）` : ''}。`
-      : `高於 ${fmtTh(th)} 的候選一個都沒有。`;
+      : `高於 ${fmtTh(th)} 的候選一個都沒有。`) + overall;
 
     // 排名
     thOut.textContent = fmtTh(th);
@@ -371,19 +398,27 @@ export function mount(el, ctx) {
       return h('li', { class: done ? 'is-done' : '' },
         h('span', { class: 'rk-mk' }, done ? '✓ 調出來了' : '還沒調出來'),
         m.text,
+        !done && m.note ? h('p', { class: 'rk-fine' }, m.note) : null,
         done ? h('p', {}, m.found) : null);
     }));
 
     // 小題
-    for (const [id, b] of qBtnEls) b.setAttribute('aria-pressed', String(st.q === id));
+    const locked = qRevealed();
+    for (const [id, b] of qBtnEls) {
+      b.setAttribute('aria-pressed', String(st.q === id));
+      b.disabled = locked;
+    }
     if (st.q == null) {
-      qMsg.textContent = '';
+      qMsg.textContent = st.replay ? '你按過「全部重來」，之前已經看過這一題；這次重答不算數。' : '';
     } else {
       const o = Q.options.find((x) => x.id === st.q);
       const right = Q.options.find((x) => x.id === Q.answer);
-      if (st.q === Q.answer) qMsg.textContent = `${o.why} ${Q.explain}`;
-      else if (st.qWrong < 2) qMsg.textContent = `還不對，再想想。${o.hint}`;
-      else qMsg.textContent = `還不對。${o.hint} 答案是「${right.text}」。${Q.explain}`;
+      const tag = st.replay ? '（你按過「全部重來」，這是看過答案之後的重答，不算數。）' : '';
+      // 提示要讀者看 rf-autolog 那一列的小字：現在不是訓練集分數時，那一列的小字跟別人一樣或根本沒有，先請他切回去
+      const look = ruler === 'train' ? '' : '（現在上面選的不是訓練集分數，先切回「autolog 記的訓練集分數」再看。）';
+      if (st.q === Q.answer) qMsg.textContent = st.replay ? `答案就是這個。${tag} ${Q.explain}` : `${o.why} ${Q.explain}`;
+      else if (st.qWrong < 2) qMsg.textContent = `還不對，再想想。${o.hint}${look}${tag}`;
+      else qMsg.textContent = `還不對。${o.hint} 答案是「${right.text}」。${Q.explain}${tag}`;
     }
 
     const n = MISSIONS.filter((m) => st.done[m.id]).length;
