@@ -138,6 +138,10 @@ export function mount(el, ctx) {
       && v.done && typeof v.done === 'object',
   });
   let s = { ...DEFAULT, ...store.get(), done: { ...store.get().done } };
+  // 看過答案沒有：「全部重來」不清掉，之後再猜就標明是看過答案的重答
+  let seen = ctx.state.get('seen', false) === true || s.guess != null;
+  // 這一次的猜測是不是在看過答案之後
+  let redo = ctx.state.get('redo', false) === true;
   const save = () => store.set({ ...s, done: { ...s.done } });
 
   // ---- 先猜 ----
@@ -149,6 +153,10 @@ export function mount(el, ctx) {
     const b = h('button', { type: 'button', class: 'ac-btn', 'aria-pressed': 'false', 'data-guess': g.id }, g.label);
     b.addEventListener('click', () => {
       if (s.guess != null) return;
+      redo = seen;
+      seen = true;
+      ctx.state.set('seen', true);
+      ctx.state.set('redo', redo);
       s = { ...DEFAULT, done: {}, guess: g.id };
       flash.hidden = true;
       save();
@@ -326,6 +334,14 @@ export function mount(el, ctx) {
   }
 
   // ---- 畫面 ----
+  // 控制項正下方那行後面接的整體結論（加／不加），手機上不用往下捲就看得到
+  function overall(c) {
+    if (c.verdict === 'better') return `整體：✓ 加，混合多對${amt(c.diff)}。`;
+    if (c.verdict === 'worse') return `整體：✗ 先別加，混合少對${amt(-c.diff)}。`;
+    if (c.verdict === 'tie' || c.verdict === 'none') return '整體：＝ 兩邊一樣多，分數沒有變好，先不加。';
+    return '整體：還沒有題目，沒有東西可以比。';
+  }
+
   function liveFor(key, c) {
     const n = c[key];
     if (key === 'm') {
@@ -348,11 +364,16 @@ export function mount(el, ctx) {
       b.setAttribute('aria-pressed', String(b.dataset.guess === s.guess));
     });
     if (guessed) {
+      const head = redo
+        ? `（看過答案之後的重答，不算數）答案是會比純向量少；你這次選的是「${s.guess === 'less' ? '比純向量少' : '比純向量多'}」。`
+        : (s.guess === 'less' ? '猜對了：會比純向量少。' : '其實會比純向量少。');
       guessMsg.replaceChildren(
-        h('strong', {}, s.guess === 'less' ? '猜對了：會比純向量少。' : '其實會比純向量少。'),
+        h('strong', {}, head),
         ' 型號題 20 題，混合多對約 2.7 題；換句話說題 10 題，混合少對 4 題。一來一往，少了約 1.3 題：型號題是換句話說題的 2 倍還不夠。'
         + '下面的工具一開始就是這個情況（另外加了 20 題步驟題和單點題），換你自己調題數，看結論什麼時候翻轉。',
       );
+    } else if (seen) {
+      guessMsg.textContent = '你已經看過答案了，這次再選只是重來，不算猜對猜錯；選一個答案，下面會出現試算工具。';
     } else {
       guessMsg.textContent = '選一個答案，下面會出現試算工具。';
     }
@@ -365,13 +386,14 @@ export function mount(el, ctx) {
       sl.out.textContent = `：${s[key]} 題`;
       sl.minus.disabled = s[key] <= 0;
       sl.plus.disabled = s[key] >= MAX;
-      sl.live.textContent = liveFor(key, c);
+      sl.live.replaceChildren(`${liveFor(key, c)} `, h('strong', {}, overall(c)));
     });
     const isPreset = s.m === PRESET.m && s.p === PRESET.p && s.o === PRESET.o;
     presetBtn.disabled = isPreset;
-    presetLive.textContent = isPreset
-      ? '現在就是本課考卷的題數：型號題 15、換句話說題 10、步驟題和單點題 16，共 41 題。'
-      : '一鍵換成本課考卷的題數（型號題 15、換句話說題 10、步驟題和單點題 16），對一下第 03 節的 35 對 33。';
+    presetLive.replaceChildren(isPreset
+      ? '現在就是本課考卷的題數：型號題 15、換句話說題 10、步驟題和單點題 16，共 41 題。 '
+      : '一鍵換成本課考卷的題數（型號題 15、換句話說題 10、步驟題和單點題 16），對一下第 03 節的 35 對 33。 ',
+    h('strong', {}, overall(c)));
 
     const pct = (x) => (c.total ? Math.round((x / c.total) * 100) : 0);
     [[barVec, c.vec], [barHyb, c.hyb]].forEach(([b, v]) => {
