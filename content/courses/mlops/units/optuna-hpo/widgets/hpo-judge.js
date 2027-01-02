@@ -10,6 +10,10 @@
 //   - B：同名接著跑、同名撞上報錯、刪掉就沒了照第 08 節；前 10 個 trial 是隨機暖身照第 02 節；每週跑 5 個是假設（第 08 節的例子）。
 // 第 1 個判斷（新參數的平均能不能比）沒有逐筆 trial 的數字可以模擬，寫在 unit.md 這一節的正文裡。
 // 控制項不存，每次載入都從起點開始；任務清單、猜題、小題的作答存在 ctx.persist('judge2')。
+// 猜題（A、B 各自）：還沒猜就真的改了那一塊的控制項（sA／sB），那一塊的猜題就鎖住，寫明這一題沒有先猜：
+//   動過控制項就可能已經看到答案（B 換新名字、週數 ≥ 2 時逐週那幾列就寫著答案）。
+// 動過控制項（mA／mB）之後按「全部重來」，之後的重猜標明是看過答案的重答（rA／rB），不說一樣不一樣；
+//   小題亮過解說之後重來（qrA／qrB）也一樣。這些標記「全部重來」不清掉。
 // 畫面上的每一句都由目前的狀態算出；任務只在讀者動過控制項、狀態真的變了之後判定，起點不符合任何一項。
 // 改數字或文字時，unit.md 裡 <ac-widget> 的替代說明要一起改。
 
@@ -270,10 +274,12 @@ export function mount(el, ctx) {
   ctx.css(CSS);
   const uid = Math.random().toString(36).slice(2, 8);
 
+  const FLAGS = ['sA', 'sB', 'mA', 'mB', 'rA', 'rB', 'qrA', 'qrB'];
   const blank = () => ({
     gA: null, gB: null, aSeenAll: false,
     qA: { pick: null, tries: 0, done: false }, qB: { pick: null, tries: 0, done: false },
     done: {},
+    ...Object.fromEntries(FLAGS.map((k) => [k, false])),
   });
   const okQ = (q, Q) => q && (q.pick === null || Q.options.some((o) => o.id === q.pick))
     && Number.isInteger(q.tries) && typeof q.done === 'boolean';
@@ -283,10 +289,11 @@ export function mount(el, ctx) {
       && (v.gA === null || GUESS_A.options.some((o) => o.id === v.gA))
       && (v.gB === null || GUESS_B.options.some((o) => o.id === v.gB))
       && typeof v.aSeenAll === 'boolean' && okQ(v.qA, Q_A) && okQ(v.qB, Q_B)
-      && v.done && typeof v.done === 'object',
+      && v.done && typeof v.done === 'object'
+      && FLAGS.every((k) => v[k] === undefined || typeof v[k] === 'boolean'),
   });
   const clone = (s) => JSON.parse(JSON.stringify(s));
-  let st = clone(store.get());
+  let st = { ...blank(), ...clone(store.get()) }; // 舊存檔沒有這些標記時補 false
   const save = () => store.set(clone(st));
 
   // 控制項不存：每次載入都從起點開始
@@ -309,13 +316,25 @@ export function mount(el, ctx) {
     return b;
   };
   const live = () => h('p', { class: 'oj-live', 'aria-live': 'polite' });
+  const skipKey = (key) => (key === 'gA' ? 'sA' : 'sB');
+  const GUESS_OPEN = '選一個，或直接動下面的控制項（動了之後就不能再猜）。';
+  const SKIPPED = '你直接動手了，這一題沒有先猜。';
+  const RETRY_PRE = '你按過「全部重來」，之前已經動手看過結果；這次重猜只是重新來一次，不算猜對猜錯。';
+  const RETRY_NOTE = '（這是看過答案之後的重答，不算數）';
+  // 剛動的控制項正下方那一行在畫面外（手機上常見）時，捲到剛好看得到
+  const reveal = (node) => {
+    if (typeof window === 'undefined' || !node.getBoundingClientRect) return;
+    const rect = node.getBoundingClientRect();
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    if (rect.bottom > vh) window.scrollBy({ top: rect.bottom - vh + 12, behavior: ctx.reducedMotion ? 'auto' : 'smooth' });
+  };
   const guessBox = (G, key) => {
     const btns = h('div', { class: 'oj-btns' });
     const msg = h('p', { 'aria-live': 'polite' });
     const els = shuffle(G.options).map((g) => {
       const b = h('button', { type: 'button', class: 'ac-btn', 'aria-pressed': 'false' }, g.label);
       b.addEventListener('click', () => {
-        if (st[key] != null) return;
+        if (st[key] != null || st[skipKey(key)]) return;
         st[key] = g.id;
         save();
         renderAll();
@@ -354,10 +373,12 @@ export function mount(el, ctx) {
   const quizText = (Q, key, explain) => {
     const q = st[key];
     if (q.pick == null && !q.done) return '';
+    const retry = st[key === 'qA' ? 'qrA' : 'qrB'];
+    const note = retry ? '（你按過「全部重來」，這是看過答案之後的重答，不算數。）' : '';
     const right = `正確的是「${Q.options.find((o) => o.id === Q.answer).text}」。`;
-    if (q.pick === Q.answer) return `對。${explain}`;
-    if (q.done) return `${q.pick ? '還不對。' : ''}${right}${explain}`;
-    return `還不對。${Q.options.find((x) => x.id === q.pick).hint}再選一次。`;
+    if (q.pick === Q.answer) return `${retry ? '答案就是這個。' : '對。'}${note}${explain}`;
+    if (q.done) return `${q.pick ? '還不對。' : ''}${note}${right}${explain}`;
+    return `還不對。${note}${Q.options.find((x) => x.id === q.pick).hint}再選一次。`;
   };
   const renderQuiz = (qb, Q, key, explain) => {
     const q = st[key];
@@ -368,10 +389,10 @@ export function mount(el, ctx) {
     qb.msg.textContent = quizText(Q, key, explain);
     qb.show.hidden = q.done || q.pick == null || q.pick === Q.answer;
   };
-  const renderGuess = (gb, key, locked) => {
+  const renderGuess = (gb, key) => {
     for (const [id, b] of gb.els) {
       b.setAttribute('aria-pressed', String(st[key] === id));
-      b.disabled = st[key] != null || locked;
+      b.disabled = st[key] != null || st[skipKey(key)];
     }
   };
   const msItem = (m, done, now, detail) => h('li', { class: `${done ? 'is-done' : ''}${now ? ' is-now' : ''}` },
@@ -383,13 +404,15 @@ export function mount(el, ctx) {
   const capId = `oj-cap-${uid}`;
   const capIn = mkRange(capId, CAP_LO, CAP_HI, CAP_STEP, cap);
   const capOut = h('output', { for: capId });
-  capIn.addEventListener('input', () => setA(clampCap(Number(capIn.value)), fl, 'cap'));
+  capIn.addEventListener('input', () => setA(clampCap(Number(capIn.value)), fl, 'cap', true));
+  capIn.addEventListener('change', () => reveal(capLive)); // 拖曳中不捲動，放開才捲
   const capLive = live();
   const capNudge = (d) => mkNudge(`${d > 0 ? '+' : '−'}${Math.abs(d)}`, `樹的上限${d > 0 ? '加' : '減'} ${Math.abs(d)} 棵`, () => {
     const next = clampCap(cap + d);
     if (next === cap) {
       aNote = { what: 'cap', text: d > 0 ? `已經是最高的 ${CAP_HI} 棵，上限沒變。` : `已經是最低的 ${CAP_LO} 棵，上限沒變。`, before: null };
       renderAll();
+      reveal(capLive);
       return;
     }
     setA(next, fl, 'cap');
@@ -397,13 +420,15 @@ export function mount(el, ctx) {
   const flId = `oj-fl-${uid}`;
   const flIn = mkRange(flId, FL_LO, FL_HI, 1, fl);
   const flOut = h('output', { for: flId });
-  flIn.addEventListener('input', () => setA(cap, clampFl(Number(flIn.value)), 'fl'));
+  flIn.addEventListener('input', () => setA(cap, clampFl(Number(flIn.value)), 'fl', true));
+  flIn.addEventListener('change', () => reveal(flLive));
   const flLive = live();
   const flNudge = (d) => mkNudge(`${d > 0 ? '+' : '−'}${fFl(Math.abs(d))}`, `AUC 底線${d > 0 ? '加' : '減'} ${fFl(Math.abs(d))}`, () => {
     const next = clampFl(fl + d);
     if (next === fl) {
       aNote = { what: 'fl', text: d > 0 ? `已經是最高的 ${fFl(FL_HI)}，底線沒變。` : `已經是最低的 ${fFl(FL_LO)}，底線沒變。`, before: null };
       renderAll();
+      reveal(flLive);
       return;
     }
     setA(cap, next, 'fl');
@@ -432,7 +457,7 @@ export function mount(el, ctx) {
     h('div', { class: 'oj-box' }, h('p', { class: 'oj-h' }, '試試看，把這三種情況都調出來'), aMs),
     qA.box);
 
-  function setA(c, f, what) {
+  function setA(c, f, what, drag = false) {
     const before = pickA(cap, fl);
     const changed = c !== cap || f !== fl;
     cap = c;
@@ -440,6 +465,7 @@ export function mount(el, ctx) {
     if (!changed) {
       aNote = { what, text: '', before: null };
       renderAll();
+      if (!drag) reveal(what === 'cap' ? capLive : flLive);
       return;
     }
     const r = pickA(cap, fl);
@@ -448,6 +474,8 @@ export function mount(el, ctx) {
       text: what === 'cap' ? `上限 ${before.cap} → ${cap} 棵。` : `底線 ${fFl(before.fl)} → ${fFl(fl)}。`,
       before,
     };
+    st.mA = true;
+    if (st.gA == null) st.sA = true; // 沒猜就動手：猜測鎖住
     if (fl <= ALL_PASS_FL) seenCaps.add(cap);
     if (!st.aSeenAll && BANDS.every((b) => [...seenCaps].some((x) => pickA(x, FL_LO).pick === b.g))) st.aSeenAll = true;
     for (const m of A_MISSIONS) {
@@ -455,15 +483,24 @@ export function mount(el, ctx) {
     }
     save();
     renderAll();
+    if (!drag) reveal(what === 'cap' ? capLive : flLive);
   }
 
+  function aOverall(r) {
+    const b = aNote.before ? aNote.before.pick : undefined;
+    if (!r.pick) return b === null ? '整體：還是沒有一組能選（怎麼放寬寫在下面）。' : '整體：沒有一組能選（怎麼放寬寫在下面）。';
+    const what = `${gName(r.pick)}（${r.pick.trees} 棵樹，AUC ${fAuc(r.pick.auc)}）`;
+    if (b && b !== r.pick) return `整體：挑到的組從${gName(b)}換成${what}。`;
+    if (b === r.pick) return `整體：還是挑${what}，沒變。`;
+    return `整體：挑${what}。`;
+  }
   function capLine(r) {
     const out = GROUPS.filter((g) => g.trees > r.cap);
     const tail = out.length
       ? `超過上限、被擋下的是${joinN(out)}（${out.map((g) => `${g.trees} 棵`).join('、')}）；不超過的是${joinN(r.underCap)}。`
       : '四組都不超過上限。';
     const head = aNote.what === 'cap' ? aNote.text : '';
-    return `${head}上限 ${r.cap} 棵：${tail}`;
+    return `${head}上限 ${r.cap} 棵：${tail}${aOverall(r)}`;
   }
   function flLine(r) {
     const out = GROUPS.filter((g) => g.auc < r.fl * 10);
@@ -474,7 +511,7 @@ export function mount(el, ctx) {
     const eq = GROUPS.find((g) => g.auc === r.fl * 10);
     const eqTxt = eq ? `${gName(eq)}的 ${fAuc(eq.auc)} 剛好等於底線，算達到。` : '';
     const head = aNote.what === 'fl' ? aNote.text : '';
-    return `${head}底線 ${fFl(r.fl)}：${tail}${eqTxt}`;
+    return `${head}底線 ${fFl(r.fl)}：${tail}${eqTxt}${aOverall(r)}`;
   }
   function aSummary(r) {
     let change = '';
@@ -521,16 +558,20 @@ export function mount(el, ctx) {
   }
   function guessAText(r) {
     const mine = st.gA != null ? GUESS_A.options.find((o) => o.id === st.gA).label : null;
+    const note = st.rA ? RETRY_NOTE : '';
     if (st.aSeenAll) {
       const res = `上限從 ${CAP_HI} 拉到 ${CAP_LO}，挑到的組一共換 ${SWITCHES} 次：${BAND_LINE}。`;
-      const cmp = mine ? `你猜的是「${mine}」，${st.gA === SWITCHES ? '跟畫面一樣' : '跟畫面不一樣'}。` : '';
+      let cmp = SKIPPED;
+      if (mine) cmp = st.rA ? `你猜的是「${mine}」${note}。` : `你猜的是「${mine}」，${st.gA === SWITCHES ? '跟畫面一樣' : '跟畫面不一樣'}。`;
       return `${cmp}${res}每換一次，樹少一些、AUC 也低一些：沒有一組兩件事都贏，挑哪一組取決於你給的條件。`;
     }
     const stops = [...seenCaps].length;
     const total = (CAP_HI - CAP_LO) / CAP_STEP + 1;
     const flHint = r.fl > ALL_PASS_FL ? `底線現在是 ${fFl(r.fl)}，會擋掉一些組；先把底線拉回 ${fFl(ALL_PASS_FL)} 以下（四組都過），再拉上限。` : '';
     const prog = `底線不擋人時，上限的 ${total} 格你停過 ${stops} 格；一格一格往下拉（或按 −${CAP_STEP}），看挑到的組什麼時候換。`;
-    return `${mine ? `你猜的是「${mine}」。` : '猜完或跳過都可以。'}${flHint}${prog}`;
+    if (!mine && !st.sA) return `${st.rA ? RETRY_PRE : ''}${GUESS_OPEN}`;
+    const head = mine ? `你猜的是「${mine}」${note}。` : SKIPPED;
+    return `${head}${flHint}${prog}`;
   }
   function aMissionNow(id, r) {
     if (id === 'edge') return `現在上限 ${r.cap} 棵，挑到${gFull(r.pick)}；拉到 ${r.cap - CAP_STEP} 棵，${gName(TOP)}就超過上限了。`;
@@ -562,12 +603,14 @@ export function mount(el, ctx) {
   const wkId = `oj-wk-${uid}`;
   const wkIn = mkRange(wkId, W_LO, W_HI, 1, weeks);
   const wkOut = h('output', { for: wkId });
-  wkIn.addEventListener('input', () => setB(bName, bCol, Math.min(W_HI, Math.max(W_LO, Number(wkIn.value))), 'wk'));
+  wkIn.addEventListener('input', () => setB(bName, bCol, Math.min(W_HI, Math.max(W_LO, Number(wkIn.value))), 'wk', true));
+  wkIn.addEventListener('change', () => reveal(wkLive));
   const wkNudge = (d) => mkNudge(d > 0 ? '+1 週' : '−1 週', d > 0 ? '多跑一週' : '少跑一週', () => {
     const next = Math.min(W_HI, Math.max(W_LO, weeks + d));
     if (next === weeks) {
       bNote = { what: 'wk', text: d > 0 ? `已經是最多的 ${W_HI} 週，週數沒變。` : `已經是最少的 ${W_LO} 週，週數沒變。`, before: null };
       renderAll();
+      reveal(wkLive);
       return;
     }
     setB(bName, bCol, next, 'wk');
@@ -600,7 +643,8 @@ export function mount(el, ctx) {
     h('div', { class: 'oj-box' }, h('p', { class: 'oj-h' }, '試試看，把這三種情況都調出來'), bMs),
     qB.box);
 
-  function setB(n, c, w, what) {
+  const bLiveOf = (what) => ({ name: nameLive, col: colLive }[what] || wkLive);
+  function setB(n, c, w, what, drag = false) {
     const before = simB(bName, bCol, weeks);
     const changed = n !== bName || c !== bCol || w !== weeks;
     const prev = { name: bName, col: bCol, weeks };
@@ -608,6 +652,7 @@ export function mount(el, ctx) {
     if (!changed) {
       bNote = { what, text: what === 'name' ? `本來就是${nameLabel(n)}，設定沒變。` : '', before: null };
       renderAll();
+      if (!drag) reveal(bLiveOf(what));
       return;
     }
     let text;
@@ -615,17 +660,26 @@ export function mount(el, ctx) {
     else if (what === 'col') text = `撞名時：${collideLabel(prev.col)} → ${collideLabel(c)}。`;
     else text = `週數 ${prev.weeks} → ${w}。`;
     bNote = { what, text, before };
+    st.mB = true;
+    if (st.gB == null) st.sB = true; // 沒猜就動手：猜測鎖住
     const r = simB(bName, bCol, weeks);
     for (const m of B_MISSIONS) {
       if (!st.done[`b-${m.id}`] && bTest[m.id](r)) st.done[`b-${m.id}`] = true;
     }
     save();
     renderAll();
+    if (!drag) reveal(bLiveOf(what));
   }
 
   const sameOutcome = (a, b) => a.allOk === b.allOk && a.last.count === b.last.count && a.week1 === b.week1
     && a.rows.length === b.rows.length && a.rows.every((x, i) => x.kind === b.rows[i].kind);
 
+  function bOverall(r) {
+    if (r.weeks === 1) return '整體：第 1 週哪一種改法都一樣，還分不出好壞（週數拉到 2 以上）。';
+    if (r.good) return `整體：可以接受，study 裡 ${r.last.count} 個，剛好是每週 ${PER_WEEK} 個加起來。`;
+    if (!r.allOk) return `整體：不能接受，第 ${r.firstErr.w} 週起報錯（至少看得出來）。`;
+    return `整體：不能接受，每週都成功，study 裡卻只有 ${r.last.count} 個（應該要有 ${r.want} 個）。`;
+  }
   function nameLine(r) {
     const same = bNote.what === 'name' && bNote.before && sameOutcome(bNote.before, r) ? `第 ${r.weeks} 週的結果沒變。` : '';
     const head = bNote.what === 'name' ? `${bNote.text}${same}` : '';
@@ -717,13 +771,16 @@ export function mount(el, ctx) {
     if (at) {
       const x = r.rows[GUESS_B.set.weeks - 1];
       const alt = simB('same', 'resume', GUESS_B.set.weeks).rows[GUESS_B.set.weeks - 1];
-      const cmp = mine ? `你猜的是「${mine}」，${Number(st.gB) === x.prev ? '跟畫面一樣' : '跟畫面不一樣'}。` : '';
+      let cmp = SKIPPED;
+      if (mine) cmp = st.rB ? `你猜的是「${mine}」${RETRY_NOTE}。` : `你猜的是「${mine}」，${Number(st.gB) === x.prev ? '跟畫面一樣' : '跟畫面不一樣'}。`;
       return `${cmp}第 ${x.w} 週那一列寫「開一個新名字的 study，從零開始」：前幾週的 trial 參考得到 ${x.prev} 個，這週的 ${x.ran} 個都是隨機暖身。換成同一個名字、同名就接著跑，第 ${alt.w} 週那一列是「接著 study 裡原有的 ${alt.prev} 個再跑 ${alt.ran} 個」。`;
     }
     const todo = [];
     if (r.name !== GUESS_B.set.name) todo.push(`名字選「${nameLabel(GUESS_B.set.name)}」`);
     if (r.weeks !== GUESS_B.set.weeks) todo.push(`週數拉到 ${GUESS_B.set.weeks}`);
-    return `${mine ? `你猜的是「${mine}」。` : '猜完或跳過都可以。'}${todo.join('、')}，就能對答案。`;
+    if (!mine && !st.sB) return `${st.rB ? RETRY_PRE : ''}${GUESS_OPEN}`;
+    if (!mine) return `${SKIPPED}想看這一題的答案：${todo.join('、')}。`;
+    return `你猜的是「${mine}」${st.rB ? RETRY_NOTE : ''}。${todo.join('、')}，就能對答案。`;
   }
   function bMissionNow(id, r) {
     if (id === 'fake') return `現在是${nameLabel(r.name)}${r.name === 'same' ? `、撞名時${collideLabel(r.collide)}` : ''}、第 ${r.weeks} 週：每週都成功，study 裡 ${r.last.count} 個。`;
@@ -743,8 +800,14 @@ export function mount(el, ctx) {
     h('div', { class: 'oj-foot' }, foot, resetAll)));
 
   resetAll.addEventListener('click', () => {
+    // 動過控制項就可能看過答案；小題亮過解說就看過答案。這幾件事重來之後還記著。
+    const keep = {
+      rA: st.rA || st.mA, rB: st.rB || st.mB,
+      qrA: st.qrA || st.qA.done, qrB: st.qrB || st.qB.done,
+    };
     store.reset();
-    st = clone(store.get());
+    st = { ...blank(), ...keep };
+    save();
     cap = START_CAP; fl = START_FL;
     bName = START_B.name; bCol = START_B.collide; weeks = START_B.weeks;
     seenCaps = new Set([START_CAP]);
@@ -757,7 +820,7 @@ export function mount(el, ctx) {
   function renderAll() {
     // A
     const r = pickA(cap, fl);
-    renderGuess(gA, 'gA', st.aSeenAll);
+    renderGuess(gA, 'gA');
     gA.msg.textContent = guessAText(r);
     capIn.value = String(cap);
     capOut.textContent = `${cap} 棵`;
@@ -781,16 +844,16 @@ export function mount(el, ctx) {
 
     // B
     const b = simB(bName, bCol, weeks);
-    renderGuess(gB, 'gB', false);
+    renderGuess(gB, 'gB');
     gB.msg.textContent = guessBText(b);
     for (const [id, btn] of nameBtns) btn.setAttribute('aria-pressed', String(bName === id));
     colSel.value = bCol;
     wkIn.value = String(weeks);
     wkOut.textContent = `${weeks} 週`;
     wkIn.setAttribute('aria-valuetext', `${weeks} 週`);
-    nameLive.textContent = nameLine(b);
-    colLive.textContent = colLine(b);
-    wkLive.textContent = wkLine(b);
+    nameLive.textContent = `${nameLine(b)}${bOverall(b)}`;
+    colLive.textContent = `${colLine(b)}${bOverall(b)}`;
+    wkLive.textContent = `${wkLine(b)}${bOverall(b)}`;
     const [toneB, textB] = bSummary(b);
     bSum.className = `oj-live is-${toneB}`;
     bSum.textContent = textB;
