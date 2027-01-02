@@ -314,18 +314,13 @@ AI 的回報是摘要，有時會寫得比實際樂觀（例如把「只剩一�
 </script>
 </ac-quiz>
 
-## 動手練習
+## 想在自己電腦上看原始檔案
 
-<ac-checklist id="concepts-hands-on" title="在自己的電腦上看一次">
+這一節不用做任何事也能讀完本單元；想親眼看看原始檔案的人，可以用下面的連結。
 
-- [ ] 打開 [https://lefttosolve.com/p/mo-191593/agent.txt](https://lefttosolve.com/p/mo-191593/agent.txt)——〈[解題與檢查](../solve-and-check/)〉會解的那一題寫給 AI 的說明（brief）。找到標題含 `THE EXACT LEAN TARGET` 的那一節，應該看到一行以 `theorem main` 開頭、裡面有 `IsLatin` 和 `Orthogonal` 的 Lean 陳述（2026-12 時的版本）
-- [ ] 在同一份 brief 的最前面找到 `STEP 0: CHECK THAT IT IS NOT ALREADY SOLVED`：網站自己也要求先確認題目沒被解過——這正是「你負責判斷」的第一步
-- [ ] 下載本單元的 [`minicheck.sh`](./assets/minicheck.sh)、[`good.lean`](./assets/good.lean)、[`sorry.lean`](./assets/sorry.lean)，用文字編輯器打開 `sorry.lean`，找到最後的 `sorry`——你應該能指出「這就是第 2 份被拒的原因」
-- [ ] 回到上面的「AI 交卷」，把四份都猜過一次，判決總表四列都填滿，猜對至少 3 份
-- [ ] 完成「誰來做」的八個情境，記下你答錯的那幾題，說得出正確做法的理由
-- [ ] 用一句話寫下這門課的分工（例如貼在螢幕旁）：你負責判斷，AI 負責操作，檢查器負責判對錯
+上面「AI 交卷」用到的檔案都可以下載：[本課自製的迷你檢查器](./assets/minicheck.sh)、[第 1 份證明](./assets/good.lean)、[第 2 份證明](./assets/sorry.lean)。用一般的文字編輯器打開就看得到內容，不需要安裝 Lean。第 2 份的最後一步只留了佔位、沒有真的證明，這就是它被拒的原因；第 1 份在同一個位置是三行逐格檢查。
 
-</ac-checklist>
+網站寫給 AI 的題目說明也公開在網路上：[〈解題與檢查〉那一題寫給 AI 的說明](https://lefttosolve.com/p/mo-191593/agent.txt)（英文純文字）。說明的第一步就是要 AI 先確認題目沒被解過——網站自己也把「送之前一定要查」放在第一步；中間有一節列出這題要證明的定理本身，用 Lean 寫成（2027-01-02 查證）。
 
 ## 小結
 

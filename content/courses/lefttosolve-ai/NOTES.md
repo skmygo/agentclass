@@ -52,7 +52,10 @@
 - 第 3 章與前面單元的說法差異：單元 1／3 的題目表把「更短證明」當一類、沒有 formalize；`system-map` 改照網站的 kind 列五種（warmup／known／open／step／formalize），
   並在頁面上說明「單元 1 是從新手能不能做來分」。known 的說法：單元 1 寫「多半要形式化整篇論文，很難」，`system-map` 依附件寫「官方說大部分 Lean 證明來自這裡」。
 - `https://lefttosolve.com/p/mo-191593/agent.txt` 在 2026-12-14 有 `STEP 0: CHECK THAT IT IS NOT ALREADY SOLVED` 與
-  `THE EXACT LEAN TARGET` 兩節（單元 1 的動手練習引用）；網站改版時要更新那兩項。
+  `THE EXACT LEAN TARGET` 兩節（`concepts` 最後一節「想在自己電腦上看原始檔案」引用，2027-01-02 再查證仍在）；網站改版時要更新那兩句。
+- 2027-01-02 願望 w2701020943478c92：`concepts` 的「動手練習」清單（`concepts-hands-on`）改成一節「想在自己電腦上看原始檔案」（三段文字）。
+  對照：agent.txt 兩項→第三段；下載 minicheck.sh／good.lean／sorry.lean→第二段；「把 AI 交卷四份猜完」「完成誰來做八情境」與上面兩個 widget 重複、拿掉；
+  「寫下分工一句話」與 key callout、小結重複、拿掉。沒有新增互動（單元已有 verdict.js、roles.js 兩個）。
 
 - **第 1 章「先認識 Lean」（`what-is-lean`）的事實來源是第三份附件**：2026-12-15 願望 w261215181416fede 的 `lean-intro-facts.md`、`Intro.lean`、
   `Intro.out`、`intro.py`、`intro.py.out`。只寫附件裡的 Lean 事實（程式語言＋證明助理、`#eval`、`by`＝策略、`decide`／`unfold`／`omega`、
