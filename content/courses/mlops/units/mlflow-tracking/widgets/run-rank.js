@@ -36,25 +36,26 @@ const RULERS = [
 const MISSIONS = [
   { id: 'top-train', text: '讓 rf-autolog 排第一',
     found: 'rf-autolog 拿 autolog 記的訓練集分數 0.992 排，一下子跳到第一。可是其他七列量的都是測試集（模型沒看過的資料），它這一列量的是訓練時看過的資料，不是同一把尺。這個第一名是比法造成的。' },
-  { id: 'top-test', text: '讓第一名換人',
+  { id: 'top-test', text: '從訓練集分數換成測試集 AUC，讓第一名換人',
     found: '換成自己補記的測試集 AUC 0.9656，第一名變成 depth=16（0.9685），depth=8（0.9674）第二，rf-autolog 掉到第三。模型一樣、run 一樣，只換了拿來比的數字，排名就翻了。0.992 和 0.966 的落差，就是第 02 節說的訓練集、測試集差距。' },
   { id: 'none', text: '讓 rf-autolog 排不進來',
     found: '只開 autolog、沒自己補記測試集 AUC，rf-autolog 就沒有能跟別人並排的數字，只能列在外面。autolog 只看得到訓練那一步（第 02 節），要比就得自己補記同一份測試集算的 AUC。' },
   { id: 'only-train', text: '讓候選名單只剩 rf-autolog 一個',
-    found: '門檻拉到 0.970 以上，用測試集 AUC 的 run 全部沒過，只剩 rf-autolog 靠訓練集分數留在名單上。同一個門檻，把它換成測試集 AUC，名單就變成空的：名單長什麼樣，取決於每一列用的是不是同一把尺。' },
+    found: '門檻拉到 0.970–0.990 之間，用測試集 AUC 的 run 全部沒過，只剩 rf-autolog 靠訓練集分數留在名單上。同一個門檻，把它換成測試集 AUC，名單就變成空的：名單長什麼樣，取決於每一列用的是不是同一把尺。' },
 ];
 
+// 小題：第一次答錯只給 hint（不說出正解），第二次答錯才給正解與 explain。
 const Q = {
   q: '門檻訂在 0.970，候選名單上只剩 rf-autolog 一個。要接受這份名單之前，先確認什麼？',
   answer: 'a',
-  explain: '剛才試過：門檻 0.970 時，rf-autolog 是靠 autolog 記的訓練集分數進來的；換成測試集 AUC，名單是空的。先確認每一列都是同一份測試集算的，門檻拉在哪裡才有意義。',
+  explain: '把上面切到「autolog 記的訓練集分數」、門檻拉到 0.970，名單只剩 rf-autolog，它那一列標的是「訓練集分數」；門檻不動、換成「自己補記的測試集 AUC」，畫面寫的是「高於 0.970 的候選一個都沒有」。先確認每一列都是同一份測試集算的，門檻拉在哪裡才有意義。',
   options: [
     { id: 'a', text: '每一列的分數是不是都用同一份測試集算的',
       why: '對。名單只剩它一個，正是因為它用的數字跟別人不一樣；換成同一把尺，這份名單就不成立了。' },
     { id: 'b', text: '門檻要不要再往下拉一點，讓名單多留幾個',
-      why: '門檻往下拉，名單會變長，但 rf-autolog 還是拿訓練集分數在跟別人的測試集 AUC 比，排名照樣不可信。先把尺對齊，再談門檻。' },
-    { id: 'c', text: '名單上那個 run 的名字是不是取得夠好找',
-      why: '名字好不好找是之後的事。這份名單的問題在分數：它那一列量的是訓練集，跟其他列不是同一件事。' },
+      hint: '門檻往下拉，名單會變長，可是每一列的分數一個都沒變。看上面排名裡 rf-autolog 那一列名字旁的小字，跟其他列寫的一樣嗎？' },
+    { id: 'c', text: 'rf-autolog 的 0.992 有沒有比第二名高出夠多',
+      hint: '高出多少，要先兩個數字能放在一起比才有意義。看上面排名裡 rf-autolog 那一列名字旁的小字，跟其他列寫的一樣嗎？' },
   ],
 };
 
@@ -76,7 +77,8 @@ const CSS = `
 .rk-range { display: grid; gap: .3rem; }
 .rk-range label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem .6rem; font-weight: 600; }
 .rk-range output { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ac-fg); }
-.rk-range input { width: 100%; min-height: 36px; accent-color: var(--ac-accent); }
+.rk-range input { width: 100%; min-height: 44px; accent-color: var(--ac-accent); }
+.rk-now { font-size: .92rem; font-weight: 600; color: var(--ac-fg); }
 .rk-range small, .rk-fine { font-size: .82rem; color: var(--ac-fg-muted); }
 .rk-top { font-size: 1.02rem; }
 .rk-top strong { overflow-wrap: anywhere; }
@@ -110,6 +112,7 @@ const CSS = `
 .rk-flash { display: grid; gap: .45rem; }
 .rk-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; }
 .rk-foot small { color: var(--ac-fg-muted); font-size: .86rem; }
+.rk-foot .ac-btn { min-height: 44px; }
 `;
 
 const shuffle = (arr) => {
@@ -142,18 +145,23 @@ export function mount(el, ctx) {
   ctx.css(CSS);
 
   const store = ctx.persist('rank', {
-    default: { guess: null, q: null, done: {} },
+    default: { guess: null, q: null, qWrong: 0, done: {} },
     version: 1,
     validate: (v) => v && typeof v === 'object'
       && (v.guess === null || v.guess === 'flip' || v.guess === 'stay')
       && (v.q === null || Q.options.some((o) => o.id === v.q))
+      && (v.qWrong === undefined || Number.isInteger(v.qWrong))
       && v.done && typeof v.done === 'object',
   });
   let st = { ...store.get(), done: { ...store.get().done } };
+  // 舊存檔沒有 qWrong：已選了錯的選項就當作錯過一次
+  if (!Number.isInteger(st.qWrong)) st.qWrong = st.q != null && st.q !== Q.answer ? 1 : 0;
   const save = () => store.set({ ...st, done: { ...st.done } });
 
   let ruler = 'train';
   let th = TH_DEFAULT;
+  // 上一次畫面上的第一名：任務「排第一／第一名換人」要排名真的變了才算
+  let prevTop = rank(ruler, th).rows[0].name;
 
   // ── 先猜 ──
   const guessOpts = shuffle([
@@ -191,9 +199,11 @@ export function mount(el, ctx) {
   });
   const thOut = h('output', { for: rangeId }, fmtTh(th));
   thInput.addEventListener('input', () => { th = Math.round(Number(thInput.value) * 1000) / 1000; update(); });
+  const rulerNow = h('p', { class: 'rk-now', 'aria-live': 'polite' });
+  const thNow = h('p', { class: 'rk-now', 'aria-live': 'polite' });
   const rangeBox = h('div', { class: 'rk-range' },
     h('label', { for: rangeId }, h('span', {}, '候選門檻：分數高於'), thOut),
-    thInput,
+    thInput, thNow,
     h('small', {}, `可以用方向鍵一次調 ${TH_STEP}，範圍 ${fmtTh(TH_MIN)}–${fmtTh(TH_MAX)}。`));
 
   // ── 結果 ──
@@ -210,7 +220,12 @@ export function mount(el, ctx) {
   const qMsg = h('p', { 'aria-live': 'polite' });
   const qBtnEls = qOpts.map((o) => {
     const b = h('button', { type: 'button', class: 'ac-btn', 'aria-pressed': 'false' }, o.text);
-    b.addEventListener('click', () => { st.q = o.id; save(); renderAll(); });
+    b.addEventListener('click', () => {
+      st.q = o.id;
+      if (o.id !== Q.answer) st.qWrong += 1;
+      save();
+      renderAll();
+    });
     qBtns.append(b);
     return [o.id, b];
   });
@@ -220,7 +235,7 @@ export function mount(el, ctx) {
 
   const tool = h('div', { class: 'rk-tool' },
     h('div', { class: 'rk-box' },
-      h('p', { class: 'rk-h' }, 'rf-autolog 這一列用哪個數字'), rulerPick.el,
+      h('p', { class: 'rk-h' }, 'rf-autolog 這一列用哪個數字'), rulerPick.el, rulerNow,
       rangeBox),
     h('div', { class: 'rk-box' },
       h('p', { class: 'rk-h' }, '照分數由高到低排，高於門檻的標成候選'),
@@ -236,8 +251,9 @@ export function mount(el, ctx) {
   function checkMissions(res) {
     const hit = [];
     const top = res.rows[0];
-    if (ruler === 'train' && top.name === RF) hit.push('top-train');
-    if (ruler === 'test' && top.name !== RF) hit.push('top-test');
+    // 排第一、第一名換人：要這次操作讓第一名真的換了才算（只拉門檻、再點一次同一顆按鈕都不算）
+    if (ruler === 'train' && top.name === RF && prevTop !== RF) hit.push('top-train');
+    if (ruler === 'test' && top.name !== RF && prevTop === RF) hit.push('top-test');
     if (ruler === 'none') hit.push('none');
     if (ruler === 'train' && res.cands.length === 1 && res.cands[0].name === RF) hit.push('only-train');
     const fresh = hit.filter((id) => !st.done[id]);
@@ -258,14 +274,16 @@ export function mount(el, ctx) {
     msFlash.hidden = true;
     const res = rank(ruler, th);
     checkMissions(res);
+    prevTop = res.rows[0].name;
     renderAll();
   }
 
   resetAll.addEventListener('click', () => {
     store.reset();
-    st = { guess: null, q: null, done: {} };
+    st = { guess: null, q: null, qWrong: 0, done: {} };
     ruler = 'train';
     th = TH_DEFAULT;
+    prevTop = rank(ruler, th).rows[0].name;
     rulerPick.set(ruler);
     thInput.value = String(TH_DEFAULT);
     msFlash.hidden = true;
@@ -279,15 +297,35 @@ export function mount(el, ctx) {
       b.setAttribute('aria-pressed', String(st.guess === id));
       b.disabled = st.guess != null;
     }
-    guessMsg.textContent = st.guess == null
-      ? '猜完會打開下面的排名，自己切換一次就知道。'
-      : '猜好了。下面一開始用的是訓練集分數：把 rf-autolog 換成測試集 AUC，看第一名是誰。';
+    const res = rank(ruler, th);
+    const top = res.rows[0];
+    if (st.guess == null) {
+      guessMsg.textContent = '猜完會打開下面的排名，自己切換一次就知道。';
+    } else if (st.done['top-test']) {
+      const testTop = rank('test', th).rows[0].name;
+      const mine = st.guess === 'flip' ? '會換人' : '不會換人';
+      guessMsg.textContent = `你猜的是「${mine}」。從訓練集分數換成測試集 AUC，第一名從 ${RF} 換成 ${testTop}，`
+        + (st.guess === 'flip' ? '跟你猜的一樣。' : '跟你猜的不一樣。');
+    } else if (ruler === 'train') {
+      guessMsg.textContent = `猜好了。現在 ${RF} 用的是訓練集分數、排第一：把它換成測試集 AUC，看第一名是誰。`;
+    } else {
+      guessMsg.textContent = `題目問的是從訓練集分數換成測試集 AUC。現在 ${RF} ${ruler === 'test' ? '已經用測試集 AUC' : '沒有可比的數字'}，`
+        + `第一名是 ${top.name}；先切回訓練集分數，再換成測試集 AUC，看第一名換不換人。`;
+    }
     tool.hidden = st.guess == null;
 
+    // 控制項正下方的一行結論
+    const rfRow = res.rows.find((r) => r.name === RF);
+    if (ruler === 'train') rulerNow.textContent = `${RF} 現在用訓練集分數 ${fmt(RF_TRAIN)}，排第 ${rfRow.pos} 名；其他七列都是測試集 AUC。`;
+    else if (ruler === 'test') rulerNow.textContent = `${RF} 現在用測試集 AUC ${fmt(RF_TEST)}，排第 ${rfRow.pos} 名；第一名是 ${top.name}。`;
+    else rulerNow.textContent = `${RF} 現在沒有可比的數字，排不進來；第一名是 ${top.name}。`;
+    const cn = res.cands.map((r) => r.name);
+    thNow.textContent = cn.length
+      ? `高於 ${fmtTh(th)} 的候選 ${cn.length} 個：${cn.join('、')}${cn.includes(RF) && ruler === 'train' ? `（${RF} 用的是訓練集分數）` : ''}。`
+      : `高於 ${fmtTh(th)} 的候選一個都沒有。`;
+
     // 排名
-    const res = rank(ruler, th);
     thOut.textContent = fmtTh(th);
-    const top = res.rows[0];
     topLine.replaceChildren('第一名：', h('strong', {}, top.name), `（${fmt(top.auc)}，${top.kind === 'train' ? '訓練集分數' : '測試集 AUC'}）`);
     const pct = (v) => `${Math.max(0, Math.min(100, ((v - LO) / (HI - LO)) * 100)).toFixed(1)}%`;
     const candSet = new Set(res.cands.map((r) => r.name));
@@ -342,7 +380,10 @@ export function mount(el, ctx) {
       qMsg.textContent = '';
     } else {
       const o = Q.options.find((x) => x.id === st.q);
-      qMsg.textContent = st.q === Q.answer ? `${o.why}` : `還不對。${o.why} ${Q.explain}`;
+      const right = Q.options.find((x) => x.id === Q.answer);
+      if (st.q === Q.answer) qMsg.textContent = `${o.why} ${Q.explain}`;
+      else if (st.qWrong < 2) qMsg.textContent = `還不對，再想想。${o.hint}`;
+      else qMsg.textContent = `還不對。${o.hint} 答案是「${right.text}」。${Q.explain}`;
     }
 
     const n = MISSIONS.filter((m) => st.done[m.id]).length;
