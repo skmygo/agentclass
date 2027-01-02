@@ -12,6 +12,7 @@
 //   - 全部用 lazy=True：一次列出全部違約。幾種變化同時出現時把各自的違約加起來——這是簡化的示意，不是實測。
 // 一載入就能操作，起點是乾淨的 500 列、A＝原本的、B＝YAML 載回來的（兩份都通過）。
 // 控制項、猜題、任務、小題都不存檔：每次載入從起點開始，不會一載入就顯示完成。
+// 猜題只在還沒動過控制項時開著（動了就鎖住）；按「全部重來」前動過控制項／小題看過答案，重猜、重答都標明「看過答案之後的重答，不算數」。
 // 畫面上的每一句都由目前的狀態算出；任務清單只記「這次調出來過」，帶數字的說明只在目前狀態符合時顯示。
 // 改規則或文字時，unit.md 裡 <ac-widget> 的替代說明要一起改。
 
@@ -86,14 +87,16 @@ const verdict = (ev, s) => (ev.blocked
 function compare(s) {
   const ea = evaluate(s.a, s);
   const eb = evaluate(s.b, s);
-  if (s.a === s.b) return { kind: 'self', ea, eb, tone: '', text: 'A 和 B 選的是同一份合約，結果一定一樣。把其中一份換掉才有得比。' };
+  if (s.a === s.b) return { kind: 'self', ea, eb, tone: '', text: 'A 和 B 選的是同一份合約，結果一定一樣。把其中一份換掉才有得比。',
+    short: '分不出來：A、B 是同一份合約。' };
   const pair = [s.a, s.b].sort().join('+');
   const A = side('A', s.a);
   const B = side('B', s.b);
   if (ea.blocked !== eb.blocked) {
     const [bl, ok, evb] = ea.blocked ? [A, B, ea] : [B, A, eb];
     return { kind: 'block', ea, eb, tone: 'bad',
-      text: `分得出來：${bl}擋下（${evb.fails.length} 筆：${evb.fails.map((f) => `「${f.check}」`).join('')}），${ok}放行。` };
+      text: `分得出來：${bl}擋下（${evb.fails.length} 筆：${evb.fails.map((f) => `「${f.check}」`).join('')}），${ok}放行。`,
+      short: `分得出來：${bl}擋下、${ok}放行。` };
   }
   if (ea.blocked) {
     const ka = ea.fails.map((f) => f.key);
@@ -105,25 +108,30 @@ function compare(s) {
       if (onlyA.length) parts.push(`${A}多抓到${onlyA.map((f) => `「${f.check}」`).join('')}`);
       if (onlyB.length) parts.push(`${B}多抓到${onlyB.map((f) => `「${f.check}」`).join('')}`);
       return { kind: 'rules', ea, eb, tone: 'bad',
-        text: `分得出來：兩份都擋下（${A}${ea.fails.length} 筆、${B}${eb.fails.length} 筆），${parts.join('，')}。` };
+        text: `分得出來：兩份都擋下（${A}${ea.fails.length} 筆、${B}${eb.fails.length} 筆），${parts.join('，')}。`,
+        short: `分得出來：兩份都擋下，${parts.join('，')}。` };
     }
     const ra = ea.fails.find((f) => f.key === 'ret');
     const rb = eb.fails.find((f) => f.key === 'ret');
     if (ra && rb && ra.check !== rb.check) {
       const [nm, nn] = C[s.a].ret === 'named' ? [A, B] : [B, A];
       return { kind: 'msg', ea, eb, tone: 'warn',
-        text: `只差在訊息：兩份都擋下 ${ea.fails.length} 筆、同樣幾條，可是${nm}的訊息指名「退貨率不可超過 30%」，${nn}的只有一個沒有名字的檢查和編號。` };
+        text: `只差在訊息：兩份都擋下 ${ea.fails.length} 筆、同樣幾條，可是${nm}的訊息指名「退貨率不可超過 30%」，${nn}的只有一個沒有名字的檢查和編號。`,
+        short: `分得出來，只差在訊息：${nm}指名「退貨率不可超過 30%」，${nn}只有編號。` };
     }
     const always = pair === 'orig+retoff' ? '這兩份不管拿哪一批都分不出來：退貨率規則寫在沒在用的合約裡，等於沒加。' : '';
     return { kind: 'same', ea, eb, tone: '',
-      text: `分不出來：兩份都擋下 ${ea.fails.length} 筆，而且是同樣幾條。${always}` };
+      text: `分不出來：兩份都擋下 ${ea.fails.length} 筆，而且是同樣幾條。${always}`,
+      short: `分不出來：兩份都擋下 ${ea.fails.length} 筆，同樣幾條。` };
   }
   if (ea.cols !== eb.cols) {
     return { kind: 'down', ea, eb, tone: 'warn',
-      text: `分得出來：兩份都通過，可是交給下游的不一樣：${A} ${ea.cols} 欄（${ea.colNote}），${B} ${eb.cols} 欄（${eb.colNote}）。` };
+      text: `分得出來：兩份都通過，可是交給下游的不一樣：${A} ${ea.cols} 欄（${ea.colNote}），${B} ${eb.cols} 欄（${eb.colNote}）。`,
+      short: `分得出來：兩份都通過，交給下游的${A} ${ea.cols} 欄、${B} ${eb.cols} 欄。` };
   }
   const always = pair === 'orig+retoff' ? '這兩份不管拿哪一批都分不出來：退貨率規則寫在沒在用的合約裡，等於沒加。' : '這批資料沒碰到兩份合約不一樣的地方。';
-  return { kind: 'same', ea, eb, tone: '', text: `分不出來：兩份都通過，交給下游的也一樣。${always}` };
+  return { kind: 'same', ea, eb, tone: '', text: `分不出來：兩份都通過，交給下游的也一樣。${always}`,
+    short: '分不出來：兩份都通過，交給下游的也一樣。' };
 }
 const splits = (cmp) => ['block', 'rules', 'msg', 'down'].includes(cmp.kind);
 
@@ -270,6 +278,7 @@ const CSS = `
 .dv9-msg:empty { display: none; }
 .dv9-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; }
 .dv9-foot .ac-btn { min-height: 44px; }
+.dv9-box > .ac-btn--sm { min-height: 44px; justify-self: start; }
 @container (max-width: 520px) {
   .dv9-cards, .dv9-grid { grid-template-columns: minmax(0, 1fr); }
 }
@@ -298,53 +307,65 @@ export function mount(el, ctx) {
   let qPick = null;
   let qWrong = 0;
   let qShow = false;
+  // 看過答案之後的重答：按「全部重來」前已經動過控制項（動了之後卡片上的合約內容、比較結果都看得到答案）→ retry；
+  // 小題已經答對或亮過答案 → qRetry。這兩個標記「全部重來」不清（重新載入才清，跟其他狀態一樣不存檔）。
+  let retry = false;
+  let qRetry = false;
   const guessOrder = shuffle(GUESS.options);
   const qOrder = shuffle(Q.options);
 
   const live = () => h('p', { class: 'dv9-live', 'aria-live': 'polite' });
   const setLive = (node, r) => { node.className = `dv9-live${r.tone ? ` is-${r.tone}` : ''}`; node.textContent = r.text; };
-  const change = (fn) => { fn(); moved = true; render(); };
+  // 剛動的控制項正下方那一行在畫面外（手機上常見）時，捲到剛好看得到
+  const reveal = (node) => {
+    if (!node || typeof window === 'undefined' || !node.getBoundingClientRect) return;
+    const rect = node.getBoundingClientRect();
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    if (rect.bottom > vh) window.scrollBy({ top: rect.bottom - vh + 12, behavior: ctx.reducedMotion ? 'auto' : 'smooth' });
+  };
+  const change = (fn, line) => { fn(); moved = true; render(); reveal(line); };
 
   // ── 猜題 ──
   const gBtns = guessOrder.map((o) => h('button', { type: 'button', class: 'ac-btn', 'aria-pressed': 'false',
-    onclick: () => { if (seen.cells && seen.rows) return; guess = o.id; render(); } }, o.label));
+    onclick: () => { if (moved) return; guess = o.id; render(); } }, o.label));
   const gMsg = h('p', { class: 'dv9-msg', 'aria-live': 'polite' });
   const guessBox = h('div', { class: 'dv9-box' },
     h('p', { class: 'dv9-h' }, GUESS.q),
     h('div', { class: 'dv9-btns', role: 'group', 'aria-label': '你的猜測' }, ...gBtns), gMsg);
 
   // ── 控制項 ──
-  const mkSelect = (tag, key) => {
-    const sel = h('select', { id: `dv9-${tag}-${uid}` }, ...IDS.map((id) => h('option', { value: id }, C[id].label)));
-    sel.value = s[key];
-    sel.addEventListener('change', () => change(() => { s[key] = sel.value; }));
-    return sel;
-  };
-  const selA = mkSelect('a', 'a');
-  const selB = mkSelect('b', 'b');
   const lineA = live();
   const lineB = live();
+  const mkSelect = (tag, key, line) => {
+    const sel = h('select', { id: `dv9-${tag}-${uid}` }, ...IDS.map((id) => h('option', { value: id }, C[id].label)));
+    sel.value = s[key];
+    sel.addEventListener('change', () => change(() => { s[key] = sel.value; }, line));
+    return sel;
+  };
+  const selA = mkSelect('a', 'a', lineA);
+  const selB = mkSelect('b', 'b', lineB);
 
+  const lineR = live();
   const rowsOut = h('output', {});
   const rowsIn = h('input', { type: 'range', min: R_MIN, max: R_MAX, step: R_STEP, value: s.rows, id: `dv9-r-${uid}` });
-  rowsIn.addEventListener('input', () => change(() => { s.rows = Number(rowsIn.value); }));
+  rowsIn.addEventListener('input', () => { s.rows = Number(rowsIn.value); moved = true; render(); });
+  rowsIn.addEventListener('change', () => reveal(lineR));
   const rDown = h('button', { type: 'button', class: 'ac-btn', 'aria-label': '列數少 100',
-    onclick: () => change(() => { s.rows = Math.max(R_MIN, s.rows - R_STEP); }) }, '−100');
+    onclick: () => change(() => { s.rows = Math.max(R_MIN, s.rows - R_STEP); }, lineR) }, '−100');
   const rUp = h('button', { type: 'button', class: 'ac-btn', 'aria-label': '列數多 100',
-    onclick: () => change(() => { s.rows = Math.min(R_MAX, s.rows + R_STEP); }) }, '+100');
-  const lineR = live();
+    onclick: () => change(() => { s.rows = Math.min(R_MAX, s.rows + R_STEP); }, lineR) }, '+100');
 
-  const cellBtns = CELLS.map((x) => h('button', { type: 'button', class: 'ac-btn', 'aria-pressed': 'false',
-    onclick: () => change(() => { s.cells = { ...s.cells, [x.id]: !s.cells[x.id] }; }) }, x.label));
   const lineC = live();
+  const cellBtns = CELLS.map((x) => h('button', { type: 'button', class: 'ac-btn', 'aria-pressed': 'false',
+    onclick: () => change(() => { s.cells = { ...s.cells, [x.id]: !s.cells[x.id] }; }, lineC) }, x.label));
 
-  const retBtn = h('button', { type: 'button', class: 'ac-btn dv9-tog', 'aria-pressed': 'false',
-    onclick: () => change(() => { s.ret = !s.ret; }) });
   const lineT = live();
+  const retBtn = h('button', { type: 'button', class: 'ac-btn dv9-tog', 'aria-pressed': 'false',
+    onclick: () => change(() => { s.ret = !s.ret; }, lineT) });
 
-  const selCols = h('select', { id: `dv9-c-${uid}` }, ...COLS.map((x) => h('option', { value: x.id }, x.label)));
-  selCols.addEventListener('change', () => change(() => { s.cols = selCols.value; }));
   const lineK = live();
+  const selCols = h('select', { id: `dv9-c-${uid}` }, ...COLS.map((x) => h('option', { value: x.id }, x.label)));
+  selCols.addEventListener('change', () => change(() => { s.cols = selCols.value; }, lineK));
 
   const ctl = (label, forId, ...kids) => h('div', { class: 'dv9-ctl' },
     h('label', { class: 'dv9-ctl-l', for: forId }, ...(Array.isArray(label) ? label : [label])), ...kids);
@@ -382,6 +403,8 @@ export function mount(el, ctx) {
     h('div', { class: 'dv9-btns', role: 'group', 'aria-label': '小題的選項' }, ...qBtns), qMsg, qLook);
 
   const reset = h('button', { type: 'button', class: 'ac-btn', onclick: () => {
+    if (moved) retry = true;
+    if (qPick === Q.answer || qShow) qRetry = true;
     s = START(); moved = false; done = {}; seen = { cells: null, rows: null };
     guess = null; qPick = null; qWrong = 0; qShow = false;
     render();
@@ -402,7 +425,7 @@ export function mount(el, ctx) {
       : h('p', { class: 'dv9-fine' }, `交給下游的欄位：${ev.cols} 欄，${ev.colNote}。`);
     return h('div', { class: `dv9-card${ev.blocked ? ' is-bad' : ''}` },
       h('p', { class: 'dv9-card-h' }, `${tag}：${c.label}`),
-      h('p', { class: 'dv9-fine' }, c.has),
+      (moved || retry) ? h('p', { class: 'dv9-fine' }, c.has) : null,
       h('p', { class: 'dv9-v' }, verdict(ev, s)), list);
   }
 
@@ -411,22 +434,27 @@ export function mount(el, ctx) {
   }
 
   function renderGuess() {
-    const locked = !!(seen.cells && seen.rows);
+    // 猜題只在還沒動過控制項時開著：一動手，卡片與比較結果就可能露出答案，之後不能再改猜。
+    const answered = !!(seen.cells && seen.rows);
+    const locked = moved || answered;
     gBtns.forEach((b, i) => {
       b.setAttribute('aria-pressed', String(guess === guessOrder[i].id));
       b.disabled = locked;
     });
-    if (locked) {
+    const gLabel = guess ? GUESS.options.find((o) => o.id === guess).label : '';
+    const why = 'YAML 少的是表級規則，只有碰到表級規則的資料才比得出差別。';
+    if (answered) {
       const c1 = seen.cells;
       const c2 = seen.rows;
       const saw = `你剛剛試了兩批：壞了 ${c1.n} 格、${c1.rows} 列的那批，兩邊都擋下 ${c1.n} 筆，分不出來；格子都正常、${c2.rows} 列的那批，原本的擋下 1 筆、YAML 載回來的放行，分得出來。`;
-      if (guess) {
-        const g = GUESS.options.find((o) => o.id === guess).label;
+      let judge;
+      if (!guess) judge = '你直接動手了，這一題沒有先猜。';
+      else if (retry) judge = `你猜的是「${esc(gLabel)}」（這是看過答案之後的重答，不算數）。`;
+      else {
         const right = guess === GUESS.answer;
-        gMsg.innerHTML = `${esc(saw)}你猜的是「${esc(g)}」，${right ? '跟畫面一樣' : `畫面上分得出來的是「${esc(GUESS.options.find((o) => o.id === GUESS.answer).label)}」`}。YAML 少的是表級規則，只有碰到表級規則的資料才比得出差別。`;
-      } else {
-        gMsg.innerHTML = `${esc(saw)}你沒先猜就試出來了，猜題收起來。YAML 少的是表級規則，只有碰到表級規則的資料才比得出差別。`;
+        judge = `你猜的是「${esc(gLabel)}」，${right ? '跟畫面一樣' : `畫面上分得出來的是「${esc(GUESS.options.find((o) => o.id === GUESS.answer).label)}」`}。`;
       }
+      gMsg.innerHTML = `${esc(saw)}${judge}${esc(why)}`;
       return;
     }
     const need = [];
@@ -435,7 +463,16 @@ export function mount(el, ctx) {
     const setup = [];
     if (pairOf(s) !== 'orig+yaml') setup.push('把 A、B 放成「原本的」和「YAML 載回來的」');
     if (s.cols !== 'exact') setup.push('欄位調回剛好 5 欄');
-    const pre = guess ? `你猜「${esc(GUESS.options.find((o) => o.id === guess).label)}」。` : '';
+    let pre;
+    if (locked) {
+      if (!guess) pre = '你直接動手了，這一題沒有先猜。';
+      else pre = `你猜「${esc(gLabel)}」，動手之後就鎖住了${retry ? '（這是看過答案之後的重答，不算數）' : ''}。`;
+    } else {
+      const rpre = retry ? '你按過「全部重來」，之前已經動手看過結果；這次重猜只是重新來一次，不算猜對猜錯。' : '';
+      pre = guess
+        ? `${rpre}你猜「${esc(gLabel)}」。動下面任何一個控制項之前都還能改，動了就鎖住。`
+        : `${rpre}選一個，或直接動下面的控制項（動了之後就不能再猜）。`;
+    }
     gMsg.innerHTML = `${pre}到下面試試看${setup.length ? `（先${setup.join('、')}）` : ''}：還沒在這兩份合約上試過的是「${need.join('」和「')}」的那批。兩批都試過，這裡才對答案。`;
   }
 
@@ -448,14 +485,17 @@ export function mount(el, ctx) {
     qLook.hidden = !(qWrong >= 1 && !ok && !qShow);
     const cmp = compare(Q_STATE);
     const why = `把 A 設成「${C[Q_STATE.a].label}」、B 設成「${C[Q_STATE.b].label}」，資料只打開「退貨欄整欄都有退貨」，比較那一行寫「${cmp.text}」。資料保持乾淨，或只把列數拉到 100，兩份的結果都一樣，那一行開頭寫的是「分不出來」。`;
+    const rnote = qRetry ? '（你按過「全部重來」，這是看過答案之後的重答，不算數。）' : '';
     if (ok) {
-      qMsg.innerHTML = `<p><strong>對。</strong>${esc(why)}</p>`;
+      qMsg.innerHTML = qRetry
+        ? `<p>答案就是這個。${rnote}${esc(why)}</p>`
+        : `<p><strong>對。</strong>${esc(why)}</p>`;
     } else if (qShow) {
       const ans = Q.options.find((o) => o.id === Q.answer).text;
       qMsg.innerHTML = `<p>答案是「${esc(ans)}」。${esc(why)}</p>`;
     } else if (qPick) {
       const o = Q.options.find((x) => x.id === qPick);
-      qMsg.innerHTML = `<p><strong>還不對。</strong>${esc(o.hint)}</p>`;
+      qMsg.innerHTML = `<p><strong>還不對。</strong>${rnote}${esc(o.hint)}</p>`;
     } else {
       qMsg.innerHTML = '';
     }
@@ -474,12 +514,14 @@ export function mount(el, ctx) {
     selCols.value = s.cols;
 
     const cmp = compare(s);
-    setLive(lineA, { tone: cmp.ea.blocked ? 'bad' : 'ok', text: `A＝${C[s.a].short}：這批${verdict(cmp.ea, s)}。` });
-    setLive(lineB, { tone: cmp.eb.blocked ? 'bad' : 'ok', text: `B＝${C[s.b].short}：這批${verdict(cmp.eb, s)}。${s.a === s.b ? '（跟 A 同一份）' : ''}` });
-    setLive(lineR, lineRows(s));
-    setLive(lineC, lineCells(s));
-    setLive(lineT, lineRet(s));
-    setLive(lineK, lineCols(s));
+    // 手機上 ③ 在控制項下面很遠：每一行後面接「整體：分得出來／分不出來」，動了哪一項都在它正下方看得到
+    const all = (r) => ({ ...r, text: `${r.text}整體：${cmp.short}` });
+    setLive(lineA, all({ tone: cmp.ea.blocked ? 'bad' : 'ok', text: `A＝${C[s.a].short}：這批${verdict(cmp.ea, s)}。` }));
+    setLive(lineB, all({ tone: cmp.eb.blocked ? 'bad' : 'ok', text: `B＝${C[s.b].short}：這批${verdict(cmp.eb, s)}。${s.a === s.b ? '（跟 A 同一份）' : ''}` }));
+    setLive(lineR, all(lineRows(s)));
+    setLive(lineC, all(lineCells(s)));
+    setLive(lineT, all(lineRet(s)));
+    setLive(lineK, all(lineCols(s)));
 
     cmpBox.className = `dv9-cmp${cmp.tone ? ` is-${cmp.tone}` : ''}`;
     cmpBox.textContent = cmp.text;
