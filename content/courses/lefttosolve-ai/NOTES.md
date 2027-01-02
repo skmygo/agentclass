@@ -62,6 +62,10 @@
 - 2027-01-02 願望 w270102101540198d：`mathlib` 的「動手練習」清單（`mathlib-hands-on`）改成一節「想在自己電腦上查」（兩段文字，沒有行內程式碼）。
   對照：官方文件連結（搜尋名字看敘述）、mathlib4 GitHub 連結（commit 數比 2026-12-16 多）→第一段；〈準備與安裝〉連結＋請 Claude Code 印 mul_comm／sub_nonneg 敘述→第二段第一句；
   「下次遇到沒看過的名字先拆再請 AI 印敘述」→第二段第二句；書架 √2 位置、解碼器六個名字與 nonneg／pos、換你拆 8／8 與 add_pos 都和既有 widget 重複，拿掉。沒有新增互動（單元已有 4 個 widget）。
+- 2027-01-02 願望 w27010210190232bc：`pick-problem` 的「動手練習」清單（`pick-hands-on`）改成一節「想拿網站上的真題目查查看」（兩段文字，沒有行內程式碼）。
+  對照：Left to Solve 連結＋記題號→第一段第一句；打開 brief 看前人筆記→第一段第二句（併進「租約」一節的三件事，brief 網址原本就在那一節）；
+  判斷種類與新手可行性→第二段第一句（指回五種題目的表；互動上已有情境題與測驗配對）；輸入題號開 GitHub 搜尋、填回判讀區、決定做不做與理由→第二段（dupcheck.js 本來就算出結論與理由）；
+  「情境判斷 7／7」與 pick.js 重複，拿掉。沒有新增互動（單元已有 pick.js、dupcheck.js、prompts.js）。
 
 - **第 1 章「先認識 Lean」（`what-is-lean`）的事實來源是第三份附件**：2026-12-15 願望 w261215181416fede 的 `lean-intro-facts.md`、`Intro.lean`、
   `Intro.out`、`intro.py`、`intro.py.out`。只寫附件裡的 Lean 事實（程式語言＋證明助理、`#eval`、`by`＝策略、`decide`／`unfold`／`omega`、
