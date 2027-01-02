@@ -149,7 +149,7 @@ export function simulate(cache, ttl, gap) {
 
 // 新工具什麼時候出現，一句話（每個控制項下面那一行用）
 function seeText(cache, sim) {
-  if (!cache) return '新工具下一次就看得到';
+  if (!cache) return `新工具下一次（第 ${sim.rows[1].t} 秒）就看得到`;
   if (sim.firstSee === 1) return `新工具下一次（第 ${sim.rows[1].t} 秒）就看得到`;
   if (sim.firstSee > 1) return `新工具第 ${sim.firstSee + 1} 次（第 ${sim.rows[sim.firstSee].t} 秒）才出現`;
   if (sim.ext === 'never') return '新工具一直不會出現';
@@ -216,7 +216,10 @@ export function mount(el, ctx) {
     const input = h('input', { type: 'range', min: 0, max: list.length - 1, step: 1, value: st[key], 'aria-label': label });
     const set = (i) => {
       const b = snap();
-      st[key] = Math.max(0, Math.min(list.length - 1, i));
+      const to = Math.max(0, Math.min(list.length - 1, i));
+      // 已經在最頭或最尾還按 −／＋：狀態沒變，只在這一行說一聲
+      if (to === st[key] && i !== st[key]) { last = { key, edge: i < 0 ? 'min' : 'max' }; render(); return; }
+      st[key] = to;
       input.value = st[key];
       changed(key, b);
     };
@@ -303,13 +306,18 @@ export function mount(el, ctx) {
     gapS.input.setAttribute('aria-valuetext', gapS.val.textContent);
 
     // 每個控制項下面那一行：這個控制項現在的意思 → 目前的結果（剛動過的那一個，附上動之前的結果）
+    const nowSee = seeText(st.cache, sim);
     const result = st.cache
-      ? `伺服器收到 ${sim.hits} 次${saved > 0 ? `（省 ${saved} 次）` : '（一次都沒省）'}，${seeText(true, sim)}`
-      : `伺服器收到 ${CALLS} 次，新工具下一次就看得到`;
+      ? `伺服器收到 ${sim.hits} 次${saved > 0 ? `（省 ${saved} 次）` : '（一次都沒省）'}，${nowSee}`
+      : `伺服器收到 ${CALLS} 次，${nowSee}`;
     const line = (node, key, lead) => {
-      const nowSee = seeText(st.cache, sim);
-      const was = last && last.key === key && (last.hits !== sim.hits || last.see !== nowSee)
-        ? h('span', { class: 'cq-was' }, `（剛才：伺服器收到 ${last.hits} 次，${last.see}）`) : null;
+      let wasText = null;
+      if (last && last.key === key) {
+        if (last.edge) wasText = last.edge === 'min' ? '（已經是最小的一格）' : '（已經是最大的一格）';
+        else if (last.hits !== sim.hits || last.see !== nowSee) wasText = `（剛才：伺服器收到 ${last.hits} 次，${last.see}）`;
+        else wasText = '（剛才動了這一格，結果沒變）';
+      }
+      const was = wasText ? h('span', { class: 'cq-was' }, wasText) : null;
       node.replaceChildren(`${lead} → ${result}`, was ? ' ' : '', was || '');
     };
     line(cacheNow, 'cache', st.cache ? '開：還沒過期就用手上那份' : '不開：每次都問伺服器');
@@ -359,13 +367,20 @@ export function mount(el, ctx) {
       msg.textContent = `每兩次之間隔 ${gap} 秒，${gap === ttl ? '剛好等於' : '比'}伺服器說的 ${ttl} 秒${gap === ttl ? '' : '還長'}：每次要用時手上那份都已經過期，6 次全都問伺服器，跟沒開一樣，一次都沒省到。要省，得讓留的時間比列清單的間隔長。`;
     } else if (sim.firstSee < 0) {
       msg.dataset.tone = 'ok';
+      // 中間不停時，調留多久沒有用，只建議拉長間隔
+      const never = sim.ext === 'never';
       const tries = [];
       if (st.gap < GAPS.length - 1) tries.push('把間隔拉長');
-      if (st.ttl > 0) tries.push('把留的時間縮短');
-      const after = sim.ext === 'never'
+      if (st.ttl > 0 && !never) tries.push('把留的時間縮短');
+      const after = never
         ? '中間不停的話時間不會往前走，手上那份一直不過期，照這樣列下去新工具也不會出現。'
         : `照每 ${gap} 秒接著列，要到第 ${sim.ext.n} 次（第 ${sim.ext.t} 秒）手上那份過期、再問伺服器，新工具才出現。`;
-      msg.textContent = `6 次只問了伺服器 ${sim.hits} 次，省下 ${saved} 次。代價是：伺服器第 1 次之後加的新工具，這 6 次一次都沒出現——手上那份直到最後一次都還沒過期。${after}留得越久，省得越多，新東西也越晚看到。${tries.length ? `${tries.join('或')}，看新工具從第幾次出現。` : ''}`;
+      const more = never
+        ? `這 6 次伺服器只收到 ${sim.hits} 次，已經省到不能再省；間隔不拉長，新工具就一直不會出現。`
+        : (st.ttl === TTLS.length - 1
+          ? `這 6 次伺服器只收到 ${sim.hits} 次，已經省到不能再省；新工具卻要等到第 ${sim.ext.t} 秒。`
+          : `再留更久，這 6 次伺服器也還是收到 ${sim.hits} 次，省不到更多，只會讓新工具更晚出現。`);
+      msg.textContent = `6 次只問了伺服器 ${sim.hits} 次，省下 ${saved} 次。代價是：伺服器第 1 次之後加的新工具，這 6 次一次都沒出現——手上那份直到最後一次都還沒過期。${after}${more}${tries.length ? `${tries.join('或')}，看新工具從第幾次出現。` : ''}`;
     } else if (sim.missed) {
       msg.dataset.tone = 'ok';
       msg.textContent = `6 次只問了伺服器 ${sim.hits} 次，省下 ${saved} 次。新工具到第 ${sim.firstSee + 1} 次（第 ${sim.rows[sim.firstSee].t} 秒）才出現：在那之前用的都是手上那份，過期後再問伺服器才拿到新的。`;
