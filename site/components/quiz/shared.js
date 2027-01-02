@@ -174,9 +174,10 @@ export function authorHint(q) {
  */
 export function quizSig(qs) {
   return hashStr(JSON.stringify((qs || []).map((q) => {
-    if (!q || typeof q !== 'object' || !('hint' in q)) return q;
+    if (!q || typeof q !== 'object' || !('hint' in q || 'shuffle' in q)) return q;
     const rest = { ...q };
     delete rest.hint;
+    delete rest.shuffle;
     return rest;
   })));
 }
@@ -205,16 +206,19 @@ export function seededOrder(n, seed) {
   return a;
 }
 
-const POSITIONAL_RE = /選項\s*[A-Da-d1-4１-４]|[A-D]\s*選項|第\s*[一二三四1-4]\s*個(?:選項|答案)|以上|上述|上面[兩三四]|前[兩二三]個|[A-D]\s*[和與跟、]\s*[A-D]/;
+// 題目、解說、提示裡單獨出現的 A–F（「**A 不對**」「選 B」），或「第二種」「第一句」這類用位置指選項的寫法
+const LETTER_RE = /(?<![A-Za-z0-9_./+'’-])[A-F](?![A-Za-z0-9_./+'’-])/;
+const POSITIONAL_RE = /選項\s*[a-f1-6１-６]|第\s*[一二三四五六1-6]\s*[個種句項條段份則]|以上|上述|上面[兩三四]|前[兩二三][個種句項]|[後末]\s*[兩二三一][個種句項]|最後一[個種句項]|前者|後者|中間那/;
 
 /** 單選、多選的選項在畫面上的順序（顯示位置 → 原本的索引）。作者寫的順序常常讓正解落在同一格，所以每一題固定打亂一次；
-    題目、選項或解說提到選項位置（「以上皆是」「選項 B」）的，或寫了 `"shuffle": false` 的，照原本的順序。 */
+    題目、解說或提示用字母、「第幾個」指選項的，選項裡有「以上皆是」這類說法的，或寫了 `"shuffle": false` 的，照原本的順序。 */
 export function optionOrder(q, seed = '') {
   const options = Array.isArray(q?.options) ? q.options : [];
   const keep = options.map((_, i) => i);
   if (options.length < 3 || q.shuffle === false) return keep;
-  const text = [q.q, q.explain, q.hint, ...options].filter((x) => typeof x === 'string').join('\n');
-  return POSITIONAL_RE.test(text) ? keep : seededOrder(options.length, `${seed}:${q.q}`);
+  const said = [q.q, q.explain, q.hint].filter((x) => typeof x === 'string').join('\n');
+  const text = [said, ...options].filter((x) => typeof x === 'string').join('\n');
+  return LETTER_RE.test(said) || POSITIONAL_RE.test(text) ? keep : seededOrder(options.length, `${seed}:${q.q}`);
 }
 
 /** 資料檢查：回傳 [{level, message}] */
