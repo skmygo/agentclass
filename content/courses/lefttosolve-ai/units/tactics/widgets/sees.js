@@ -15,7 +15,7 @@ const CSS = `
 .se-card h4 { margin: 0; font-size: .95rem; }
 .se-card .lk-code { font-size: .8rem; }
 .se-btns { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
-.se-btns .ac-btn { min-height: 40px; justify-content: center; }
+.se-btns .ac-btn { min-height: 44px; justify-content: center; }
 .se-btns .ac-btn[data-mark="ok"] { border-color: var(--ac-ok); background: var(--ac-ok-soft); color: var(--ac-fg); opacity: 1; }
 .se-btns .ac-btn[data-mark="bad"] { border-color: var(--ac-danger); background: var(--ac-danger-soft); color: var(--ac-fg); opacity: 1; }
 .se-why { margin: 0; font-size: .9rem; }
@@ -25,6 +25,7 @@ const CSS = `
 .se-sum > div { border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm); padding: .5rem .65rem; }
 .se-sum > div.is-yes { border-color: var(--ac-ok); background: var(--ac-ok-soft); }
 .se-sum h5 { margin: 0 0 .25rem; font-size: .95rem; }
+.se-top .ac-btn { min-height: 44px; }
 .se-sum ul { margin: 0; padding-left: 1.1rem; font-size: .9rem; }
 `;
 

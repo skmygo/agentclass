@@ -7,7 +7,7 @@ const CSS = `
 .om { display: grid; gap: .7rem; }
 .om-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .8rem; }
 .om-dots { display: flex; flex-wrap: wrap; gap: .3rem; margin: 0; padding: 0; list-style: none; }
-.om-dot { min-width: 36px; min-height: 36px; border-radius: 999px; border: 2px solid var(--ac-border-strong); background: var(--ac-bg);
+.om-dot { min-width: 44px; min-height: 44px; border-radius: 999px; border: 2px solid var(--ac-border-strong); background: var(--ac-bg);
   color: var(--ac-fg-muted); font: 600 .85rem var(--ac-font-sans); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 .om-dot:focus-visible { outline: none; box-shadow: var(--ac-focus-ring); }
 .om-dot[aria-current="step"] { border-color: var(--ac-accent); color: var(--ac-accent); box-shadow: 0 0 0 2px var(--ac-accent-soft); }
@@ -28,13 +28,15 @@ const CSS = `
 .om-lens p { margin: 0; font-size: .93rem; }
 .om-try { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .6rem; border-top: 1px dashed var(--ac-border); padding-top: .45rem; }
 .om-try label { font-size: .9rem; font-weight: 600; flex-basis: 100%; }
-.om-try input { width: 5.5rem; min-height: 36px; padding: .2rem .45rem; border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm);
+.om-try input { width: 5.5rem; min-height: 44px; padding: .2rem .45rem; border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm);
   background: var(--ac-bg); color: var(--ac-fg); font: 1rem var(--ac-font-mono); }
-.om-try .ac-btn { min-width: 36px; min-height: 36px; justify-content: center; }
+.om-try .ac-btn { min-width: 44px; min-height: 44px; justify-content: center; }
 .om-try output { font: .95rem var(--ac-font-mono); flex-basis: 100%; }
 .om-try output .is-bad { color: var(--ac-danger); font-weight: 700; }
 .om-try output .is-ok { color: var(--ac-ok); font-weight: 700; }
 .om-nav { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: space-between; }
+/* 手機上可以點的東西至少 44px 高 */
+.om-nav .ac-btn, .om .lk-opts .ac-btn { min-height: 44px; }
 .om-sum { border: 1px solid var(--ac-border); border-radius: var(--ac-radius); overflow-x: auto; }
 .om-sum table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .om-sum th, .om-sum td { padding: .35rem .5rem; border-bottom: 1px solid var(--ac-border); text-align: left; vertical-align: top; }

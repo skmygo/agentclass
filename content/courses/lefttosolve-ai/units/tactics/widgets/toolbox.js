@@ -39,12 +39,15 @@ const CSS = `
 @container (max-width: 560px) { .tb-rl-full { display: none; } .tb-rl-num { display: inline; } .tb-grid tbody th { padding: .2rem .35rem; } }
 .tb-grid thead th.tb-corner span { writing-mode: horizontal-tb; transform: none; }
 .tb-grid tfoot td, .tb-grid tfoot th { font-size: .8rem; color: var(--ac-fg-muted); padding: .3rem .2rem; border-bottom: 0; }
-.tb-cell { width: 100%; min-width: 30px; min-height: 34px; border: 0; background: none; color: var(--ac-fg-subtle); font: 700 .95rem var(--ac-font-sans); cursor: pointer; }
+.tb-cell { width: 100%; min-width: 30px; min-height: 44px; border: 0; background: none; color: var(--ac-fg-subtle); font: 700 .95rem var(--ac-font-sans); cursor: pointer; }
 .tb-cell:focus-visible { outline: none; box-shadow: inset var(--ac-focus-ring); }
 .tb-cell.is-ok { color: var(--ac-ok); background: var(--ac-ok-soft); }
 .tb-cell.is-bad { color: var(--ac-danger); }
 .tb-cell.is-cur { box-shadow: inset 0 0 0 2px var(--ac-accent); }
 .tb-nav { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: space-between; }
+/* 手機上可以點的東西至少 44px 高：分頁鈕、上一題／全部重來／下一題、揭曉鈕 */
+.tb-top .ac-choice__btn { min-height: 44px; min-width: 44px; }
+.tb-nav .ac-btn, .tb-go .ac-btn { min-height: 44px; }
 `;
 
 const TACS = [
@@ -114,7 +117,13 @@ export async function mount(el, ctx) {
     validate: (v) => v && v.sig === sig && typeof v.guess === 'object',
   });
   let st = structuredClone(store.get());
+  st.retry = st.retry || {};
   const save = () => store.set(st);
+  // 看過哪幾題的答案：「全部重來」也不清掉。重來後再揭曉這幾題，標成看過答案之後的重答，不算分。
+  const seenStore = ctx.persist('seen', { default: {}, validate: (v) => v && typeof v === 'object' && !Array.isArray(v) });
+  const seen = { ...seenStore.get() };
+  GOALS.forEach((_, i) => { if (st.rev[i]) seen[i] = true; });
+  seenStore.set(seen);
 
   const score = h('div', { class: 'tb-score', 'aria-live': 'polite' });
   const tabs = choiceGroup(GOALS.map((g, i) => ({ id: String(i), label: `${i + 1}. ${g.short}` })), {
@@ -125,9 +134,23 @@ export async function mount(el, ctx) {
   const nav = h('div', { class: 'tb-nav' });
   const grid = h('div', { class: 'tb-grid' });
   el.append(h('div', { class: 'tb' }, h('div', { class: 'tb-top' }, tabs.el, score), body, nav,
-    h('p', { class: 'tb-q' }, '總表：揭曉過的目標會填上 ✓（收下）或 ✗（不收）。點格子看那一格的 Lean 輸出。'), grid));
+    h('p', { class: 'tb-q' }, '總表：揭曉過的目標會填上 ✓（收下）或 ✗（不收）。點揭曉過的格子看那一格的 Lean 輸出；點還沒揭曉的「·」會跳到那一題。'), grid));
 
   const hits = (gi) => TACS.filter((t, ti) => (st.guess[gi] || []).includes(t.id) === ok(gi, ti)).length;
+  // 整體進度（只算第一次作答；看過答案之後的重答不算分）
+  const overall = () => {
+    const counted = GOALS.map((_, i) => i).filter((i) => st.rev[i] && !st.retry[i]);
+    const total = counted.reduce((s, i) => s + hits(i), 0);
+    const re = GOALS.filter((_, i) => st.rev[i] && st.retry[i]).length;
+    const revCount = GOALS.filter((_, i) => st.rev[i]).length;
+    return { revCount, counted: counted.length, total, re };
+  };
+  const overallText = () => {
+    const o = overall();
+    if (!o.revCount) return `全部 ${GOALS.length} 題都還沒揭曉。`;
+    if (!o.counted) return `全部：揭曉 ${o.revCount}／${GOALS.length} 題，都是看過答案之後的重答，不算分。`;
+    return `全部：揭曉 ${o.revCount}／${GOALS.length} 題，共猜中 ${o.total}／${o.counted * 8} 格${o.re ? `（另有 ${o.re} 題是看過答案之後的重答，不算分）` : ''}。`;
+  };
 
   function render() {
     const gi = st.cur;
@@ -139,11 +162,11 @@ export async function mount(el, ctx) {
       let badge = b.querySelector('.ac-choice__badge');
       if (!st.rev[i]) { badge?.remove(); return; }
       if (!badge) { badge = h('span', { class: 'ac-choice__badge' }); b.append(badge); }
-      badge.textContent = `${hits(i)}/8`;
+      badge.textContent = st.retry[i] ? '重答' : `${hits(i)}/8`;
     });
-    const revCount = GOALS.filter((_, i) => st.rev[i]).length;
-    const total = GOALS.reduce((s, _, i) => s + (st.rev[i] ? hits(i) : 0), 0);
-    score.innerHTML = `揭曉 <strong>${revCount}</strong>／${GOALS.length} 題，猜中 <strong>${total}</strong>／${revCount * 8} 格`;
+    const o = overall();
+    score.innerHTML = `揭曉 <strong>${o.revCount}</strong>／${GOALS.length} 題，猜中 <strong>${o.total}</strong>／${o.counted * 8} 格${o.re ? `（另有 ${o.re} 題重答，不算分）` : ''}`;
+    const retry = !!st.retry[gi];
 
     const code = heredocCode(cell[gi][0].cmd).slice(0, -1); // 拿掉最後一行（tactic），換成「?」
     const kids = [
@@ -153,7 +176,9 @@ export async function mount(el, ctx) {
     const selT = rev ? (st.sel[gi] || TACS.find((t, ti) => ok(gi, ti))?.id || TACS[0].id) : null;
     const selI = TACS.findIndex((t) => t.id === selT);
     kids.push(codeBlock(ctx, rev ? [...code, `  ${selT}`] : [...code, '  ?   -- 換成哪一個 tactic？'], { ln: 1, hl: [code.length + 1], label: '交給 Lean 的程式碼' }));
-    kids.push(h('p', { class: 'tb-q' }, rev ? '結果（綠色＝Lean 收下；「猜錯」表示和你的猜測不同）。點一個看 Lean 的原文：' : '你猜哪幾個 tactic 會被 Lean 收下？可以複選，也可以都不選。'));
+    kids.push(h('p', { class: 'tb-q' }, rev
+      ? (retry ? '結果（綠色＝Lean 收下）。點一個看 Lean 的原文：' : '結果（綠色＝Lean 收下；「猜錯」表示和你的猜測不同）。點一個看 Lean 的原文：')
+      : '你猜哪幾個 tactic 會被 Lean 收下？可以複選，也可以都不選。'));
     const btns = TACS.map((t, ti) => {
       const good = ok(gi, ti);
       const guessed = guess.has(t.id);
@@ -161,13 +186,13 @@ export async function mount(el, ctx) {
       let sub = t.zh;
       if (rev) {
         cls.push(good ? 'is-ok' : 'is-bad');
-        if (guessed !== good) { cls.push('is-miss'); sub = good ? '✓ 收下（猜錯）' : '✗ 不收（猜錯）'; } else sub = good ? '✓ 收下' : '✗ 不收';
+        if (guessed !== good && !retry) { cls.push('is-miss'); sub = good ? '✓ 收下（猜錯）' : '✗ 不收（猜錯）'; } else sub = good ? '✓ 收下' : '✗ 不收';
         if (t.id === selT) cls.push('is-sel');
       }
       return h('button', {
         type: 'button', class: cls.join(' '),
         'aria-pressed': rev ? String(t.id === selT) : String(guessed),
-        'aria-label': rev ? `${t.id}：${good ? '收下' : '不收'}${guessed !== good ? '，和你的猜測不同' : ''}。顯示輸出` : `${t.id}（${t.zh}）：${guessed ? '猜會收下' : '沒選'}`,
+        'aria-label': rev ? `${t.id}：${good ? '收下' : '不收'}${guessed !== good && !retry ? '，和你的猜測不同' : ''}。顯示輸出` : `${t.id}（${t.zh}）：${guessed ? '猜會收下' : '沒選'}`,
         onclick: () => {
           if (rev) { st.sel[gi] = t.id; } else {
             const s = new Set(st.guess[gi] || []);
@@ -182,12 +207,19 @@ export async function mount(el, ctx) {
     kids.push(h('div', { class: 'tb-tacs', role: 'group', 'aria-label': 'tactic' }, ...btns));
     if (!rev) {
       kids.push(h('div', { class: 'tb-go' },
-        h('button', { type: 'button', class: 'ac-btn ac-btn--primary', onclick: () => { st.rev[gi] = true; st.guess[gi] = st.guess[gi] || []; save(); render(); } }, '交給 Lean 檢查（揭曉 8 格）'),
-        h('p', {}, `已選 ${guess.size} 個`)));
+        h('button', { type: 'button', class: 'ac-btn ac-btn--primary', onclick: () => {
+          if (seen[gi]) st.retry[gi] = true; else delete st.retry[gi];
+          seen[gi] = true; seenStore.set(seen);
+          st.rev[gi] = true; st.guess[gi] = st.guess[gi] || []; save(); render();
+        } }, '交給 Lean 檢查（揭曉 8 格）'),
+        h('p', {}, seen[gi]
+          ? `已選 ${guess.size} 個。你已經看過這一題的答案：這次揭曉會標成看過答案之後的重答，不算分。`
+          : `已選 ${guess.size} 個。${overallText()}`)));
     } else {
       const step = cell[gi][selI];
       const right = TACS.filter((t, ti) => ok(gi, ti)).map((t) => `\`${t.id}\``).join('、');
-      kids.push(h('p', { class: 'tb-lesson', html: inlineMd(`**猜中 ${hits(gi)}／8 格。** 收下的是 ${right}。${g.lesson}`) }));
+      const lead = retry ? '**（看過答案之後的重答，不算數。）**' : `**猜中 ${hits(gi)}／8 格。**`;
+      kids.push(h('p', { class: 'tb-lesson' }, h('span', { html: inlineMd(`${lead}${overallText()}`) }), h('br'), h('span', { html: inlineMd(`收下的是 ${right}。${g.lesson}`) })));
       kids.push(h('div', { class: 'tb-detail' },
         h('p', { html: inlineMd(`**\`${selT}\` 的實跑輸出**（${TACS[selI].zh}）：`) }),
         outBox(ctx, step.output, { exit: step.exit_code, hl: [/error[^:]*: [^\n]*/, /The `ring` tactic failed to close the goal/], empty: '（沒有任何訊息＝收下）' })));
@@ -196,7 +228,7 @@ export async function mount(el, ctx) {
 
     nav.replaceChildren(
       h('button', { type: 'button', class: 'ac-btn ac-btn--sm', disabled: gi === 0, onclick: () => { st.cur = gi - 1; save(); render(); } }, '← 上一題'),
-      h('button', { type: 'button', class: 'ac-btn ac-btn--sm', onclick: () => { st = { sig, cur: 0, guess: {}, rev: {}, sel: {} }; store.reset(); render(); } }, '全部重來'),
+      h('button', { type: 'button', class: 'ac-btn ac-btn--sm', onclick: () => { st = { sig, cur: 0, guess: {}, rev: {}, sel: {}, retry: {} }; store.reset(); render(); } }, '全部重來'),
       h('button', { type: 'button', class: 'ac-btn ac-btn--sm ac-btn--primary', disabled: gi === GOALS.length - 1, onclick: () => { st.cur = gi + 1; save(); render(); } }, '下一題 →'),
     );
     renderGrid();

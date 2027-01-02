@@ -260,7 +260,11 @@ widget 下方的「失敗訊息速查表」列出每個工具失敗時的訊息�
 
 如果已照〈[準備與安裝](../setup/)〉裝好環境，可以先猜再試：請 Claude Code 把這個檔案第 6 行的 linarith 換成 omega，交給 Lean 並貼出輸出。猜一猜收不收、錯在第幾行；x、y 是實數，答案和「omega 收不收？」的第 6 張一樣。下面是本課沙盒跑出來的結果，結束碼 1：
 
+<ac-widget src="./widgets/omegaerr.js" title="把第 6 行換成 omega：沙盒實跑結果" height="260">
+
 <ac-run src="./runs/steps.json" step="8" focus="No usable constraints found"></ac-run>
+
+</ac-widget>
 
 ## 小結
 
