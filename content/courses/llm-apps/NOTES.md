@@ -190,3 +190,33 @@
   和 07 測驗刻意錯開：07 考封存的 GitHub 伺服器、老伺服器的 pydantic 警告、Context7 查最新文件、hub 裡 time 消失要釘 legacy、怎麼把 hub 接進 Claude Code；06 不重複（第 10 張卡問的是接好之後怎麼驗收，不是怎麼接）。情境都是中性的選擇題或「它回報做好了，你要什麼證據」，沒有寫成 AI 或系統做錯。
 - 節標題改成「06 · 選哪個、代表什麼、能不能收」；原本只有「卡住了？…折疊解答」一句、沒有連結，照前幾個單元的做法改成互動後面的「想自己動手跑，可以到實驗場」連結（notebook 末節）。`legacy.css` 裡原本給這一節用的 `.ex` 樣式留著沒刪（其他章節不動）。
 - 可再加深：十個單元的 `judge.js` 骨架相同，之後可抽到 `_shared/judge.js`，各單元只放題目資料。本單元 01–05 節的行內識別字遠超過 5 個、stdio／JSON-RPC／namespace 等也沒有白話解釋，是舊內容的問題，要另開願望改寫。
+
+## 2027-01-02：fastmcp4-auth 的 06 節從情境卡改成「自己調一把 token」
+
+- 舊的十張三選一情境卡（`widgets/judge.js`）刪掉，換成 `units/fastmcp4-auth/widgets/token.js`。原因：情境卡跟 07 測驗沒有差別，而且正確選項常常是最長的那一個。
+- 節標題改成「06 · 自己調一把 token：什麼時候被擋、擋在哪裡」，編號不變。節開頭重寫成兩段：假設你要判斷一把 token 連不連得上、叫不叫得動打烊，請讀者先猜再調。
+- 互動分三塊：
+  - ① 先猜：三把壞 token（發給別的 app、過期、別組金鑰）拿去呼叫打烊，客戶端收到的回應會怎樣？讀者一次只壞一項、試過至少兩種之後，畫面會對照他的猜測。
+  - ② 調一把 token：
+    - 可以調的東西：帶不帶 token；誰簽的（SSO 私鑰／別組金鑰）；發給哪個 app（tea-shop／別的 app）；過期了沒；scope 多選（read／write／admin）；伺服器這邊打烊要求的 scope（只要 admin／admin 和 write 都要）。另有「alice 的 token」「guest 的 token」兩個起點。
+    - 即時變化的有三塊：token 裡寫了什麼（任何人都能解開看）、客戶端收到的、伺服器 log。另有一段說明目前看到什麼、代表什麼，以及一列「試過」。
+  - 會翻轉的地方：
+    - 沒帶 token：401 加上 Bearer 那一行。
+    - 三種壞法不管哪一種、或幾種一起：客戶端收到的都是同一句 401 invalid_token，只有 log 不一樣。
+    - token 算數但少了 admin：不是 401。打烊從清單上消失，硬呼叫得到 Unknown tool。
+    - 要求改成 admin 和 write 都要時，只有 admin 也會消失（02 節「多個 scope 是 AND」）。
+  - ③ 兩題小題：
+    - 請 AI 查 401，要它附上伺服器 log 裡寫出原因的那一行。
+    - 請 AI 把打烊設成 admin 專用，要兩邊都試過。
+    - 選項每次載入都會打亂，三個選項字數相近（18–21 字）；選錯可以再選，選對後所有說明都會展開。
+- 依據：這次沒有新的實跑。
+  - 客戶端那幾行照抄本頁開頭互動的 notebook 實測序列（`legacy.js` 的 SEQ）與 02 節的表格。
+  - 規則取自 01–03 節。
+  - 伺服器 log 那一欄是白話寫的原因，互動裡有一句寫明「這是簡化的示意，不是實測」，也說明實際的 log 寫法不同。
+  - 課文沒講過「一個 scope 都沒有」時會怎樣。這裡照「只有打烊要 admin」的規則推，記事和查自己是誰照樣顯示。
+- 只用前文出現過的名詞：token、scope、read／write／admin、401、invalid_token、WWW-Authenticate: Bearer、Unknown tool、JWT 的 aud／exp／scope、audience、公鑰／私鑰、SSO、伺服器 log、alice／guest、close_shop／remember／whoami、tea-shop。
+- 狀態存在 `ctx.persist('token', version 1)`。用瀏覽器測過 390px 淺色和 1200px 深色：沒有橫向捲動、沒有 console 錯誤。
+- 可再加深：把「issuer 不對」也做成一項（03 節說它是兩道必檢之一，但 notebook 的三種壞 token 沒有它，這次先不放）。
+- 品質關卡第 1 輪：scope 在互動裡直接拿來調，但前面沒有白話定義。處理方式是只改這次的內容，01 節原文不動：
+  - 06 節開頭加一句：「scope 是寫在 token 裡的權限標籤（像 read、write、admin）；伺服器看這把 token 有哪些標籤，決定它能用哪些工具」。
+  - 互動裡的欄位改成「裡面的權限標籤（scope）」「打烊要求哪些權限標籤」，欄位下方也補了同一句說明。

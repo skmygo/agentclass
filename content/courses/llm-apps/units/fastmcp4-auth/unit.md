@@ -129,24 +129,15 @@ Client(url, auth=ClientCredentialsOAuthProvider(client_id=..., client_secret=...
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/fastmcp4-auth/fastmcp4-auth_ext.py" target="_blank" rel="noopener">到 notebook 的 8️⃣ 節：決策表與各家 provider 的寫法</a>
 
-## 06 · 選哪個、代表什麼、能不能收
+## 06 · 自己調一把 token：什麼時候被擋、擋在哪裡
 
-下面十張卡是你用這幾節內容時會遇到的選擇。每張選一個你認為對的，選了馬上看到為什麼，選錯可以再選。
+01–03 節講了好幾種會被擋下的 token：沒帶、發給別的 app、已經過期、別組金鑰簽的，還有 scope 不夠。scope 是寫在 token 裡的權限標籤（像 read、write、admin）；伺服器看這把 token 有哪些標籤，決定它能用哪些工具，例如打烊要有 admin。假設你要判斷一把 token 連不連得上茶飲店、叫不叫得動打烊（close_shop），下面由你自己調這把 token 的每一項，看三個地方怎麼變：token 裡寫了什麼、客戶端收到什麼、伺服器 log 寫了什麼。
 
-<ac-widget src="./widgets/judge.js" title="十張情境卡：先判斷，再看為什麼" height="480">
+先猜一個，再動手調：從 alice 的 token 開始，一次只把一項調壞，比比看客戶端收到的回應；再把 admin 拿掉，看打烊會怎樣。
 
-這裡是十張可以點選的情境卡，需要 JavaScript 才能操作。十個情境與答案：
+<ac-widget src="./widgets/token.js" title="調一把 token：客戶端看到什麼、伺服器 log 寫什麼" height="900">
 
-- 想讓 scope 不夠的人被擋時知道缺哪個 scope → 改用伺服器層的做法，不再讓工具隱形；隱形的工具連說明都看不到。
-- 伺服器改驗公司 SSO 簽的 JWT → 伺服器只拿公鑰，私鑰留在 SSO。
-- 有人想把會員手機和生日放進 JWT → 不要放，JWT 的內容不是加密，拿到的人都能解開看。
-- 從寫死的 token 清單改成讓客人用 GitHub 登入 → 只換伺服器掛認證的那一行，工具程式不用動。
-- bob 的 token 只有 write → 跟 guest 一樣，看得到記事和查自己是誰、看不到打烊，記事時有自己的桶。
-- guest 的清單上沒有打烊、alice 的清單上有 → 權限在運作，guest 沒有 admin，對他來說這個工具不存在。
-- SDK 版連線在 token 到期後照常能用、沒再跳出登入 → 正常，SDK 到期自動 refresh。
-- 請 AI 加上認證後 → 要看到沒 token 和亂掰的都是 401、alice 能打烊、guest 清單上沒有打烊。
-- 請 AI 查 401 的原因 → 要附上伺服器 log 裡寫著真正原因的那一行。
-- 請 AI 接上完整登入流程後 → 要親眼看到客戶端跳出瀏覽器讓你同意、之後工具能用，而且不帶 token 照樣被拒。
+這裡是一個可以操作的試算，需要 JavaScript。沒有 JavaScript 時的結論：沒帶 token，客戶端收到 401，連工具清單都拿不到。token 發給別的 app、已經過期、或用別組金鑰簽的，這三種壞法在客戶端收到的都是同一句 401 invalid_token，分不出是哪一種；真正原因只寫在伺服器 log，所以查 401 要看伺服器 log。token 本身算數、但少了 admin（只有 read 或 write 都一樣），就不是 401：打烊直接從清單上消失，硬呼叫得到 Unknown tool。打烊要求 admin 和 write 兩個都有時，只有 admin 也一樣看不到它。所以請 AI 把打烊設成只有 admin 能用，要兩邊都試：有 admin 的叫得動，沒有的清單上看不到它。（這是簡化的示意，不是實測。）
 
 </ac-widget>
 
