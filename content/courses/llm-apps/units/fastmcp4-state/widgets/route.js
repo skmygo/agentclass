@@ -70,6 +70,9 @@ const CSS = `
   background: var(--ac-surface); color: var(--ac-fg); font: inherit; font-size: .92rem; cursor: pointer; text-align: left;
   overflow-wrap: anywhere; }
 .rt-chip[aria-pressed="true"] { border-color: var(--ac-accent); background: var(--ac-accent-soft); font-weight: 700; }
+.rt-chip[aria-disabled="true"] { cursor: default; }
+.rt-chip[aria-disabled="true"]:not([aria-pressed="true"]) { color: var(--ac-fg-muted); }
+.rt-row > .rt-live { grid-column: 1 / -1; }
 .rt-chip:focus-visible, .rt-opt:focus-visible, .rt-quick:focus-visible { outline: none; box-shadow: var(--ac-focus-ring); }
 .rt-ctl { display: grid; gap: .55rem; }
 .rt-ctl-item { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; min-width: 0; }
@@ -178,7 +181,7 @@ export function mount(el, ctx) {
       && typeof v.store === 'boolean' && typeof v.key === 'boolean' && okLand(v.land)
       && v.picks && typeof v.picks === 'object'
       && (v.seenAt === null || (Array.isArray(v.seenAt) && v.seenAt.length === 2)),
-    version: 2,
+    version: 3,
   });
   let st = store.get();
   const save = () => store.set(st);
@@ -195,6 +198,9 @@ export function mount(el, ctx) {
     if (st.mem === 'rstate' && st.n >= 2 && !now.same && !st.key) st.seenAt = [now.at[1], now.at[2]];
     save();
   };
+  // 調出過答案（seenAt），或在 ③ 選過選項、看過解說，猜測就鎖住；按「重來」才解開
+  const guessLocked = () => st.seenAt !== null
+    || Object.values(st.picks).some((a) => Array.isArray(a) && a.length > 0);
   const guessOrder = shuffle(GUESS);
   const orders = Object.fromEntries(QUIZ.map((qz) => [qz.id, shuffle(qz.options)]));
 
@@ -203,7 +209,8 @@ export function mount(el, ctx) {
   // ① 先猜
   const guessBtns = guessOrder.map((g) => h('button', {
     type: 'button', class: 'rt-chip', 'data-id': g.id,
-    onclick: () => { st.guess = g.id; save(); render(); },
+    // 答案揭曉（或看過 ③ 的解說）之後猜測就鎖住，不能事後改猜
+    onclick: () => { if (guessLocked()) return; st.guess = g.id; save(); render(); },
   }, g.t));
   const guessMsg = h('p', { class: 'rt-note', 'aria-live': 'polite' });
   const guessBox = h('div', { class: 'rt-box' },
@@ -236,6 +243,8 @@ export function mount(el, ctx) {
   // 每個控制項正下方一行跟著變的結論
   const live = { mem: null, n: null, store: null, key: null, land: null };
   Object.keys(live).forEach((k) => { live[k] = h('p', { class: 'rt-live', 'aria-live': 'polite' }); });
+  // 對照猜測的那句，另外放一份在剛動過的控制項正下方（手機上不必捲回 ① 才看得到）
+  const near = h('p', { class: 'rt-live', 'aria-live': 'polite' });
   const ctlItem = (label, node, k) => h('div', { class: 'rt-ctl-item' }, h('span', { class: 'rt-lab' }, label), node, live[k]);
 
   const setAll = (fn) => { act('land', () => { st.land = st.land.map((_, i) => fn(i)); }); buildRows(); render(); };
@@ -303,7 +312,7 @@ export function mount(el, ctx) {
             if (solved || picked) return;
             st.picks[qz.id] = [...picks, o.k];
             save();
-            renderQuiz();
+            render(); // 選過 ③ 的選項、看過解說，① 的猜測要跟著鎖住
             quizBox.querySelector(`[data-k="${qz.id}-${o.k}"]`)?.focus();
           },
         },
@@ -391,20 +400,44 @@ export function mount(el, ctx) {
     msg.textContent = tidy(msg.textContent);
 
     // 猜測
-    guessBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === st.guess)));
+    const locked = guessLocked();
+    guessBtns.forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.id === st.guess));
+      if (locked) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+    });
     const g = GUESS.find((x) => x.id === st.guess);
-    if (!g) {
-      guessMsg.textContent = '猜一個再往下調；不猜也可以直接調。';
-    } else if (!st.seenAt) {
-      guessMsg.textContent = `你猜「${g.t}」。在下面選請求狀態、開 2 台以上、不共用金鑰，讓第 2、3 回合落在不同台，這裡就會對照你的猜測。`;
-    } else {
+    const lockNote = st.seenAt
+      ? '答案已經揭曉，猜測鎖住了；想從頭再猜，按最下面的「重來」。'
+      : '你已經在 ③ 看過解說，猜測鎖住了；想從頭再猜，按最下面的「重來」。';
+    let compare = '';
+    if (st.seenAt) {
       const cur = mem === 'rstate' && n >= 2 && !sim.same && !st.key;
       const [sA, sB] = (cur ? [r2, r3] : st.seenAt).map((x) => LETTERS[x]);
-      guessMsg.textContent = (st.guess === 'rstate' ? `猜對了：${g.t}。` : `你猜「${g.t}」；試出來是收到 Invalid or expired requestState。`)
+      const head = !g ? '你沒有先猜就調出了答案：收到 Invalid or expired requestState。'
+        : (st.guess === 'rstate' ? `猜對了：${g.t}。` : `你猜「${g.t}」；試出來是收到 Invalid or expired requestState。`);
+      compare = head
         + `${cur ? '現在' : '你調出的那一次，'}第 2 回合在副本 ${sA}、第 3 回合在副本 ${sB}：人數是副本 ${sA} 用自己的金鑰封的，副本 ${sB} 的金鑰不一樣，解不開；store 共不共用都跟它無關。`
         + (mem === 'rstate' && n >= 2 && !sim.same && st.key
           ? `你現在把金鑰改成共用，第 2 回合在副本 ${LETTERS[r2]}、第 3 回合換到副本 ${LETTERS[r3]}，照樣訂好。`
           : '把金鑰改成共用，換台也會照樣訂好。');
+    }
+    if (compare) {
+      guessMsg.textContent = `${compare}${lockNote}`;
+    } else if (!g) {
+      guessMsg.textContent = locked ? `${lockNote}下面照樣可以調。` : '猜一個再往下調；不猜也可以直接調。';
+    } else {
+      guessMsg.textContent = `你猜「${g.t}」。在下面選請求狀態、開 2 台以上、不共用金鑰，讓第 2、3 回合落在不同台，這裡就會對照你的猜測。${locked ? lockNote : ''}`;
+    }
+
+    // 對照猜測的那句也放在剛動過的控制項正下方
+    const nearHost = !compare || !last ? null
+      : (/^land\d$/.test(last.ctl) ? rowEls[Number(last.ctl.slice(4))]?.li : live[last.ctl]);
+    if (nearHost) {
+      near.dataset.tone = st.guess === 'rstate' ? 'ok' : (g ? 'bad' : '');
+      near.textContent = tidy(`對照 ① 的猜測：${compare}`);
+      if (nearHost.tagName === 'LI') nearHost.append(near); else nearHost.after(near);
+    } else {
+      near.remove();
     }
 
     renderQuiz();
