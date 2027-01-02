@@ -9,6 +9,8 @@
 // 只算「讀不讀得到」，不模擬模型會不會真的去查；互動裡有一句話寫明這是簡化的示意，不是實測。
 // 兩題小題的選項每次載入都打亂，三個選項字數相近；答錯先給提示，選對才顯示全部解說。
 // 「你試出來的」三項只在讀者動過開關後檢查（change()），一載入或只猜不會打勾。
+// ① 的答案一揭曉（試出「只寫迴圈時 Claude Code 一處都讀不到」，或在 ③ 選過選項看了解說），猜題按鈕就鎖住，
+// 事後改猜不會變成「猜對了」；要重猜只能按「全部重來」。揭曉的那一下，對照句也放在剛按的開關正下方（手機上看得到）。
 
 const PLACES = [
   { id: 'doc', label: '搜尋工具的說明書' },
@@ -136,6 +138,8 @@ const CSS = `
 .wh-task { display: grid; grid-template-columns: 1.3rem 1fr; gap: .3rem; font-size: .9rem; line-height: 1.6; }
 .wh-task[data-done="false"] { color: var(--ac-fg-muted); }
 .wh-task b { font-weight: 700; }
+.wh-reveal { color: var(--ac-fg); font-weight: 700; }
+.wh-chip[aria-disabled="true"] { cursor: default; opacity: .75; }
 .wh-hint { margin: 0; font-size: .9rem; line-height: 1.7; padding: .4rem .6rem; border-left: 3px solid var(--ac-warn); background: var(--ac-surface); }
 `;
 
@@ -191,7 +195,7 @@ export function mount(el, ctx) {
     default: { on: { doc: false, inst: false, sys: false }, guess: null, done: emptyDone(), picks: {} },
     validate: (v) => v && v.on && PLACES.every((p) => typeof v.on[p.id] === 'boolean')
       && v.done && typeof v.done === 'object' && v.picks && typeof v.picks === 'object',
-    version: 2,
+    version: 3,
   });
   let st = store.get();
   const save = () => store.set(st);
@@ -203,7 +207,10 @@ export function mount(el, ctx) {
   // ① 先猜
   const guessBtns = guessOrder.map((g) => h('button', {
     type: 'button', class: 'wh-chip', 'data-id': g.id,
-    onclick: () => { st.guess = g.id; save(); render(); },
+    onclick: () => {
+      if (guessLocked()) return;                      // 答案揭曉後猜測鎖住
+      st.guess = g.id; lastReveal = null; save(); render();
+    },
   }, g.t));
   const guessMsg = h('p', { class: 'wh-note', 'aria-live': 'polite' });
   const guessBox = h('div', { class: 'wh-box' },
@@ -215,18 +222,26 @@ export function mount(el, ctx) {
   const yesNo = [{ id: 'no', label: '沒寫' }, { id: 'yes', label: '寫進去' }];
   const picks = {};
   const lines = {};
+  const revealLines = {};
+  let lastReveal = null;                             // 剛才哪一個開關讓答案揭曉（只在那一下顯示對照句）
+
+  // 答案看過了沒有：下面試出了答案，或在 ③ 選過選項（解說裡寫著答案）
+  const quizSeen = () => QUIZ.some((qz) => Array.isArray(st.picks[qz.id]) && st.picks[qz.id].length > 0);
+  const guessLocked = () => !!st.done.ccNone || quizSeen();
 
   function change(placeId, id) {
     if (!id) return;
     const v = id === 'yes';
     if (st.on[placeId] === v) return;                 // 按了已經選著的那一邊：狀態沒變，不算
     const before = evaluate(st.on);
+    const wasRevealed = !!st.done.ccNone;
     st.on = { ...st.on, [placeId]: v };
     const after = evaluate(st.on);
     const [loop, cc] = after;
     if (loop.sure > 0 && cc.sure === 0 && cc.maybe === 0) st.done.ccNone = true;
     if (loop.sure === 0 && cc.sure === 0 && loop.maybe > 0 && cc.maybe > 0) st.done.bothMaybe = true;
     if (before[1].sure === 0 && cc.sure > 0) st.done.flip = placeId;
+    lastReveal = !wasRevealed && st.done.ccNone ? placeId : null;
     save();
     render();
   }
@@ -237,9 +252,10 @@ export function mount(el, ctx) {
       onChange: (id) => change(p.id, id),
     });
     lines[p.id] = h('p', { class: 'wh-line', 'aria-live': 'polite' });
+    revealLines[p.id] = h('p', { class: 'wh-line wh-reveal', 'aria-live': 'polite', hidden: true });
     return h('div', { class: 'wh-item' },
       h('div', { class: 'wh-row' }, h('span', { class: 'wh-lab' }, p.label), picks[p.id].el),
-      lines[p.id]);
+      lines[p.id], revealLines[p.id]);
   });
 
   const res = h('p', { class: 'wh-res', 'aria-live': 'polite' });
@@ -266,7 +282,7 @@ export function mount(el, ctx) {
   const quizBox = h('div', { class: 'wh-box' });
 
   const reset = h('button', { type: 'button', class: 'ac-btn ac-btn--sm', onclick: () => {
-    store.reset(); st = store.get();
+    store.reset(); st = store.get(); lastReveal = null;
     PLACES.forEach((p) => picks[p.id].set(st.on[p.id] ? 'yes' : 'no'));
     render();
   } }, '全部重來');
@@ -289,7 +305,7 @@ export function mount(el, ctx) {
             if (solved || picked) return;
             st.picks = { ...st.picks, [qz.id]: [...chosen, o.k] };
             save();
-            renderQuiz();
+            render();
             quizBox.querySelector(`[data-k="${qz.id}-${o.k}"]`)?.focus();
           },
         },
@@ -383,19 +399,37 @@ export function mount(el, ctx) {
       ? '三項都試出來了：三個地方裡，能讓接給 Claude Code 那一欄有「一定讀得到」的，只有說明書那一處。'
       : (n === 0 ? '動一動上面的開關，試出來的會在這裡打勾。' : `還差 ${TASKS.length - n} 項，繼續調上面的開關。`);
 
-    // 猜測
-    guessBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === st.guess)));
+    // 猜測（答案揭曉後鎖住）
+    const locked = guessLocked();
+    guessBtns.forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.id === st.guess));
+      if (locked) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+    });
     const g = GUESS.find((x) => x.id === st.guess);
     const tail = '那條路線沒有你寫的迴圈，迴圈裡的 system prompt 用不到；寫進跟著工具走的說明書，兩條路線才都帶得到。';
+    const lockNote = '答案已經揭曉，猜測鎖住了；想從頭再猜，按最下面的「全部重來」。';
+    let cmp = '';
     if (!g && !d.ccNone) {
-      guessMsg.textContent = '猜一個再往下調；不猜也可以直接調。';
+      guessMsg.textContent = locked
+        ? `你沒有先猜，就在 ③ 看過解說了，猜測鎖住了；想從頭再猜，按最下面的「全部重來」。`
+        : '猜一個再往下調；不猜也可以直接調。';
     } else if (!g) {
-      guessMsg.textContent = `你還沒猜，就先在下面試出來了：只寫在迴圈的 system prompt 時，接給 Claude Code 那一欄一處都讀不到。${tail}`;
+      cmp = `你沒有先猜，就在下面試出了答案：只寫在迴圈的 system prompt 時，接給 Claude Code 那一欄一處都讀不到。${tail}`;
+      guessMsg.textContent = `${cmp}${lockNote}`;
     } else if (!d.ccNone) {
-      guessMsg.textContent = `你猜「${g.t}」。在下面只把「自己迴圈的 system prompt」選「寫進去」、其他兩個都「沒寫」，這裡就會對照你的猜測。`;
+      guessMsg.textContent = `你猜「${g.t}」。在下面只把「自己迴圈的 system prompt」選「寫進去」、其他兩個都「沒寫」，這裡就會對照你的猜測。`
+        + (locked ? '你已經在 ③ 看過解說，猜測鎖住了。' : '');
     } else {
-      guessMsg.textContent = (st.guess === 'no' ? `猜對了：${g.t}。` : `你猜「${g.t}」；試出來是接給 Claude Code 那一欄一處都讀不到。`) + tail;
+      cmp = (st.guess === 'no' ? `猜對了：${g.t}。` : `你猜「${g.t}」；試出來是接給 Claude Code 那一欄一處都讀不到。`) + tail;
+      guessMsg.textContent = `${cmp}${lockNote}`;
     }
+
+    // 揭曉的那一下，對照句也放在剛按的開關正下方
+    PLACES.forEach((p) => {
+      const show = lastReveal === p.id && !!cmp;
+      revealLines[p.id].hidden = !show;
+      revealLines[p.id].textContent = show ? `${g ? "對照 ① 的猜測" : "① 的答案"}：${cmp}` : "";
+    });
 
     renderQuiz();
   }
