@@ -40,6 +40,8 @@ const CSS = `
 .gtb-slide .ac-btn { min-width: 44px; min-height: 44px; justify-content: center; }
 .gtb-live { margin: 0; font-size: .88rem; line-height: 1.6; color: var(--ac-fg-muted); }
 .gtb-live strong { color: var(--ac-fg); }
+.gtb-live .gtb-all { display: block; margin-top: .2rem; color: var(--ac-fg); }
+.gtb-live .gtb-now { display: block; margin-top: .2rem; color: var(--ac-fg); }
 .gtb-flash { margin: 0; padding: .55rem .75rem; border: 1px dashed var(--ac-accent); border-radius: var(--ac-radius-sm); line-height: 1.65; }
 .gtb-flash[hidden] { display: none; }
 .gtb-res { display: grid; gap: .65rem; padding: .75rem .85rem; border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm); background: var(--ac-bg); }
@@ -107,8 +109,10 @@ export function mount(el, ctx) {
 
   let s = fresh();
   function fresh() {
-    return { guess: null, ks: [...START], focus: 0, done: {}, seen0: false, seen8: false };
+    return { guess: null, retry: false, ks: [...START], focus: 0, done: {}, seen0: false, seen8: false, last: null };
   }
+  // 猜過一次答案就揭曉了；「全部重來」不清掉這個紀錄，之後再猜只算重來、不算猜對猜錯
+  let seen = ctx.state.get('seen', false) === true;
 
   // ---- 先猜 ----
   const guessMsg = h('p', { 'aria-live': 'polite' });
@@ -119,7 +123,9 @@ export function mount(el, ctx) {
     const b = h('button', { type: 'button', class: 'ac-btn', 'aria-pressed': 'false', 'data-guess': g.id }, g.label);
     b.addEventListener('click', () => {
       if (s.guess != null) return;
-      s = { ...fresh(), guess: g.id };
+      s = { ...fresh(), guess: g.id, retry: seen };
+      seen = true;
+      ctx.state.set('seen', true);
       flash.hidden = true;
       renderAll();
       cards[0].slider.focus();
@@ -153,7 +159,7 @@ export function mount(el, ctx) {
     slider.addEventListener('input', () => change(i, Number(slider.value)));
     minus.addEventListener('click', () => change(i, s.ks[i] - 1));
     plus.addEventListener('click', () => change(i, s.ks[i] + 1));
-    const live = h('p', { class: 'gtb-live', 'aria-live': 'polite' });
+    const live = h('p', { class: 'gtb-live' });
     const box = h('div', { class: 'gtb-q' },
       h('p', { class: 'gtb-q-head' }, h('strong', {}, `第 ${i + 1} 題`), out, tag),
       h('div', { class: 'gtb-slide' }, minus, slider, plus),
@@ -270,6 +276,22 @@ export function mount(el, ctx) {
     }
     flash.hidden = false;
     flash.replaceChildren(...kids);
+
+    // 控制項正下方那行用的短訊息：翻轉與否、這一步試出了哪些任務
+    const short = flipped
+      ? `${name}的結論翻轉了：${verdictWord(cb.teach)} → ${verdictWord(ca.teach)}。`
+      : ca.teach
+        ? `${name}從答對 ${b} 個調到 ${a} 個，結論沒有翻轉，還是「教得到」。`
+        : `${name}從${kind(b)}跳到${kind(a)}，結論沒有翻轉，還是「教不到」。`;
+    s.last = { i, short, hits: hits.map((x) => MISSIONS.find((m) => m.id === x.id).text) };
+  }
+
+  function overallShort(sum) {
+    const g = sum.good.length;
+    if (g === Q) return `整體：4 題都教得到（答對數 ${s.ks.join('、')}）。`;
+    const badWhy = sum.bad.map((i) => `第 ${i + 1} 題${kind(s.ks[i])}`).join('、');
+    if (g === 0) return `整體：4 題都教不到（${badWhy}）。`;
+    return `整體：4 題裡 ${g} 題教得到、${Q - g} 題教不到（教不到：${badWhy}）。`;
   }
 
   // ---- 畫面 ----
@@ -282,15 +304,21 @@ export function mount(el, ctx) {
     });
     if (guessed) {
       const right = s.guess === 'no';
+      const picked = guessOpts.find((g) => g.id === s.guess).label;
       guessMsg.replaceChildren(
-        h('strong', {}, right ? '猜對了：教不到。' : '其實教不到。'),
+        s.retry ? h('strong', {}, '（看過答案之後的重答，不算數）') : h('strong', {}, right ? '猜對了：教不到。' : '其實教不到。'),
+        s.retry ? ` 答案是教不到；你這次選的是「${picked}」。` : '',
         ` ${N} 個答案都答錯，分數全是 0，組平均也是 0；每個答案減掉組平均都是 0，優勢全是 0，沒有哪個答案比較好可以推，錯的也不會被壓下去。`
         + '下面的試算台一開始，第 1 題就是這個情況（答對 0 個）。換你自己拉每一題答對幾個，看結論什麼時候翻轉。',
       );
     } else {
-      guessMsg.textContent = '選一個答案，下面會出現題庫試算台。';
+      guessMsg.textContent = seen
+        ? '你已經看過答案了，這次再選只是重來，不算猜對猜錯；選一個，下面會出現題庫試算台。'
+        : '選一個答案，下面會出現題庫試算台。';
     }
 
+    const sumNow = summary();
+    const allLine = overallShort(sumNow);
     cards.forEach((c, i) => {
       const k = s.ks[i];
       const r = calc(k);
@@ -301,7 +329,13 @@ export function mount(el, ctx) {
       c.box.classList.toggle('is-bad', !r.teach);
       c.minus.disabled = k <= 0;
       c.plus.disabled = k >= N;
-      c.live.replaceChildren(...line(r));
+      const kids = [...line(r)];
+      if (s.last && s.last.i === i) {
+        kids.push(h('strong', { class: 'gtb-now' }, s.last.short));
+        if (s.last.hits.length) kids.push(h('strong', { class: 'gtb-now' }, `試出來了：${s.last.hits.join('；')}（說明在下面的框）`));
+      }
+      kids.push(h('strong', { class: 'gtb-all' }, allLine));
+      c.live.replaceChildren(...kids);
     });
 
     const sum = summary();
