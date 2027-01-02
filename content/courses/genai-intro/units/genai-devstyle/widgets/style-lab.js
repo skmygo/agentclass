@@ -50,6 +50,25 @@ const WHY = {
 };
 const isOff = (id, on) => on[id] !== START[id];
 
+// 每個開關正下方那一行：這一項現在的值對建議有什麼影響（只照 stationOf 的規則寫）
+const OWN = {
+  self: { true: '只有你自己用：這一項在 vibe 的安全邊界裡。', false: '不只你自己用：光這一項就離開 vibe 的安全邊界，至少到 Agentic Engineering。' },
+  eye: { true: '算錯一眼看得出來：這一項在 vibe 的安全邊界裡。', false: '算錯看不出來：光這一項就離開 vibe 的安全邊界，至少到 Agentic Engineering。' },
+  money: { false: '不碰錢和別人的資料：這一項在 vibe 的安全邊界裡。', true: '碰到錢或別人的資料：光這一項就離開 vibe 的安全邊界，至少到 Agentic Engineering。' },
+  handoff: { false: '沒有人接手：這一項不要求先寫規格。', true: '有人要接手：光這一項就到 Spec-Driven。' },
+  rules: { false: '沒有合規要求：這一項不要求先寫規格。', true: '有合規要求：光這一項就到 Spec-Driven。' },
+};
+const yn = (v) => (v ? '是' : '否');
+// 決定目前這一站的開關（spec：接手、合規裡是「是」的；agentic：離開 vibe 安全邊界的；vibe：沒有）
+function decisive(on) {
+  const st = stationOf(on);
+  if (st === 'spec') return CONDS.filter((c) => (c.id === 'handoff' || c.id === 'rules') && on[c.id]);
+  if (st === 'agentic') return CONDS.filter((c) => (c.id === 'self' || c.id === 'eye' || c.id === 'money') && isOff(c.id, on));
+  return [];
+}
+// 題目的處境：起點，只把「算錯一眼看得出來」切到「否」
+const QUESTION = { ...START, eye: false };
+
 // 放進交代裡的處境說明
 const PHRASE = {
   self: '這個工具不只我自己用',
@@ -138,7 +157,13 @@ const CSS = `
 .gs-ms { display: grid; gap: .45rem; }
 .gs-ms-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
 .gs-ms-head p { margin: 0; font-weight: 700; }
-.gs-ms-head .ac-btn { min-height: 40px; }
+.gs-ms-head .ac-btn { min-height: 44px; }
+.gs-ask-head .ac-btn { min-height: 44px; min-width: 44px; }
+.gs-sw-item { display: grid; gap: .25rem; }
+.gs-sw-note { margin: 0 0 .2rem; padding: 0 .2rem; font-size: .88rem; line-height: 1.55; color: var(--ac-fg-muted); }
+.gs-sw-note span { display: block; }
+.gs-sw-note .gs-sw-chg { color: var(--ac-fg); font-weight: 700; }
+.gs-sw-note .gs-sw-all { color: var(--ac-fg); }
 .gs-ms ol { display: grid; gap: .4rem; margin: 0; padding: 0; list-style: none; }
 .gs-ms li { padding: .45rem .65rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm); background: var(--ac-surface); line-height: 1.6; }
 .gs-ms li.is-done { border-color: var(--ac-ok); }
@@ -163,8 +188,14 @@ export function mount(el, ctx) {
   });
   const fresh = () => ({ guess: null, on: { ...START }, done: {} });
   const loaded = store.get();
-  let s = { guess: loaded.guess, on: { ...loaded.on }, done: { ...loaded.done } };
-  const save = () => store.set({ guess: s.guess, on: { ...s.on }, done: { ...s.done } });
+  // redo：這次的猜測是看過答案之後的重答（舊存檔沒有這個欄位，當成第一次猜）
+  let s = { guess: loaded.guess, on: { ...loaded.on }, done: { ...loaded.done }, redo: loaded.redo === true };
+  const save = () => store.set({ guess: s.guess, on: { ...s.on }, done: { ...s.done }, redo: s.redo });
+  // seen：看過答案了（「全部重來」也不清掉）；舊存檔沒有 seen：猜過就算看過答案
+  let seen = ctx.state.get('seen', false) === true || s.guess != null;
+  if (seen) ctx.state.set('seen', true);
+  // 剛動過的那一個開關：{ id, before, after }（只留在這次瀏覽，不存）
+  let last = null;
   const stName = (id) => STATIONS.find((x) => x.id === id).name;
 
   // ---- 先猜 ----
@@ -176,7 +207,11 @@ export function mount(el, ctx) {
     const b = h('button', { type: 'button', class: 'ac-btn', 'aria-pressed': 'false', 'data-guess': g.id }, g.label);
     b.addEventListener('click', () => {
       if (s.guess != null) return;
-      s = { ...fresh(), guess: g.id };
+      s = { ...fresh(), guess: g.id, redo: seen };
+      seen = true;
+      ctx.state.set('seen', true);
+      last = null;
+      flash.hidden = true;
       save();
       renderAll();
       tool.querySelector('.gs-sw')?.focus();
@@ -191,14 +226,17 @@ export function mount(el, ctx) {
 
   // ---- 開關 ----
   const sws = {};
+  const notes = {};
   const ctl = h('fieldset', { class: 'gs-ctl' }, h('legend', {}, '這個小工具的處境（按一下切換）'));
   CONDS.forEach((c) => {
     const st = h('span', { class: 'gs-sw-st' }, h('span', { class: 'gs-sw-word' }), h('span', { class: 'gs-knob', 'aria-hidden': 'true' }));
-    const b = h('button', { type: 'button', role: 'switch', class: 'gs-sw', 'aria-checked': 'false' },
+    const noteId = `gs-n-${Math.random().toString(36).slice(2, 9)}`;
+    const b = h('button', { type: 'button', role: 'switch', class: 'gs-sw', 'aria-checked': 'false', 'aria-describedby': noteId },
       h('span', { class: 'gs-sw-txt' }, c.label), st);
     b.addEventListener('click', () => toggle(c.id));
     sws[c.id] = b;
-    ctl.append(b);
+    notes[c.id] = h('p', { class: 'gs-sw-note', id: noteId });
+    ctl.append(h('div', { class: 'gs-sw-item' }, b, notes[c.id]));
   });
 
   // ---- 結果 ----
@@ -237,6 +275,7 @@ export function mount(el, ctx) {
   reset.addEventListener('click', () => {
     store.reset();
     s = fresh();
+    last = null;
     flash.hidden = true;
     renderAll();
     guessBtns.querySelector('button')?.focus();
@@ -250,6 +289,8 @@ export function mount(el, ctx) {
     const before = stationOf(s.on);
     s.on = { ...s.on, [id]: !s.on[id] };
     const after = stationOf(s.on);
+    last = { id, before, after, got: [] };
+    flash.hidden = true;
     if (before !== after) {
       const cond = CONDS.find((c) => c.id === id);
       const hit = [];
@@ -257,7 +298,7 @@ export function mount(el, ctx) {
       if (after === 'agentic') hit.push('agentic');
       if (after === 'spec') hit.push('spec');
       if (after === 'vibe') hit.push('back');
-      hit.forEach((m) => { if (!s.done[m]) s.done = { ...s.done, [m]: INSIGHT[m] }; });
+      hit.forEach((m) => { if (!s.done[m]) { s.done = { ...s.done, [m]: INSIGHT[m] }; last.got.push(m); } });
       const state = s.on[id] ? '打開' : '關掉';
       const reason = isOff(id, s.on) ? WHY[id] : '這一項回到了起點。';
       flash.hidden = false;
@@ -278,12 +319,15 @@ export function mount(el, ctx) {
       b.setAttribute('aria-pressed', String(b.dataset.guess === s.guess));
     });
     if (guessed) {
-      guessMsg.replaceChildren(
-        h('strong', {}, s.guess === 'no' ? '猜對了：不適合了。' : '其實不適合了。'),
-        ' vibe 的安全邊界是「對錯一眼可辨」。下面的開關停在起點，請先關掉「算錯一眼看得出來」，看建議怎麼換，再自己試其他組合。',
-      );
+      const picked = guessOpts.find((g) => g.id === s.guess).label;
+      const head = s.redo
+        ? `（看過答案之後的重答，不算數）答案是不適合了；你這次選的是「${picked}」。`
+        : (s.guess === 'no' ? '猜對了：不適合了。' : '其實不適合了。');
+      guessMsg.replaceChildren(h('strong', {}, head), ` vibe 的安全邊界是「對錯一眼可辨」。${toolNow()}`);
     } else {
-      guessMsg.textContent = '選一個答案，下面會出現可以調的開關。';
+      guessMsg.textContent = seen
+        ? '你已經看過答案了，這次再選只是重來，不算猜對猜錯；選一個，下面會出現可以調的開關。'
+        : '選一個答案，下面會出現可以調的開關。';
     }
 
     CONDS.forEach((c) => {
@@ -296,13 +340,28 @@ export function mount(el, ctx) {
 
     const st = stationOf(s.on);
     const info = STATIONS.find((x) => x.id === st);
+    CONDS.forEach((c) => {
+      const parts = [h('span', {}, OWN[c.id][String(s.on[c.id])])];
+      if (last && last.id === c.id) {
+        parts.push(h('span', { class: 'gs-sw-chg' }, changeNote(c)));
+        if (last.got.length) {
+          const names = last.got.map((m) => `「${MISSIONS.find((x) => x.id === m).text}」`).join('、');
+          parts.push(h('span', {}, `試出來了：${names}（說明在下面的框）。`));
+        }
+      }
+      parts.push(h('span', { class: 'gs-sw-all' }, `整體：建議 ${info.name}${whyShort()}。`));
+      notes[c.id].replaceChildren(...parts);
+    });
     STATIONS.forEach((x) => {
       lineItems[x.id].classList.toggle('is-on', x.id === st);
       if (x.id === st) lineItems[x.id].setAttribute('aria-current', 'true');
       else lineItems[x.id].removeAttribute('aria-current');
     });
     verdict.textContent = `建議的做法：${info.name}`;
-    const reasons = CONDS.filter((c) => isOff(c.id, s.on)).map((c) => WHY[c.id]);
+    const dec = decisive(s.on).map((c) => c.id);
+    const extra = CONDS.filter((c) => isOff(c.id, s.on) && !dec.includes(c.id));
+    const reasons = CONDS.filter((c) => dec.includes(c.id)).map((c) => WHY[c.id]);
+    extra.forEach((c) => reasons.push(`${WHY[c.id]}（光這一項只會到 Agentic Engineering；這一格是上面那${dec.length > 1 ? '幾' : '一'}項決定的。）`));
     why.classList.toggle('is-empty', reasons.length === 0);
     why.replaceChildren(...(reasons.length
       ? reasons.map((r) => h('li', {}, r))
@@ -319,6 +378,33 @@ export function mount(el, ctx) {
         h('span', { class: 'gs-st' }, d ? '✓ 做到了' : '○ 還沒'), m.text,
         d ? h('p', {}, d) : null);
     }));
+  }
+
+  // 猜題回饋的最後一句：照開關目前的狀態寫
+  function toolNow() {
+    const same = (ref) => CONDS.every((c) => s.on[c.id] === ref[c.id]);
+    if (same(START)) return '下面的開關現在停在起點（建議 Vibe Coding）。請關掉「算錯一眼看得出來」，看建議怎麼換，再自己試其他組合。';
+    if (same(QUESTION)) return `下面現在就是題目的處境：只有「算錯一眼看得出來」是「否」，建議是 ${stName(stationOf(s.on))}。再自己試其他組合。`;
+    const diff = CONDS.filter((c) => s.on[c.id] !== QUESTION[c.id]).map((c) => `「${c.label}」切到「${yn(QUESTION[c.id])}」`);
+    return `你已經調過下面的開關，現在建議的是 ${stName(stationOf(s.on))}，不是題目的處境；要對照題目，把${diff.join('、')}。`;
+  }
+
+  // 整體結論後面的括號：是哪幾個開關決定了這一站
+  function whyShort() {
+    const d = decisive(s.on);
+    if (!d.length) return '（每一項都在 vibe 的安全邊界裡）';
+    return `（因為${d.map((c) => `「${c.label}」是「${yn(s.on[c.id])}」`).join('、')}）`;
+  }
+
+  // 剛動過的那一個開關下方：這一下換站了沒有
+  function changeNote(c) {
+    const moved = `剛把這一項從「${yn(!s.on[c.id])}」切到「${yn(s.on[c.id])}」`;
+    if (last.before !== last.after) return `${moved}，換站了：${stName(last.before)} → ${stName(last.after)}。`;
+    const d = decisive(s.on);
+    const self = d.some((x) => x.id === c.id);
+    const others = d.filter((x) => x.id !== c.id).map((x) => `「${x.label}」是「${yn(s.on[x.id])}」`);
+    if (!self && others.length) return `${moved}，沒有換站，還是 ${stName(last.after)}：${others.join('、')}，這一項不影響結果。`;
+    return `${moved}，沒有換站，還是 ${stName(last.after)}：${others.length ? `${others.join('、')}，` : ''}這一項也把它留在這一站。`;
   }
 
   renderAll();
