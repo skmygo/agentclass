@@ -7,6 +7,9 @@
 //   - f4 是那段模擬從頭到尾沒碰過的欄，它最吵的那一週是抽樣雜訊（課文第 05 節表下那段）。
 // alarm 的下限是 0.10（watch 那一級），上限 0.60；比較時都換成千分位整數，避免浮點誤差。
 // 一載入就能操作，起點是第 05 節的設定（0.25、連續 3 次）。猜題可以跳過；讀者把設定調到題目那一組（0.10、連續 3 次）才對答案。
+// 還沒猜就真的改了設定（skipped），猜測就鎖住：動過控制項就可能已經看到答案。
+// 改過設定之後按「全部重來」（retry），之後的重猜只標明是看過答案的重答，不說一樣不一樣；小題看過答案後重來（qRetry）也一樣。
+// 這兩個標記存在瀏覽器裡，「全部重來」不清掉。
 // 任務只在「設定真的變了」之後判定（重點同一顆按鈕、到頂再按加減都不算）；起點不符合任何一項任務。
 // 畫面上的每一句都由目前的設定算出；任務清單只記「調出來過」，帶數字的說明只在目前設定符合時顯示。
 // 改數字或文字時，unit.md 裡 <ac-widget> 的替代說明要一起改。
@@ -193,13 +196,14 @@ export function mount(el, ctx) {
   const uid = Math.random().toString(36).slice(2, 8);
 
   const store = ctx.persist('rule', {
-    default: { guess: null, q: null, qTries: 0, qDone: false, done: {} },
-    version: 2,
+    default: { guess: null, q: null, qTries: 0, qDone: false, done: {}, skipped: false, moved: false, retry: false, qRetry: false },
+    version: 3,
     validate: (v) => v && typeof v === 'object'
       && (v.guess === null || GUESS.options.some((o) => o.id === v.guess))
       && (v.q === null || Q.options.some((o) => o.id === v.q))
       && Number.isInteger(v.qTries) && typeof v.qDone === 'boolean'
-      && v.done && typeof v.done === 'object',
+      && v.done && typeof v.done === 'object'
+      && ['skipped', 'moved', 'retry', 'qRetry'].every((k) => typeof v[k] === 'boolean'),
   });
   const fresh = () => {
     const s = store.get();
@@ -220,7 +224,7 @@ export function mount(el, ctx) {
   const guessBtnEls = shuffle(GUESS.options).map((g) => {
     const b = h('button', { type: 'button', class: 'ac-btn', 'aria-pressed': 'false' }, g.label);
     b.addEventListener('click', () => {
-      if (st.guess != null) return;
+      if (st.guess != null || st.skipped) return;
       st.guess = g.id;
       save();
       renderAll();
@@ -336,18 +340,24 @@ export function mount(el, ctx) {
     }
     if (what === 'alarm') lastChange = `門檻 ${f2(prevA)} → ${f2(a)}。`;
     else lastChange = `連續次數 ${prevN} → ${n}。`;
+    st.moved = true;
+    if (st.guess == null) st.skipped = true; // 沒猜就動手：猜測鎖住
     const res = simulate(alarmPct, need);
     let news = false;
     for (const m of MISSIONS) {
       if (!st.done[m.id] && m.test(res)) { st.done[m.id] = true; news = true; }
     }
-    if (news) save();
+    save();
     renderAll();
   }
 
   resetAll.addEventListener('click', () => {
+    // 改過設定就可能看過答案；小題亮過解說就看過答案。這兩件事重來之後還記著。
+    const retry = st.retry || st.moved;
+    const qRetry = st.qRetry || st.qDone;
     store.reset();
-    st = fresh();
+    st = { ...fresh(), retry, qRetry };
+    save();
     alarmPct = START_A; need = START_N;
     edgeNote = ''; lastChange = '';
     renderAll();
@@ -390,20 +400,35 @@ export function mount(el, ctx) {
     return [tone, `第 ${res.fire} 週開出第一張重訓工單（${vsText(res.fire)}）。${tail}`];
   }
 
+  // 拉桿正下方那一行的整體結論（手機上不用捲到 ② 下面就看得到）；跟 summary() 同一套判斷
+  function overallShort(res) {
+    if (!res.fire) return '8 週都沒開重訓工單。';
+    const when = `第 ${res.fire} 週開工單（${vsText(res.fire)}）`;
+    if (res.noisy === res.need) return `${when}，是沒動過的 f4 雜訊推出來的。`;
+    if (res.noisy > 0) return `${when}，推它的週裡混了 f4 雜訊。`;
+    return `${when}，推它的都是 f3。`;
+  }
+
   function guessText(res) {
     const atGuess = alarmPct === GUESS_A && need === GUESS_N;
     const todo = [];
     if (alarmPct !== GUESS_A) todo.push(`把 alarm 拉到 ${f2(GUESS_A)}`);
     if (need !== GUESS_N) todo.push(`連續次數選 ${GUESS_N}`);
     const how = `${todo.join('、')}，就能對答案。`;
+    const fireText = res.fire ? `第 ${res.fire} 週開出第一張工單` : '8 週都沒開工單';
     if (st.guess == null) {
-      if (atGuess) return `現在就是這一題的設定：${res.fire ? `第 ${res.fire} 週開出第一張工單` : '8 週都沒開工單'}。看第 3 週那一列：0.086 沒到門檻，連續次數歸零。`;
-      return `猜完或跳過都可以。${how}`;
+      if (st.skipped) {
+        if (atGuess) return `你直接動手了，這一題沒有先猜。現在就是這一題的設定：${fireText}。看第 3 週那一列：0.086 沒到門檻，連續次數歸零。`;
+        return `你直接動手了，這一題沒有先猜。想看這一題的答案：${todo.join('、')}。`;
+      }
+      const pre = st.retry ? '你按過「全部重來」，之前已經動手看過結果；這次重猜只是重新來一次，不算猜對猜錯。' : '';
+      return `${pre}選一個，或直接動下面的控制項（動了之後就不能再猜）。`;
     }
     const mine = GUESS.options.find((o) => o.id === st.guess).label;
-    if (!atGuess) return `你猜的是「${mine}」。現在是 ${f2(alarmPct)}、連續 ${need} 次，還不是題目的設定；${how}`;
-    const same = res.fire === st.guess;
-    return `你猜的是「${mine}」。現在是 ${f2(GUESS_A)}、連續 ${GUESS_N} 次：${res.fire ? `第 ${res.fire} 週開出第一張工單` : '8 週都沒開工單'}，跟你猜的${same ? '一樣' : '不一樣'}。看第 3 週那一列：0.086 沒到門檻，連續次數歸零，要重新湊。接著自己拉門檻、換連續次數，看工單什麼時候翻到別週。`;
+    const note = st.retry ? '（這是看過答案之後的重答，不算數）' : '';
+    if (!atGuess) return `你猜的是「${mine}」${note}。現在是 ${f2(alarmPct)}、連續 ${need} 次，還不是題目的設定；${how}`;
+    const verdict = st.retry ? '' : `，跟你猜的${res.fire === st.guess ? '一樣' : '不一樣'}`;
+    return `你猜的是「${mine}」${note}。現在是 ${f2(GUESS_A)}、連續 ${GUESS_N} 次：${fireText}${verdict}。看第 3 週那一列：0.086 沒到門檻，連續次數歸零，要重新湊。接著自己拉門檻、換連續次數，看工單什麼時候翻到別週。`;
   }
 
   function qText() {
@@ -412,10 +437,11 @@ export function mount(el, ctx) {
     const who = qr.pushers.map((r) => r.w);
     const right = `正確的是「${Q.options.find((o) => o.id === Q.answer).text}」。`;
     const explain = `把門檻拉到 ${f2(Q_A)}、連續次數選 ${Q_N}，第 ${qr.fire} 週那一列寫「retrain：開工單」，${weekList(who)}最吵的都是沒動過的 f4，總結寫「這張工單是雜訊開的」。早，不一定是對的早：改規則之前，先拿這份紀錄套一遍，看工單開在哪週、是誰推的。`;
-    if (st.q === Q.answer) return `對。${explain}`;
-    if (st.qDone) return `${st.q ? '還不對。' : ''}${right}${explain}`;
+    const note = st.qRetry ? '（你按過「全部重來」，這是看過答案之後的重答，不算數。）' : '';
+    if (st.q === Q.answer) return `${st.qRetry ? '答案就是這個。' : '對。'}${note}${explain}`;
+    if (st.qDone) return `${st.q ? '還不對。' : ''}${note}${right}${explain}`;
     const o = Q.options.find((x) => x.id === st.q);
-    return `還不對。${o.hint}再選一次。`;
+    return `還不對。${note}${o.hint}再選一次。`;
   }
 
   function renderAll() {
@@ -423,7 +449,7 @@ export function mount(el, ctx) {
 
     for (const [id, b] of guessBtnEls) {
       b.setAttribute('aria-pressed', String(st.guess === id));
-      b.disabled = st.guess != null;
+      b.disabled = st.guess != null || st.skipped;
     }
     guessMsg.textContent = guessText(res);
 
@@ -436,7 +462,7 @@ export function mount(el, ctx) {
     const overText = overWeeks.length
       ? `8 週裡有 ${overWeeks.length} 週超標（${weekList(overWeeks)}）。`
       : '8 週裡沒有一週超標。';
-    aLive.textContent = `${edgeNote || (lastChange.startsWith('門檻') ? lastChange : '')}門檻 ${f2(alarmPct)}：${overText}`;
+    aLive.textContent = `${edgeNote || (lastChange.startsWith('門檻') ? lastChange : '')}門檻 ${f2(alarmPct)}：${overText}整體：${overallShort(res)}`;
     const [tone, text] = summary(res);
     sum.className = `rs-live is-${tone}`;
     sum.textContent = `${lastChange.startsWith('門檻') ? '' : lastChange}${text}`;
