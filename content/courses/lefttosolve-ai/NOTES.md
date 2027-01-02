@@ -66,6 +66,9 @@
   對照：Left to Solve 連結＋記題號→第一段第一句；打開 brief 看前人筆記→第一段第二句（併進「租約」一節的三件事，brief 網址原本就在那一節）；
   判斷種類與新手可行性→第二段第一句（指回五種題目的表；互動上已有情境題與測驗配對）；輸入題號開 GitHub 搜尋、填回判讀區、決定做不做與理由→第二段（dupcheck.js 本來就算出結論與理由）；
   「情境判斷 7／7」與 pick.js 重複，拿掉。沒有新增互動（單元已有 pick.js、dupcheck.js、prompts.js）。
+- 2027-01-02 願望 w2701021022046573：`lean-in-industry` 的「動手練習」清單（`lean-in-industry-hands-on`）改成一節「想在自己電腦上試、想看原始出處」（兩段文字，沒有行內程式碼）。
+  對照：下載 eng.py 請 Claude Code 執行、看兩行輸出→第一段（和 eng-py.json 第 2 步一致）；Cedar 使用案例頁找上線門檻那句、formal-conjectures 連結→第二段；
+  perm.js 的改版 V2／case member、只開放訪客／誰都不能刪除、spotcheck.js 跑三輪再縮到 n ≤ 10，都和既有 widget 重複，拿掉。沒有新增互動（單元已有 cards.js、perm.js、spotcheck.js）。
 
 - **第 1 章「先認識 Lean」（`what-is-lean`）的事實來源是第三份附件**：2026-12-15 願望 w261215181416fede 的 `lean-intro-facts.md`、`Intro.lean`、
   `Intro.out`、`intro.py`、`intro.py.out`。只寫附件裡的 Lean 事實（程式語言＋證明助理、`#eval`、`by`＝策略、`decide`／`unfold`／`omega`、
