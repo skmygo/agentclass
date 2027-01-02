@@ -1,6 +1,6 @@
-// 第 08 節：換版模擬。讀者選服務怎麼換版、開關「健康檢查回模型版本」，逐步走過
-// 「服務啟動 → 晉升（champion 移到 v3）→ 晉升收尾 → 下一次輪詢 → 回滾（指回 v2）→ 回滾收尾 → 下一次輪詢」，
-// 每一步看 Registry 的 champion、服務手上真正在算的版本、值班的人打 /health 看到什麼。
+// 第 08 節：換版模擬。讀者自己改三樣東西——服務怎麼換版（下拉選單）、健康檢查回不回模型版本（開關）、
+// 走到第幾步（拉桿＋上一步／下一步）——畫面上的格子、這一步的三個值、四種做法並排比較、結論都跟著重算。
+// 七步：服務啟動 → 晉升（champion 移到 v3）→ 晉升收尾 → 下一次輪詢 → 回滾（指回 v2）→ 回滾收尾 → 下一次輪詢。
 // 規則只用課文：
 //   1. 服務在啟動時載入一次；alias 移了，跑著的服務不會自己換（第 04、06 節，第 06 節實測 /health 照樣回舊版本）。
 //   2. 三種換版做法（第 06 節表格）：晉升流程最後一步打 /reload（版本沒變就不動，沒有停機、幾百毫秒延遲尖峰）；
@@ -8,15 +8,17 @@
 //      重啟服務（部署流程重跑，起一次 7–15 秒，第 05 節實測）。回滾走同一條路（第 06 節）。
 //   3. 健康檢查回目前模型版本，出事時才答得出線上是哪一版（第 07 節第 ④ 件事）。
 // 沒有新的數字；事件順序、v3、回滾、「不通知服務」都是假設的情況，畫面上寫明「簡化的示意，不是實測」。
-// 舊的 widgets/serving-judge.js（三題選擇題）已刪除；它的 ctx.persist('judge') 存檔不再使用。
+// 畫面上每一句結論都從目前的狀態（做法、開關、第幾步）算出來；任務要讀者動過控制項、而且畫面上真的是那個情況才算完成。
+// 猜題不擋模擬：一載入就能操作。存檔只留猜測與小題（ctx.persist('sim') version 2），走出來的情況每次載入重算。
 // 改內容時，unit.md 裡 <ac-widget> 的替代說明要一起改。
 
 const METHODS = [
-  { id: 'none', label: '不通知服務，什麼都不做' },
-  { id: 'reload', label: '晉升流程最後一步打 /reload' },
-  { id: 'poll', label: '服務背景定時問 Registry' },
-  { id: 'restart', label: '部署流程重跑，重啟服務' },
+  { id: 'none', label: '不通知服務，什麼都不做', short: '不通知服務' },
+  { id: 'reload', label: '晉升流程最後一步打 /reload', short: '打 /reload' },
+  { id: 'poll', label: '服務背景定時問 Registry', short: '背景輪詢' },
+  { id: 'restart', label: '部署流程重跑，重啟服務', short: '重啟服務' },
 ];
+const methodOf = (id) => METHODS.find((m) => m.id === id);
 
 // 七個事件：kind 決定這一步誰有機會動
 const EVENTS = [
@@ -43,7 +45,7 @@ function simulate(method) {
       act = '只改了 Registry 裡的 alias。跑著的服務手上是一個已經載好的模型，不會因為 alias 改了就自己換。';
     } else if (ev.kind === 'end') {
       if (method === 'reload') {
-        if (svc !== ev.reg) { svc = ev.reg; act = `流程打 /reload：服務發現版本不一樣，換上 v${svc}。沒有停機，只有幾百毫秒的延遲尖峰。`; }
+        if (svc !== ev.reg) { svc = ev.reg; act = `流程打 /reload：服務發現版本不一樣，從 v${before} 換上 v${svc}。沒有停機，只有幾百毫秒的延遲尖峰。`; }
         else act = '流程打 /reload：版本沒變，服務不動。';
       } else if (method === 'restart') {
         down = true; svc = ev.reg;
@@ -54,7 +56,7 @@ function simulate(method) {
         act = '流程結束了，沒有通知服務，服務不動。';
       }
     } else if (method === 'poll') {
-      if (svc !== ev.reg) { svc = ev.reg; act = `背景問 Registry：版本變了，換上 v${svc}。沒有停機。`; }
+      if (svc !== ev.reg) { svc = ev.reg; act = `背景問 Registry：版本變了，從 v${before} 換上 v${svc}。沒有停機。`; }
       else act = '背景問 Registry：版本沒變，服務不動。';
     } else {
       act = '這個做法沒有背景輪詢，服務不動。';
@@ -63,31 +65,52 @@ function simulate(method) {
   });
 }
 
+// 五種要走出來的情況。hit(s) 看的是目前畫面；found(s) 描述目前畫面；general 是走出來之後留在清單上的通則。
 const MISSIONS = [
-  { id: 'stale', text: '流程跑完了，服務手上還是舊的那一版',
-    found: '選「不通知服務」走到第 3 步以後：Registry 已經是 v3，服務還在算 v2（第 06 節實測就是這樣，/health 照樣回舊版本）。再走到最後會看到：服務從頭到尾都是 v2，回滾之前看到的表現，其實根本不是 v3 算的。' },
+  { id: 'stale', text: '晉升流程跑完了，服務手上還是舊的那一版',
+    hit: (s) => s.method === 'none' && s.idx >= 2 && s.cur.off,
+    found: (s) => `第 ${s.idx + 1} 步：晉升流程已經跑完，Registry 是 v${s.cur.reg}，服務手上還是 v${s.cur.svc}。`,
+    general: 'alias 移了、沒人通知，服務不會自己換；第 06 節的實測也是 /health 照樣回舊版本。' },
   { id: 'blind', text: '服務跟 Registry 對不上，值班的人卻看不出來',
-    found: '健康檢查只回「活著」時，對得上、對不上看到的都一樣。打開「健康檢查回模型版本」，同一步就看得出服務手上是哪一版（第 07 節第 ④ 件事）。' },
+    hit: (s) => !s.showVer && s.cur.off,
+    found: (s) => `第 ${s.idx + 1} 步：Registry 是 v${s.cur.reg}、服務手上是 v${s.cur.svc}，/health 卻只回「活著」，看起來跟對得上時一模一樣。`,
+    general: '健康檢查只回「活著」時，對得上、對不上看起來一樣；回模型版本，才看得出服務手上是哪一版（第 07 節第 ④ 件事）。' },
   { id: 'reload', text: '流程一結束，服務就換好了，而且沒有停機',
-    found: '最後一步打 /reload：版本不一樣才重載，沒有停機，只有幾百毫秒的延遲尖峰。回滾走同一條路：alias 指回去、再打一次（第 06 節）。' },
+    hit: (s) => s.method === 'reload' && s.cur.kind === 'end' && s.cur.before !== s.cur.svc,
+    found: (s) => `第 ${s.idx + 1} 步：流程最後一步打 /reload，服務從 v${s.cur.before} 換上 v${s.cur.svc}，沒有停機。`,
+    general: '版本不一樣才重載，沒有停機，只有幾百毫秒的延遲尖峰；回滾走同一條路：alias 指回去、再打一次。' },
   { id: 'poll', text: '流程什麼都沒通知，服務自己跟上了',
-    found: '服務背景定時問 Registry，版本變了才重載，晉升流程不用知道有誰在跑。代價是從 alias 移動到下一次輪詢之間，服務還在算舊的那版。' },
-  { id: 'restart', text: '新版本換上了，但服務停了一段時間',
-    found: '重啟也拿得到新的 alias，但每次換版（回滾也是）都有 7–15 秒沒有回應（第 05 節實測）。mlflow models serve 只能這樣換，所以多台機器要輪流更新。' },
+    hit: (s) => s.method === 'poll' && s.cur.kind === 'poll' && s.cur.before !== s.cur.svc,
+    found: (s) => {
+      let k = 0;
+      for (let i = s.idx - 1; i >= 0 && s.steps[i].off; i -= 1) k += 1;
+      return `第 ${s.idx + 1} 步：背景問 Registry 發現版本變了，服務從 v${s.cur.before} 換上 v${s.cur.svc}；在這之前有 ${k} 步，服務還在算舊的那版。`;
+    },
+    general: '晉升流程不用知道有誰在跑；代價是 alias 移動到下一次輪詢之間，服務還在算舊的那版。' },
+  { id: 'restart', text: '服務換成 champion 那一版了，但有一段時間沒有回應',
+    hit: (s) => s.method === 'restart' && s.cur.down,
+    found: (s) => `第 ${s.idx + 1} 步：部署流程重跑，服務重啟後換上 v${s.cur.svc}；重啟這段時間沒有回應（起一次 7–15 秒）。`,
+    general: '重啟也拿得到新的 alias，但每次換版（回滾也是）都有 7–15 秒沒有回應；mlflow models serve 只能這樣換。' },
 ];
 
+// 小題：第一次答錯只給提示，第二次答錯才給答案與解說。提示寫的畫面都照模擬實際顯示的字。
 const Q = {
-  q: '你請人把換版接上 /reload，對方交回來說「晉升流程跑完了」。哪一種做法最能確認換版真的生效？',
+  q: '你請人把換版接上 /reload，對方說「晉升流程跑完了」。要確認換版真的生效，看哪一樣最可靠？',
   answer: 'health',
   options: [
-    { id: 'health', text: '看 /health 回的模型版本是不是變成 v3',
-      why: '對。剛才一步步看過：Registry 在晉升那一步就是 v3 了，服務手上要到重載之後才換。回模型版本的健康檢查，看的才是服務手上那一版。' },
-    { id: 'registry', text: '看 Registry 的 champion 是不是變成 v3',
-      why: 'Registry 在晉升那一步就已經是 v3，服務有沒有重載都一樣。剛才選「不通知服務」時，Registry 是 v3，服務一直是 v2。' },
-    { id: 'alive', text: '看 /health 有沒有回應、服務是不是活著',
-      why: '服務活著不代表它手上是哪一版。剛才關掉「健康檢查回模型版本」時，對得上、對不上看到的都一樣。' },
+    { id: 'health', text: '/health 回的模型版本是不是變成 v3' },
+    { id: 'registry', text: 'Registry 的 champion 是不是變成 v3',
+      hint: '把 ③ 拉到第 2 步（晉升）：Registry 那一列已經是 v3，再看同一欄「服務手上」是哪一版。' },
+    { id: 'alive', text: '/health 有沒有回應、服務是不是活著',
+      hint: '把 ② 關掉、③ 拉到第 2 步：服務手上跟 Registry 對不上，/health 那一格寫的是什麼？對得上的第 1 步呢？' },
   ],
+  explain: 'Registry 在晉升那一步就是 v3，服務手上要到重載之後才換；只回「活著」的健康檢查，對得上、對不上看起來都是 ok。回模型版本的 /health，看的才是服務手上那一版。',
 };
+
+const GUESS = [
+  { id: 'old', label: '還是 v2，要重新載入才會換', ver: 2 },
+  { id: 'new', label: '已經是 v3，alias 一移就生效', ver: 3 },
+];
 
 const CSS = `
 .rs { display: grid; gap: .85rem; line-height: 1.6; }
@@ -95,16 +118,21 @@ const CSS = `
 .rs-box { display: grid; gap: .6rem; padding: .75rem .85rem; border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm); background: var(--ac-surface); min-width: 0; }
 .rs-h { font-weight: 700; }
 .rs-btns { display: grid; gap: .45rem; }
-.rs-btns .ac-btn { width: 100%; min-height: 44px; justify-content: flex-start; text-align: left; white-space: normal; line-height: 1.45; padding-block: .45rem; }
+.rs .ac-btn { min-height: 44px; }
+.rs-btns .ac-btn { width: 100%; justify-content: flex-start; text-align: left; white-space: normal; line-height: 1.45; padding-block: .45rem; }
 .rs-btns .ac-btn[aria-pressed="true"] { border-color: var(--ac-accent); background: var(--ac-accent-soft); color: var(--ac-fg); font-weight: 700; }
 .rs-btns .ac-btn:disabled { cursor: default; opacity: 1; }
-.rs-tool { display: grid; gap: .85rem; }
-.rs-tool[hidden] { display: none; }
-.rs-ctl { display: grid; gap: .3rem; }
+.rs-ctl { display: grid; gap: .35rem; padding-bottom: .6rem; border-bottom: 1px dashed var(--ac-border); }
+.rs-ctl:last-of-type { border-bottom: 0; padding-bottom: 0; }
 .rs-ctl-l { font-weight: 600; }
 .rs-ctl select { width: 100%; min-height: 44px; padding: .3rem .5rem; font: inherit; color: var(--ac-fg); background: var(--ac-bg); border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm); }
 .rs-sw { display: flex; align-items: center; gap: .6rem; min-height: 44px; padding: .2rem .6rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm); background: var(--ac-bg); cursor: pointer; font-weight: 600; }
 .rs-sw input { width: 1.3rem; height: 1.3rem; accent-color: var(--ac-accent); flex: none; }
+.rs-range { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .5rem; align-items: center; }
+.rs-range input[type=range] { width: 100%; min-height: 44px; accent-color: var(--ac-accent); margin: 0; }
+.rs-live { padding: .35rem .6rem; border-left: 3px solid var(--ac-accent); background: var(--ac-bg); border-radius: 0 var(--ac-radius-sm) var(--ac-radius-sm) 0; font-size: .93rem; }
+.rs-live.is-bad { border-left-color: var(--ac-danger); }
+.rs-live.is-ok { border-left-color: var(--ac-ok); }
 .rs small, .rs-fine { font-size: .84rem; color: var(--ac-fg-muted); }
 .rs-grid { display: grid; grid-template-columns: minmax(4.2em, auto) repeat(7, minmax(0, 1fr)); gap: 3px; font-size: .86rem; text-align: center; }
 .rs-grid > span { display: flex; align-items: center; justify-content: center; min-height: 2rem; padding: .1rem; border-radius: 4px; overflow-wrap: anywhere; line-height: 1.25; }
@@ -119,7 +147,8 @@ const CSS = `
 .rs-now { display: grid; gap: .4rem; padding: .55rem .7rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm); background: var(--ac-bg); }
 .rs-now-t { font-weight: 700; }
 .rs-rows { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; }
-.rs-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem .8rem; align-items: baseline; padding: .3rem .55rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm); }
+.rs-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem .8rem; align-items: baseline; padding: .3rem .55rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm); background: var(--ac-bg); }
+.rs-row.is-cur { border-color: var(--ac-accent); }
 .rs-k { font-size: .92rem; }
 .rs-k small { display: block; }
 .rs-v { font-weight: 700; margin-left: auto; text-align: right; overflow-wrap: anywhere; }
@@ -154,153 +183,146 @@ export function mount(el, ctx) {
   const uid = Math.random().toString(36).slice(2, 8);
 
   const store = ctx.persist('sim', {
-    default: { guess: null, q: null, done: {} },
-    version: 1,
+    default: { guess: null, q: null, qWrong: 0 },
+    version: 2,
     validate: (v) => v && typeof v === 'object'
-      && (v.guess === null || v.guess === 'old' || v.guess === 'new')
+      && (v.guess === null || GUESS.some((g) => g.id === v.guess))
       && (v.q === null || Q.options.some((o) => o.id === v.q))
-      && v.done && typeof v.done === 'object',
+      && Number.isInteger(v.qWrong) && v.qWrong >= 0,
   });
-  let st = { ...store.get(), done: { ...store.get().done } };
-  const save = () => store.set({ ...st, done: { ...st.done } });
+  let st = { ...store.get() };
+  const save = () => store.set({ ...st });
 
-  // 一開始就是先猜題的情況：不通知服務、健康檢查回模型版本
+  // 每次載入回到起點：不通知服務、健康檢查回模型版本、第 1 步
   let method = 'none';
   let showVer = true;
   let idx = 0;
-  let ready = false;
+  let done = {};
 
-  // ── 先猜 ──
-  const guessOpts = shuffle([
-    { id: 'old', label: '還是 v2，要重新載入才會換' },
-    { id: 'new', label: '已經是 v3，alias 一移就生效' },
-  ]);
+  // ── 先猜（可以跳過，不擋模擬）──
   const guessBtns = h('div', { class: 'rs-btns' });
   const guessMsg = h('p', { 'aria-live': 'polite' });
-  const guessBtnEls = guessOpts.map((g) => {
+  const guessBtnEls = shuffle(GUESS).map((g) => {
     const b = h('button', { type: 'button', class: 'ac-btn', 'aria-pressed': 'false' }, g.label);
     b.addEventListener('click', () => {
       if (st.guess != null) return;
       st.guess = g.id;
       save();
-      method = 'none'; showVer = true;
-      syncInputs();
       renderAll();
-      player.go(1);
-      methodSel.focus();
     });
     guessBtns.append(b);
     return [g.id, b];
   });
   const guessBox = h('div', { class: 'rs-box' },
-    h('p', {}, h('strong', {}, '先猜一下：'),
+    h('p', {}, h('strong', {}, '先猜一下（可以跳過）：'),
       '服務早上啟動時照 champion 載入了 v2。接著晉升流程把 champion 移到 v3，除此之外什麼都沒做。這時候服務算的是哪一版？'),
     guessBtns, guessMsg);
 
-  // ── 控制項 ──
+  // ── 控制項：每一個正下方都有一行跟著變的結論 ──
   const selId = `rs-m-${uid}`;
   const methodSel = h('select', { id: selId },
     ...METHODS.map((m) => h('option', { value: m.id }, m.label)));
+  const methodLive = h('p', { class: 'rs-live', 'aria-live': 'polite' });
   methodSel.addEventListener('change', () => { method = methodSel.value; update(); });
+
   const verInput = h('input', { type: 'checkbox' });
+  const verLive = h('p', { class: 'rs-live', 'aria-live': 'polite' });
   verInput.addEventListener('change', () => { showVer = verInput.checked; update(); });
 
+  const rangeId = `rs-r-${uid}`;
+  const range = h('input', { id: rangeId, type: 'range', min: '1', max: String(EVENTS.length), step: '1', value: '1' });
+  const prevBtn = h('button', { type: 'button', class: 'ac-btn' }, '‹ 上一步');
+  const nextBtn = h('button', { type: 'button', class: 'ac-btn' }, '下一步 ›');
+  const stepLive = h('p', { class: 'rs-live', 'aria-live': 'polite' });
+  const goStep = (i) => { idx = Math.max(0, Math.min(EVENTS.length - 1, i)); update(); };
+  range.addEventListener('input', () => goStep(Number(range.value) - 1));
+  prevBtn.addEventListener('click', () => goStep(idx - 1));
+  nextBtn.addEventListener('click', () => goStep(idx + 1));
+
   const controls = h('div', { class: 'rs-box' },
-    h('p', { class: 'rs-h' }, '你可以改的兩樣'),
+    h('p', { class: 'rs-h' }, '你可以改的三樣'),
     h('div', { class: 'rs-ctl' },
       h('label', { class: 'rs-ctl-l', for: selId }, '① alias 移了之後，服務怎麼換版'),
-      methodSel),
+      methodSel, methodLive),
     h('div', { class: 'rs-ctl' },
       h('span', { class: 'rs-ctl-l' }, '② 值班的人打 /health 看到什麼'),
-      h('label', { class: 'rs-sw' }, verInput, h('span', {}, '健康檢查回模型版本（關掉＝只回「活著」）'))),
-    h('small', {}, '改了之後，下面會從第 1 步重算到你現在這一步。'));
+      h('label', { class: 'rs-sw' }, verInput, h('span', {}, '健康檢查回模型版本（關掉＝只回「活著」）')),
+      verLive),
+    h('div', { class: 'rs-ctl' },
+      h('label', { class: 'rs-ctl-l', for: rangeId }, '③ 走到第幾步（啟動 → 晉升 → 回滾）'),
+      h('div', { class: 'rs-range' }, prevBtn, range, nextBtn),
+      stepLive));
 
   // ── 結果 ──
   const grid = h('div', { class: 'rs-grid', role: 'img' });
-  const nowBox = h('div', { class: 'rs-now', 'aria-live': 'polite' });
+  const nowBox = h('div', { class: 'rs-now' });
   const sum = h('p', { class: 'rs-sum', role: 'status' });
   const flash = h('div', { class: 'rs-flash', 'aria-live': 'polite', hidden: true });
+  const cmpList = h('ul', { class: 'rs-rows' });
+  const cmpLine = h('p', {});
   const msList = h('ol', { class: 'rs-ms' });
 
-  const player = ctx.stepper({
-    count: EVENTS.length,
-    interval: 1800,
-    render: (i) => { idx = i; if (ready) update(); },
-  });
-
   // ── 最後一小題 ──
-  const qOpts = shuffle(Q.options);
   const qBtns = h('div', { class: 'rs-btns' });
   const qMsg = h('p', { 'aria-live': 'polite' });
-  const qBtnEls = qOpts.map((o) => {
+  const qBtnEls = shuffle(Q.options).map((o) => {
     const b = h('button', { type: 'button', class: 'ac-btn', 'aria-pressed': 'false' }, o.text);
-    b.addEventListener('click', () => { st.q = o.id; save(); renderAll(); });
+    b.addEventListener('click', () => {
+      if (qLocked()) return;
+      if (o.id !== Q.answer && st.q !== o.id) st.qWrong += 1;
+      st.q = o.id;
+      save();
+      renderAll();
+    });
     qBtns.append(b);
     return [o.id, b];
   });
+  const qLocked = () => st.q === Q.answer || st.qWrong >= 2;
 
-  const resetAll = h('button', { type: 'button', class: 'ac-btn ac-btn--sm' }, '全部重來');
+  const resetAll = h('button', { type: 'button', class: 'ac-btn' }, '全部重來');
   const foot = h('small', {});
 
-  const tool = h('div', { class: 'rs-tool' },
+  el.append(h('div', { class: 'rs' },
+    h('p', { class: 'rs-fine' }, '這是簡化的示意，不是實測：把換版前後簡化成七步，一格一步，時間不照比例。'),
+    guessBox,
     controls,
     h('div', { class: 'rs-box' },
-      h('p', { class: 'rs-h' }, '一步一步走：服務啟動 → 晉升 → 回滾'),
-      player.el,
-      grid, nowBox, sum, flash,
-      h('p', { class: 'rs-fine' }, '這是簡化的示意，不是實測：把換版前後簡化成七個事件，一格一步，間隔不照時間比例；v3、回滾和「不通知服務」都是假設的情況。「alias 移了、服務沒重載就還是舊版」是第 06 節的實測；重啟 7–15 秒、重載幾百毫秒的延遲尖峰照第 05、06 節。紅框＝服務手上跟 Registry 對不上，虛線＝重啟中沒有回應。')),
+      h('p', { class: 'rs-h' }, '結果：Registry、服務手上、值班看到的'),
+      grid, sum, flash, nowBox),
+    h('div', { class: 'rs-box' },
+      h('p', { class: 'rs-h' }, '同一步，四種做法比一比'), cmpLine, cmpList),
     h('div', { class: 'rs-box' },
       h('p', { class: 'rs-h' }, '試試看，把這五種情況都走出來'), msList),
     h('div', { class: 'rs-box' },
-      h('p', {}, h('strong', {}, '最後一小題：'), Q.q), qBtns, qMsg));
-
-  el.append(h('div', { class: 'rs' }, guessBox, tool, h('div', { class: 'rs-foot' }, foot, resetAll)));
-
-  function syncInputs() {
-    methodSel.value = method;
-    verInput.checked = showVer;
-  }
+      h('p', {}, h('strong', {}, '最後一小題：'), Q.q), qBtns, qMsg),
+    h('p', { class: 'rs-fine' }, 'v3、回滾和「不通知服務」都是假設的情況。「alias 移了、服務沒重載就還是舊版」是第 06 節的實測；重啟 7–15 秒、重載幾百毫秒的延遲尖峰照第 05、06 節。紅框＝服務手上跟 Registry 對不上，虛線＝重啟中、有一段時間沒有回應。'),
+    h('div', { class: 'rs-foot' }, foot, resetAll)));
 
   const healthText = (s) => {
     if (s.down) return showVer ? `重啟中沒有回應，起來後回 v${s.svc}` : '重啟中沒有回應，起來後回「活著」';
     return showVer ? `模型版本 v${s.svc}` : '狀態 ok（活著）';
   };
 
-  function checkMissions(steps) {
-    const cur = steps[idx];
-    const hit = [];
-    if (method === 'none' && idx >= 2) hit.push('stale');
-    if (!showVer && cur.off) hit.push('blind');
-    if (method === 'reload' && idx >= 2) hit.push('reload');
-    if (method === 'poll' && idx >= 3) hit.push('poll');
-    if (method === 'restart' && idx >= 2) hit.push('restart');
-    const fresh = hit.filter((id) => !st.done[id]);
-    fresh.forEach((id) => { st.done[id] = true; });
-    if (fresh.length) {
-      save();
-      flash.hidden = false;
-      flash.replaceChildren(...fresh.map((id) => {
-        const m = MISSIONS.find((x) => x.id === id);
-        let extra = '';
-        if (id === 'stale' && st.guess) extra = st.guess === 'old' ? '跟你一開始猜的一樣。' : '跟你一開始猜的不一樣。';
-        return h('span', {}, `走出來了：${m.text}。${extra}${m.found}`);
-      }));
-    }
-  }
-
+  // 任務：動過控制項之後才檢查（一載入不檢查），而且要畫面上真的是那個情況
   function update() {
-    flash.hidden = true;
-    if (st.guess != null) checkMissions(simulate(method));
+    const steps = simulate(method);
+    const s = { method, showVer, idx, steps, cur: steps[idx] };
+    const fresh = MISSIONS.filter((m) => !done[m.id] && m.hit(s));
+    fresh.forEach((m) => { done[m.id] = true; });
+    if (fresh.length) {
+      flash.hidden = false;
+      flash.replaceChildren(...fresh.map((m) => h('span', {}, `走出來了：${m.text}。${m.found(s)}`)));
+    } else {
+      flash.hidden = true;
+    }
     renderAll();
   }
 
   resetAll.addEventListener('click', () => {
     store.reset();
-    st = { guess: null, q: null, done: {} };
-    method = 'none'; showVer = true;
-    syncInputs();
+    st = { guess: null, q: null, qWrong: 0 };
+    method = 'none'; showVer = true; idx = 0; done = {};
     flash.hidden = true;
-    player.reset();
     renderAll();
     guessBtnEls[0][1].focus();
   });
@@ -326,35 +348,67 @@ export function mount(el, ctx) {
   }
 
   function renderAll() {
+    methodSel.value = method;
+    verInput.checked = showVer;
+    range.value = String(idx + 1);
+    range.setAttribute('aria-valuetext', `第 ${idx + 1} 步：${EVENTS[idx].title}`);
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === EVENTS.length - 1;
+
+    const steps = simulate(method);
+    const cur = steps[idx];
+    const n = idx + 1;
+    const mLabel = methodOf(method).short;
+
+    // 先猜
     for (const [id, b] of guessBtnEls) {
       b.setAttribute('aria-pressed', String(st.guess === id));
       b.disabled = st.guess != null;
     }
-    guessMsg.textContent = st.guess == null
-      ? '猜完會打開下面的模擬，一開始就是這一題的情況。'
-      : '猜好了。下面停在第 2 步（晉升），就是題目的情況；接著自己換做法、開關健康檢查，一步步往下走。';
-    tool.hidden = st.guess == null;
+    if (st.guess == null) {
+      guessMsg.textContent = '猜不猜都可以，下面的模擬一直開著。';
+    } else {
+      const g = GUESS.find((x) => x.id === st.guess);
+      if (idx === 1) {
+        guessMsg.textContent = `現在畫面就是題目的情況（第 2 步，alias 剛移、什麼都還沒做）：服務手上是 v${cur.svc}。你猜「${g.label}」，${g.ver === cur.svc ? '跟畫面一樣' : '跟畫面不一樣'}。`;
+      } else {
+        guessMsg.textContent = `你猜「${g.label}」。把 ③ 拉到第 2 步（晉升）就是題目的情況，看「服務手上」那一格對答案。`;
+      }
+    }
 
-    const steps = simulate(method);
-    const cur = steps[idx];
+    // ① 換版方式：走完七步的整體結果
+    const changes = steps.filter((s) => s.kind !== 'start' && s.before !== s.svc);
+    const offAll = steps.filter((s) => s.off).length;
+    const downAll = steps.filter((s) => s.down).length;
+    const changeText = changes.length
+      ? `服務在第 ${changes.map((s) => steps.indexOf(s) + 1).join('、')} 步換版`
+      : `服務從頭到尾都是 v${steps[0].svc}，沒有換過`;
+    methodLive.textContent = `「${mLabel}」七步全部走完的話：${changeText}；跟 Registry 對不上 ${offAll} 步，重啟停機 ${downAll} 次。`;
+    methodLive.className = 'rs-live';
+
+    // ② 健康檢查
+    if (cur.down) {
+      verLive.textContent = `第 ${n} 步服務正在重啟，這段時間 /health 沒有回應；起來後回${showVer ? `模型版本 v${cur.svc}` : '「活著」'}。`;
+      verLive.className = 'rs-live';
+    } else if (showVer) {
+      verLive.textContent = `開著：第 ${n} 步 /health 回「v${cur.svc}」，就是服務手上那一版${cur.off ? `，值班的人看得出它跟 Registry 的 v${cur.reg} 對不上` : ''}。`;
+      verLive.className = `rs-live ${cur.off ? 'is-bad' : 'is-ok'}`;
+    } else {
+      verLive.textContent = `關著：第 ${n} 步 /health 只回「活著」。${cur.off ? '現在其實對不上，看起來卻跟對得上時一樣。' : '現在對得上；可是對不上時，看起來也是這樣。'}`;
+      verLive.className = `rs-live${cur.off ? ' is-bad' : ''}`;
+    }
+
+    // ③ 第幾步
+    stepLive.textContent = `第 ${n} 步・${cur.title}：Registry v${cur.reg}、服務手上 v${cur.svc}，${cur.off ? '對不上' : '對得上'}${cur.down ? '（這一步重啟，有一段時間沒有回應）' : ''}。`;
+    stepLive.className = `rs-live ${cur.off ? 'is-bad' : 'is-ok'}`;
+
     renderGrid(steps);
 
-    const row = (k, v, tone, sub) => h('li', { class: 'rs-row' },
-      h('span', { class: 'rs-k' }, k, sub ? h('small', {}, sub) : null),
-      h('span', { class: `rs-v${tone ? ` is-${tone}` : ''}` }, v));
-    nowBox.replaceChildren(
-      h('p', { class: 'rs-now-t' }, `第 ${idx + 1} 步：${cur.title}`),
-      h('p', {}, cur.act),
-      h('ul', { class: 'rs-rows' },
-        row('Registry 的 champion', `v${cur.reg}`),
-        row('服務手上真正在算的', `v${cur.svc}`, cur.off ? 'bad' : 'ok', '只有你在這裡看得到'),
-        row('值班的人打 /health 看到', healthText(cur), showVer ? (cur.off ? 'bad' : '') : ''),
-      ));
-
+    // 總結
     const seen = steps.slice(0, idx + 1);
     const offN = seen.filter((s) => s.off).length;
     const downN = seen.filter((s) => s.down).length;
-    const head = `到第 ${idx + 1} 步為止：服務手上跟 Registry 對不上 ${offN} 步，重啟停機 ${downN} 次。`;
+    const head = `「${mLabel}」到第 ${n} 步為止：對不上 ${offN} 步，重啟停機 ${downN} 次。`;
     let tone;
     let text;
     if (cur.off && !showVer) {
@@ -363,38 +417,78 @@ export function mount(el, ctx) {
     } else if (cur.off) {
       tone = 'bad';
       text = `${head}現在對不上：Registry 是 v${cur.reg}，服務還在算 v${cur.svc}；健康檢查回版本，值班的人看得出來。`;
-    } else if (downN > 0) {
+    } else if (cur.down) {
       tone = '';
-      text = `${head}現在對得上，但換版靠重啟，每次都有一段時間沒有回應。`;
+      text = `${head}這一步重啟，起來後跟 Registry 一樣是 v${cur.svc}，但重啟這段時間沒有回應。`;
     } else {
       tone = 'ok';
-      text = `${head}現在服務手上跟 Registry 是同一版。`;
+      text = `${head}現在服務手上跟 Registry 一樣是 v${cur.svc}。`;
     }
     sum.className = `rs-sum${tone ? ` is-${tone}` : ''}`;
     sum.textContent = text;
 
-    msList.replaceChildren(...MISSIONS.map((m) => {
-      const done = !!st.done[m.id];
-      return h('li', { class: done ? 'is-done' : '' },
-        h('span', { class: 'rs-mk' }, done ? '✓ 走出來了' : '還沒走出來'),
-        m.text,
-        done ? h('p', {}, m.found) : null);
-    }));
+    const row = (k, v, tone2, sub, extra) => h('li', { class: `rs-row${extra ? ` ${extra}` : ''}` },
+      h('span', { class: 'rs-k' }, k, sub ? h('small', {}, sub) : null),
+      h('span', { class: `rs-v${tone2 ? ` is-${tone2}` : ''}` }, v));
+    nowBox.replaceChildren(
+      h('p', { class: 'rs-now-t' }, `第 ${n} 步：${cur.title}`),
+      h('p', {}, cur.act),
+      h('ul', { class: 'rs-rows' },
+        row('Registry 的 champion', `v${cur.reg}`),
+        row('服務手上真正在算的', `v${cur.svc}`, cur.off ? 'bad' : 'ok', '只有你在這裡看得到'),
+        row('值班的人打 /health 看到', healthText(cur), showVer ? (cur.off ? 'bad' : '') : ''),
+      ));
 
-    for (const [id, b] of qBtnEls) b.setAttribute('aria-pressed', String(st.q === id));
-    if (st.q == null) {
-      qMsg.textContent = '';
+    // 四種做法在同一步
+    const all = METHODS.map((m) => ({ m, s: simulate(m.id)[idx] }));
+    cmpList.replaceChildren(...all.map(({ m, s }) => row(
+      m.short + (m.id === method ? '（你選的）' : ''),
+      `${s.down ? '重啟後 ' : ''}v${s.svc}・${s.off ? '對不上' : '對得上'}`,
+      s.off ? 'bad' : 'ok', null, m.id === method ? 'is-cur' : '')));
+    const okM = all.filter((x) => !x.s.off);
+    const badM = all.filter((x) => x.s.off);
+    if (!badM.length) {
+      let t = `第 ${n} 步，四種做法的服務手上都跟 Registry 一樣是 v${cur.reg}。`;
+      if (idx >= 4) t += '「不通知服務」也對得上，只是因為 champion 指回了它手上一直沒換的 v2。';
+      cmpLine.textContent = t;
+    } else if (!okM.length) {
+      cmpLine.textContent = `第 ${n} 步，四種做法都對不上 Registry 的 v${cur.reg}：alias 剛移，還沒有任何做法讓服務重新載入。`;
     } else {
-      const o = Q.options.find((x) => x.id === st.q);
-      qMsg.textContent = st.q === Q.answer ? o.why : `還不對。${o.why}`;
+      let t = `第 ${n} 步，對得上的：${okM.map((x) => x.m.short).join('、')}；對不上的：${badM.map((x) => x.m.short).join('、')}。`;
+      if (idx >= 4 && okM.some((x) => x.m.id === 'none')) t += '「不通知服務」對得上，只是因為 champion 指回了它手上一直沒換的 v2。';
+      cmpLine.textContent = t;
     }
 
-    const n = MISSIONS.filter((m) => st.done[m.id]).length;
-    foot.textContent = st.guess == null ? '' : `五種情況已走出 ${n} 種。`;
+    // 任務清單
+    msList.replaceChildren(...MISSIONS.map((m) => {
+      const d = !!done[m.id];
+      return h('li', { class: d ? 'is-done' : '' },
+        h('span', { class: 'rs-mk' }, d ? '✓ 走出來了' : '還沒走出來'),
+        m.text,
+        d ? h('p', {}, m.general) : null);
+    }));
+
+    // 小題
+    const locked = qLocked();
+    for (const [id, b] of qBtnEls) {
+      b.setAttribute('aria-pressed', String(st.q === id));
+      b.disabled = locked;
+    }
+    const right = Q.options.find((o) => o.id === Q.answer);
+    if (st.q == null) {
+      qMsg.textContent = '';
+    } else if (st.q === Q.answer) {
+      qMsg.textContent = `對。${Q.explain}`;
+    } else {
+      const o = Q.options.find((x) => x.id === st.q);
+      qMsg.textContent = st.qWrong < 2
+        ? `還不對，再想想。${o.hint}`
+        : `還不對。答案是「${right.text}」。${Q.explain}`;
+    }
+
+    const k = MISSIONS.filter((m) => done[m.id]).length;
+    foot.textContent = `五種情況已走出 ${k} 種。`;
   }
 
-  syncInputs();
-  ready = true;
-  if (st.guess != null) player.go(1);
   renderAll();
 }
