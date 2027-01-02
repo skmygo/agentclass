@@ -6,6 +6,7 @@
 // 只用本單元前文出現過的說法（段、分數、檢索、提示詞的規矩、評測、手冊裡沒有寫），不放指令、參數、欄位名。
 // 兩題小題的選項每次載入都打亂，正解與其他選項字數相近；第一次答錯只標 ✗ 並給提示，答對或第二次答錯才亮出每個選項的解說。
 // 結論、猜題回饋、線下那一行都由目前的狀態算出來；猜題的對照要讀者猜完之後真的拉過線、拉到有題目被誤擋才出現。
+// 線拉到有題目被誤擋（答案出現在畫面上），或在 ③ 第 1 題作答過（它的提示與解說透露答案），① 的猜測就鎖住；按「重來」才解開。
 
 const QS = [
   { id: 'wifi', q: 'Wi-Fi 密碼是多少？', has: true, answer: 'Wi-Fi',
@@ -64,6 +65,10 @@ const CSS = `
 .rl-chip { min-height: 44px; padding: .35rem .8rem; border: 1px solid var(--ac-border); border-radius: 999px;
   background: var(--ac-surface); color: var(--ac-fg); font: inherit; font-size: .92rem; cursor: pointer; }
 .rl-chip[aria-pressed="true"] { border-color: var(--ac-accent); background: var(--ac-accent-soft); font-weight: 700; }
+.rl-chip[aria-disabled="true"] { cursor: default; opacity: .7; }
+.rl-chip[aria-disabled="true"][aria-pressed="true"] { opacity: 1; }
+.rl-echo { font-size: .9rem; line-height: 1.6; padding: .4rem .6rem; border-left: 3px solid var(--ac-accent); background: var(--ac-accent-soft); }
+.rl-echo:empty { display: none; }
 .rl-chip:focus-visible, .rl-step:focus-visible, .rl-opt:focus-visible, .rl-range:focus-visible { outline: none; box-shadow: var(--ac-focus-ring); }
 .rl-ctl { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .5rem; }
 .rl-step { min-width: 44px; min-height: 44px; border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm);
@@ -155,15 +160,21 @@ function describeMove(prev, next) {
 export function mount(el, ctx) {
   const { h } = ctx.lib;
   const store = ctx.persist('line', {
-    default: { line: 30, guess: null, picks: {} },
-    validate: (v) => v && Number.isInteger(v.line) && v.line >= MIN && v.line <= MAX && v.picks && typeof v.picks === 'object',
-    version: 1,
+    default: { line: 30, guess: null, seen: false, picks: {} },
+    validate: (v) => v && Number.isInteger(v.line) && v.line >= MIN && v.line <= MAX && v.picks && typeof v.picks === 'object'
+      && (v.guess === null || HAS.some((x) => x.id === v.guess)) && typeof v.seen === 'boolean',
+    version: 2,   // 版本 1 的存檔可能留著答案出現後才改的猜測，作廢
   });
   let st = store.get();
   const save = () => store.set(st);
   const orders = Object.fromEntries(QUIZ.map((qz) => [qz.id, shuffle(qz.options)]));
   let delta = '';          // 線正下方「剛才」那一行：只描述最近一次拉線
-  let guessSeen = false;   // 猜完之後，讀者真的拉過線、拉到有題目被誤擋
+  let echo = false;        // 答案出現後拉線時，在控制項正下方放一句對照 ① 的猜測
+  // st.seen：線拉到過有題目被誤擋的位置（答案已經出現在畫面上）。猜測在那之前才能改，所以留下的猜測一定是揭曉前猜的。
+  const anyWrong = (line) => HAS.some((x) => judge(x, line).blocked);
+  if (!st.seen && anyWrong(st.line)) { st.seen = true; save(); }
+  const quizSeen = () => Array.isArray(st.picks.range) && st.picks.range.length > 0;
+  const locked = () => st.seen || quizSeen();
 
   el.append(h('style', {}, CSS));
 
@@ -171,8 +182,8 @@ export function mount(el, ctx) {
   const guessBtns = HAS.map((x) => h('button', {
     type: 'button', class: 'rl-chip', 'data-id': x.id,
     onclick: () => {
-      if (st.guess === x.id) return;
-      st.guess = x.id; guessSeen = false; delta = ''; save(); render();
+      if (locked() || st.guess === x.id) return;
+      st.guess = x.id; delta = ''; echo = false; save(); render();
     },
   }, x.q));
   const guessMsg = h('p', { class: 'rl-note', 'aria-live': 'polite' });
@@ -199,28 +210,35 @@ export function mount(el, ctx) {
     st.line = next;
     range.value = st.line;
     delta = describeMove(prev, next);
-    if (st.guess && QS.some((x) => x.has && judge(x, next).blocked)) guessSeen = true;
+    if (anyWrong(next)) st.seen = true;
+    echo = st.seen;
     save();
+    // ① 的文字會隨揭曉變長，把控制項往下推；重畫後捲回原位置，手機上剛拉的線不會跑掉
+    const top0 = ctl.getBoundingClientRect().top;
     render();
+    const dy = ctl.getBoundingClientRect().top - top0;
+    if (Math.abs(dy) > 1) window.scrollBy(0, dy);
   };
   range.addEventListener('input', () => setLine(Number(range.value)), { signal: ctx.signal });
   const minus = h('button', { type: 'button', class: 'rl-step', 'aria-label': '線往下 0.01', onclick: () => setLine(st.line - 1) }, '−');
   const plus = h('button', { type: 'button', class: 'rl-step', 'aria-label': '線往上 0.01', onclick: () => setLine(st.line + 1) }, '+');
   const sum = h('div', { class: 'rl-sum', 'aria-live': 'polite' });
+  const echoEl = h('p', { class: 'rl-echo', 'aria-live': 'polite' });
+  const ctl = h('div', { class: 'rl-ctl' }, minus, range, plus);
   const deltaEl = h('p', { class: 'rl-delta' });
   const msg = h('p', { class: 'rl-msg', 'aria-live': 'polite' });
   const grid = h('div', { class: 'rl-grid' });
   const lineBox = h('div', { class: 'rl-box' },
     h('p', { class: 'rl-h' }, '② 拉線：線現在在 ', val),
-    h('div', { class: 'rl-ctl' }, minus, range, plus),
-    sum, deltaEl, msg, grid,
+    ctl,
+    sum, echoEl, deltaEl, msg, grid,
     h('p', { class: 'rl-note' }, '這是簡化的示意，不是實測：分數是開頭互動和 02、04 節的實測值；「低於線的段落不送、一段都不剩就直接回『手冊裡沒有寫』」是假設的做法。畫面只顯示哪些段落會送進去，不是模型真的回答。'));
 
   // 兩題小題
   const quizBox = h('div', { class: 'rl-box' });
 
   const reset = h('button', { type: 'button', class: 'ac-btn ac-btn--sm rl-reset', onclick: () => {
-    store.reset(); st = store.get(); range.value = st.line; delta = ''; guessSeen = false; render();
+    store.reset(); st = store.get(); range.value = st.line; delta = ''; echo = false; render();
   } }, '重來');
 
   el.append(h('div', { class: 'rl' }, guessBox, lineBox, quizBox, h('div', { class: 'rl-foot' }, reset)));
@@ -239,7 +257,7 @@ export function mount(el, ctx) {
           type: 'button', class: `rl-opt${cls}`, 'aria-disabled': done || picked ? 'true' : null,
           onclick: () => {
             if (done || picked) return;
-            delta = '';
+            delta = ''; echo = false;
             st.picks[qz.id] = [...picks, o.k];
             save();
             render();
@@ -271,22 +289,32 @@ export function mount(el, ctx) {
     deltaEl.textContent = delta;
 
     // 猜測
-    guessBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === st.guess)));
+    const isLocked = locked();
+    guessBtns.forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.id === st.guess));
+      if (isLocked) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+    });
+    const lockNote = '答案已經揭曉，猜測鎖住了；想從頭再猜，按最下面的「重來」。';
+    const quizLock = '你已經在 ③ 第 1 題作答過，猜測鎖住了；想從頭再猜，按最下面的「重來」。';
     const results = QS.map((x) => ({ x, r: judge(x, line) }));
     const wrong = results.filter(({ x, r }) => x.has && r.tone === 'bad').map(({ x }) => x);
     const first = HAS.reduce((a, b) => (a.segs[0][1] <= b.segs[0][1] ? a : b));
     const g = HAS.find((x) => x.id === st.guess);
     const firstTop = fmt(first.segs[0][1]);
-    if (!g) {
-      guessMsg.textContent = '猜一個再往下拉；不猜也可以直接拉。';
-    } else if (!guessSeen) {
-      guessMsg.textContent = wrong.length
+    if (!g && !st.seen) {
+      guessMsg.textContent = quizSeen()
+        ? '你沒有先猜，就在 ③ 第 1 題作答了，猜測鎖住了；想從頭再猜，按最下面的「重來」。下面照樣可以拉。'
+        : '猜一個再往下拉；不猜也可以直接拉。';
+    } else if (!st.seen) {
+      guessMsg.textContent = (wrong.length
         ? `你猜「${g.q}」。猜完再拉一次線（從低往高拉），看哪一題最先變成誤擋。`
-        : `你猜「${g.q}」。現在還沒有題目被誤擋，把線往上拉看看。`;
+        : `你猜「${g.q}」。現在還沒有題目被誤擋，把線往上拉看看。`) + (quizSeen() ? quizLock : '');
     } else {
-      let t = g.id === first.id
-        ? `猜對了：最先被誤擋的就是「${first.q}」。`
-        : `你猜「${g.q}」；最先被誤擋的是「${first.q}」。`;
+      let t = !g
+        ? `你沒有先猜，就在下面試出了答案：最先被誤擋的是「${first.q}」。`
+        : (g.id === first.id
+          ? `猜對了：最先被誤擋的就是「${first.q}」。`
+          : `你猜「${g.q}」；最先被誤擋的是「${first.q}」。`);
       if (!wrong.length) t += `現在線在 ${fmt(line)}，又沒有題目被誤擋了；拉過 ${firstTop} 就會再看到。`;
       else if (wrong.length === 1) t += `現在線在 ${fmt(line)}，被誤擋的就是它。`;
       else {
@@ -294,7 +322,17 @@ export function mount(el, ctx) {
         t += `現在線在 ${fmt(line)}，已經有 ${wrong.length} 題被誤擋：線一過 ${firstTop} 最先擋掉的是它，${others} 才被擋。`;
       }
       t += `先被擋的是排第一那段分數最低的題（${firstTop}），跟題目看起來難不難無關。`;
-      guessMsg.textContent = t;
+      guessMsg.textContent = t + lockNote;
+    }
+    // 控制項正下方的對照（手機上 ① 在畫面外）
+    if (echo && st.seen) {
+      echoEl.textContent = !g
+        ? `① 的答案：最先被誤擋的是「${first.q}」（排第一那段 ${firstTop}）。猜測已鎖住。`
+        : (g.id === first.id
+          ? `對照 ① 的猜測：猜對了，最先被誤擋的就是「${first.q}」（排第一那段 ${firstTop}）。`
+          : `對照 ① 的猜測：你猜「${g.q}」；最先被誤擋的是「${first.q}」（排第一那段 ${firstTop}）。猜測已鎖住。`);
+    } else {
+      echoEl.textContent = '';
     }
 
     // 總結
