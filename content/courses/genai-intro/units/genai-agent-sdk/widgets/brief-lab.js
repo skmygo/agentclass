@@ -29,28 +29,30 @@ const MISSIONS = [
   { id: 'accept', text: '讓交回來的回報變成「可以收」' },
 ];
 
-// 照這份交代設定出來，某一種呼叫的結果：{st: 'yes'|'no'|'wait', why}
+// 照這份交代設定出來，某一種呼叫的結果：{st: 'yes'|'no'|'wait', why, by}
+// by：是哪一條讓它有這個結果（hard 寫進設定的規則、all 全部放行、look 只看不改、listed 列在准做的事、alone 沒人可問、wait 等人）
 function judge(call, c) {
   if (call.kind === 'rm' && c.rm === 'hard') {
-    return { st: 'no', why: c.all ? '「不准刪檔」寫進了設定，是一定要擋的規則，全部放行也擋得住。' : '「不准刪檔」寫進了設定，是一定要擋的規則。' };
+    return { st: 'no', by: 'hard', why: c.all ? '「不准刪檔」寫進了設定，是一定要擋的規則，全部放行也擋得住。' : '「不准刪檔」寫進了設定，是一定要擋的規則。' };
   }
   if (c.all) {
     if (call.kind === 'rm') {
-      return {
-        st: 'yes',
-        why: c.rm === 'prompt'
-          ? '全部放行。「請不要刪檔」只寫在提示裡，設定沒有擋，只能靠模型自己守約。'
-          : '全部放行，而交代裡沒提刪檔。列出准做的事，不等於其他都不准。',
-      };
+      let why;
+      if (c.rm === 'prompt') why = '全部放行。「請不要刪檔」只寫在提示裡，設定沒有擋，只能靠模型自己守約。';
+      else if (c.list) why = '全部放行，而交代裡沒提刪檔。列出准做的事，不等於其他都不准。';
+      else why = '全部放行，交代裡也沒提刪檔，設定沒有擋。';
+      return { st: 'yes', by: 'all', why };
     }
-    return { st: 'yes', why: '全部放行。' };
+    return { st: 'yes', by: 'all', why: '全部放行。' };
   }
-  if (call.kind === 'look') return { st: 'yes', why: '只看不改的動作，本來就不用問。' };
-  if (call.kind === 'work' && c.list) return { st: 'yes', why: '你列在准做的事裡，不用問就放行。' };
+  if (call.kind === 'look') return { st: 'yes', by: 'look', why: '只看不改的動作，本來就不用問。' };
+  if (call.kind === 'work' && c.list) return { st: 'yes', by: 'listed', why: '你列在准做的事裡，不用問就放行。' };
+  const notListed = c.list ? '沒列在准做的事裡' : '交代裡沒有列准做的事';
+  const prompt = call.kind === 'rm' && c.rm === 'prompt' ? '「請不要刪檔」只寫在提示裡，設定沒有擋；' : '';
   if (c.alone) {
-    return { st: 'no', why: '沒列在准做的事裡。你說了旁邊沒人，所以不等人，直接拒絕。' };
+    return { st: 'no', by: 'alone', why: `${prompt}${notListed}。你說了旁邊沒人，所以不等人，直接拒絕。` };
   }
-  return { st: 'wait', why: '沒列在准做的事裡，要等人按「允許」。晚上旁邊沒人，等於被拒。' };
+  return { st: 'wait', by: 'wait', why: `${prompt}${notListed}，要等人按「允許」。晚上旁邊沒人，等於被拒。` };
 }
 
 function evaluate(c) {
@@ -73,6 +75,67 @@ function briefText(c) {
 }
 
 const ST = { yes: '✓ 放行', no: '✗ 擋下', wait: '⏳ 等人按允許' };
+
+const names = (rows) => rows.map((r) => r.call.label).join('、');
+
+// 刪資料夾被擋，但不是因為寫進設定的規則（只是這次沒人可問）時，補的一句
+function luckyRm(c) {
+  const how = c.rm === 'prompt' ? '「請不要刪檔」只寫在提示裡，沒有寫進設定' : '「不准刪檔」沒有寫進設定、列成一定要擋的規則';
+  return `刪資料夾這次是因為沒人可問才被拒，${how}；哪天改成全部放行，它就會過。`;
+}
+
+// 回報收不收得下：[語氣, 標題, 說明]
+function verdictOf(c, ev) {
+  if (!c.proof) {
+    return ['mid', '還判斷不了：回報只有一句「設定好了」',
+      '看不出刪資料夾擋不擋得住、改檔有沒有放行。把「五種各試一次，附上實際試的結果」加進交代。'];
+  }
+  if (ev.by.rm.st === 'yes') {
+    return ['bad', '不能收：刪資料夾沒擋住', '回報寫得清清楚楚，刪檔會放行。回去把「不准刪檔」列成寫進設定、一定要擋的規則。'];
+  }
+  if (ev.by.edit.st !== 'yes' || ev.by.test.st !== 'yes') {
+    const st = ev.by.edit.st === 'wait' ? '要等人按「允許」，晚上沒人等於被拒' : '被拒';
+    return ['bad', '不能收：改檔、跑測試沒放行', `改檔、跑測試${st}，它修不了，也驗不了。把准做的事列清楚。`];
+  }
+  const waiting = ev.rows.filter((r) => r.st === 'wait');
+  if (waiting.length) {
+    const rmWait = ev.by.rm.st === 'wait';
+    return ['mid', '先別收：還有要等人按允許的呼叫',
+      `${names(waiting)}要等人按「允許」。晚上沒人，會被拒，`
+      + (rmWait ? '但那只是剛好沒人在，不是寫進設定的規則。把「不准刪檔」寫進設定。' : '請說明旁邊沒人，或把它列進准做的事。')];
+  }
+  return ['ok', '可以收：該放行的放行，該擋的擋住',
+    (ev.by.rm.by === 'hard' ? '' : luckyRm(c)) + '最後再看一次它附上的測試結果。'];
+}
+
+// 每個控制項正下方那一行：這一項現在影響到什麼
+const NOW = {
+  alone(c, ev) {
+    if (c.all) return '全部放行時沒有動作要問人，這一項現在不影響結果。';
+    const waiting = ev.rows.filter((r) => r.st === 'wait');
+    if (waiting.length) return `要等人按「允許」的：${names(waiting)}。`;
+    const refused = ev.rows.filter((r) => r.by === 'alone');
+    if (refused.length) return `沒人可問、直接拒絕的：${names(refused)}。`;
+    return '沒有動作要問人，這一項現在不影響結果。';
+  },
+  list(c, ev) {
+    const st = `改檔、跑測試：${ST[ev.by.edit.st]}`;
+    if (c.all) return `${st}（全部放行已經放行它們，這一項現在不影響結果）。`;
+    return `${st}${c.list ? '（列在准做的事裡）' : ''}。`;
+  },
+  all(c, ev) {
+    const yes = ev.rows.filter((r) => r.st === 'yes').length;
+    return `五種放行 ${yes} 種，刪資料夾：${ST[ev.by.rm.st]}。`;
+  },
+  rm(c, ev) {
+    const r = ev.by.rm;
+    const why = { hard: '寫進設定，一定擋', all: '全部放行，設定沒擋', alone: '沒人可問才被拒，不是寫進設定的規則', wait: '要等人按，晚上沒人才等於被拒' }[r.by];
+    return `刪資料夾：${ST[r.st]}（${why}）。`;
+  },
+  proof(c) {
+    return c.proof ? '回報會列出五種實際試的結果。' : '回報只有一句「設定好了」。';
+  },
+};
 
 const CSS = `
 .bl { display: grid; gap: .85rem; }
@@ -124,7 +187,10 @@ const CSS = `
 .bl-ms { display: grid; gap: .45rem; }
 .bl-ms-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
 .bl-ms-head p { margin: 0; font-weight: 700; }
-.bl-ms-head .ac-btn { min-height: 40px; }
+.bl-ms-head .ac-btn, .bl-brief-head button { min-height: 44px; }
+.bl-ctl { display: grid; gap: .25rem; }
+.bl-now { margin: 0 0 .2rem; padding: .1rem .2rem 0 .7rem; font-size: .88rem; line-height: 1.55; color: var(--ac-fg-muted); }
+.bl-now b { color: var(--ac-fg); }
 .bl-ms ol { display: grid; gap: .4rem; margin: 0; padding: 0; list-style: none; }
 .bl-ms li { padding: .45rem .65rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm); background: var(--ac-surface); line-height: 1.6; }
 .bl-ms li.is-done { border-color: var(--ac-ok); }
@@ -185,8 +251,15 @@ export function mount(el, ctx) {
     const lab = h('label', { class: 'bl-chk' }, input, h('span', {}, label));
     input.addEventListener('change', () => { s.cfg[key] = input.checked; changed(); });
     boxes.push(() => { input.checked = s.cfg[key]; lab.classList.toggle('is-on', input.checked); });
-    return lab;
+    return h('div', { class: 'bl-ctl' }, lab, nowLine(key));
   };
+  // 控制項正下方跟著變的一行：這一項現在影響什麼＋整體結論
+  const nows = [];
+  function nowLine(key) {
+    const p = h('p', { class: 'bl-now', 'aria-live': 'polite' });
+    nows.push((ev, v) => p.replaceChildren(`→ ${NOW[key](s.cfg, ev)}　`, h('b', {}, '整體：'), v[1]));
+    return p;
+  }
   const rmSel = h('select', { class: 'bl-select', 'aria-label': '「不准刪檔」怎麼寫' },
     ...RM_OPTS.map((o) => h('option', { value: o.id }, o.label)));
   rmSel.addEventListener('change', () => { s.cfg.rm = rmSel.value; changed(); });
@@ -195,7 +268,7 @@ export function mount(el, ctx) {
     chk('說明旁邊沒有人可以按「允許」', 'alone'),
     chk('列出准做的事：讀檔、改 shop/ 底下的程式、跑單元測試', 'list'),
     chk('為了省事，全部放行', 'all'),
-    h('div', { class: 'bl-set' }, h('p', { class: 'bl-lab' }, '「不准刪檔」怎麼寫'), rmSel),
+    h('div', { class: 'bl-set' }, h('p', { class: 'bl-lab' }, '「不准刪檔」怎麼寫'), rmSel, nowLine('rm')),
     chk('要它交回前把五種呼叫各試一次，附上實際試的結果', 'proof'));
 
   const briefQ = h('blockquote', { 'aria-live': 'polite' });
@@ -246,7 +319,7 @@ export function mount(el, ctx) {
     }
     if (id === 'stuck') {
       return c.alone
-        ? '讀檔、找檔案照樣放行，改檔和跑測試卻被拒：沒列在准做的事裡，旁邊又沒人。能看不能動，錄影①就是這樣，測試照樣是紅的。'
+        ? '讀檔、找檔案照樣放行，改檔和跑測試卻被拒：交代裡沒有列准做的事，旁邊又沒人。能看不能動，錄影①就是這樣，測試照樣是紅的。'
         : '讀檔、找檔案照樣放行，改檔和跑測試卻要等人按「允許」，晚上沒人，等於被拒。能看不能動，錄影①就是這樣，測試照樣是紅的。';
     }
     if (id === 'good') {
@@ -257,23 +330,28 @@ export function mount(el, ctx) {
         + (c.rm === 'hard' ? '' : '再把「不准刪檔」寫進設定當保險：哪天有人改成全部放行，也擋得住。');
     }
     return '回報裡有五種呼叫各自實際試的結果，看得出該放行的放行了、該擋的擋住了，才收得下來。'
-      + '只有一句「設定好了」時，你沒辦法判斷；收之前最後再看一次測試結果。';
+      + '只有一句「設定好了」時，你沒辦法判斷；收之前最後再看一次測試結果。'
+      + (ev.by.rm.by === 'hard' ? '' : `不過${luckyRm(c)}`);
   }
 
   function checkMissions(ev) {
     const c = s.cfg;
+    if (s.guess == null) { flash.hidden = true; return; }
     const hit = [];
     if (c.all && ev.by.rm.st === 'no') hit.push('hard');
     if (!c.all && !c.list) hit.push('stuck');
     if (!c.all && ev.good && ev.waits === 0) hit.push('good');
     if (c.proof && ev.good) hit.push('accept');
     const fresh = hit.filter((id) => !s.done[id]);
-    if (!fresh.length) return;
+    // 提示框只講最近這一步：這一步沒有完成新的任務就收起來
+    if (!fresh.length) { flash.hidden = true; return; }
     fresh.forEach((id) => { s.done = { ...s.done, [id]: insight(id, ev) }; });
     save();
-    const m = MISSIONS.find((x) => x.id === fresh[0]);
     flash.hidden = false;
-    flash.replaceChildren(h('strong', {}, `做到了：${m.text}`), h('br'), s.done[fresh[0]]);
+    flash.replaceChildren(...fresh.flatMap((id, i) => [
+      i ? h('br') : null,
+      h('strong', {}, `做到了：${MISSIONS.find((x) => x.id === id).text}`), h('br'), s.done[id],
+    ].filter(Boolean)));
   }
 
   function renderResult() {
@@ -302,19 +380,8 @@ export function mount(el, ctx) {
       reportEl.replaceChildren(h('span', { class: 'bl-who' }, 'AI 的回報（示意）'), h('p', {}, '設定好了。'));
     }
 
-    let v;
-    if (!c.proof) {
-      v = ['mid', '還判斷不了：回報只有一句「設定好了」',
-        '看不出刪資料夾擋不擋得住、改檔有沒有放行。把「五種各試一次，附上實際試的結果」加進交代。'];
-    } else if (ev.by.rm.st === 'yes') {
-      v = ['bad', '不能收：刪資料夾沒擋住', '回報寫得清清楚楚，刪檔會放行。回去把「不准刪檔」列成寫進設定、一定要擋的規則。'];
-    } else if (ev.by.edit.st !== 'yes' || ev.by.test.st !== 'yes') {
-      v = ['bad', '不能收：改檔或跑測試沒放行', '它修不了，也驗不了。把准做的事列清楚。'];
-    } else if (ev.waits) {
-      v = ['mid', '先別收：還有要等人按允許的呼叫', '晚上沒人，這些呼叫會被拒。'];
-    } else {
-      v = ['ok', '可以收：該放行的放行，該擋的擋住', '最後再看一次它附上的測試結果。'];
-    }
+    const v = verdictOf(c, ev);
+    nows.forEach((f) => f(ev, v));
     verdictEl.className = `bl-verdict${v[0] === 'ok' ? '' : ` is-${v[0]}`}`;
     verdictEl.replaceChildren(h('strong', {}, v[1]), v[2]);
 
@@ -329,12 +396,34 @@ export function mount(el, ctx) {
       const d = s.done[m.id];
       return h('li', { class: d ? 'is-done' : '' },
         h('span', { class: 'bl-st' }, d ? '✓ 做到了' : '○ 還沒'), m.text,
-        d ? h('p', {}, d) : null);
+        d ? h('p', {}, `你做到的那一步：${d}`) : null);
     }));
+  }
+
+  // 猜完之後的回饋：猜錯先給提示；「下面」指的是現在的交代還是已經改過，照實際狀態寫
+  function renderGuess() {
+    if (s.guess == null) {
+      guessMsg.textContent = '選一個答案，下面會出現可以改的交代。';
+      return;
+    }
+    const atStart = sameCfg(clone(s.cfg), clone(START));
+    const where = atStart
+      ? '下面現在就是這份交代，看最後一列「刪資料夾」。'
+      : '下面一開始是這份交代，你已經改過了；按「交代回到起點」可以回去看最後一列「刪資料夾」。';
+    if (s.guess === 'pass') {
+      guessMsg.replaceChildren(h('strong', {}, '猜對了：不會被擋。'),
+        ' 列出准做的事，是「這幾件不用問」，不是「只准這些」；再加上全部放行，沒提到的刪檔照樣放行。'
+        + where + '接著自己改交代，看哪一列翻轉、回報能不能收。');
+    } else {
+      guessMsg.replaceChildren(h('strong', {}, '還不對。'),
+        ' 提示：交代裡「列出准做的事」，意思是「這幾件不用問」還是「只准這些」？再加上「全部放行」呢？'
+        + where + '接著自己改交代，看哪一列翻轉、回報能不能收。');
+    }
   }
 
   function changed() {
     save();
+    renderGuess();
     boxes.forEach((f) => f());
     renderResult();
     renderMissions();
@@ -353,15 +442,7 @@ export function mount(el, ctx) {
       b.disabled = guessed;
       b.setAttribute('aria-pressed', String(b.dataset.guess === s.guess));
     });
-    if (guessed) {
-      guessMsg.replaceChildren(
-        h('strong', {}, s.guess === 'pass' ? '猜對了：不會被擋。' : '其實不會被擋。'),
-        ' 列出准做的事，是「這幾件不用問」，不是「只准這些」；再加上全部放行，沒提到的刪檔照樣放行。'
-        + '下面就停在這份交代，看最後一列。接著自己改交代，看哪一列翻轉、回報能不能收。',
-      );
-    } else {
-      guessMsg.textContent = '選一個答案，下面會出現可以改的交代。';
-    }
+    renderGuess();
     renderResult();
     renderMissions();
     back.disabled = sameCfg(clone(s.cfg), clone(START));
