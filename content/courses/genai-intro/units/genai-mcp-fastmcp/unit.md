@@ -10,7 +10,7 @@ legacy_assets: [legacy.css, legacy.js]
 
 <!-- 由 tools/migrate-legacy 從舊課 genai-intro/genai-mcp-fastmcp（tag legacy-2026-12-10）轉換而來。 -->
 
-主線 [AI Agent 與 MCP](../genai-agents/) 那一課說 MCP 是 AI 工具界的 USB。但這個「USB」兩年內改了五版，而現行的 **2026-07-28** 版一口氣拿掉了握手、session 和長連線。下面是同一份 **FastMCP 4.0.8** 伺服器程式、同一件事（列出工具，再呼叫 `add(2, 3)`），用五個年代的協定各做一次的**真實 HTTP 封包**——切換年代，點任何一列看 header 與 body：
+主線 [AI Agent 與 MCP](../genai-agents/) 那一課說 MCP 是 AI 工具界的 USB。但這個「USB」兩年內改了五版，而現行的 **2026-07-28** 版一口氣拿掉了三樣老規矩：**握手**（正式開始前，雙方先來回幾發，互報版本、說好各自會什麼）、**session**（握手後伺服器發給你的一組號碼，之後每一發都要帶著它，伺服器才認得你）和**長連線**（一條一直開著、不掛斷的線）。下面是同一份 **FastMCP 4.0.8**（一套幫你寫 MCP 伺服器的現成工具，4.0.8 是它的版本號）伺服器程式、同一件事（列出工具，再呼叫 `add(2, 3)`），用五個年代的協定各做一次，錄下在網路上實際來回的每一發請求與回應——切換年代，點任何一列看 header 與 body。每個請求像一封信：header 是寫在信封上的幾行資訊（寄給誰、用哪一版協定），body 是信封裡的內文（真正要做的事）；點開一列，兩部分都看得到：
 
 <ac-legacy>
 <div class="hero-demo" id="era-demo">
