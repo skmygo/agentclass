@@ -11,6 +11,7 @@
 //   - 簡化：把 prepare 的產物當成一份「切好的資料」，資料改一格就整份不同；改 dvc.yaml 的宣告時整條管線回到起點。
 //   - 課文沒有的數字（各組合的 AUC、評估 stage 的耗時）一律不顯示。
 // 舊的 widgets/dvc-judge.js（三題選擇題）已刪除；它的 ctx.persist('judge') 存檔不再使用。
+// 2027-01-02 修正：結論、任務說明都從目前狀態算；任務要這次 repro 真的改到對應的控制項才算；小題第一次答錯先給提示；存檔 version 2。
 // 改內容時，unit.md 裡 <ac-widget> 的替代說明要一起改。
 
 const DEPTHS = [4, 6, 8, 12, 20];
@@ -33,7 +34,7 @@ const CSS = `
 .rs-sw input { width: 1.25rem; height: 1.25rem; flex: none; accent-color: var(--ac-accent); }
 .rs-sw small { display: block; font-size: .82rem; color: var(--ac-fg-muted); }
 .rs-sel { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem .6rem; min-height: 44px; padding: .3rem .55rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm); background: var(--ac-bg); }
-.rs-sel select { min-height: 36px; min-width: 5rem; font: inherit; color: var(--ac-fg); background: var(--ac-surface); border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm); padding: 0 .4rem; }
+.rs-sel select { min-height: 44px; min-width: 5rem; font: inherit; color: var(--ac-fg); background: var(--ac-surface); border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm); padding: 0 .4rem; }
 .rs-diff { margin: 0; padding-left: 1.2rem; font-size: .92rem; }
 .rs-act { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .rs-act .ac-btn { min-height: 44px; }
@@ -64,27 +65,29 @@ const CSS = `
 .rs-flash[hidden] { display: none; }
 .rs-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; }
 .rs-foot small { color: var(--ac-fg-muted); font-size: .86rem; }
+.rs .ac-btn { min-height: 44px; }
+.rs-now { margin: -.3rem 0 0; padding: 0 .2rem; font-size: .88rem; color: var(--ac-fg); }
+.rs-flash p { margin: 0; }
+.rs-flash p + p { margin-top: .4rem; }
 `;
 
+// 任務只寫「要試出什麼」；試出來時的說明由 missionHits() 依這次 repro 的實際狀態組出來（哪個值換成哪個值、哪個模型）。
 const MISSIONS = [
-  { id: 'np', text: '讓新參數換了值，train 卻被跳過',
-    found: '新參數換了值，train 寫著 didn\'t change, skipping，模型還是舊值做的，而且沒有任何錯誤訊息。dvc.yaml 沒宣告的參數，DVC 看不見它變了（第 04 節）。把「train 宣告了新參數」打開，再換一次值，train 就會重跑：結果翻轉，只差在宣告。' },
-  { id: 'eval', text: '讓模型換了，評估卻被跳過',
-    found: '模型換了，評估這一步卻被跳過，留下的評估結果還是上一個模型的。它沒宣告吃 model.pkl，模型怎麼換它都看不見（第 04 節：deps 任何一個變了才需要重跑）。把「評估宣告吃 model.pkl」打開再試，它會跟著 train 重跑。' },
-  { id: 'cached', text: '讓 train 出現 is cached',
-    found: 'max_depth 改回以前跑過的值，train 是 is cached：這組組合以前算過，DVC 直接把當時的模型撈回來，不用再訓練一次（第 05 節）。來回比兩組參數時，第二次之後都不用等。' },
-  { id: 'data', text: '讓 prepare 也重跑',
-    found: '改到資料，prepare 和 train 都重跑；只改參數時 prepare 會跳過（第 05 節）。前面的步驟越重，「只改參數就不動它」省下的越多。' },
+  { id: 'np', text: '讓新參數換了值，train 卻被跳過' },
+  { id: 'eval', text: '讓模型換了，評估卻被跳過' },
+  { id: 'cached', text: '讓 train 出現 is cached' },
+  { id: 'data', text: '讓 prepare 也重跑' },
 ];
 
 const Q2 = {
   q: '你請人在 train 後面加一個評估 stage，交回來說：「dvc repro 有跑到它，沒報錯。」照剛才試出來的，怎麼確認它接好了？',
   answer: 'a',
-  explain: '評估這一步第一次一定會跑，有沒有宣告吃 model.pkl 都一樣，所以「有跑到、沒報錯」分不出好壞；什麼都不改再跑一次，兩種寫法也都會被跳過。要改一次會讓模型換掉的東西，例如 max_depth，再看評估有沒有跟著重跑。',
+  hint: '評估有沒有宣告吃 model.pkl，是唯一的差別。上面兩種寫法都試一次：哪一種改法，會讓兩種寫法的評估出現不一樣的結果？',
+  explain: '評估這一步第一次一定會跑，有沒有宣告吃 model.pkl 都一樣，所以「有跑到、沒報錯」分不出好壞。什麼都不改再按一次，兩種寫法的評估都寫著「跳過」；改一格 raw.csv，評估吃的 data/test.csv 也跟著變，兩種寫法都寫著「重跑」，也分不出來。改 max_depth 時，模型換了、切好的資料沒變：宣告了 model.pkl 的評估寫著「重跑」，沒宣告的寫著「跳過」。',
   options: [
     { id: 'a', text: '改一次 max_depth 再 dvc repro，評估要跟著重跑' },
     { id: 'b', text: '什麼都不改再 dvc repro 一次，評估要再跑一遍' },
-    { id: 'c', text: '第一次就有跑到也沒報錯，代表要吃的都接上了' },
+    { id: 'c', text: '改一格 raw.csv 再 dvc repro，評估要跟著重跑' },
   ],
 };
 
@@ -98,7 +101,8 @@ const shuffle = (arr) => {
 };
 
 const dataLabel = (d) => (d === 'v1' ? '資料原版' : '資料改了一格');
-const npLabel = (v) => (v === 'old' ? '新參數舊值' : '新參數新值');
+const npVal = (v) => (v === 'old' ? '舊值' : '新值');
+const npLabel = (v) => `新參數${npVal(v)}`;
 const modelLabel = (m) => `${dataLabel(m.data)}、max_depth ${m.depth}、${npLabel(m.np)}`;
 const modelId = (m) => `${m.data}|${m.depth}|${m.np}`;
 
@@ -123,6 +127,8 @@ function freshSim(decl) {
     cache: { prep: new Map([['v1', 'v1']]), train: new Map(), evalr: new Map() },
     status: { prep: 'none', train: 'none', evalr: 'none' },
     runs: 0,
+    prev: null,        // 這次 repro 之前（上一次 repro 時）的工作區
+    prevModel: null,   // 這次 repro 之前的模型
   };
   sim.train.lock = trainKey(sim, 'v1');
   sim.cache.train.set(sim.train.lock, model);
@@ -134,6 +140,8 @@ function trainKey(sim, prepOut) {
 }
 
 function repro(sim) {
+  sim.prev = { ...sim.last };
+  sim.prevModel = sim.train.model;
   // prepare：只吃原始資料
   const pk = sim.ws.data;
   if (pk === sim.prep.lock) sim.status.prep = 'skip';
@@ -163,17 +171,60 @@ function repro(sim) {
   sim.runs += 1;
 }
 
+const STAGE_NAMES = [['prep', 'prepare（切分資料）'], ['train', 'train（訓練）'], ['evalr', '評估']];
+const STATUS_SHORT = { none: '還沒按', skip: '跳過', run: '重跑', cached: '從 cache 撈回' };
+
+// 這次 repro 之前 → 之後，train 宣告過的東西改了哪些（用在 is cached 的說明）。
+function declaredChanges(sim) {
+  const a = sim.prev;
+  const b = sim.ws;
+  const out = [];
+  if (a.data !== b.data) out.push(b.data === 'v2' ? 'raw.csv 改了一格標籤' : 'raw.csv 改回原版');
+  if (a.depth !== b.depth) out.push(`max_depth 從 ${a.depth} 改成 ${b.depth}`);
+  if (sim.decl.np && a.np !== b.np) out.push(`新參數從${npVal(a.np)}改成${npVal(b.np)}`);
+  return out;
+}
+
+// 依這次 repro 的實際狀態判斷試出了哪幾種情況，說明裡的值全部取自目前狀態。
+function missionHits(sim) {
+  const s = sim.status;
+  const { prev, ws } = sim;
+  const model = sim.train.model;
+  const hits = [];
+  if (!sim.decl.np && s.train === 'skip' && prev.np !== ws.np && model.np !== ws.np) {
+    hits.push({ id: 'np', text: `新參數從${npVal(prev.np)}換成${npVal(ws.np)}，train 卻寫著 didn't change, skipping，模型還是用${npVal(model.np)}做的，而且沒有任何錯誤訊息。dvc.yaml 沒宣告的參數，DVC 看不見它變了（第 04 節）。把「train 宣告了新參數」打開，再換一次值，train 就會重跑：結果翻轉，只差在宣告。` });
+  }
+  if (s.evalr !== 'run' && sim.evalr.of && sim.prevModel
+    && modelId(sim.prevModel) !== modelId(model) && modelId(sim.evalr.of) !== modelId(model)) {
+    const how = s.evalr === 'skip' ? '寫著 didn\'t change, skipping' : '從 cache 撈回以前的結果';
+    hits.push({ id: 'eval', text: `模型從「${modelLabel(sim.prevModel)}」換成「${modelLabel(model)}」，評估卻${how}，留下的評估結果是「${modelLabel(sim.evalr.of)}」那個模型的。它沒宣告吃 model.pkl，模型怎麼換它都看不見（第 04 節：宣告過的東西任何一個變了才需要重跑）。把「評估宣告吃 model.pkl」打開再試，它會跟著 train 重跑。` });
+  }
+  if (s.train === 'cached') {
+    const ch = declaredChanges(sim);
+    const combo = `${dataLabel(ws.data)}、max_depth ${ws.depth}${sim.decl.np ? `、${npLabel(ws.np)}` : ''}`;
+    let text = `${ch.length ? `你把${/^[\x21-\x7e]/.test(ch[0]) ? ' ' : ''}${ch.join('、')}，` : ''}train 要比對的組合（${combo}）以前跑過，所以是 is cached：DVC 直接把當時的模型撈回來，不用再訓練一次（第 05 節）。來回切換比較時，第二次之後都不用等。`;
+    if (model.np !== ws.np) text += `不過新參數沒宣告，撈回來的模型用的是${npVal(model.np)}，工作區是${npVal(ws.np)}。`;
+    hits.push({ id: 'cached', text });
+  }
+  if (s.prep === 'run' && s.train === 'run') {
+    hits.push({ id: 'data', text: 'raw.csv 改了一格標籤，prepare 和 train 都重跑；只改參數時 prepare 會跳過（第 05 節）。前面的步驟越重，「只改參數就不動它」省下的越多。' });
+  }
+  return hits;
+}
+
 export function mount(el, ctx) {
   const { h } = ctx.lib;
   ctx.css(CSS);
 
   const store = ctx.persist('sim', {
-    default: { guess: null, q2: null, done: {} },
-    version: 1,
+    default: { guess: null, q2: null, q2tries: 0, done: {} },
+    version: 2,
     validate: (v) => v && typeof v === 'object'
       && (v.guess === null || v.guess === 'run' || v.guess === 'skip')
       && (v.q2 === null || Q2.options.some((o) => o.id === v.q2))
-      && v.done && typeof v.done === 'object',
+      && Number.isInteger(v.q2tries) && v.q2tries >= 0
+      && v.done && typeof v.done === 'object'
+      && Object.values(v.done).every((t) => typeof t === 'string'),
   });
   let st = { ...store.get(), done: { ...store.get().done } };
   const save = () => store.set({ ...st, done: { ...st.done } });
@@ -181,14 +232,12 @@ export function mount(el, ctx) {
   let sim = freshSim({ np: false, model: false });
 
   // ── 先猜 ──
-  const guessOpts = shuffle([
-    { id: 'run', label: '重跑，模型換成新值做的' },
-    { id: 'skip', label: '跳過，模型還是舊值做的' },
-  ]);
+  const GUESS_LABEL = { run: '重跑，模型換成新值做的', skip: '跳過，模型還是舊值做的' };
+  const guessOpts = shuffle([{ id: 'run' }, { id: 'skip' }]);
   const guessBtns = h('div', { class: 'rs-btns' });
   const guessMsg = h('p', { 'aria-live': 'polite' });
   const guessBtnEls = guessOpts.map((g) => {
-    const b = h('button', { type: 'button', class: 'ac-btn', 'aria-pressed': 'false' }, g.label);
+    const b = h('button', { type: 'button', class: 'ac-btn', 'aria-pressed': 'false' }, GUESS_LABEL[g.id]);
     b.addEventListener('click', () => {
       if (st.guess != null) return;
       st.guess = g.id;
@@ -204,20 +253,23 @@ export function mount(el, ctx) {
       '你請人在訓練裡加了一個新參數，訓練程式有讀它，可是 dvc.yaml 的 train 沒有宣告它。你把它換成新值，按 dvc repro，train 這一步會怎樣？'),
     guessBtns, guessMsg);
 
-  // ── 控制項 ──
+  // ── 控制項（每個控制項正下方一行跟著變的結論） ──
+  const now = () => h('p', { class: 'rs-now', 'aria-live': 'polite' });
   const sw = (labelText, sub, onToggle) => {
     const input = h('input', { type: 'checkbox' });
     input.addEventListener('change', () => onToggle(input.checked));
     const lab = h('label', { class: 'rs-sw' }, input, h('span', {}, labelText, sub ? h('small', {}, sub) : null));
-    return { input, lab };
+    return { input, lab, line: now() };
   };
   const flash = h('p', { class: 'rs-flash', role: 'status', hidden: true });
+  const msFlash = h('div', { class: 'rs-flash', 'aria-live': 'polite', hidden: true });
 
   const onDecl = (key, val) => {
     const decl = { ...sim.decl, [key]: val };
     sim = freshSim(decl);
     flash.hidden = false;
     flash.textContent = '改了 dvc.yaml 的宣告：示意管線回到起點（資料原版、max_depth 4、新參數舊值，評估還沒跑過）。';
+    msFlash.hidden = true;
     renderAll();
   };
   const swDeclNp = sw('train 宣告了新參數', '關掉＝只宣告 max_depth', (v) => onDecl('np', v));
@@ -234,11 +286,13 @@ export function mount(el, ctx) {
   const depthSel = h('select', { 'aria-label': 'max_depth' }, ...DEPTHS.map((d) => h('option', { value: String(d) }, String(d))));
   depthSel.addEventListener('change', () => onWs('depth', Number(depthSel.value)));
   const depthRow = h('label', { class: 'rs-sel' }, h('span', {}, 'max_depth'), depthSel);
+  const depthLine = now();
 
   const diffList = h('ul', { class: 'rs-diff' });
   const reproBtn = h('button', { type: 'button', class: 'ac-btn ac-btn--primary' }, '按 dvc repro');
   const restartBtn = h('button', { type: 'button', class: 'ac-btn ac-btn--sm' }, '管線回到起點');
   const runCount = h('small', {});
+  const reproLine = now();
 
   // ── 結果 ──
   const stages = h('ul', { class: 'rs-stages', 'aria-label': '這次 dvc repro 每一步做了什麼' });
@@ -247,15 +301,21 @@ export function mount(el, ctx) {
 
   // ── 試出來的 ──
   const msList = h('ol', { class: 'rs-ms' });
-  const msFlash = h('p', { class: 'rs-flash', 'aria-live': 'polite', hidden: true });
 
   // ── 最後一小題 ──
   const q2Opts = shuffle(Q2.options);
   const q2Btns = h('div', { class: 'rs-btns rs-col' });
   const q2Msg = h('p', { 'aria-live': 'polite' });
+  const q2Settled = () => st.q2 === Q2.answer || st.q2tries >= 2;
   const q2BtnEls = q2Opts.map((o) => {
     const b = h('button', { type: 'button', class: 'ac-btn', 'aria-pressed': 'false' }, o.text);
-    b.addEventListener('click', () => { st.q2 = o.id; save(); renderAll(); });
+    b.addEventListener('click', () => {
+      if (q2Settled()) return;
+      st.q2 = o.id;
+      if (o.id !== Q2.answer) st.q2tries += 1;
+      save();
+      renderAll();
+    });
     q2Btns.append(b);
     return [o.id, b];
   });
@@ -265,12 +325,14 @@ export function mount(el, ctx) {
 
   const tool = h('div', { class: 'rs-tool' },
     h('div', { class: 'rs-grid' },
-      h('div', { class: 'rs-box' }, h('p', { class: 'rs-h' }, 'dvc.yaml 宣告了什麼'), swDeclNp.lab, swDeclModel.lab),
-      h('div', { class: 'rs-box' }, h('p', { class: 'rs-h' }, '工作區：你改了什麼'), swData.lab, depthRow, swNp.lab)),
+      h('div', { class: 'rs-box' }, h('p', { class: 'rs-h' }, 'dvc.yaml 宣告了什麼'),
+        swDeclNp.lab, swDeclNp.line, swDeclModel.lab, swDeclModel.line),
+      h('div', { class: 'rs-box' }, h('p', { class: 'rs-h' }, '工作區：你改了什麼'),
+        swData.lab, swData.line, depthRow, depthLine, swNp.lab, swNp.line)),
     flash,
     h('div', { class: 'rs-box' },
-      h('p', { class: 'rs-h' }, '跟上次 dvc repro 比，工作區改了'), diffList,
-      h('div', { class: 'rs-act' }, reproBtn, restartBtn, runCount)),
+      h('div', { class: 'rs-act' }, reproBtn, restartBtn, runCount), reproLine,
+      h('p', { class: 'rs-h' }, '跟上次 dvc repro 比，工作區改了'), diffList),
     h('div', { class: 'rs-box', 'aria-live': 'polite' },
       h('p', { class: 'rs-h' }, '這次 dvc repro：prepare → train → 評估'), stages, match, sum, msFlash,
       h('p', { class: 'rs-fine' }, '這是簡化的示意，不是實測：每一步只比對自己宣告過的東西，對得上就跳過、對不上才跑、以前跑過的組合從 cache 撈回，規則照第 04、05 節；訊息字句取自課文。prepare 的產物當成一整份，評估 stage 是假設你請人加上的；課文沒有的數字（各組合的分數、耗時）不顯示。')),
@@ -282,24 +344,21 @@ export function mount(el, ctx) {
   el.append(h('div', { class: 'rs' }, guessBox, tool, h('div', { class: 'rs-foot' }, foot, resetAll)));
 
   function checkMissions() {
-    const s = sim.status;
-    const hit = [];
-    if (s.train === 'skip' && sim.train.model.np !== sim.ws.np) hit.push('np');
-    if (s.evalr !== 'run' && sim.evalr.of && modelId(sim.evalr.of) !== modelId(sim.train.model)) hit.push('eval');
-    if (s.train === 'cached') hit.push('cached');
-    if (s.prep === 'run' && s.train === 'run') hit.push('data');
-    const fresh = hit.filter((id) => !st.done[id]);
-    fresh.forEach((id) => { st.done[id] = true; });
-    if (fresh.length) {
-      save();
-      const m = MISSIONS.find((x) => x.id === fresh[0]);
+    const fresh = missionHits(sim).filter((x) => !st.done[x.id]);
+    fresh.forEach((x) => { st.done[x.id] = x.text; });
+    if (!fresh.length) { msFlash.hidden = true; return; }
+    save();
+    msFlash.replaceChildren(...fresh.map((x) => {
+      const m = MISSIONS.find((y) => y.id === x.id);
       let extra = '';
-      if (fresh[0] === 'np' && st.guess) extra = st.guess === 'skip' ? '跟你一開始猜的一樣。' : '跟你一開始猜的不一樣。';
-      msFlash.hidden = false;
-      msFlash.textContent = `試出來了：${m.text}。${extra}${m.found}`;
-    } else {
-      msFlash.hidden = true;
-    }
+      if (x.id === 'np' && st.guess) {
+        extra = st.guess === 'skip'
+          ? '你一開始猜的是「跳過」，這次 train 確實跳過了。'
+          : '你一開始猜的是「重跑」，這次 train 其實是跳過。';
+      }
+      return h('p', {}, h('strong', {}, `試出來了：${m.text}。`), extra, x.text);
+    }));
+    msFlash.hidden = false;
   }
 
   reproBtn.addEventListener('click', () => {
@@ -317,7 +376,7 @@ export function mount(el, ctx) {
   });
   resetAll.addEventListener('click', () => {
     store.reset();
-    st = { guess: null, q2: null, done: {} };
+    st = { guess: null, q2: null, q2tries: 0, done: {} };
     sim = freshSim({ np: false, model: false });
     flash.hidden = true;
     msFlash.hidden = true;
@@ -331,9 +390,16 @@ export function mount(el, ctx) {
       b.setAttribute('aria-pressed', String(st.guess === id));
       b.disabled = st.guess != null;
     }
-    guessMsg.textContent = st.guess == null
-      ? '猜完會打開下面的示意管線，自己試一次就知道。'
-      : '猜好了。下面的示意管線一開始就是題目的設定：打開「新參數換成新值」，按 dvc repro 看看。';
+    if (st.guess == null) guessMsg.textContent = '猜完會打開下面的示意管線，自己試一次就知道。';
+    else if (st.done.np) {
+      guessMsg.textContent = st.guess === 'skip'
+        ? '你猜的是「跳過」，下面已經試出來：train 沒宣告新參數時，換值後它確實被跳過。'
+        : '你猜的是「重跑」，下面試出來的是：train 沒宣告新參數時，換值後它被跳過。';
+    } else if (sim.decl.np) {
+      guessMsg.textContent = '猜好了。現在「train 宣告了新參數」是打開的，跟題目不一樣；要看題目的情況，先把它關掉，再換一次新參數的值，按 dvc repro。';
+    } else {
+      guessMsg.textContent = '猜好了。下面的 train 沒宣告新參數，跟題目一樣：換一次新參數的值，按 dvc repro 看看。';
+    }
     tool.hidden = st.guess == null;
 
     // 控制項
@@ -343,66 +409,99 @@ export function mount(el, ctx) {
     swNp.input.checked = sim.ws.np === 'new';
     depthSel.value = String(sim.ws.depth);
 
+    const base = sim.runs ? '跟上次 dvc repro 比' : '跟起點比';
+    const last = sim.last;
+    swDeclNp.line.textContent = sim.decl.np
+      ? 'train 現在比對：切好的資料、max_depth、新參數。'
+      : 'train 現在比對：切好的資料、max_depth（新參數不在裡面）。';
+    swDeclModel.line.textContent = sim.decl.model
+      ? '評估現在比對：評估程式、data/test.csv、model.pkl。'
+      : '評估現在比對：評估程式、data/test.csv（model.pkl 不在裡面）。';
+    swData.line.textContent = `${base}：${sim.ws.data === last.data
+      ? `沒變（${dataLabel(sim.ws.data).slice(2)}）`
+      : `${dataLabel(last.data).slice(2)} → ${dataLabel(sim.ws.data).slice(2)}`}。prepare 宣告了 raw.csv。`;
+    depthLine.textContent = `${base}：${sim.ws.depth === last.depth
+      ? `沒變（${sim.ws.depth}）`
+      : `${last.depth} → ${sim.ws.depth}`}。train 宣告了 max_depth。`;
+    swNp.line.textContent = `${base}：${sim.ws.np === last.np
+      ? `沒變（${npVal(sim.ws.np)}）`
+      : `${npVal(last.np)} → ${npVal(sim.ws.np)}`}。train ${sim.decl.np ? '宣告了' : '沒宣告'}新參數。`;
+
     const diffs = [];
-    if (sim.ws.data !== sim.last.data) diffs.push(`資料：${dataLabel(sim.last.data).slice(2)} → ${dataLabel(sim.ws.data).slice(2)}`);
-    if (sim.ws.depth !== sim.last.depth) diffs.push(`max_depth：${sim.last.depth} → ${sim.ws.depth}`);
-    if (sim.ws.np !== sim.last.np) diffs.push(`新參數：${sim.last.np === 'old' ? '舊值' : '新值'} → ${sim.ws.np === 'old' ? '舊值' : '新值'}`);
+    if (sim.ws.data !== last.data) diffs.push(`資料：${dataLabel(last.data).slice(2)} → ${dataLabel(sim.ws.data).slice(2)}`);
+    if (sim.ws.depth !== last.depth) diffs.push(`max_depth：${last.depth} → ${sim.ws.depth}`);
+    if (sim.ws.np !== last.np) diffs.push(`新參數：${npVal(last.np)} → ${npVal(sim.ws.np)}`);
     diffList.replaceChildren(...(diffs.length ? diffs : ['什麼都沒改']).map((t) => h('li', {}, t)));
     runCount.textContent = sim.runs ? `已按 ${sim.runs} 次` : '';
+    const shortRun = STAGE_NAMES.map(([k]) => STATUS_SHORT[sim.status[k]]);
+    reproLine.textContent = !sim.runs
+      ? `還沒按。工作區跟起點比：${diffs.length ? diffs.join('；') : '什麼都沒改'}。`
+      : `上次 dvc repro：prepare ${shortRun[0]}、train ${shortRun[1]}、評估 ${shortRun[2]}。${diffs.length ? `之後工作區又改了 ${diffs.length} 處，還沒按。` : ''}`;
 
     // 每一步
-    const names = [['prep', 'prepare（切分資料）'], ['train', 'train（訓練）'], ['evalr', '評估']];
-    stages.replaceChildren(...names.map(([k, n]) => {
+    stages.replaceChildren(...STAGE_NAMES.map(([k, n]) => {
       const [txt, cls] = STATUS[sim.status[k]];
       return h('li', { class: `rs-st ${cls}` }, h('b', {}, n), h('span', {}, txt));
     }));
 
     // 對得上嗎
-    const wsId = modelId(sim.ws);
-    const mOk = modelId(sim.train.model) === wsId;
+    const model = sim.train.model;
+    const mOk = modelId(model) === modelId(sim.ws);
     const items = [
       h('li', { class: mOk ? 'is-ok' : 'is-bad' },
         h('strong', {}, mOk ? '模型跟上工作區了' : '模型沒跟上工作區'),
-        `模型是照「${modelLabel(sim.train.model)}」做的；工作區現在是「${modelLabel(sim.ws)}」。`),
+        `模型是照「${modelLabel(model)}」做的；工作區現在是「${modelLabel(sim.ws)}」。`),
     ];
     let eOk = null;
     if (!sim.evalr.of) {
       items.push(h('li', {}, h('strong', {}, '評估還沒跑過'), '評估 stage 剛加上，還沒有收據。'));
     } else {
-      eOk = modelId(sim.evalr.of) === modelId(sim.train.model);
+      eOk = modelId(sim.evalr.of) === modelId(model);
       items.push(h('li', { class: eOk ? 'is-ok' : 'is-bad' },
-        h('strong', {}, eOk ? '評估結果是現在這個模型的' : '評估結果是上一個模型的'),
+        h('strong', {}, eOk ? '評估結果是現在這個模型的' : '評估結果不是現在這個模型的'),
         `評估的是「${modelLabel(sim.evalr.of)}」那個模型。`));
     }
     match.replaceChildren(...items);
 
     let tone = '';
     let text;
+    const s = sim.status;
     if (!sim.runs) text = '改好工作區後按 dvc repro，這裡會說明每一步為什麼重跑或跳過。';
     else if (diffs.length) text = '工作區又改了，還沒按 dvc repro：上面是上一次的結果。';
-    else if (!mOk) { tone = 'is-bad'; text = 'train 沒有照新參數重新訓練，模型用的新參數跟工作區不一樣，整串卻沒有任何錯誤訊息：dvc.yaml 沒宣告的參數，DVC 看不見它變了。'; }
-    else if (eOk === false) { tone = 'is-bad'; text = '模型換了，評估沒跟著重跑：它沒宣告吃 model.pkl，看不見模型變了。留下來的評估結果是上一個模型的，也沒有任何錯誤訊息。'; }
-    else if (sim.status.prep === 'skip' && sim.status.train === 'skip' && sim.status.evalr === 'skip') { tone = 'is-ok'; text = '宣告過的東西都沒變，三步都跳過，什麼都沒跑。'; }
-    else if (sim.status.train === 'cached') { tone = 'is-ok'; text = 'train 是 is cached：這組組合以前算過，DVC 直接把當時的模型撈回來，不用再訓練一次。模型和評估結果都跟上工作區。'; }
+    else if (!mOk) {
+      // 只有沒宣告的新參數會讓模型跟工作區不一樣（資料與 max_depth 都有宣告）
+      tone = 'is-bad';
+      const how = s.train === 'cached' ? '從 cache 撈回以前的模型' : '被跳過';
+      text = `train ${how}，模型用的是${npLabel(model.np)}，工作區是${npLabel(sim.ws.np)}，整串卻沒有任何錯誤訊息：dvc.yaml 沒宣告的參數，DVC 看不見它不一樣。`;
+    } else if (eOk === false) {
+      tone = 'is-bad';
+      text = `評估結果是「${modelLabel(sim.evalr.of)}」那個模型的，現在的模型是「${modelLabel(model)}」，也沒有任何錯誤訊息：評估沒宣告吃 model.pkl，看不見模型換過。`;
+    } else if (s.prep === 'skip' && s.train === 'skip' && s.evalr === 'skip') { tone = 'is-ok'; text = '宣告過的東西都沒變，三步都跳過，什麼都沒跑。'; }
+    else if (s.train === 'cached') { tone = 'is-ok'; text = 'train 是 is cached：這組組合以前算過，DVC 直接把當時的模型撈回來，不用再訓練一次。模型和評估結果都跟上工作區。'; }
     else { tone = 'is-ok'; text = '該跑的跑了、沒變的跳過：模型和評估結果都跟上工作區。'; }
     sum.className = `rs-sum ${tone}`;
     sum.textContent = text;
 
     // 試出來的
     msList.replaceChildren(...MISSIONS.map((m) => {
-      const done = !!st.done[m.id];
+      const done = st.done[m.id];
       return h('li', { class: done ? 'is-done' : '' },
         h('span', { class: 'rs-mk' }, done ? '✓ 試出來了' : '○ 還沒'), m.text,
-        done ? h('p', {}, m.found) : null);
+        done ? h('p', {}, done) : null);
     }));
 
-    // 最後一小題
-    for (const [id, b] of q2BtnEls) b.setAttribute('aria-pressed', String(st.q2 === id));
+    // 最後一小題：第一次答錯只給提示，第二次答錯才給答案
+    const settled = q2Settled();
+    for (const [id, b] of q2BtnEls) {
+      b.setAttribute('aria-pressed', String(st.q2 === id));
+      b.disabled = settled;
+    }
     if (st.q2 == null) q2Msg.textContent = '';
     else if (st.q2 === Q2.answer) q2Msg.innerHTML = `<strong>對。</strong>${Q2.explain}`;
-    else q2Msg.innerHTML = `<strong>不對。</strong>答案是「${Q2.options.find((o) => o.id === Q2.answer).text}」。${Q2.explain}`;
+    else if (st.q2tries < 2) q2Msg.innerHTML = `<strong>還不對。</strong>${Q2.hint}想好了再選一次。`;
+    else q2Msg.innerHTML = `<strong>還是不對。</strong>答案是「${Q2.options.find((o) => o.id === Q2.answer).text}」。${Q2.explain}`;
 
-    const n = Object.keys(st.done).filter((k) => MISSIONS.some((m) => m.id === k)).length;
+    const n = MISSIONS.filter((m) => st.done[m.id]).length;
     foot.textContent = `試出來 ${n}／${MISSIONS.length} 種情況`;
     resetAll.disabled = st.guess == null;
   }

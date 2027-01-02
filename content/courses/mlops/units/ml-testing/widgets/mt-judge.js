@@ -1,16 +1,16 @@
 // 第 08 節：三個判斷，沿用舊實驗場（tag legacy-2026-12-10 的 content/mlops/ml-testing/ml-testing_ext.py）末節延伸挑戰：
 //   1. LEVEL 1：加一條「平均預測機率跟實際比率差不超過 0.05」的測試，再對兩個壞模型跑，想一想它分不分得出好壞
-//      → 改成「交回來說 champion 跑過是綠的，要不要接受」，面板切換三個模型，對照新的這條與 test_min_auc
+//      → 改成「交回來說 champion 跑過是綠的，要不要接受」，面板切換三個模型，對照新的這條與 AUC 門檻那條
 //   2. LEVEL 2：切片測試擴成三群（面板把 f3 > 1 排第一，讓甲的「第一群失敗就停」看得到），讓報告一眼看出是哪一群出事
 //      → 改成「一條測試裡依序檢查三群 vs 拆成三條、名字帶群名，選哪一種」，面板切換寫法 × 模型
-//   3. LEVEL 3 原題要用 hypothesis 寫屬性測試，兩個名詞前文都沒出現；改考同一課第 06 節「exit code 就是閘門」：
-//      → 「交回來說換上 shallow 被擋下來了，要不要接受」，面板切換閘門的判準 × 這次跑出來的情況
+//   3. LEVEL 3 原題要用 hypothesis 寫屬性測試，兩個名詞前文都沒出現；改考同一課第 06 節「測試的結果就是閘門」：
+//      → 「交回來說換上 shallow 被擋下來了，要不要接受」，面板切換閘門的判準 × 這次跑出來的情況（用白話的四種結果，不用結束碼）
 // 依據（這次沒有新的實跑紀錄）：
 //   - 第 1 題：notebook 末節 LEVEL 1 參考解答的實測表（實際比率 0.5280；champion／shallow／shuffled 平均預測機率
-//     0.5070／0.4925／0.4914，三個都過）；test_min_auc 的結果照第 05 節那張表（shallow、shuffled 都失敗）。
+//     0.5070／0.4925／0.4914，三個都過）；AUC 門檻那條 的結果照第 05 節那張表（shallow、shuffled 都失敗）。
 //   - 第 2 題：notebook 末節 LEVEL 2 參考解答的實測表（champion 三群都過；shallow 只有 f3>1 失敗）與
 //     「迴圈版第一個切片失敗，後面的不會被檢查」；第 03 節的三個切片與「平均數會把某一群人的災難藏起來」。
-//   - 第 3 題：第 06 節 exit code 表（0／1／2／5）、「5 是最危險的一個」「判準一律寫不等於 0」。
+//   - 第 3 題：第 06 節的四種結果（全過／有失敗／跑到一半就中斷／一條都沒跑到）與「只有全部跑完且全過才准註冊」。
 //     交件的寫法都是假設的情況。
 // 改題目或內容時，unit.md 裡 <ac-widget> 的替代說明要一起改。
 
@@ -53,11 +53,11 @@ const CSS = `
 
 const MODELS = [
   { id: 'champion', label: 'champion' },
-  { id: 'shallow', label: 'shallow（深度 1）' },
-  { id: 'shuffled', label: 'shuffled（標籤打亂）' },
+  { id: 'shallow', label: 'shallow（故意做得太簡單）' },
+  { id: 'shuffled', label: 'shuffled（用打亂的答案訓練）' },
 ];
 
-// ── 第 1 題：新的這條 vs test_min_auc，對三個模型 ──
+// ── 第 1 題：新的這條 vs AUC 門檻那條，對三個模型 ──
 const R1 = {
   champion: {
     rows: [['通過', 'ok'], ['通過', 'ok']],
@@ -65,7 +65,7 @@ const R1 = {
   },
   shallow: {
     rows: [['通過（壞模型被放行了）', 'bad'], ['失敗（擋下來了）', 'ok']],
-    sum: ['bad', 'shallow 是比較笨的模型，test_min_auc 擋下來了，新的這條卻放行：它的平均機率跟實際流失的比率還是差不多。'],
+    sum: ['bad', 'shallow 是比較笨的模型，AUC 門檻那條 擋下來了，新的這條卻放行：它的平均機率跟實際流失的比率還是差不多。'],
   },
   shuffled: {
     rows: [['通過（壞模型被放行了）', 'bad'], ['失敗（擋下來了）', 'ok']],
@@ -82,7 +82,7 @@ function result2(way, model) {
     const red = bad.size > 0;
     return {
       rows: [
-        ['test_slice_not_much_worse', red ? ['失敗', 'bad'] : ['通過', 'ok'], '三群都在這一條裡，依序檢查'],
+        ['切片測試（一條）', red ? ['失敗', 'bad'] : ['通過', 'ok'], '三群都在這一條裡，依序檢查'],
         ...(red ? [['f1 > 1、f0 < -1 這兩群', ['沒被檢查', 'warn'], '排在前面的 f3 > 1 已經失敗，這一條就停了']] : []),
       ],
       sum: red
@@ -91,7 +91,7 @@ function result2(way, model) {
     };
   }
   return {
-    rows: SLICES.map((s) => [`test_slice_not_much_worse[${s}]`, bad.has(s) ? ['失敗', 'bad'] : ['通過', 'ok'], `只看 ${s} 那群`]),
+    rows: SLICES.map((s) => [`切片測試：${s} 那群`, bad.has(s) ? ['失敗', 'bad'] : ['通過', 'ok'], `只看 ${s} 那群`]),
     sum: bad.size
       ? ['ok', '報告直接說出是 f3 > 1 那群客戶出事，另外兩群也各自看得到是沒事的。要追是哪一群出事時，答案就在測試名字上。']
       : ['', '三群都沒事時，兩種寫法看起來一樣是綠的。切到 shallow，看紅的時候報告長什麼樣子。'],
@@ -100,26 +100,26 @@ function result2(way, model) {
 
 // ── 第 3 題：閘門的判準（假設）× 這次跑出來的情況 ──
 const CASES3 = [
-  { id: 'c0', label: '全部通過', code: '0', should: false },
-  { id: 'c1', label: '有測試失敗（例如換上 shallow）', code: '1', should: true },
-  { id: 'c2', label: '收集階段就出錯、直接中斷', code: '2', should: true },
-  { id: 'c5', label: '一條測試都沒跑到', code: '5', should: true },
+  { id: 'c0', label: '全部跑完且全過', fail: false, should: false },
+  { id: 'c1', label: '有測試失敗（例如換上 shallow）', fail: true, should: true },
+  { id: 'c2', label: '跑到一半就中斷', fail: false, should: true },
+  { id: 'c5', label: '一條測試都沒跑到', fail: false, should: true },
 ];
 function result3(rule, caseId) {
   const c = CASES3.find((x) => x.id === caseId);
-  const blocks = rule === 'ne0' ? c.code !== '0' : c.code === '1';
+  const blocks = rule === 'ne0' ? c.id !== 'c0' : c.fail;
   const right = blocks === c.should;
   const rows = [
-    ['exit code', [c.code, ''], ''],
+    ['這次跑出來的結果', [c.label, ''], c.fail ? '有一條以上顯示失敗' : (c.id === 'c0' ? '每一條都跑了、都過了' : '沒有任何一條顯示失敗')],
     ['應該怎麼做', [c.should ? '擋下，不註冊' : '放行，可以註冊', ''], c.should ? '這一版沒被完整檢查過，或檢查沒過' : '每一條都檢查過、都過了'],
     ['這道閘門做了什麼', blocks ? ['擋下', right ? 'ok' : 'bad'] : ['放行，模型被註冊了', right ? 'ok' : 'bad'], ''],
   ];
   let sum;
   if (c.id === 'c1') sum = ['', '兩種判準都擋得下來。所以「換上 shallow 被擋下來了」分不出判準寫得對不對，要看其他情況。'];
   else if (c.id === 'c0') sum = ['', '全部通過時兩種判準都放行，這是對的。'];
-  else if (right) sum = ['ok', `判準寫「不等於 0 就擋」，exit code ${c.code} 也擋得下來。`];
-  else if (c.id === 'c5') sum = ['bad', '一條測試都沒跑到，exit code 是 5，不是 1，閘門就放行了：這一版其實沒被檢查過，卻被註冊。第 06 節說 5 是最危險的一個，就是這個樣子。'];
-  else sum = ['bad', '收集階段就出錯，exit code 是 2，不是 1，閘門就放行了：測試根本沒跑完，模型卻被註冊。'];
+  else if (right) sum = ['ok', '判準是「全部跑完且全過才放行」，這種沒有任何一條顯示失敗的情況也擋得下來。'];
+  else if (c.id === 'c5') sum = ['bad', '一條測試都沒跑到，沒有任何一條顯示失敗，閘門就放行了：這一版其實沒被檢查過，卻被註冊。第 06 節說這種最危險，就是這個樣子。'];
+  else sum = ['bad', '跑到一半就中斷，沒有任何一條顯示失敗，閘門就放行了：測試根本沒跑完，模型卻被註冊。'];
   return { rows, sum };
 }
 
@@ -145,12 +145,12 @@ export function mount(el, ctx) {
     const r = R1[model1];
     rows1.replaceChildren(
       row('新的這條', r.rows[0][0], r.rows[0][1], '平均預測機率跟實際流失的比率差不超過 0.05'),
-      row('test_min_auc', r.rows[1][0], r.rows[1][1], '第 03 節：AUC 要達到上線門檻'));
+      row('AUC 門檻那條', r.rows[1][0], r.rows[1][1], '第 03 節：AUC 要達到上線門檻'));
     setSum(sum1, r.sum[0], r.sum[1]);
   }
   const res1 = h('div', { class: 'mj-res' },
     ctl('要測哪一版', modelPick1.el), rows1, sum1,
-    fine('新的這條的結果照實驗場 notebook 末節參考解答記的數字（三個模型的平均預測機率都跟實際比率差不到 0.05），可以到下方的實驗場連結自己跑；test_min_auc 照第 05 節那張表。'));
+    fine('新的這條的結果照實驗場 notebook 末節參考解答記的數字（三個模型的平均預測機率都跟實際比率差不到 0.05），可以到下方的實驗場連結自己跑；AUC 門檻那條 照第 05 節那張表。'));
 
   // ── 結果二 ──
   let way2 = 'one';
@@ -175,7 +175,7 @@ export function mount(el, ctx) {
   let case3 = 'c1';
   const rows3 = h('ul', { class: 'mj-rows' });
   const sum3 = sumBox();
-  const rulePick = seg([{ id: 'eq1', label: '回傳 1 才擋' }, { id: 'ne0', label: '不等於 0 就擋' }],
+  const rulePick = seg([{ id: 'eq1', label: '有失敗才擋' }, { id: 'ne0', label: '全部跑完且全過才放行' }],
     '閘門的判準（假設）', rule3, (id) => { rule3 = id; draw3(); });
   const casePick = seg(CASES3.map(({ id, label }) => ({ id, label })), '這次跑出來的情況', case3, (id) => { case3 = id; draw3(); });
   function draw3() {
@@ -185,7 +185,7 @@ export function mount(el, ctx) {
   }
   const res3 = h('div', { class: 'mj-res' },
     ctl('閘門的判準（假設）', rulePick.el), ctl('這次跑出來的情況', casePick.el), rows3, sum3,
-    fine('兩種判準是假設的情況。每種情況的 exit code 照第 06 節那張表。'));
+    fine('兩種判準是假設的情況。四種結果照第 06 節的說明。'));
 
   const questions = [
     {
@@ -194,10 +194,10 @@ export function mount(el, ctx) {
       options: [
         { text: '可以接受：champion 跑過是綠的，代表這條測試寫對了', why: '第 05 節：一套從來沒紅過的測試，你不知道它會不會紅。champion 綠了，只說明它不會誤擋好模型，看不出它擋不擋得住壞的。' },
         { text: '先不接受：請他把 shallow 和 shuffled 也換上去跑，要看到它會紅', why: '第 05 節：綠燈沒有意義，除非你看過它紅。換上兩個壞模型一跑就知道：這條對三個模型全都放行，單獨分不出好壞，不能拿來取代表現測試。' },
-        { text: '可以接受：它同時看機率和實際結果，可以拿來取代 test_min_auc', why: '換上 shuffled 看看：什麼都沒學到的模型，這條照樣放行，test_min_auc 卻擋得下來。第 05 節：沒有任何一種測試能單獨守住模型。' },
+        { text: '可以接受：它同時看機率和實際結果，可以拿來取代 AUC 門檻那條', why: '換上 shuffled 看看：什麼都沒學到的模型，這條照樣放行，AUC 門檻那條 卻擋得下來。第 05 節：沒有任何一種測試能單獨守住模型。' },
       ],
       answer: 1,
-      explain: '下面切換三個模型，對照新的這條和 test_min_auc 各放行了誰。',
+      explain: '下面切換三個模型，對照新的這條和 AUC 門檻那條 各放行了誰。',
       panel: res1,
       panelTitle: '看結果：三個模型 × 兩條測試',
     },
@@ -206,7 +206,7 @@ export function mount(el, ctx) {
       q: '你請人把切片測試從一群客戶擴成第 03 節的三群（f3 > 1、f1 > 1、f0 < -1）。交回來兩種寫法：甲是一條測試裡依序檢查三群，遇到第一群太差就紅、停下來；乙是拆成三條測試，每條名字帶著群名。你選哪一種？',
       options: [
         { text: '選甲：一條就夠，有一群太差它就會紅，擋下來的效果一樣', why: '擋是擋得下來，但報告只有一行「失敗」，看不出是哪一群出事；而且前面一群失敗，後面的群就不會被檢查，你不知道到底幾群有問題。' },
-        { text: '兩種都不用：整體 accuracy 沒退步，就表示每一群都沒事', why: '第 03 節：整體 accuracy 是平均數，平均數會把某一群人的災難藏起來。整體變好的同時，某一群可能正在變差。' },
+        { text: '兩種都不用：整體答對率 沒退步，就表示每一群都沒事', why: '第 03 節：整體答對率 是平均數，平均數會把某一群人的災難藏起來。整體變好的同時，某一群可能正在變差。' },
         { text: '選乙：紅的那條名字直接說出是哪一群，其他群也各自看得到', why: '拆成三條，每一群各自有紅綠。紅的那條名字就說出是哪一群客戶出事，不用再打開訊息去找，另外兩群是不是沒事也一目了然。' },
       ],
       answer: 2,
@@ -218,9 +218,9 @@ export function mount(el, ctx) {
       title: '閘門擋下 shallow 就夠了嗎',
       q: '你請人把模型測試接成註冊前的閘門：測試沒過就不准註冊。交回來說：「換上 shallow 跑過，被擋下來了。」你怎麼回？',
       options: [
-        { text: '先不接受：問他判準怎麼寫，要寫「不等於 0 就擋」', why: '第 06 節：exit code 除了 0 和 1，還有收集階段就出錯的 2、一條測試都沒跑到的 5。判準寫「回傳 1 才擋」，這兩種都會被當成成功放行。換上 shallow 是 1，兩種判準都擋得下來，分不出好壞。' },
-        { text: '可以接受：壞模型擋得住，就代表這道閘門沒問題', why: '換上 shallow 得到的是 exit code 1，不管判準寫「回傳 1 才擋」還是「不等於 0 就擋」都會擋。這一次擋得住，看不出一條測試都沒跑到時它會不會放行。' },
-        { text: '可以接受：判準寫「回傳 1 才擋」，正好對上「有測試失敗」', why: '「有測試失敗」只是其中一種該擋的情況。第 06 節：收集階段就出錯是 2、一條測試都沒跑到是 5，「回傳 1 才擋」會把這兩種當成成功放行，沒被檢查過的模型就被註冊了。' },
+        { text: '先不接受：問他怎麼判，要「全部跑完且全過才放行」', why: '第 06 節：結果除了全過和有失敗，還有跑到一半就中斷、一條都沒跑到。判準寫「有失敗才擋」，這兩種都會被當成通過放行。換上 shallow 是「有失敗」，兩種判準都擋得下來，分不出好壞。' },
+        { text: '可以接受：壞模型擋得住，就代表這道閘門沒問題', why: '換上 shallow 的結果是「有測試失敗」，不管判準寫「有失敗才擋」還是「全部跑完且全過才放行」都會擋。這一次擋得住，看不出一條測試都沒跑到時它會不會放行。' },
+        { text: '可以接受：判準寫「有失敗才擋」，正好對上該擋的情況', why: '「有測試失敗」只是其中一種該擋的情況。第 06 節：跑到一半就中斷、一條都沒跑到，都沒有任何一條顯示失敗，「有失敗才擋」會把這兩種當成通過放行，沒被檢查過的模型就被註冊了。' },
       ],
       answer: 0,
       explain: '下面切換閘門的判準和這次跑出來的情況，看模型是被擋下還是被註冊。',

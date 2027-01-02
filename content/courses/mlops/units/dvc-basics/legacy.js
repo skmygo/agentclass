@@ -20,7 +20,7 @@
       cache: "files/md5/<em>84/450654…</em>\n\n共 1 份內容\n460 KB 的 CSV 本體",
       ws: "data/raw.csv 2000 列\n  第 0 列 label = 0\n\n.git 目錄  232 KB",
       say:
-        "git 裡<b>沒有那份 CSV</b>，只有 89 bytes 的指標檔加一行 <code>.gitignore</code>。" +
+        "git 裡<b>沒有那份 CSV</b>，只有 89 bytes 的指標檔，外加一行「叫 git 不要碰這個大檔」。" +
         "資料本體躺在 cache 裡，檔名就是它自己的 md5。",
     },
     {
@@ -40,8 +40,8 @@
         "共 2 份內容\n舊的沒被蓋掉",
       ws: "data/raw.csv 2000 列\n  第 0 列 label = 1\n\n資料沒進 git，\n.git 幾乎沒變大",
       say:
-        "2000 列裡只改了一格，<code>git diff</code> 就是<b>一行 md5</b>。" +
-        "舊那份還在 cache，所以 <code>git checkout</code> ＋ <code>dvc checkout</code> 隨時回得去。",
+        "2000 列裡只改了一格，git 的 diff 就是<b>一行 md5</b>。" +
+        "舊那份還在 cache，所以 git 切回舊版、再請 DVC 還原，隨時回得去。",
     },
     {
       id: "v3",
@@ -69,7 +69,7 @@
         'model.pkl  130,864 B\nmetrics.json\n  {"auc": <i>0.95318</i>,\n   "n_rows": 2000}',
       say:
         "模型檔也交給 DVC 了——<b>課名的「模型」那一半就是這樣做的</b>。" +
-        "git 多的是 <code>dvc.lock</code>：把資料、程式、參數、產物的 md5 全部釘在一起。",
+        "git 多的是 dvc.lock 這張收據：把資料、程式、參數、產出的 md5 全部釘在一起。",
     },
     {
       id: "v4",
@@ -94,7 +94,7 @@
         'model.pkl  992,931 B\nmetrics.json\n  {"auc": <i>0.97287</i>,\n   "n_rows": 2000}\n\n.git 目錄  348 KB',
       say:
         "只改了參數，<b>資料一個 byte 都沒被複製</b>（md5 沒變，DVC 認得出是同一份）。" +
-        "四個版本跑完，<code>.git</code> 還是 348 KB。",
+        "四個版本跑完，git 的整個歷史還是 348 KB。",
     },
   ];
 
@@ -107,10 +107,10 @@
         ["skip", "Stage 'train' didn't change, skipping"],
         ["dim", "Data and pipelines are up to date."],
       ],
-      tally: "0 個 stage 重跑，1.4 秒。<b>dvc repro 不是「重跑」，是「檢查有沒有必要跑」。</b>",
+      tally: "0 個 stage 重跑，1.4 秒。<b>repro 不是「重跑」，是「檢查有沒有必要跑」。</b>",
     },
     {
-      k: "改 params.yaml",
+      k: "只改參數",
       lines: [
         ["dim", "'data/raw.csv.dvc' didn't change, skipping"],
         ["skip", "Stage 'prepare' didn't change, skipping"],
@@ -121,7 +121,7 @@
       tally: "1 個 stage 重跑，2.9 秒。切分資料那步的依賴沒變，DVC 沒有理由重做。",
     },
     {
-      k: "改 data/raw.csv",
+      k: "改原始資料",
       lines: [
         ["dim", "'data/raw.csv.dvc' didn't change, skipping"],
         ["run", "Running stage 'prepare':"],
@@ -140,7 +140,7 @@
         ["skip", "Stage 'prepare' didn't change, skipping"],
         ["skip", "Stage 'train' is cached - skipping run, checking out outputs"],
       ],
-      tally: "0 個 stage 重跑：這組組合以前算過，產物直接從 cache 撈回來（run cache）。",
+      tally: "0 個 stage 重跑：這組組合以前算過，產出直接從 cache 撈回來。",
     },
   ];
 

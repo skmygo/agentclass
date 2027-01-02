@@ -28,20 +28,23 @@ const MISSIONS = [
   { id: 'up', text: '用「高過目前 champion」讓 v3 上線',
     found: 'v3 高過 v2，champion 移到 v3。服務端那一行一個字沒改，拿到的就換成 v3。這時三條規則的結果都一樣：規則好不好，要在 v3 沒比較好的時候才看得出來。' },
   { id: 'always', text: '用「一律移過去」讓沒比較好的 v3 上線',
-    found: '不管分數多少都移，沒比較好的 v3 也上線了，而且 Registry 裡沒有任何紀錄說它比過、沒過。回滾雖然只要一行，但要先有人發現線上變差。' },
+    found: '不管分數多少都移，沒比較好的 v3 也上線了，而且 Registry 裡沒有任何紀錄說它比過、沒過。回滾雖然只要一行，但要先有人發現換上去的這版沒有比較好。' },
 ];
 
+// 小題：四個選項寫法平行（三段分數＋「哪一段都一樣」），答錯只給提示、不說正解。
+// 提示裡寫的調法都實際在互動裡調過：0.969 以上兩條都放行、0.951 以下兩條都擋下。
 const Q = {
   q: 'v3 的分數落在哪一段時，「高過 v1 就移」和「高過目前 champion 才移」兩條規則會給出不同的結果？',
   answer: 'mid',
-  explain: '剛才拉過：v3 比 v1 高、又沒高過 v2 時，一條放行、一條擋下。兩條規則只在這一段分家，而放行的那條讓線上變差了。',
   options: [
-    { id: 'mid', text: '比 v1 的分數高、但沒高過 v2',
-      why: '對。這一段「高過 v1」放行、「高過目前 champion」擋下；線上是 v2，放行就等於換上比較差的版本。' },
-    { id: 'high', text: '比 v2 的分數高，而且高不少',
-      why: '這一段兩條規則都放行，v3 也真的比較好，結果一樣。回去把 v3 拉到 0.968 以上、切換兩條規則看看。' },
-    { id: 'low', text: '比 v1 的分數低，而且低不少',
-      why: '這一段兩條規則都擋下，champion 留在 v2，結果一樣。回去把 v3 拉到 0.951 以下、切換兩條規則看看。' },
+    { id: 'mid', text: '高過 0.951（v1），但沒高過 0.968（v2）',
+      why: '對。這一段「高過 v1」放行、「高過目前 champion」擋下；放行的那條把線上換成分數沒有比 v2 高的版本（v3 拉到 0.968 時是同分，再低就是比較差）。' },
+    { id: 'high', text: '高過 0.968（v2），也高過 0.951（v1）',
+      why: '把規則選「高過 v1」、v3 拉到 0.969 以上，再換成「高過目前 champion」：兩次 champion 都移到 v3，結果一樣。再往下拉拉看。' },
+    { id: 'low', text: '沒高過 0.951（v1），也沒高過 0.968（v2）',
+      why: '把 v3 拉到 0.951 以下，在兩條規則之間切換：兩次都擋下，champion 都留在 v2，結果一樣。再往上拉拉看。' },
+    { id: 'none', text: '哪一段都一樣，兩條規則只是寫法不同',
+      why: '有一段會不同。把規則在「高過 v1」和「高過目前 champion」之間切換，同時把 v3 從 0.940 慢慢往上拉，看 champion 從哪裡開始不一樣。' },
   ],
 };
 
@@ -63,9 +66,10 @@ const CSS = `
 .pg-range { display: grid; gap: .3rem; }
 .pg-range label { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem .6rem; font-weight: 600; }
 .pg-range output { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ac-fg); }
-.pg-range input { width: 100%; min-height: 36px; accent-color: var(--ac-accent); }
+.pg-range input { width: 100%; min-height: 44px; accent-color: var(--ac-accent); }
 .pg-nudge { display: flex; flex-wrap: wrap; gap: .4rem; }
-.pg-nudge .ac-btn { min-height: 40px; min-width: 44px; }
+.pg-nudge .ac-btn { min-height: 44px; min-width: 44px; }
+.pg-now { font-size: .92rem; padding: .3rem .5rem; border-left: 3px solid var(--ac-accent); background: var(--ac-bg); }
 .pg-range small, .pg-fine { font-size: .82rem; color: var(--ac-fg-muted); }
 .pg-rows { display: grid; gap: .4rem; margin: 0; padding: 0; list-style: none; }
 .pg-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .15rem .5rem; align-items: baseline; padding: .4rem .55rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm); background: var(--ac-bg); }
@@ -84,6 +88,7 @@ const CSS = `
 .pg-sum { padding: .55rem .75rem; border-left: 4px solid var(--ac-accent); border-radius: 0 var(--ac-radius-sm) var(--ac-radius-sm) 0; background: var(--ac-bg); }
 .pg-sum.is-bad { border-left-color: var(--ac-danger); }
 .pg-sum.is-ok { border-left-color: var(--ac-ok); }
+.pg-sum.is-mid { border-left-color: var(--ac-warn); }
 .pg-ms { display: grid; gap: .4rem; margin: 0; padding: 0; list-style: none; }
 .pg-ms li { padding: .45rem .65rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm); background: var(--ac-bg); }
 .pg-ms li.is-done { border-color: var(--ac-ok); }
@@ -94,6 +99,7 @@ const CSS = `
 .pg-flash[hidden] { display: none; }
 .pg-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; }
 .pg-foot small { color: var(--ac-fg-muted); font-size: .86rem; }
+.pg-foot .ac-btn { min-height: 44px; }
 `;
 
 const shuffle = (arr) => {
@@ -107,12 +113,26 @@ const shuffle = (arr) => {
 const f3 = (v) => v.toFixed(3);
 const round3 = (v) => Math.round(v * 1000) / 1000;
 
-// 照規則判 champion 會不會從 v2 移到 v3（只比大小）
+const EPS = 1e-9;
+// 照規則判 champion 會不會從 v2 移到 v3（只比大小；「高過」不含同分）
 function judge(rule, v3) {
   const line = rule === 'champ' ? V2 : rule === 'v1' ? V1 : null;
-  const pass = line == null ? true : v3 > line + 1e-9;
-  const better = v3 > V2 + 1e-9;
-  return { line, pass, better, champ: pass ? 3 : 2, tagged: line != null && !pass };
+  const pass = line == null ? true : v3 > line + EPS;
+  const tieLine = line != null && Math.abs(v3 - line) < EPS;
+  const better = v3 > V2 + EPS;
+  const tieV2 = Math.abs(v3 - V2) < EPS;
+  const worse = v3 < V2 - EPS;
+  return { line, pass, tieLine, better, tieV2, worse, champ: pass ? 3 : 2, tagged: line != null && !pass };
+}
+const RULE_LINE = { champ: `目前 champion v2 的 ${f3(V2)}`, v1: `v1 的 ${f3(V1)}` };
+
+// v3 和某個分數比：高／同分／低多少
+// 中文字後面接英數字才空一格（「和 v1」「和目前」）
+const sp = (t) => (/^[A-Za-z0-9]/.test(t) ? ` ${t}` : t);
+function cmp(v3, ref, name) {
+  const d = round3(v3 - ref);
+  if (Math.abs(d) < EPS) return `和${sp(name)}（${f3(ref)}）同分`;
+  return d > 0 ? `比${sp(name)}（${f3(ref)}）高 ${f3(d)}` : `比${sp(name)}（${f3(ref)}）低 ${f3(-d)}`;
 }
 
 export function mount(el, ctx) {
@@ -132,6 +152,9 @@ export function mount(el, ctx) {
 
   let rule = 'v1';
   let v3 = GUESS_V3;
+  // 猜完後讀者有沒有動過 v3 的分數。「高過 v1 讓線上變差」就是題目一開始的狀態，
+  // 只把規則切走再切回來不算調出來，要動過分數才算。
+  let movedV3 = false;
 
   // ── 先猜 ──
   const guessOpts = shuffle([
@@ -149,7 +172,8 @@ export function mount(el, ctx) {
       rule = 'v1';
       v3 = GUESS_V3;
       syncInputs();
-      update();
+      msFlash.hidden = true;
+      renderAll();
       rulePick.el.querySelector('[aria-pressed="true"]')?.focus();
     });
     guessBtns.append(b);
@@ -164,23 +188,39 @@ export function mount(el, ctx) {
   // ── 控制項 ──
   const rulePick = choiceGroup(RULES, {
     label: '晉升規則', value: rule,
-    onChange: (id) => { if (id == null) return; rule = id; update(); },
+    onChange: (id) => { if (id == null || id === rule) return; rule = id; update(); },
   });
+  const ruleNow = h('p', { class: 'pg-now', 'aria-live': 'polite' });
   const rangeId = `pg-v3-${Math.random().toString(36).slice(2, 8)}`;
   const v3Input = h('input', {
     type: 'range', id: rangeId, min: String(MIN), max: String(MAX), step: String(STEP), value: String(v3),
   });
   const v3Out = h('output', { for: rangeId }, f3(v3));
-  v3Input.addEventListener('input', () => { v3 = round3(Number(v3Input.value)); update(); });
+  const v3Now = h('p', { class: 'pg-now', 'aria-live': 'polite' });
+  v3Input.addEventListener('input', () => {
+    const next = round3(Number(v3Input.value));
+    if (next === v3) return;
+    v3 = next;
+    movedV3 = true;
+    update();
+  });
   const nudge = (d, label) => {
     const b = h('button', { type: 'button', class: 'ac-btn ac-btn--sm', 'aria-label': `v3 的分數${label}` }, d > 0 ? `+${f3(d)}` : `−${f3(-d)}`);
-    b.addEventListener('click', () => { v3 = round3(Math.min(MAX, Math.max(MIN, v3 + d))); syncInputs(); update(); });
+    b.addEventListener('click', () => {
+      const next = round3(Math.min(MAX, Math.max(MIN, v3 + d)));
+      if (next === v3) { v3Now.textContent = `已經是${d > 0 ? '最高' : '最低'}的 ${f3(v3)}，分數沒變。${scoreLine()}`; return; }
+      v3 = next;
+      movedV3 = true;
+      syncInputs();
+      update();
+    });
     return b;
   };
   const rangeBox = h('div', { class: 'pg-range' },
     h('label', { for: rangeId }, h('span', {}, 'v3 在同一份 test 上的 roc_auc（越高越好，假設）'), v3Out),
     v3Input,
     h('div', { class: 'pg-nudge' }, nudge(-0.005, '減 0.005'), nudge(-STEP, '減 0.001'), nudge(STEP, '加 0.001'), nudge(0.005, '加 0.005')),
+    v3Now,
     h('small', {}, `範圍 ${f3(MIN)}–${f3(MAX)}；拉桿有焦點時方向鍵一次調 ${f3(STEP)}。`));
 
   // ── 結果 ──
@@ -207,7 +247,7 @@ export function mount(el, ctx) {
 
   const tool = h('div', { class: 'pg-tool' },
     h('div', { class: 'pg-box' },
-      h('p', { class: 'pg-h' }, '晉升規則'), rulePick.el, rangeBox),
+      h('p', { class: 'pg-h' }, '晉升規則'), rulePick.el, ruleNow, rangeBox),
     h('div', { class: 'pg-box' },
       h('p', { class: 'pg-h' }, '照規則判完，churn-clf 的 champion 指到哪一版'),
       rowsList, lineText, svc, sum, msFlash,
@@ -226,7 +266,7 @@ export function mount(el, ctx) {
 
   function checkMissions(r) {
     const hit = [];
-    if (rule === 'v1' && r.pass && !r.better) hit.push('base');
+    if (rule === 'v1' && r.pass && r.worse && movedV3) hit.push('base');
     if (rule === 'champ' && !r.pass) hit.push('stay');
     if (rule === 'champ' && r.pass) hit.push('up');
     if (rule === 'always' && !r.better) hit.push('always');
@@ -237,13 +277,12 @@ export function mount(el, ctx) {
       msFlash.hidden = false;
       msFlash.replaceChildren(...fresh.map((id) => {
         const m = MISSIONS.find((x) => x.id === id);
-        let extra = '';
-        if (id === 'base' && st.guess) extra = st.guess === 'v3' ? '跟你一開始猜的一樣。' : '跟你一開始猜的不一樣。';
-        return h('span', {}, `調出來了：${m.text}。${extra}${m.found}`);
+        return h('span', {}, `調出來了：${m.text}。${m.found}`);
       }));
     }
   }
 
+  // 只在讀者真的改了規則或分數之後呼叫：任務只在這裡判
   function update() {
     msFlash.hidden = true;
     checkMissions(judge(rule, v3));
@@ -255,6 +294,7 @@ export function mount(el, ctx) {
     st = { guess: null, q: null, done: {} };
     rule = 'v1';
     v3 = GUESS_V3;
+    movedV3 = false;
     syncInputs();
     msFlash.hidden = true;
     renderAll();
@@ -266,9 +306,17 @@ export function mount(el, ctx) {
       b.setAttribute('aria-pressed', String(st.guess === id));
       b.disabled = st.guess != null;
     }
-    guessMsg.textContent = st.guess == null
-      ? '猜完會打開下面的模擬，一開始就是這一題的情況。'
-      : '猜好了。下面先照題目的情況判一次；接著自己拉 v3 的分數、換規則，看結果什麼時候翻過來。';
+    if (st.guess == null) {
+      guessMsg.textContent = '猜完會打開下面的模擬，一開始就是這一題的情況。';
+    } else {
+      const g = judge('v1', GUESS_V3);
+      const gv = g.pass ? 'v3' : 'v2';
+      const head = `照這條規則，${f3(GUESS_V3)} ${g.pass ? '高過' : '沒高過'} ${f3(V1)}，champion ${g.pass ? '會移到 v3' : '留在 v2'}，跟你猜的${st.guess === gv ? '一樣' : '不一樣'}。`;
+      const atQ = rule === 'v1' && Math.abs(v3 - GUESS_V3) < EPS;
+      guessMsg.textContent = atQ
+        ? `${head}下面就是題目的情況；接著自己拉 v3 的分數、換規則，看結果什麼時候翻過來。`
+        : `${head}下面是你調過的狀態（規則「${RULES.find((x) => x.id === rule).label}」、v3 ${f3(v3)}）；題目的情況是規則「${RULES[1].label}」、v3 ${f3(GUESS_V3)}。`;
+    }
     tool.hidden = st.guess == null;
 
     const r = judge(rule, v3);
@@ -289,22 +337,31 @@ export function mount(el, ctx) {
         h('i', { style: `width:${pct(x.score)}` }),
         r.line != null ? h('b', { style: `left:${pct(r.line)}` }) : null))));
 
+    ruleNow.textContent = ruleLine(r);
+    v3Now.textContent = scoreLine();
     lineText.textContent = r.line == null
       ? '這條規則不看分數，長條上沒有線：新版本一來就移。'
-      : `長條上的直線是規則拿來比的那條線：${f3(r.line)}（${rule === 'champ' ? '目前 champion v2 的分數' : 'v1 的分數'}）。v3 ${r.pass ? '高過' : '沒高過'}這條線，${r.pass ? '放行' : '擋下'}。`;
+      : `長條上的直線是規則拿來比的那條線：${RULE_LINE[rule]}。v3（${f3(v3)}）${r.pass ? '高過這條線，放行' : r.tieLine ? '和這條線同分，不算「高過」，擋下' : '沒高過這條線，擋下'}。`;
     svc.replaceChildren('服務端那一行（永遠載 champion 那一版）拿到的是：', h('strong', {}, `version ${r.champ}`));
 
     let text;
     let tone;
+    const why = rule === 'always' ? '這條規則不比分數' : `它高過${sp(RULE_LINE[rule])}`;
+    const noRecord = rule === 'always' ? '，而且沒留下任何比過、沒過的紀錄' : '';
     if (r.pass && r.better) {
       tone = 'ok';
-      text = `v3（${f3(v3)}）比原本的 v2 好，champion 移到 v3，線上變好了。服務端那一行一個字沒改。`;
+      text = `v3（${f3(v3)}）${cmp(v3, V2, '原本的 v2')}，champion 移到 v3，線上變好了。服務端那一行一個字沒改。`;
+    } else if (r.pass && r.tieV2) {
+      tone = 'mid';
+      text = `v3（${f3(v3)}）和原本的 v2 同分；${why}，champion 就移到 v3：線上換了一版，分數卻沒有比 v2 高${noRecord}。`;
     } else if (r.pass) {
       tone = 'bad';
-      text = `v3（${f3(v3)}）沒高過原本的 v2（${f3(V2)}），卻被移上線：線上換成了比較差的版本${rule === 'always' ? '，而且沒留下任何比過、沒過的紀錄' : ''}。`;
+      text = `v3（${f3(v3)}）${cmp(v3, V2, '原本的 v2')}；${why}，champion 就移到 v3：線上換成了分數比較低的版本${noRecord}。`;
     } else {
       tone = 'ok';
-      text = `v3（${f3(v3)}）沒高過 v2，champion 留在 v2，線上不變；v3 貼上「沒過」的 tag 留下紀錄。`;
+      text = r.tieLine
+        ? `v3（${f3(v3)}）和${sp(RULE_LINE[rule])} 同分，不算「高過」，擋下：champion 留在 v2，線上不變；v3 貼上「沒過」的 tag 留下紀錄。`
+        : `v3（${f3(v3)}）沒高過${sp(RULE_LINE[rule])}，擋下：champion 留在 v2，線上不變；v3 貼上「沒過」的 tag 留下紀錄。`;
     }
     sum.className = `pg-sum is-${tone}`;
     sum.textContent = text;
@@ -327,6 +384,18 @@ export function mount(el, ctx) {
 
     const n = MISSIONS.filter((m) => st.done[m.id]).length;
     foot.textContent = st.guess == null ? '' : `四種情況已調出 ${n} 種。`;
+  }
+
+  // 規則選單正下方那一行：這條規則拿 v3 跟誰比、現在的結果
+  function ruleLine(r) {
+    if (r.line == null) return `「一律移過去」不比分數：v3 現在 ${f3(v3)}，照樣移上線，champion 是 v3。`;
+    const verdict = r.pass ? '高過，放行，champion 移到 v3' : r.tieLine ? '同分，不算「高過」，擋下，champion 留在 v2' : '沒高過，擋下，champion 留在 v2';
+    return `這條規則拿 v3 和${sp(RULE_LINE[rule])} 比：v3 現在 ${f3(v3)}，${verdict}。`;
+  }
+  // 分數拉桿正下方那一行：v3 跟兩個實測分數比，以及照現在的規則 champion 是哪一版
+  function scoreLine() {
+    const r = judge(rule, v3);
+    return `v3 ${f3(v3)}：${cmp(v3, V1, 'v1')}、${cmp(v3, V2, 'v2')}。照現在的規則，champion 是 version ${r.champ}。`;
   }
 
   renderAll();
