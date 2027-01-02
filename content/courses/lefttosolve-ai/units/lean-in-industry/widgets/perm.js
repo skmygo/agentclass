@@ -26,9 +26,10 @@ const CSS = `
 .pm-cell.is-y { color: var(--ac-ok); }
 .pm-cell.is-n { color: var(--ac-fg-subtle); }
 .pm-cell.is-changed { border: 2px solid var(--ac-mark); background: color-mix(in srgb, var(--ac-mark) 14%, var(--ac-bg)); }
-.pm-cell .ac-btn { width: 100%; min-height: 38px; justify-content: center; font-weight: 700; }
+.pm-cell .ac-btn { width: 100%; min-height: 44px; justify-content: center; font-weight: 700; }
 .pm-cell .ac-btn[aria-pressed="true"] { color: var(--ac-ok); border-color: var(--ac-ok); background: var(--ac-ok-soft); }
 .pm-cell .ac-btn[aria-pressed="false"] { color: var(--ac-fg-muted); }
+.pm-now { margin: 0; font-size: .92rem; padding: .35rem .55rem; border-left: 3px solid var(--ac-accent); background: var(--ac-surface); border-radius: var(--ac-radius-sm); }
 .pm-legend { margin: 0; font-size: .82rem; color: var(--ac-fg-muted); }
 .pm-rule { margin: 0; border: 1px solid var(--ac-border-strong); border-radius: var(--ac-radius-sm); background: var(--ac-surface); padding: .45rem .6rem; font-size: .93rem; }
 .pm-rule strong { color: var(--ac-accent); }
@@ -40,7 +41,8 @@ const CSS = `
 .pm-hints { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; font-size: .86rem; color: var(--ac-fg-muted); }
 .pm-guess { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
 .pm-guess p { margin: 0; font-weight: 600; flex-basis: 100%; }
-.pm-guess .ac-btn { min-height: 40px; }
+.pm-guess .ac-btn { min-height: 44px; }
+.pm-hints .ac-btn, .pm-top .ac-btn, .pm-top .ac-choice__btn, .pm .lk-opts .ac-btn { min-height: 44px; }
 .pm-guess .ac-btn[data-mark="ok"] { border-color: var(--ac-ok); background: var(--ac-ok-soft); color: var(--ac-fg); opacity: 1; font-weight: 700; }
 .pm-guess .ac-btn[data-mark="bad"] { border-color: var(--ac-danger); background: var(--ac-danger-soft); color: var(--ac-fg); opacity: 1; font-weight: 700; }
 .pm-gres { font-weight: 700; }
@@ -54,7 +56,7 @@ const CSS = `
 .pm-tr th, .pm-tr td { border-bottom: 1px solid var(--ac-border); padding: .3rem .4rem; text-align: left; vertical-align: top; }
 .pm-tr td:first-child { font-family: var(--ac-font-mono); white-space: nowrap; }
 .pm-src { margin: 0; font-size: .8rem; color: var(--ac-fg-muted); }
-.pm-det > summary { cursor: pointer; font-size: .9rem; color: var(--ac-fg-muted); min-height: 32px; padding: .3rem 0; }
+.pm-det > summary { cursor: pointer; font-size: .9rem; color: var(--ac-fg-muted); min-height: 44px; padding: .65rem 0; box-sizing: border-box; }
 `;
 
 const ROLES = [
@@ -124,11 +126,15 @@ export async function mount(el, ctx) {
   }
 
   const store = ctx.persist('perm', {
-    default: { mode: 'v1', del: 'YNN', ask: {}, guesses: {} },
+    default: { mode: 'v1', del: 'YNN', ask: {}, guesses: {}, seen: {}, redo: {} },
     validate: (v) => v && MODES.some((m) => m.id === v.mode) && /^[YN]{3}$/.test(v.del) && v.ask && v.guesses,
     version: 1,
   });
   let st = structuredClone(store.get());
+  // seen：看過 Lean 回覆的題（按「重來」也保留）；redo：看過回覆之後才重答的題，不算分、不顯示「猜對了」
+  st.seen ??= {};
+  st.redo ??= {};
+  const markSeen = (key) => { if (st.seen[key]) st.redo[key] = true; else delete st.redo[key]; st.seen[key] = true; };
   const save = () => store.set(st);
 
   const score = h('div', { class: 'pm-score', 'aria-live': 'polite' });
@@ -137,7 +143,15 @@ export async function mount(el, ctx) {
   const lead = h('p', { class: 'pm-lead' });
   const left = h('div', { class: 'pm-col' });
   const right = h('div', { class: 'pm-col', 'aria-live': 'polite' });
-  reset.addEventListener('click', () => { st = structuredClone(store.reset() ?? store.get()); modes.set(st.mode); render(); });
+  reset.addEventListener('click', () => {
+    const seen = st.seen;
+    st = structuredClone(store.reset() ?? store.get());
+    st.seen = seen;
+    st.redo = {};
+    save();
+    modes.set(st.mode);
+    render();
+  });
   el.append(h('div', { class: 'pm' }, h('div', { class: 'pm-top' }, modes.el, h('div', { class: 'pm-top' }, score, reset)),
     lead, h('div', { class: 'pm-grid' }, left, right)));
 
@@ -210,26 +224,36 @@ export async function mount(el, ctx) {
     const res = h('div', { class: 'pm-res' });
     const box = ask(ctx, {
       ...q, picked,
-      onPick: (i) => { st.ask[mode] = i; save(); showRes(); updateScore(); },
+      onPick: (i) => { markSeen(mode); st.ask[mode] = i; save(); markRedo(); showRes(); updateScore(); },
     });
+    // 看過回覆後的重答：不說「猜對了」、選到的正解不打 ✓，改標明不算分
+    function markRedo() {
+      if (!st.redo[mode] || st.ask[mode] == null) return;
+      const lead = box.querySelector('.lk-explain strong');
+      if (lead) lead.textContent = '看過 Lean 的回覆之後重答，不算分。';
+      box.querySelectorAll('.lk-opts .ac-btn > span[aria-hidden="true"]').forEach((sp) => { if (sp.textContent.startsWith('✓')) sp.textContent = '正解：'; });
+      box.querySelectorAll('.lk-opts .ac-btn[data-mark="ok"]').forEach((b) => { b.dataset.mark = 'dim'; });
+    }
     function showRes() {
       const p = st.ask[mode];
       res.hidden = p == null;
       if (p == null) return;
-      res.replaceChildren(
+      res.replaceChildren(...[
         h('p', { class: 'pm-h' }, `Lean 的回覆（沙盒實跑，Lean v4.33.1）：$ ${step.cmd}`),
         outBox(ctx, step.output, { hl: HL, exit: step.exit_code, label: 'Lean 的輸出' }),
         isV1 ? h('p', { class: `pm-verdict`, html: inlineMd('**收下。**`true`、`false` 是兩個 `#eval` 算出來的（訪客能讀、不能刪除），之後沒有任何訊息＝安全規則證明通過。') })
           : h('p', { class: 'pm-verdict is-fail', html: inlineMd('**擋下。**錯誤的位置是 `v2.lean:32:90`，也就是改版那條安全規則（第 32 行）。') }),
-        isV1 ? null : plainTable(step.output));
+        isV1 ? null : plainTable(step.output)].filter(Boolean));
     }
     right.replaceChildren(box, res);
+    markRedo();
     showRes();
   }
 
   function mineMode() {
     const v = VARS[st.del];
     const guess = st.guesses[st.del];
+    const redo = Boolean(guess && st.redo[st.del]);
     const del = delOf(st.del);
     const who = ROLES.filter((r) => del[r.id]).map((r) => r.zh);
     const codeLines = tmpl.slice(9, 21).map((t, i) => {
@@ -244,9 +268,18 @@ export async function mount(el, ctx) {
         title: done ? (pass ? '收下' : '擋下') : '還沒猜' }, k, done ? (pass ? ' 收下' : ' 擋下') : '');
     }));
     const hint = (label, key) => h('button', { type: 'button', class: 'ac-btn ac-btn--sm', onclick: () => { st.del = key; save(); render(); } }, label);
+    const whoTxt = who.length ? who.join('、') : '沒有人';
+    let now;
+    if (!guess) now = `目前能刪除的：**${whoTxt}**。還沒猜：先按「我猜：收下」或「我猜：擋下」，再看 Lean 的回覆。`;
+    else {
+      const passed = v.fails.length === 0;
+      const hit = (guess === 'pass') === passed;
+      now = `目前能刪除的：**${whoTxt}**。Lean **${passed ? '收下' : '擋下'}**${passed ? '' : `（${v.fails.map((r) => `\`case ${r}\``).join('、')}）`}；${redo ? '這次是看過回覆之後的重答，不算分' : `你${hit ? '猜對了' : '猜錯了'}`}。`;
+    }
     left.replaceChildren(
       h('p', { class: 'pm-h' }, '點「刪除」那一欄切換 ✓／✗（讀、寫照上線版）'),
       table('mine'),
+      h('p', { class: 'pm-now', html: inlineMd(now) }),
       h('p', { class: 'pm-rule', html: '<strong>安全規則</strong>：只要某個角色被允許刪除，他一定是管理員。' }),
       h('div', { class: 'pm-hints' }, '試試：', hint('只開放訪客', 'YNY'), hint('誰都不能刪除', 'NNN'), hint('大家都能刪', 'YYY')),
       h('p', { class: 'pm-legend' }, '8 種組合（依序是管理員、會員、訪客，Y＝可以刪除）：'), tries,
@@ -257,16 +290,17 @@ export async function mount(el, ctx) {
     const g = h('div', { class: 'pm-guess', role: 'group', 'aria-label': '先猜' },
       h('p', { html: inlineMd(`現在能刪除的：**${who.length ? who.join('、') : '沒有人'}**。交給 Lean，安全規則證得過嗎？`) }),
       ...['pass', 'fail'].map((k) => {
-        const b = h('button', { type: 'button', class: 'ac-btn', onclick: () => { st.guesses[st.del] = k; save(); render(); } },
+        const b = h('button', { type: 'button', class: 'ac-btn', onclick: () => { markSeen(st.del); st.guesses[st.del] = k; save(); render(); } },
           k === 'pass' ? '我猜：收下' : '我猜：擋下');
         if (guess) {
           b.disabled = true;
           const hit = (k === 'pass') === (v.fails.length === 0);
-          if (guess === k) b.dataset.mark = hit ? 'ok' : 'bad';
+          if (guess === k && !redo) b.dataset.mark = hit ? 'ok' : 'bad';
         }
         return b;
       }),
-      guess ? h('span', { class: `pm-gres ${(guess === 'pass') === (v.fails.length === 0) ? 'is-ok' : 'is-bad'}` },
+      guess && redo ? h('span', { class: 'pm-gres' }, '看過 Lean 的回覆之後重答，不算分') : null,
+      guess && !redo ? h('span', { class: `pm-gres ${(guess === 'pass') === (v.fails.length === 0) ? 'is-ok' : 'is-bad'}` },
         (guess === 'pass') === (v.fails.length === 0) ? '✓ 猜對了' : '✗ 猜錯了') : null);
     if (guess) {
       const pass = v.fails.length === 0;
@@ -275,12 +309,12 @@ export async function mount(el, ctx) {
       if (pass && !del.admin) why = '**收下。**誰都不能刪除，也不違反安全規則：它只說「能刪除的一定是管理員」，沒說「管理員一定能刪除」。規則寫什麼，Lean 就只檢查什麼；想要「管理員一定能刪除」，要另外寫成一條規則。';
       else if (pass) why = '**收下。**沒有任何訊息：只有管理員能刪除，三種角色都檢查過了。';
       else why = `**擋下。**Lean 直接列出出錯的情況：${v.fails.map((r) => `\`case ${r}\``).join('、')}，也就是「${failsZh.join('」和「')}」。`;
-      res.replaceChildren(
+      res.replaceChildren(...[
         h('p', { class: `pm-verdict${pass ? '' : ' is-fail'}`, html: inlineMd(why) }),
         h('p', { class: 'pm-h' }, `Lean 的回覆（沙盒實跑，Lean v4.33.1）：$ lean del-${st.del}.lean`),
         outBox(ctx, v.lean, { hl: HL, exit: v.step.exit_code, label: `del-${st.del}.lean 的 Lean 輸出` }),
         pass ? null : plainTable(v.lean),
-        h('p', { class: 'pm-src', html: `沙盒裡 8 種組合都真的跑過（<code>${escapeHtml(v.step.cmd)}</code>）。` }));
+        h('p', { class: 'pm-src', html: `沙盒裡 8 種組合都真的跑過（<code>${escapeHtml(v.step.cmd)}</code>）。` })].filter(Boolean));
       res.hidden = false;
     } else {
       res.hidden = true;
@@ -289,12 +323,12 @@ export async function mount(el, ctx) {
   }
 
   function updateScore() {
-    const asked = ['v1', 'v2'].filter((m) => st.ask[m] != null);
+    const asked = ['v1', 'v2'].filter((m) => st.ask[m] != null && !st.redo[m]);
     const okAsk = { v1: 0, v2: 2 };
     let n = asked.length;
     let ok = asked.filter((m) => st.ask[m] === okAsk[m]).length;
     for (const [k, gs] of Object.entries(st.guesses)) {
-      if (!VARS[k]) continue;
+      if (!VARS[k] || gs == null || st.redo[k]) continue;
       n += 1;
       if ((gs === 'pass') === (VARS[k].fails.length === 0)) ok += 1;
     }

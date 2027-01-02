@@ -265,7 +265,13 @@ Lean 從研究室走進工程界，時間大致是這樣：
 
 ## 想在自己電腦上試、想看原始出處
 
-想在自己電腦上重跑範例二的 Python 這一邊，可以下載 [eng.py](./assets/eng.py)，請 Claude Code 執行它。結果應該和「抽查機」下面的實跑紀錄一樣：先說有錯的版本十萬次隨機測試都通過，下一行直接試 i = n = 5，算出 5，可是長度 5 的陣列最大索引只有 4。
+想在自己電腦上重跑範例二的 Python 這一邊，可以下載 [eng.py](./assets/eng.py)，請 Claude Code 執行它，它會打這一行指令：
+
+```bash
+python3 eng.py
+```
+
+結果應該和「抽查機」下面的實跑紀錄一樣：先說有錯的版本十萬次隨機測試都通過，下一行直接試 i = n = 5，算出 5，可是長度 5 的陣列最大索引只有 4。
 
 想看原始出處：[Cedar 的使用案例頁](https://lean-lang.org/use-cases/cedar/)裡找得到第一張卡片引的那句「No new Cedar version is released unless …」，也就是小測驗第三題說的上線門檻；[formal-conjectures](https://github.com/google-deepmind/formal-conjectures) 是 DeepMind 公開的專案，Left to Solve 的題目敘述就從這裡來。
 
