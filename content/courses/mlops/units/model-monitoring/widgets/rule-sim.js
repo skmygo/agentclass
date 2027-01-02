@@ -6,7 +6,9 @@
 //   - 超標而且連續次數 ≥ 要求的次數 → retrain；否則 ≥ watch（0.10，固定）→ watch；否則 ok。
 //   - f4 是那段模擬從頭到尾沒碰過的欄，它最吵的那一週是抽樣雜訊（課文第 05 節表下那段）。
 // alarm 的下限是 0.10（watch 那一級），上限 0.60；比較時都換成千分位整數，避免浮點誤差。
-// 舊的 widgets/monitor-judge.js（三題選擇題）已刪除；它的 ctx.persist('judge') 存檔不再使用。
+// 一載入就能操作，起點是第 05 節的設定（0.25、連續 3 次）。猜題可以跳過；讀者把設定調到題目那一組（0.10、連續 3 次）才對答案。
+// 任務只在「設定真的變了」之後判定（重點同一顆按鈕、到頂再按加減都不算）；起點不符合任何一項任務。
+// 畫面上的每一句都由目前的設定算出；任務清單只記「調出來過」，帶數字的說明只在目前設定符合時顯示。
 // 改數字或文字時，unit.md 裡 <ac-widget> 的替代說明要一起改。
 
 const WEEKS = [
@@ -20,9 +22,13 @@ const WEEKS = [
   { w: 8, psi: 526, col: 'f3' },
 ];
 const WATCH = 100;
+const F4_MAX = Math.max(...WEEKS.filter((x) => x.col === 'f4').map((x) => x.psi)); // 156
 const A_LO = 10; // 百分位：0.10
 const A_HI = 60; // 0.60
-const TEXT_FIRE = 8; // 課文的設定（0.25、連續 3 次）在第 8 週觸發
+const START_A = 25; // 第 05 節的設定
+const START_N = 3;
+const GUESS_A = 10; // 猜題的設定
+const GUESS_N = 3;
 const BAR_MAX = 600;
 
 const f3 = (m) => (m / 1000).toFixed(3);
@@ -46,56 +52,78 @@ function simulate(alarmPct, need) {
   const pushers = fire ? rows.slice(fire - need, fire) : [];
   const noisy = pushers.filter((r) => r.col === 'f4').length;
   const maxStreak = Math.max(...rows.map((r) => r.streak));
-  return { rows, fire, pushers, noisy, maxStreak, alarm, need };
+  return { rows, fire, pushers, noisy, maxStreak, alarm, alarmPct, need };
 }
+
+const TEXT = simulate(START_A, START_N); // 第 05 節的設定：第 8 週
+const TEXT_FIRE = TEXT.fire;
 
 const weekList = (ws) => `第 ${ws.join('、')} 週`;
 const all = (ws) => (ws.length > 1 ? '都' : '');
+const span = (n) => (n === 1 ? '那一週' : `那 ${n} 週`);
+const vsText = (fire) => {
+  const d = TEXT_FIRE - fire;
+  if (d > 0) return `比第 05 節的設定早 ${d} 週`;
+  if (d === 0) return '跟第 05 節的設定同一週';
+  return `比第 05 節的設定晚 ${-d} 週`;
+};
 
 const MISSIONS = [
-  { id: 'noise', text: '重訓工單完全是沒動過的 f4 推出來的' },
-  { id: 'reset', text: '第 3 週把連續次數歸零，工單因此晚開' },
-  { id: 'clean', text: '比課文的第 8 週早開工單，推它的那幾週又沒有 f4' },
-  { id: 'never', text: '8 週一張重訓工單都沒開' },
+  { id: 'noise', text: '讓重訓工單完全由沒動過的 f4 推出來',
+    general: '門檻低到碰得到雜訊、連續次數又少時，工單會被從頭到尾沒動過的 f4 推出來。',
+    test: (r) => !!r.fire && r.noisy === r.need },
+  { id: 'reset', text: '讓第 3 週把連續次數歸零，工單因此晚開',
+    general: '一週沒超標，連續次數就歸零；偶爾冒頭的雜訊很難好幾週連著冒，工單就跟著晚開。',
+    test: (r) => r.rows[1].streak >= 2 && !r.rows[2].over && r.need >= 3 && !!r.fire },
+  { id: 'clean', text: '比第 8 週早開工單，推它的那幾週又沒有 f4',
+    general: '有設定能比第 8 週早開工單、推它的又都是 f3；但那只是這一份 8 週紀錄，門檻仍要用自己的對照組校準（第 02 節）。',
+    test: (r) => !!r.fire && r.fire < TEXT_FIRE && r.noisy === 0 },
+  { id: 'never', text: '讓 8 週一張重訓工單都沒開',
+    general: '門檻太高或連續次數要得太多，8 週都不開工單，最大 PSI 一路升到 0.526 也沒人被叫來看。',
+    test: (r) => !r.fire },
 ];
 
-function missionText(id, res) {
+// 目前設定符合這項任務時，帶數字的說明（全部從 r 算）
+function missionNow(id, r) {
+  const who = r.pushers.map((x) => x.w);
   if (id === 'noise') {
-    return `門檻 ${f2(res.alarm / 10)}、連續 ${res.need} 次時，第 ${res.fire} 週就開了工單，而推它的${res.need === 1 ? '那一週' : `那 ${res.need} 週`}最吵的${res.need > 1 ? '都' : ''}是從頭到尾沒碰過的 f4：這是抽樣雜訊，不是漂移。門檻低到碰得到雜訊時，連續次數太少就擋不住。`;
+    return `現在是門檻 ${f2(r.alarmPct)}、連續 ${r.need} 次：第 ${r.fire} 週就開工單，推它的${span(r.need)}（${weekList(who)}）最吵的${all(who)}是沒動過的 f4。這是抽樣雜訊，不是漂移。`;
   }
   if (id === 'reset') {
-    return `第 1、2 週已經連續超標 2 次，第 3 週的 0.086 掉回門檻下，次數歸零，要到第 ${res.fire ?? '—'} 週才重新湊滿 ${res.need} 次。連續 N 次就是這樣擋雜訊的：偶爾冒頭的雜訊，很難好幾週連著冒。`;
+    return `現在是門檻 ${f2(r.alarmPct)}、連續 ${r.need} 次：第 1、2 週已連續超標 2 次，第 3 週的 0.086 沒到門檻，次數歸零，要到第 ${r.fire} 週才重新湊滿 ${r.need} 次。`;
   }
   if (id === 'clean') {
-    return `第 ${res.fire} 週就開了工單，比課文的設定早 ${TEXT_FIRE - res.fire} 週，推它的${weekList(res.pushers.map((r) => r.w))}最吵的${all(res.pushers)}是 f3。門檻高過這 8 週裡 f4 最高的 0.156，單一週超標就比較可信，連續次數可以少一點。但這只是一份 8 週的紀錄，真正的門檻要拿自己的對照組校準（第 02 節）。`;
+    const why = r.alarm > F4_MAX
+      ? `門檻 ${f2(r.alarmPct)} 高過這 8 週裡 f4 最高的 ${f3(F4_MAX)}，f4 一週都沒超標。`
+      : `f4 有超標的週，但湊不進推工單的那 ${r.need} 週。`;
+    return `現在是門檻 ${f2(r.alarmPct)}、連續 ${r.need} 次：第 ${r.fire} 週開工單，${vsText(r.fire)}，推它的${weekList(who)}最吵的${all(who)}是 f3。${why}`;
   }
-  // never
-  if (res.alarm > 526) {
-    return `門檻 ${f2(res.alarm / 10)} 高過第 8 週的 0.526，8 週一週都沒超標。太遲鈍的規則跟沒有監控差不多：最大 PSI 一路升到 0.526，也沒有人被叫來看。`;
+  if (r.alarm > WEEKS[7].psi) {
+    return `現在門檻 ${f2(r.alarmPct)} 高過第 8 週的 0.526，8 週一週都沒超標。`;
   }
-  return `這 8 週最多只連續超標 ${res.maxStreak} 週，湊不滿 ${res.need} 次，到第 8 週還是 watch。連續次數要得越多，工單開得越晚；要到多晚還能接受，是要先講好的取捨。`;
+  return `現在是門檻 ${f2(r.alarmPct)}、連續 ${r.need} 次：這 8 週最多只連續超標 ${r.maxStreak} 次，湊不滿 ${r.need} 次。`;
 }
 
 const GUESS = {
-  q: '課文的設定是 alarm 0.25、連續 3 次，第 8 週才開出重訓工單。只把 alarm 降到 0.10、連續 3 次不變，第一張工單會在第幾週？',
-  answer: 'w6',
+  q: `第 05 節的設定是 alarm 0.25、連續 3 次，第 ${TEXT_FIRE} 週才開出重訓工單。只把 alarm 降到 0.10、連續 3 次不變，第一張工單會在第幾週？`,
   options: [
-    { id: 'w3', label: '第 3 週' },
-    { id: 'w6', label: '第 6 週' },
-    { id: 'w8', label: '第 8 週' },
+    { id: 3, label: '第 3 週' },
+    { id: 6, label: '第 6 週' },
+    { id: 8, label: '第 8 週' },
   ],
 };
 
+const Q_A = 10; // 小題的設定
+const Q_N = 2;
 const Q = {
-  q: '有人提議把規則改成 alarm 0.10、連續 2 次，理由是「越早動手越好」。決定之前，最該先做什麼？',
-  answer: 'replay',
+  q: '有人提議把規則改成 alarm 0.10、連續 2 次，理由是「越早動手越好」。把這組設定放到上面套一遍，哪一句符合畫面上的結果？',
+  answer: 'noise',
   options: [
-    { id: 'replay', text: '先拿這 8 週紀錄套一遍，看工單開在哪週、誰推的',
-      why: '對。放到上面試一次就看得到：0.10、連續 2 次會在第 2 週開工單，推它的兩週最吵的都是沒動過的 f4，是雜訊。早，不一定是對的早。' },
-    { id: 'early', text: '直接接受，工單開得越早，模型變差的時間就越短',
-      why: '這只看了靈敏度。把這組設定放到上面試一次：第 2 週就開工單，但那兩週最吵的都是沒動過的 f4，白開一張。' },
-    { id: 'habit', text: '直接接受，0.10 是業界慣例的門檻，不必再套一次',
-      why: '第 02 節說過，0.1／0.25 是起點，不是定理，要用自己的資料校準。把這組設定放到上面試一次，第 2 週就被雜訊推出工單。' },
+    { id: 'noise', text: '第 2 週就開工單，推它的兩週最吵的都是 f4' },
+    { id: 'f3', text: '第 2 週就開工單，推它的兩週最吵的都是 f3',
+      hint: '把上面調成 0.10、連續 2 次，看開工單的是第幾週，再看推它的那幾週每一列寫的「最吵」是哪一欄。' },
+    { id: 'w6', text: '第 6 週才開工單，比第 05 節的設定早兩週',
+      hint: '把門檻拉到 0.10、連續次數選 2，看加了粗框、寫著「retrain：開工單」的是第幾週。' },
   ],
 };
 
@@ -108,21 +136,18 @@ const CSS = `
 .rs-btns .ac-btn { width: 100%; min-height: 44px; justify-content: flex-start; text-align: left; white-space: normal; line-height: 1.45; padding-block: .45rem; }
 .rs-btns .ac-btn[aria-pressed="true"], .rs-seg .ac-btn[aria-pressed="true"] { border-color: var(--ac-accent); background: var(--ac-accent-soft); color: var(--ac-fg); font-weight: 700; }
 .rs-btns .ac-btn:disabled { cursor: default; opacity: 1; }
-.rs-tool { display: grid; gap: .85rem; }
-.rs-tool[hidden] { display: none; }
 .rs-ctl { display: grid; gap: .3rem; }
 .rs-ctl + .rs-ctl { padding-top: .6rem; border-top: 1px solid var(--ac-border); }
 .rs-ctl-l { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem .6rem; font-weight: 600; }
 .rs-ctl output { font-variant-numeric: tabular-nums; font-weight: 700; }
-.rs-ctl input[type="range"] { width: 100%; min-height: 36px; accent-color: var(--ac-accent); }
+.rs-ctl input[type="range"] { width: 100%; min-height: 44px; margin: 0; accent-color: var(--ac-accent); }
 .rs-nudge, .rs-seg { display: flex; flex-wrap: wrap; gap: .4rem; }
-.rs-nudge .ac-btn { min-height: 40px; min-width: 60px; }
+.rs-nudge .ac-btn { min-height: 44px; min-width: 60px; justify-content: center; }
 .rs-seg .ac-btn { min-height: 44px; min-width: 44px; justify-content: center; }
-.rs-live { font-size: .92rem; color: var(--ac-fg-muted); }
-.rs-sum { padding: .55rem .75rem; border-left: 4px solid var(--ac-accent); border-radius: 0 var(--ac-radius-sm) var(--ac-radius-sm) 0; background: var(--ac-bg); }
-.rs-sum.is-bad { border-left-color: var(--ac-danger); }
-.rs-sum.is-warn { border-left-color: var(--ac-warn); }
-.rs-sum.is-ok { border-left-color: var(--ac-ok); }
+.rs-live { padding: .45rem .65rem; border-left: 4px solid var(--ac-border-strong); border-radius: 0 var(--ac-radius-sm) var(--ac-radius-sm) 0; background: var(--ac-bg); font-size: .94rem; }
+.rs-live.is-bad { border-left-color: var(--ac-danger); }
+.rs-live.is-warn { border-left-color: var(--ac-warn); }
+.rs-live.is-ok { border-left-color: var(--ac-ok); }
 .rs small, .rs-fine { font-size: .84rem; color: var(--ac-fg-muted); }
 .rs-weeks { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; }
 .rs-wk { display: grid; gap: .25rem; padding: .4rem .6rem; border: 1px solid var(--ac-border); border-left: 4px solid var(--ac-border); border-radius: var(--ac-radius-sm); background: var(--ac-bg); min-width: 0; }
@@ -141,15 +166,16 @@ const CSS = `
 .rs-wk.is-over .rs-bar i { background: var(--ac-danger); }
 .rs-bar b { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1px; background: var(--ac-fg); border-radius: 2px; }
 .rs-det { font-size: .88rem; color: var(--ac-fg-muted); }
-.rs-flash { display: grid; gap: .45rem; padding: .55rem .75rem; border: 1px dashed var(--ac-accent); border-radius: var(--ac-radius-sm); }
-.rs-flash[hidden] { display: none; }
 .rs-ms { display: grid; gap: .4rem; margin: 0; padding: 0; list-style: none; }
 .rs-ms li { padding: .45rem .65rem; border: 1px solid var(--ac-border); border-radius: var(--ac-radius-sm); background: var(--ac-bg); }
 .rs-ms li.is-done { border-color: var(--ac-ok); }
+.rs-ms li.is-now { border-width: 2px; }
 .rs-mk { font-weight: 700; margin-right: .3rem; color: var(--ac-fg-muted); }
 .rs-ms li.is-done .rs-mk { color: var(--ac-ok); }
 .rs-ms li p { margin-top: .3rem; font-size: .92rem; }
+.rs-qmsg:empty { display: none; }
 .rs-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; }
+.rs-foot .ac-btn { min-height: 44px; }
 `;
 
 const shuffle = (arr) => {
@@ -167,28 +193,28 @@ export function mount(el, ctx) {
   const uid = Math.random().toString(36).slice(2, 8);
 
   const store = ctx.persist('rule', {
-    default: { guess: null, q: null, done: {}, found: {} },
-    version: 1,
+    default: { guess: null, q: null, qTries: 0, qDone: false, done: {} },
+    version: 2,
     validate: (v) => v && typeof v === 'object'
       && (v.guess === null || GUESS.options.some((o) => o.id === v.guess))
       && (v.q === null || Q.options.some((o) => o.id === v.q))
-      && v.done && typeof v.done === 'object'
-      && v.found && typeof v.found === 'object',
+      && Number.isInteger(v.qTries) && typeof v.qDone === 'boolean'
+      && v.done && typeof v.done === 'object',
   });
   const fresh = () => {
     const s = store.get();
-    return { ...s, done: { ...s.done }, found: { ...s.found } };
+    return { ...s, done: { ...s.done } };
   };
   let st = fresh();
-  const save = () => store.set({ ...st, done: { ...st.done }, found: { ...st.found } });
+  const save = () => store.set({ ...st, done: { ...st.done } });
 
-  // 猜完後一開始就是先猜題的情況：alarm 0.10、連續 3 次
-  const START_A = 10;
-  const START_N = 3;
+  // 設定不存：每次載入都從第 05 節的設定開始
   let alarmPct = START_A;
   let need = START_N;
+  let edgeNote = ''; // 到頂／到底再按加減時的說明，下一次真的改動就清掉
+  let lastChange = ''; // 剛才改了什麼（控制項正下方那一行的開頭）
 
-  // ── 先猜 ──
+  // ── 先猜（可以跳過） ──
   const guessBtns = h('div', { class: 'rs-btns' });
   const guessMsg = h('p', { 'aria-live': 'polite' });
   const guessBtnEls = shuffle(GUESS.options).map((g) => {
@@ -197,16 +223,13 @@ export function mount(el, ctx) {
       if (st.guess != null) return;
       st.guess = g.id;
       save();
-      alarmPct = START_A; need = START_N;
-      syncInputs();
       renderAll();
-      aInput.focus();
     });
     guessBtns.append(b);
     return [g.id, b];
   });
   const guessBox = h('div', { class: 'rs-box' },
-    h('p', {}, h('strong', {}, '先猜一下：'), GUESS.q),
+    h('p', {}, h('strong', {}, '先猜一下（可以跳過）：'), GUESS.q),
     guessBtns, guessMsg);
 
   // ── 控制項 ──
@@ -216,11 +239,19 @@ export function mount(el, ctx) {
     'aria-valuetext': f2(alarmPct),
   });
   const aOut = h('output', { for: rangeId }, f2(alarmPct));
-  aInput.addEventListener('input', () => { alarmPct = clampA(Number(aInput.value)); update(); });
+  aInput.addEventListener('input', () => setState(clampA(Number(aInput.value)), need, 'alarm'));
   const nudge = (d) => {
     const t = (Math.abs(d) / 100).toFixed(2);
     const b = h('button', { type: 'button', class: 'ac-btn ac-btn--sm', 'aria-label': `alarm 門檻${d > 0 ? '加' : '減'} ${t}` }, `${d > 0 ? '+' : '−'}${t}`);
-    b.addEventListener('click', () => { alarmPct = clampA(alarmPct + d); syncInputs(); update(); });
+    b.addEventListener('click', () => {
+      const next = clampA(alarmPct + d);
+      if (next === alarmPct) {
+        edgeNote = d > 0 ? `已經是最高的 ${f2(A_HI)}，門檻沒變。` : `已經是最低的 ${f2(A_LO)}，門檻沒變。`;
+        renderAll();
+        return;
+      }
+      setState(next, need, 'alarm');
+    });
     return b;
   };
   const aLive = h('p', { class: 'rs-live', 'aria-live': 'polite' });
@@ -229,11 +260,11 @@ export function mount(el, ctx) {
   const nSeg = h('div', { class: 'rs-seg', role: 'group', 'aria-labelledby': nLabelId });
   const nBtns = [1, 2, 3, 4, 5].map((n) => {
     const b = h('button', { type: 'button', class: 'ac-btn', 'aria-pressed': 'false', 'aria-label': `連續 ${n} 次` }, String(n));
-    b.addEventListener('click', () => { need = n; update(); });
+    b.addEventListener('click', () => setState(alarmPct, n, 'need'));
     nSeg.append(b);
     return [n, b];
   });
-  const sum = h('p', { class: 'rs-sum', role: 'status' });
+  const sum = h('p', { class: 'rs-live', role: 'status' });
 
   const controls = h('div', { class: 'rs-box' },
     h('p', { class: 'rs-h' }, '你可以改的兩樣'),
@@ -246,67 +277,71 @@ export function mount(el, ctx) {
       h('span', { class: 'rs-ctl-l', id: nLabelId }, '② 要連續超標幾次，才開重訓工單'),
       nSeg,
       sum),
-    h('small', {}, `alarm 範圍 ${f2(A_LO)}–${f2(A_HI)}，拉桿有焦點時方向鍵一次調 0.01。第 05 節的設定是 0.25、連續 3 次；watch 那一級固定在 0.10。`));
+    h('small', {}, `一開始是第 05 節的設定：0.25、連續 3 次。alarm 範圍 ${f2(A_LO)}–${f2(A_HI)}，拉桿有焦點時方向鍵一次調 0.01；watch 那一級固定在 0.10。`));
 
   // ── 結果 ──
   const weekList8 = h('ol', { class: 'rs-weeks', 'aria-label': '8 週逐週的判斷' });
-  const flash = h('div', { class: 'rs-flash', 'aria-live': 'polite', hidden: true });
   const msList = h('ol', { class: 'rs-ms' });
 
   // ── 最後一小題 ──
   const qBtns = h('div', { class: 'rs-btns' });
-  const qMsg = h('p', { 'aria-live': 'polite' });
+  const qMsg = h('p', { class: 'rs-qmsg', 'aria-live': 'polite' });
+  const qShow = h('button', { type: 'button', class: 'ac-btn ac-btn--sm', hidden: true }, '看答案');
   const qBtnEls = shuffle(Q.options).map((o) => {
     const b = h('button', { type: 'button', class: 'ac-btn', 'aria-pressed': 'false' }, o.text);
-    b.addEventListener('click', () => { st.q = o.id; save(); renderAll(); });
+    b.addEventListener('click', () => {
+      if (st.qDone) return;
+      st.q = o.id;
+      if (o.id === Q.answer) st.qDone = true;
+      else {
+        st.qTries += 1;
+        if (st.qTries >= 2) st.qDone = true;
+      }
+      save();
+      renderAll();
+    });
     qBtns.append(b);
     return [o.id, b];
   });
+  qShow.addEventListener('click', () => { st.qDone = true; save(); renderAll(); });
 
   const resetAll = h('button', { type: 'button', class: 'ac-btn ac-btn--sm' }, '全部重來');
   const foot = h('small', {});
 
-  const tool = h('div', { class: 'rs-tool' },
+  el.append(h('div', { class: 'rs' },
+    guessBox,
     controls,
     h('div', { class: 'rs-box' },
       h('p', { class: 'rs-h' }, '第 05 節那 8 週，照你的規則重算'),
-      weekList8, flash,
-      h('p', { class: 'rs-fine' }, '這是簡化的示意，不是實測：每週的最大 PSI 和最吵的欄照抄第 05 節的表，這裡只照第 05 節的規則重算決策——超過 alarm 算超標，一週沒超標連續次數就歸零；超標而且連續次數夠了是 retrain（開工單、等人確認），否則超過 0.10 是 watch，其餘是 ok。f4 是那段模擬從頭到尾沒碰過的欄。長條畫到 0.600，直線是 alarm 門檻。')),
+      weekList8,
+      h('p', { class: 'rs-fine' }, '這是簡化的示意，不是實測：每週的最大 PSI 和最吵的欄照抄第 05 節的表，這裡只照第 05 節的規則重算決策——最大 PSI 達到 alarm 就算超標，一週沒超標連續次數就歸零；超標而且連續次數夠了是 retrain（開工單、等人確認），否則達到 0.10 是 watch，其餘是 ok。f4 是那段模擬從頭到尾沒碰過的欄。長條畫到 0.600，直線是 alarm 門檻。')),
     h('div', { class: 'rs-box' },
       h('p', { class: 'rs-h' }, '試試看，把這四種情況都調出來'), msList),
     h('div', { class: 'rs-box' },
-      h('p', {}, h('strong', {}, '最後一小題：'), Q.q), qBtns, qMsg));
+      h('p', {}, h('strong', {}, '最後一小題：'), Q.q), qBtns, qMsg, h('div', {}, qShow)),
+    h('div', { class: 'rs-foot' }, foot, resetAll)));
 
-  el.append(h('div', { class: 'rs' }, guessBox, tool, h('div', { class: 'rs-foot' }, foot, resetAll)));
-
-  function syncInputs() {
-    aInput.value = String(alarmPct);
-  }
-
-  function checkMissions(res) {
-    const hit = [];
-    if (res.fire && res.noisy === res.need) hit.push('noise');
-    if (res.rows[1].streak >= 2 && res.need >= 3) hit.push('reset');
-    if (res.fire && res.fire < TEXT_FIRE && res.noisy === 0) hit.push('clean');
-    if (!res.fire) hit.push('never');
-    const news = hit.filter((id) => !st.done[id]);
-    news.forEach((id) => {
-      st.done[id] = true;
-      st.found[id] = missionText(id, res);
-    });
-    if (news.length) {
-      save();
-      flash.hidden = false;
-      flash.replaceChildren(...news.map((id) => {
-        const m = MISSIONS.find((x) => x.id === id);
-        return h('span', {}, `調出來了：${m.text}。${st.found[id]}`);
-      }));
+  // 只有設定真的變了才重算任務；重點同一顆按鈕不算改動
+  function setState(a, n, what) {
+    const changed = a !== alarmPct || n !== need;
+    const prevA = alarmPct;
+    const prevN = need;
+    alarmPct = a;
+    need = n;
+    edgeNote = '';
+    if (!changed) {
+      lastChange = what === 'need' ? `本來就是連續 ${n} 次，設定沒變。` : '';
+      renderAll();
+      return;
     }
-  }
-
-  function update() {
-    flash.hidden = true;
-    checkMissions(simulate(alarmPct, need));
+    if (what === 'alarm') lastChange = `門檻 ${f2(prevA)} → ${f2(a)}。`;
+    else lastChange = `連續次數 ${prevN} → ${n}。`;
+    const res = simulate(alarmPct, need);
+    let news = false;
+    for (const m of MISSIONS) {
+      if (!st.done[m.id] && m.test(res)) { st.done[m.id] = true; news = true; }
+    }
+    if (news) save();
     renderAll();
   }
 
@@ -314,8 +349,7 @@ export function mount(el, ctx) {
     store.reset();
     st = fresh();
     alarmPct = START_A; need = START_N;
-    syncInputs();
-    flash.hidden = true;
+    edgeNote = ''; lastChange = '';
     renderAll();
     guessBtnEls[0][1].focus();
   });
@@ -332,20 +366,18 @@ export function mount(el, ctx) {
       h('div', { class: 'rs-bar', 'aria-hidden': 'true' },
         h('i', { style: `width:${pct(r.psi)}` }), h('b', { style: `left:${pct(res.alarm)}` })),
       h('p', { class: 'rs-det' },
-        `${r.over ? `≥ ${f2(alarmPct)}，超標` : `< ${f2(alarmPct)}，沒超標`}；連續超標 ${r.streak} 次${r.col === 'f4' ? '；最吵的是沒動過的 f4（雜訊）' : ''}`));
+        `${r.over ? `≥ ${f2(res.alarmPct)}，超標` : `< ${f2(res.alarmPct)}，沒超標`}；連續超標 ${r.streak} 次${r.col === 'f4' ? '；最吵的是沒動過的 f4（雜訊）' : ''}`));
   }
 
   function summary(res) {
     if (!res.fire) {
-      if (res.alarm > 526) return ['bad', `8 週都沒開重訓工單：門檻 ${f2(alarmPct)} 高過最嚴重的第 8 週（0.526），一週都沒超標。`];
-      return ['bad', `8 週都沒開重訓工單：最多只連續超標 ${res.maxStreak} 次，湊不滿 ${need} 次。`];
+      if (res.alarm > WEEKS[7].psi) return ['bad', `8 週都沒開重訓工單：門檻 ${f2(res.alarmPct)} 高過最嚴重的第 8 週（0.526），一週都沒超標。`];
+      return ['bad', `8 週都沒開重訓工單：最多只連續超標 ${res.maxStreak} 次，湊不滿 ${res.need} 次。`];
     }
-    const diff = TEXT_FIRE - res.fire;
-    const vs = diff > 0 ? `比課文的設定早 ${diff} 週` : (diff === 0 ? '跟課文的設定同一週' : `比課文的設定晚 ${-diff} 週`);
     const who = res.pushers.map((r) => r.w);
     let tail;
     let tone;
-    if (res.noisy === need) {
+    if (res.noisy === res.need) {
       tone = 'bad';
       tail = `推它的${weekList(who)}最吵的${all(who)}是沒動過的 f4：這張工單是雜訊開的。`;
     } else if (res.noisy > 0) {
@@ -355,57 +387,84 @@ export function mount(el, ctx) {
       tone = 'ok';
       tail = `推它的${weekList(who)}最吵的${all(who)}是 f3，沒有 f4。`;
     }
-    return [tone, `第 ${res.fire} 週開出第一張重訓工單（${vs}）。${tail}`];
+    return [tone, `第 ${res.fire} 週開出第一張重訓工單（${vsText(res.fire)}）。${tail}`];
+  }
+
+  function guessText(res) {
+    const atGuess = alarmPct === GUESS_A && need === GUESS_N;
+    const todo = [];
+    if (alarmPct !== GUESS_A) todo.push(`把 alarm 拉到 ${f2(GUESS_A)}`);
+    if (need !== GUESS_N) todo.push(`連續次數選 ${GUESS_N}`);
+    const how = `${todo.join('、')}，就能對答案。`;
+    if (st.guess == null) {
+      if (atGuess) return `現在就是這一題的設定：${res.fire ? `第 ${res.fire} 週開出第一張工單` : '8 週都沒開工單'}。看第 3 週那一列：0.086 沒到門檻，連續次數歸零。`;
+      return `猜完或跳過都可以。${how}`;
+    }
+    const mine = GUESS.options.find((o) => o.id === st.guess).label;
+    if (!atGuess) return `你猜的是「${mine}」。現在是 ${f2(alarmPct)}、連續 ${need} 次，還不是題目的設定；${how}`;
+    const same = res.fire === st.guess;
+    return `你猜的是「${mine}」。現在是 ${f2(GUESS_A)}、連續 ${GUESS_N} 次：${res.fire ? `第 ${res.fire} 週開出第一張工單` : '8 週都沒開工單'}，跟你猜的${same ? '一樣' : '不一樣'}。看第 3 週那一列：0.086 沒到門檻，連續次數歸零，要重新湊。接著自己拉門檻、換連續次數，看工單什麼時候翻到別週。`;
+  }
+
+  function qText() {
+    if (st.q == null && !st.qDone) return '';
+    const qr = simulate(Q_A, Q_N);
+    const who = qr.pushers.map((r) => r.w);
+    const right = `正確的是「${Q.options.find((o) => o.id === Q.answer).text}」。`;
+    const explain = `把門檻拉到 ${f2(Q_A)}、連續次數選 ${Q_N}，第 ${qr.fire} 週那一列寫「retrain：開工單」，${weekList(who)}最吵的都是沒動過的 f4，總結寫「這張工單是雜訊開的」。早，不一定是對的早：改規則之前，先拿這份紀錄套一遍，看工單開在哪週、是誰推的。`;
+    if (st.q === Q.answer) return `對。${explain}`;
+    if (st.qDone) return `${st.q ? '還不對。' : ''}${right}${explain}`;
+    const o = Q.options.find((x) => x.id === st.q);
+    return `還不對。${o.hint}再選一次。`;
   }
 
   function renderAll() {
+    const res = simulate(alarmPct, need);
+
     for (const [id, b] of guessBtnEls) {
       b.setAttribute('aria-pressed', String(st.guess === id));
       b.disabled = st.guess != null;
     }
-    if (st.guess == null) {
-      guessMsg.textContent = '猜完會打開下面的模擬，一開始就是這一題的設定。';
-    } else {
-      const right = st.guess === GUESS.answer;
-      guessMsg.textContent = `${right ? '猜對了' : '跟結果不一樣'}：下面一開始就是這個設定，答案是第 6 週。看第 3 週那一列：0.086 掉回門檻下，連續次數歸零。接著自己拉門檻、換連續次數，看工單什麼時候翻到別週。`;
-    }
-    tool.hidden = st.guess == null;
+    guessMsg.textContent = guessText(res);
 
+    aInput.value = String(alarmPct);
     aOut.textContent = f2(alarmPct);
     aInput.setAttribute('aria-valuetext', f2(alarmPct));
     for (const [n, b] of nBtns) b.setAttribute('aria-pressed', String(need === n));
 
-    const res = simulate(alarmPct, need);
     const overWeeks = res.rows.filter((r) => r.over).map((r) => r.w);
-    aLive.textContent = overWeeks.length
-      ? `門檻 ${f2(alarmPct)}：8 週裡有 ${overWeeks.length} 週超標（${weekList(overWeeks)}）。`
-      : `門檻 ${f2(alarmPct)}：8 週裡沒有一週超標。`;
+    const overText = overWeeks.length
+      ? `8 週裡有 ${overWeeks.length} 週超標（${weekList(overWeeks)}）。`
+      : '8 週裡沒有一週超標。';
+    aLive.textContent = `${edgeNote || (lastChange.startsWith('門檻') ? lastChange : '')}門檻 ${f2(alarmPct)}：${overText}`;
     const [tone, text] = summary(res);
-    sum.className = `rs-sum is-${tone}`;
-    sum.textContent = text;
+    sum.className = `rs-live is-${tone}`;
+    sum.textContent = `${lastChange.startsWith('門檻') ? '' : lastChange}${text}`;
 
     weekList8.replaceChildren(...res.rows.map((r) => weekEl(r, res)));
 
     msList.replaceChildren(...MISSIONS.map((m) => {
       const done = !!st.done[m.id];
-      return h('li', { class: done ? 'is-done' : '' },
-        h('span', { class: 'rs-mk' }, done ? '✓ 調出來了' : '還沒調出來'),
+      const now = done && m.test(res);
+      let detail = null;
+      if (now) detail = h('p', {}, `${missionNow(m.id, res)}${m.general}`);
+      else if (done) detail = h('p', {}, `${m.general}（你調出來過；現在的設定不是這一種。）`);
+      return h('li', { class: `${done ? 'is-done' : ''}${now ? ' is-now' : ''}` },
+        h('span', { class: 'rs-mk' }, now ? '✓ 就是現在這組' : (done ? '✓ 調出來過' : '還沒調出來')),
         m.text,
-        done && st.found[m.id] ? h('p', {}, st.found[m.id]) : null);
+        detail);
     }));
 
-    for (const [id, b] of qBtnEls) b.setAttribute('aria-pressed', String(st.q === id));
-    if (st.q == null) {
-      qMsg.textContent = '';
-    } else {
-      const o = Q.options.find((x) => x.id === st.q);
-      qMsg.textContent = st.q === Q.answer ? o.why : `還不對。${o.why}`;
+    for (const [id, b] of qBtnEls) {
+      b.setAttribute('aria-pressed', String(st.q === id));
+      b.disabled = st.qDone;
     }
+    qMsg.textContent = qText();
+    qShow.hidden = st.qDone || st.q == null || st.q === Q.answer;
 
     const n = MISSIONS.filter((m) => st.done[m.id]).length;
-    foot.textContent = st.guess == null ? '' : `四種情況已調出 ${n} 種。`;
+    foot.textContent = `四種情況已調出 ${n} 種。`;
   }
 
-  syncInputs();
   renderAll();
 }
