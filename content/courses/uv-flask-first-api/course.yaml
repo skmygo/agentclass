@@ -1,0 +1,16 @@
+title: 用 uv 做出你的第一支 Flask API
+summary: 跟著做一遍：四個步驟讓你寫的 Python 程式用網址回話，再學會看輸出判斷每一步成功了沒。
+category: programming
+tags: [uv, Flask, API, Python, curl, 操作課]
+level: 入門
+status: draft
+updated: 2027-01-02
+description: |
+  給第一次自己架 API 的人。照一支 1 分 50 秒的實際操作影片，用 uv 建專案、裝 Flask、寫 15 行程式、
+  啟動伺服器，再用 curl 敲門拿到回話。每一步都附上當時真的跑出來的輸出，告訴你看哪一行算成功；
+  卡住時怎麼把狀況交給 AI、之後請 AI 幫你加功能時怎麼驗收，也一併帶到。
+chapters:
+  - id: ch1
+    title: 第一支會回話的 API
+    summary: 四個步驟做出來，再故意關掉伺服器，看懂連不上時的訊息。
+    units: [first-api]
