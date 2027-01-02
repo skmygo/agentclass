@@ -14,6 +14,8 @@
 // 2027-01-02 修正：結論、任務說明都從目前狀態算；任務要這次 repro 真的改到對應的控制項才算；小題第一次答錯先給提示；存檔 version 2。
 // 2027-01-02 再修正：「試出來了」清單改成不帶數值的通則（當時的數值只在這次 repro 的說明裡出現，工作區一改就收起來）；
 //   先猜的對照只認題目的方向（新參數從舊值換成新值、模型還是舊值做的），從新值換回舊值時另外說明。
+// 2027-01-02 第三次修正：小題提示補上「先按一次 repro 讓評估跑過」；按過「全部重來」後的重猜、重答標明是看過答案之後的重答，不算數（存檔 again）；
+//   每個控制項正下方那一行加上「整體：…」，手機上不用往下捲就看得到模型、評估跟上了沒有。
 // 改內容時，unit.md 裡 <ac-widget> 的替代說明要一起改。
 
 const DEPTHS = [4, 6, 8, 12, 20];
@@ -89,8 +91,8 @@ const MISSIONS = [
 const Q2 = {
   q: '你請人在 train 後面加一個評估 stage，交回來說：「dvc repro 有跑到它，沒報錯。」照剛才試出來的，怎麼確認它接好了？',
   answer: 'a',
-  hint: '評估有沒有宣告吃 model.pkl，是唯一的差別。上面兩種寫法都試一次：哪一種改法，會讓兩種寫法的評估出現不一樣的結果？',
-  explain: '評估這一步第一次一定會跑，有沒有宣告吃 model.pkl 都一樣，所以「有跑到、沒報錯」分不出好壞。什麼都不改再按一次，兩種寫法的評估都寫著「跳過」；從原版資料改一格 raw.csv，評估吃的 data/test.csv 也跟著變，兩種寫法都寫著「重跑」，也分不出來。把 max_depth 改成還沒跑過的值時，模型換了、切好的資料沒變：宣告了 model.pkl 的評估寫著「重跑」，沒宣告的寫著「跳過」。',
+  hint: '評估有沒有宣告吃 model.pkl，是唯一的差別。上面兩種寫法各試一次：切好宣告後，先什麼都不改按一次 repro，讓評估跑過（它第一次一定重跑），再改一樣東西按 repro。哪一種改法，會讓兩種寫法的評估出現不一樣的結果？',
+  explain: '評估這一步第一次一定會跑，有沒有宣告吃 model.pkl 都一樣，所以「有跑到、沒報錯」分不出好壞。什麼都不改再按一次，兩種寫法的評估都寫著「跳過」；從原版資料改一格 raw.csv，評估吃的 data/test.csv 也跟著變，兩種寫法都寫著「重跑」，也分不出來。評估跑過一次之後，把 max_depth 改成還沒跑過的值，模型換了、切好的資料沒變：宣告了 model.pkl 的評估寫著「重跑」，沒宣告的寫著「跳過」。',
   options: [
     { id: 'a', text: '改一次 max_depth 再 dvc repro，評估要跟著重跑' },
     { id: 'b', text: '什麼都不改再 dvc repro 一次，評估要再跑一遍' },
@@ -224,7 +226,7 @@ export function mount(el, ctx) {
   ctx.css(CSS);
 
   const store = ctx.persist('sim', {
-    default: { guess: null, q2: null, q2tries: 0, done: {}, npFwd: false },
+    default: { guess: null, q2: null, q2tries: 0, done: {}, npFwd: false, again: false },
     version: 2,
     validate: (v) => v && typeof v === 'object'
       && (v.guess === null || v.guess === 'run' || v.guess === 'skip')
@@ -232,12 +234,15 @@ export function mount(el, ctx) {
       && Number.isInteger(v.q2tries) && v.q2tries >= 0
       && v.done && typeof v.done === 'object'
       && Object.values(v.done).every((t) => typeof t === 'string')
-      && (v.npFwd === undefined || typeof v.npFwd === 'boolean'),
+      && (v.npFwd === undefined || typeof v.npFwd === 'boolean')
+      && (v.again === undefined || typeof v.again === 'boolean'),
   });
-  let st = { npFwd: false, ...store.get(), done: { ...store.get().done } };
+  let st = { npFwd: false, again: false, ...store.get(), done: { ...store.get().done } };
   const save = () => store.set({ ...st, done: { ...st.done } });
 
   let sim = freshSim({ np: false, model: false });
+  let touched = null;   // 剛動過的控制項：'np'／'model'（宣告）、'ws'、'repro'、'restart'
+  let justHit = [];     // 這次 repro 新試出來的任務
 
   // ── 先猜 ──
   const GUESS_LABEL = { run: '重跑，模型換成新值做的', skip: '跳過，模型還是舊值做的' };
@@ -275,6 +280,8 @@ export function mount(el, ctx) {
   const onDecl = (key, val) => {
     const decl = { ...sim.decl, [key]: val };
     sim = freshSim(decl);
+    touched = key;
+    justHit = [];
     flash.hidden = false;
     flash.textContent = '改了 dvc.yaml 的宣告：示意管線回到起點（資料原版、max_depth 4、新參數舊值，評估還沒跑過）。';
     msFlash.hidden = true;
@@ -285,6 +292,8 @@ export function mount(el, ctx) {
 
   const onWs = (key, val) => {
     sim.ws[key] = val;
+    touched = 'ws';
+    justHit = [];
     flash.hidden = true;
     msFlash.hidden = true;   // 那段說明寫的是上一次 repro 的數值，工作區一改就收起來
     renderAll();
@@ -355,6 +364,7 @@ export function mount(el, ctx) {
   function checkMissions() {
     // 新試出來的任務，或第一次照題目的方向（舊值換成新值）試出 np，都顯示這次 repro 的說明
     const fresh = missionHits(sim).filter((x) => !st.done[x.id] || (x.id === 'np' && x.fwd && !st.npFwd));
+    justHit = fresh.map((x) => MISSIONS.find((y) => y.id === x.id).text);
     fresh.forEach((x) => {
       st.done[x.id] = x.text;
       if (x.id === 'np' && x.fwd) st.npFwd = true;
@@ -366,6 +376,7 @@ export function mount(el, ctx) {
       let extra = '';
       if (x.id === 'np' && st.guess) {
         if (!x.fwd) extra = '（題目問的是從舊值換成新值；這次是從新值換回舊值，train 一樣被跳過。）';
+        else if (st.again) extra = `你這次重猜的是「${GUESS_LABEL[st.guess]}」，不過你按過「全部重來」，這是看過答案之後的重答，不算數。這次 train 是跳過，模型還是舊值做的。`;
         else extra = st.guess === 'skip'
           ? '你一開始猜的是「跳過，模型還是舊值做的」，這次 train 確實跳過，模型也確實是舊值做的。'
           : '你一開始猜的是「重跑」，這次 train 其實是跳過，模型還是舊值做的。';
@@ -377,21 +388,28 @@ export function mount(el, ctx) {
 
   reproBtn.addEventListener('click', () => {
     repro(sim);
+    touched = 'repro';
     flash.hidden = true;
     checkMissions();
     renderAll();
   });
   restartBtn.addEventListener('click', () => {
     sim = freshSim(sim.decl);
+    touched = 'restart';
+    justHit = [];
     flash.hidden = false;
     flash.textContent = '示意管線回到起點（資料原版、max_depth 4、新參數舊值，評估還沒跑過）。dvc.yaml 的宣告照你現在的設定。';
     msFlash.hidden = true;
     renderAll();
   });
   resetAll.addEventListener('click', () => {
+    const seen = st.again || st.guess != null;   // 猜過就已經打開過模擬，看得到答案
     store.reset();
-    st = { guess: null, q2: null, q2tries: 0, done: {}, npFwd: false };
+    st = { guess: null, q2: null, q2tries: 0, done: {}, npFwd: false, again: seen };
+    if (seen) save();
     sim = freshSim({ np: false, model: false });
+    touched = null;
+    justHit = [];
     flash.hidden = true;
     msFlash.hidden = true;
     renderAll();
@@ -400,22 +418,28 @@ export function mount(el, ctx) {
 
   function renderAll() {
     // 先猜
+    const okWord = st.again ? '猜好了（你按過「全部重來」，這是看過答案之後的重答，不算數）。' : '猜好了。';
     for (const [id, b] of guessBtnEls) {
       b.setAttribute('aria-pressed', String(st.guess === id));
       b.disabled = st.guess != null;
     }
-    if (st.guess == null) guessMsg.textContent = '猜完會打開下面的示意管線，自己試一次就知道。';
-    else if (st.npFwd) {
+    if (st.guess == null) {
+      guessMsg.textContent = st.again
+        ? '你按過「全部重來」，之前已經看過這一題的答案；這次重猜只是重新打開下面的示意管線，不算猜對猜錯。'
+        : '猜完會打開下面的示意管線，自己試一次就知道。';
+    } else if (st.npFwd && st.again) {
+      guessMsg.textContent = `你這次重猜的是「${GUESS_LABEL[st.guess]}」（這是看過答案之後的重答，不算數）。下面試出來的是：train 沒宣告新參數時，新參數從舊值換成新值，train 被跳過，模型還是舊值做的。`;
+    } else if (st.npFwd) {
       guessMsg.textContent = st.guess === 'skip'
         ? '你猜的是「跳過」，下面已經試出來：train 沒宣告新參數時，新參數從舊值換成新值，train 確實被跳過，模型還是舊值做的。'
         : '你猜的是「重跑」，下面試出來的是：train 沒宣告新參數時，新參數從舊值換成新值，train 被跳過，模型還是舊值做的。';
     } else if (sim.decl.np) {
-      guessMsg.textContent = `猜好了。現在「train 宣告了新參數」是打開的，跟題目不一樣；要看題目的情況，先把它關掉（管線會回到起點），再把新參數換成新值，按 repro。${st.done.np ? '你已經試過從新值換回舊值，train 一樣被跳過。' : ''}`;
+      guessMsg.textContent = `${okWord}現在「train 宣告了新參數」是打開的，跟題目不一樣；要看題目的情況，先把它關掉（管線會回到起點），再把新參數換成新值，按 repro。${st.done.np ? '你已經試過從新值換回舊值，train 一樣被跳過。' : ''}`;
     } else if (sim.train.model.np === 'new') {
-      guessMsg.textContent = `猜好了。${st.done.np ? '你試出來的是從新值換回舊值，train 一樣被跳過；' : ''}題目問的是從舊值換成新值，可是現在的模型已經是新值做的，跟題目的起點不一樣：按「管線回到起點」，再把新參數換成新值，按 repro。`;
+      guessMsg.textContent = `${okWord}${st.done.np ? '你試出來的是從新值換回舊值，train 一樣被跳過；' : ''}題目問的是從舊值換成新值，可是現在的模型已經是新值做的，跟題目的起點不一樣：按「管線回到起點」，再把新參數換成新值，按 repro。`;
     } else {
       // 模型是舊值做的；照題目的方向要「上次 repro 是舊值、這次是新值」
-      const pre = `猜好了。${st.done.np ? '你試出來的是從新值換回舊值，train 一樣被跳過。' : ''}`;
+      const pre = `${okWord}${st.done.np ? '你試出來的是從新值換回舊值，train 一樣被跳過。' : ''}`;
       const other = [];
       if (sim.ws.data !== sim.last.data) other.push('raw.csv');
       if (sim.ws.depth !== sim.last.depth) other.push('max_depth');
@@ -511,6 +535,25 @@ export function mount(el, ctx) {
     sum.className = `rs-sum ${tone}`;
     sum.textContent = text;
 
+    // 每個控制項正下方那一行補上整體結論（手機上結果區在一個畫面以外）
+    let whole;
+    if (!sim.runs) whole = `整體：還沒按 repro，工作區跟起點比${diffs.length ? `改了 ${diffs.length} 處` : '什麼都沒改'}。`;
+    else if (diffs.length) whole = `整體：工作區改了 ${diffs.length} 處、還沒按 repro，下面的結果還是上一次的。`;
+    else if (!mOk) whole = `整體：模型沒跟上工作區（模型用${npVal(model.np)}，工作區是${npVal(sim.ws.np)}），沒有任何錯誤訊息。`;
+    else if (eOk === false) whole = '整體：模型跟上了，評估結果卻不是現在這個模型的，沒有任何錯誤訊息。';
+    else if (eOk === null) whole = '整體：模型跟上工作區，評估還沒跑過。';
+    else whole = '整體：模型和評估結果都跟上工作區。';
+    const reset = sim.runs === 0 && (touched === 'np' || touched === 'model' || touched === 'restart')
+      ? '管線剛回到起點（資料原版、max_depth 4、新參數舊值，評估還沒跑過）。' : '';
+    const hit = touched === 'repro' && justHit.length ? `試出來了：${justHit.join('；')}（說明在下面）。` : '';
+    const add = (line, own, noWhole = false) => { line.textContent = `${line.textContent}${own ? reset : ''}${noWhole ? '' : whole}${own ? hit : ''}`; };
+    add(swDeclNp.line, touched === 'np');
+    add(swDeclModel.line, touched === 'model');
+    add(swData.line, false);
+    add(depthLine, false);
+    add(swNp.line, false);
+    add(reproLine, touched === 'repro' || touched === 'restart', !sim.runs || diffs.length > 0);   // 這兩種情況前半句已經說了還沒按
+
     // 試出來的
     msList.replaceChildren(...MISSIONS.map((m) => {
       const done = st.done[m.id];
@@ -526,7 +569,11 @@ export function mount(el, ctx) {
       b.disabled = settled;
     }
     if (st.q2 == null) q2Msg.textContent = '';
-    else if (st.q2 === Q2.answer) q2Msg.innerHTML = `<strong>對。</strong>${Q2.explain}`;
+    else if (st.q2 === Q2.answer) {
+      q2Msg.innerHTML = st.again
+        ? `<strong>答案就是這個。</strong>（你按過「全部重來」，這是看過答案之後的重答，不算數。）${Q2.explain}`
+        : `<strong>對。</strong>${Q2.explain}`;
+    }
     else if (st.q2tries < 2) q2Msg.innerHTML = `<strong>還不對。</strong>${Q2.hint}想好了再選一次。`;
     else q2Msg.innerHTML = `<strong>還是不對。</strong>答案是「${Q2.options.find((o) => o.id === Q2.answer).text}」。${Q2.explain}`;
 
