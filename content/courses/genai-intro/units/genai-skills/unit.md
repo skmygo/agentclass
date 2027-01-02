@@ -264,24 +264,25 @@ uvx --from skills-ref agentskills validate ./weekly-report
 - **CLAUDE.md vs Skill**：永遠要守的進記憶（每次都載入）；特定任務的做法進 skill（用到才載入）。
 - **agentskills.io**：開放標準：name ≤64 小寫英數連字號且同資料夾名、description ≤1,024；各家擴充欄位不通用，分享前先跑官方驗證器。
 
-## 08 · 換你動手
+## 08 · 測得出問題嗎：自己挑觸發測試的句子
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>在實驗場 2️⃣ 把 skill 數拉到 60、用到 1 個、20 輪、SKILL.md 選 make-lesson：全塞 system prompt 的方案每輪要多少 tokens？塞得進 200K context 的模型嗎？下面那行 listing 字元數又超過 8,000 預算多少？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>在實驗場 3️⃣ 選 Claude，重播「s4（英文的 status update）」的模糊版與精準版：兩者的第一步各是什麼？精準版 description 裡是哪幾個字讓它對上這句英文？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>挑一個你工作上每週都做的 SOP，在實驗場 5️⃣ 寫出它的 SKILL.md：通過驗證、description 講清楚做什麼／何時用／不用於什麼，再替它想 3 句該觸發、3 句「差一點」不該觸發的 prompt。</p>
-</div>
-</ac-legacy>
+第 03 節的觸發實驗用了 12 句、每句跑 3 次。自己測、或請 AI 幫你測一個 skill 時，要拿哪幾句、每句跑幾次，才看得出 description 有沒有問題？先猜一題，再自己勾要測的句子、改每句跑幾次、換 description 和模型，看「沒抓到問題」什麼時候翻成「抓到問題」。（裝幾個 skill 的 token 帳在第 02 節，加總交給腳本在第 04 節，分享給別家 agent 之前先跑官方驗證器在第 06 節，這裡不再重複。）
 
-卡住了？三題在實驗場 6️⃣ 都有折疊解答——先自己做，再打開對照。
+<ac-widget src="./widgets/trigger-test.js" title="觸發測試試算台：你挑的句子測得出問題嗎？" height="1200">
 
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/genai-intro/genai-skills/lesson.py" target="_blank" rel="noopener">到實驗場 6️⃣ 對答案</a>
+（互動載入失敗時的文字版。數字都取自本課開場的實測紀錄，2026-09-24，每句跑 3 次。）
+
+- **模糊版「協助處理報告。」、claude-haiku-4-5，只測「幫我寫這週的週報」3 次**：3 次都叫到，看起來沒問題。可是 12 句全測時，該觸發的 18 次只叫到 12 次：英文的 status update 3 次都沒叫到，「主管要本週工作摘要」只叫到 1 次。只測直說「週報」的那一句，問題就被藏起來了。
+- **太寬版、claude-haiku-4-5，每句只跑 1 次**：12 句都照預期。每句跑 3 次時，「寫請假信」第 2 次叫到了 skill。同一句話這一次叫到、或這一次沒叫，不代表每一次都一樣。
+- **精準版，同一組 12 句、每句 3 次**：claude-haiku-4-5 上 36 次全照預期；換成 qwen3.5-2b，差一點的 18 次裡叫了 10 次。換了模型，觸發測試要重跑。
+
+可以貼給 AI 的交代：「我寫了一個 skill，description 是：『（貼上）』。請幫我做觸發測試：拿直說『週報』的、沒說『週報』的、英文的、差一點不該觸發的句子各幾句，每句各跑 3 次，每一次都記下有沒有叫到這個 skill。交回一張表，最後寫『該觸發幾次裡叫到幾次、不該觸發幾次裡叫了幾次』；只要有一次該叫沒叫、或不該叫卻叫了，先不要說可以用，把那一句和那一次列出來。」
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場。
+
+<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/genai-intro/genai-skills/lesson.py" target="_blank" rel="noopener">到實驗場 6️⃣ 自己跑一次</a>
 
 ## 09 · 情境測驗
 

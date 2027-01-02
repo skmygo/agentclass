@@ -113,7 +113,26 @@ Claude Desktop（`claude_desktop_config.json`）與 Cursor（`.cursor/mcp.json`�
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/mcp-servers/mcp-servers_ext.py" target="_blank" rel="noopener">到 notebook 的 7️⃣ 節：Claude Code／Desktop／Cursor 設定與 fastmcp CLI</a>
 
-## 06 · 情境測驗
+## 06 · 自己組一台 hub：清單上會出現哪些工具、誰連得進來
+
+04、05 節講了合成一台 hub 時的兩條規則。第一條：只會舊的握手協定的老伺服器（像 time），放進 hub 時要釘住握手協定；沒釘住，它的工具會整組從清單上消失，而且沒有任何報錯。Context7 本身是新協定，不用釘。第二條：hub 要開給團隊從外面連，就在 hub 這一層掛上補充課 A 的認證，沒帶 token 的請求一律擋下。
+
+下面是一個在幾種做法之間選擇的練習。先猜一題，再自己勾要放進 hub 的來源、決定 time 要不要釘住、hub 掛不掛認證、這次帶不帶 token，看客戶端列出的工具清單怎麼跟著變，找出結果會翻轉的地方。
+
+<ac-widget src="./widgets/hub.js" title="自己組一台 hub：勾一勾，看客戶端列到哪些工具" height="820">
+
+這裡是一個可以調整的試算，需要 JavaScript 才能操作。它只照 04、05 節的規則算（簡化的示意，不是實測）。hub 裡可以放三個來源：自己的工具（hello）、time（兩個工具）、Context7（兩個工具）。試出來的幾個結果：
+
+- 三個來源都放進去、time 釘住握手協定、hub 沒掛認證：五個工具都在；但任何人不帶 token 也看得到。
+- time 沒有釘住：time 的兩個工具整組不見，其他三個照常，而且沒有任何報錯。只看有沒有報錯，看不出少了東西。
+- hub 掛上認證、這次沒帶 token：整台被擋下，一個工具也看不到。
+- hub 掛上認證、這次帶了 token：放行，預期的工具都在。驗收認證要兩種都試。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/mcp-servers/mcp-servers_ext.py" target="_blank" rel="noopener">notebook 末節有原本的三道挑戰與折疊解答</a>
+
+## 07 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

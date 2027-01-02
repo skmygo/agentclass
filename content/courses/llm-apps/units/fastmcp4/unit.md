@@ -123,7 +123,21 @@ claude mcp add --transport http tea http://localhost:8000/mcp
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/fastmcp4/fastmcp4_ext.py" target="_blank" rel="noopener">到 notebook 的 5️⃣ 節：部署方式與 4.0 其他改動</a>
 
-## 05 · 情境測驗
+## 05 · 把請求分到三台副本：哪一種協定接得住
+
+02 節的表格最後一列說：舊協定的請求只能回到發 session 的那台，新協定落到任何一台都行。假設你要把伺服器多開成幾份（副本），在兩種協定裡選一個。下面由你決定每一發請求落到哪一台，看 add 拿不拿得到結果。
+
+先猜一個，再動手分：試試只開一台、全部落在同一台、輪流落到每一台，各是什麼結果。
+
+<ac-widget src="./widgets/split.js" title="把請求分到副本上：哪一發會卡住？" height="720">
+
+這裡是一個可以操作的試算，需要 JavaScript。沒有 JavaScript 時的結論：只開一台副本時，兩種協定都拿得到 add 的結果，看不出差別。開兩台或三台時，舊協定要 6 發都剛好回到發 session id 的那一台才會通；只要有一發落到別台（例如輪流落到 A、B、C，第 2 發就落到 B），那一發就卡住。新協定的 3 發不帶 session id，落到哪一台都能處理，add 照樣拿到 3。所以要開多台副本、又沒辦法安排同一位客人都回同一台時，選新協定；請 AI 開好多台副本後，要看到連續呼叫好幾次、三台都處理過而且結果都對，才算證明換台也接得住。（這是簡化的示意，不是實測。）
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/fastmcp4/fastmcp4_ext.py" target="_blank" rel="noopener">notebook 末節有原本的三道挑戰與折疊解答</a>
+
+## 06 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

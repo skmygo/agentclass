@@ -82,22 +82,25 @@ context = "\n\n".join(f"[{i+1}] {h.payload['text']}" for i, h in enumerate(hits)
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/rag-zh/rag-zh_ext.py" target="_blank" rel="noopener">到 notebook 的 6️⃣–7️⃣ 節：評測表、長條圖、範圍外問題</a>
 
-## 05 · 換你動手
+## 05 · 拉一條線：哪些問題該在送出前擋下
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p><span class="kbd">top_k</span> 改 1 再跑評測——哪一題最先出錯、為什麼？改 5 會不會因雜訊變差？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>在手冊加一個新小節（例如「外送服務」），不改其他程式重跑——新知識立刻可用，這是 RAG 相對微調的最大優勢。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>刪掉「手冊裡沒有寫」那句看牛排問題怎麼答；再加一個分數門檻，top-1 太低就不送模型。用評測找出不誤殺的門檻。</p>
-</div>
-</ac-legacy>
+前面的分數有個規律：手冊有寫的題，排第一那段的分數比較高；手冊沒寫的牛排，三段全部低於 0.4。假設你要在兩種做法裡選一個：只靠提示詞的規矩，或是再加一道保險——設一條線，分數低於這條線的段落不送給模型，一段都不剩就直接回「手冊裡沒有寫」。
 
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
+下面用開頭那四題的實測分數試試看。先猜手冊有寫的三題裡，哪一題最先被誤擋（明明有寫卻被擋下），再拉線，看四題各自送出哪幾段、哪一題被擋下。
+
+<ac-widget src="./widgets/line.js" title="拉一條線：分數低於線的段落不送給模型" height="900">
+
+這是一個可以拉動的試算，需要 JavaScript 才能操作。它用開頭互動的實測分數，假設「低於線的段落不送、一段都不剩就直接回『手冊裡沒有寫』」（簡化的示意，不是實測的回答）：
+
+- 四題排第一那段的分數：Wi-Fi 密碼 0.70、最怕生的貓 0.53、領養費用 0.72、牛排（手冊沒寫）0.37。
+- 線在 0.37 以下：一題都擋不到，牛排照樣有段落送進去，只靠提示詞的規矩。
+- 線在 0.38 到 0.53 之間：有寫的三題都送得進去，牛排被擋下。
+- 線超過 0.53：「哪一隻貓最怕生？」也被擋掉，明明手冊有寫卻回「手冊裡沒有寫」；超過 0.70、0.72 再擋掉 Wi-Fi 和領養。
+- 四題只是四個例子，正式用之前要多加幾題手冊有寫和沒寫的問題重跑評測。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/rag-zh/rag-zh_ext.py" target="_blank" rel="noopener">notebook 末節有原本的三道挑戰與折疊解答</a>
 
 ## 06 · 情境測驗
 
@@ -143,7 +146,7 @@ context = "\n\n".join(f"[{i+1}] {h.payload['text']}" for i, h in enumerate(hits)
    ],
    "answer": 0,
    "code": "問：你們有賣牛排嗎？\n答：目前菜單主要提供飲品和少量貓友好點心，未列有牛排。\n（手冊從頭到尾沒提過菜單內容——「飲品和點心」是模型自己腦補的）",
-   "explain": "這正是課裡 LEVEL 3 拿掉那句規矩後的實測結果：模型從「咖啡廳」自行腦補菜單，講得很像真的。修法是把三條規矩加回 system prompt——少一條都不行。B 症狀相似但題目已說檢索正常；C 搞錯層次——編造不是能力問題，是沒有被禁止，大模型一樣混著講；D 撈不到不存在的東西，手冊裡根本沒有菜單段落。"
+   "explain": "這正是實驗場裡那道挑戰題（刪掉「手冊裡沒有寫」那句，看牛排問題怎麼答）的實測結果：模型從「咖啡廳」自行腦補菜單，講得很像真的。修法是把三條規矩加回 system prompt——少一條都不行。B 症狀相似但題目已說檢索正常；C 搞錯層次——編造不是能力問題，是沒有被禁止，大模型一樣混著講；D 撈不到不存在的東西，手冊裡根本沒有菜單段落。"
   },
   {
    "type": "single",

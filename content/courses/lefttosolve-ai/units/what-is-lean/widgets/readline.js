@@ -9,11 +9,12 @@ const CSS = `
 .rl-code { margin: 0; padding: .7rem .75rem; border-radius: var(--ac-radius); background: var(--ac-code-bg); color: var(--ac-code-fg); font: 1.02rem/2.3 var(--ac-font-mono); white-space: normal; overflow-wrap: anywhere; }
 .rl-line { display: block; }
 .rl-line + .rl-line { padding-left: 2ch; }
-.rl-seg { display: inline-block; font: inherit; line-height: 1.5; color: inherit; background: var(--ac-mark-soft); border: 1px dashed var(--ac-border-strong); border-radius: 6px; padding: .05rem .35rem; margin: 0 .05rem; cursor: pointer; white-space: nowrap; min-height: 34px; }
+.rl-seg { display: inline-block; font: inherit; line-height: 1.5; color: inherit; background: var(--ac-mark-soft); border: 1px dashed var(--ac-border-strong); border-radius: 6px; padding: .05rem .35rem; margin: 0 .05rem; cursor: pointer; white-space: nowrap; min-height: 44px; margin-block: .1rem; }
 .rl-seg:hover { border-style: solid; border-color: var(--ac-accent); }
 .rl-seg:focus-visible { outline: 2px solid var(--ac-focus-ring); outline-offset: 2px; }
 .rl-seg.is-done { background: var(--ac-ok-soft); border: 1px solid var(--ac-ok); }
 .rl-seg[aria-pressed="true"] { background: var(--ac-accent-soft); border: 2px solid var(--ac-accent); }
+.rl-bar .ac-btn { min-height: 44px; }
 .rl-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .8rem; }
 .rl-prog { font-size: .9rem; color: var(--ac-fg-muted); }
 .rl-prog strong { color: var(--ac-fg); }
@@ -29,7 +30,7 @@ const CSS = `
 .rl-ask { border: 1px solid var(--ac-border); border-radius: var(--ac-radius); padding: .6rem .7rem; display: grid; gap: .45rem; background: var(--ac-surface); }
 .rl-ask p { margin: 0; }
 .rl-opts { display: grid; gap: .4rem; }
-.rl-opts .ac-btn { justify-content: flex-start; text-align: left; white-space: normal; height: auto; min-height: 40px; padding-top: .4rem; padding-bottom: .4rem; }
+.rl-opts .ac-btn { justify-content: flex-start; text-align: left; white-space: normal; height: auto; min-height: 44px; padding-top: .4rem; padding-bottom: .4rem; }
 .rl-opts .ac-btn[data-mark="ok"] { border-color: var(--ac-ok); background: var(--ac-ok-soft); color: var(--ac-fg); opacity: 1; }
 .rl-opts .ac-btn[data-mark="bad"] { border-color: var(--ac-danger); background: var(--ac-danger-soft); color: var(--ac-fg); opacity: 1; }
 `;

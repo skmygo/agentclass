@@ -208,7 +208,27 @@ $ dagster dev -f pipeline.py      # 開 http://localhost:3000，同時起 webser
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/dagster-automation/dagster-automation_ext.py" target="_blank" rel="noopener">到 notebook 的 7️⃣–8️⃣ 節：重試事件、失敗通知、Definitions 全景圖</a>
 
-## 07 · 情境測驗
+## 07 · 等不等上游：自己拉時刻，看每日那一片用到哪一天的資料
+
+第 05 節說「排程不會等上游，`on_cron` 會」。這句話平常看不出差別：上游準時的日子，兩種做法都拿到新資料。你要在兩種做法裡選一個之前，先自己把一天排出來，找出結果在哪裡翻過來。
+
+下面的情境是：每日那一片的下游掛 eager，另一個團隊的上游每天 3 點之後才更新，幾點不一定。先猜一題，再自己換觸發方式、拉排程和上游的時刻、開關「上游這一天沒有更新」，看每日那一片幾點跑、用的是哪一天的資料。
+
+<ac-widget src="./widgets/wait-sim.js" title="等不等上游：一天的時間軸" height="720">
+
+（互動載入不了時的文字版。時刻都是假設的情況，規則照第 05 節：排程時間到就跑、不看上游；`on_cron` 在 3 點之後、等上游這個週期更新過了才請求；掛 eager 的下游跟著上游更新。）
+
+- **每天 3 點的排程、上游 04:15 才更新**：3 點準時跑，用的是前一天舊的資料，下游也跟著，整條線沒有錯誤訊息。
+- **排程挪到 05:00、上游 04:15 更新**：這一天拿到新資料，但只是上游剛好比排程早；上游哪天晚過 5 點，就翻回舊資料。把排程一直往後挪，只是每天多等。
+- **改掛 `on_cron` 每天 3 點**：3 點過了、上游還沒更新就先不動；上游一到，下一次評估才請求每日那一片，再下一次輪到下游。上游拉到幾點，用的都是這一天新的資料。
+- **上游整天沒更新**：`on_cron` 整天不請求，沒有拿舊資料去算；排程照樣準時跑，用前一天的資料算出一份看起來正常的結果。
+- **怎麼確認交回來的 `on_cron` 真的會等**：讓上游晚一點才更新，看它是不是等上游到了才跑。上游早到的日子拿到新資料、這一天有跑出結果、下游也跟著更新，排程版本也做得到，分不出來。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/dagster-automation/dagster-automation_ext.py" target="_blank" rel="noopener">到 notebook 末節的三個挑戰（附折疊解答）</a>
+
+## 08 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

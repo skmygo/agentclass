@@ -132,3 +132,26 @@ test('validateQuiz：hint 要是字串；寫出正確選項原文、放在兩個
   assert.match(msgs({ ...single, hint: '第一行\n第二行' }).join(), /warning:.*hint 只能一行/);
   assert.deepEqual(hintLeaks({ ...single, hint: '' }), []);
 });
+
+test('單選與多選的選項在畫面上固定打亂一次；提到選項位置的題目照作者的順序', async () => {
+  const { optionOrder } = await import('../components/quiz/shared.js');
+  const q = { q: '哪一個是質數？', options: ['4', '7', '9', '15'], answer: 1 };
+  const order = optionOrder(q, 'quiz-1');
+  assert.deepEqual([...order].sort(), [0, 1, 2, 3]);
+  assert.notDeepEqual(order, [0, 1, 2, 3]);
+  assert.deepEqual(optionOrder(q, 'quiz-1'), order, '同一題每次載入都一樣，存下來的作答對得回去');
+  const keep = [0, 1, 2, 3];
+  assert.deepEqual(optionOrder({ ...q, options: ['4', '7', '9', '以上皆非'] }, 'quiz-1'), keep);
+  for (const explain of ['選項 B 才對。', '**A 不對**：4 是 2×2。**B 對**。', 'C 方向錯了。', '只有第二種才是質數。', '第一句只是語氣很強。', '最後一個不是質數。']) {
+    assert.deepEqual(optionOrder({ ...q, explain }, 'quiz-1'), keep, explain);
+  }
+  for (const explain of ['7 只能被 1 和自己整除。', '用 A/B 測試也一樣。', 'API 回 200。', 'CPU 與 GPU 都可以。']) {
+    assert.notDeepEqual(optionOrder({ ...q, explain }, 'quiz-1'), keep, explain);
+  }
+  assert.equal(quizSig([{ ...q, shuffle: false }]), quizSig([q]), '補上 shuffle 不會讓讀者的作答作廢');
+  assert.deepEqual(optionOrder({ ...q, shuffle: false }, 'quiz-1'), keep);
+  assert.deepEqual(optionOrder({ q: '對嗎？', options: ['對', '不對'], answer: 0 }, 'quiz-1'), [0, 1]);
+  const spread = new Set();
+  for (let i = 0; i < 40; i++) spread.add(optionOrder({ ...q, q: `第 ${i} 題` }, 'quiz-1').indexOf(1));
+  assert.equal(spread.size, 4, '正解會落在每一個位置');
+});

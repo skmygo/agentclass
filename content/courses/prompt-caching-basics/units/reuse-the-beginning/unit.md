@@ -23,7 +23,7 @@ AI 不會自己記得上一次收到什麼。小幫手每次呼叫 AI，都要�
 
 Anthropic 的說明頁把這件事畫成一張圖：每一輪送出的內容，是前面全部的對話，再加上這一次的新訊息（出處：[Anthropic〈Context windows〉](https://platform.claude.com/docs/en/build-with-claude/context-windows)，2027-01-02 查閱）。所以來回到第 6 次，系統說明和退貨規定已經各送了 6 次。來回越多、前面越長，重複送的就越多。
 
-這次的素材是 Hugging Face 的一支影片，從章節標題看，它一開頭談的就是這件事：會自己反覆呼叫 AI、一做就好幾輪的程式，跑越久越貴。這種程式叫 **AI 代理**，客服小幫手就是一個小小的例子。出處：[Prompt Caching Explained: Stop Overpaying for AI Agents](https://www.youtube.com/watch?v=SkM4k4SKvCM)（Hugging Face，2026-08-10，17 分鐘，英文）；想先看中文整理，可以讀 [AI 武林的介紹頁](https://aiwulin.itsmygo.uk/c/6dbcd6a402/)。
+Hugging Face 有一支講提示快取的影片，開頭談的正是這件事：會自己反覆呼叫 AI、一做就好幾輪的程式，為什麼跑越久越貴。這種程式叫 **AI 代理**，客服小幫手就是一個小小的例子。出處：[Prompt Caching Explained: Stop Overpaying for AI Agents](https://www.youtube.com/watch?v=SkM4k4SKvCM)（Hugging Face，2026-08-10，17 分鐘，英文）；想先看中文整理，可以讀 [AI 武林的介紹頁](https://aiwulin.itsmygo.uk/c/6dbcd6a402/)。
 
 <ac-callout type="note" title="你平常用的聊天 App 呢？">
 
@@ -35,7 +35,7 @@ Anthropic 的說明頁把這件事畫成一張圖：每一輪送出的內容，�
 
 **快取**的意思是：把剛處理過的東西暫時留著，下次碰到一樣的，直接拿來用。**提示快取**就是 AI 服務把最近讀過的那段開頭暫時留著；下一次送來的內容，開頭跟上次一字不差，這一段就直接接著用，不用從頭再讀一次。
 
-接著用的這一段，收費便宜很多。Anthropic 的說明頁寫，從快取讀的部分是原價的 0.1 倍（幾個較新的型號是 0.05 倍）；OpenAI 的說明頁寫，最多可以省 95%。這個單元拿「約一成」當例子。AI 武林對素材的整理，也把「重複處理的部分，成本可以降到約十分之一」列為重點。出處：[Anthropic〈Prompt caching〉](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)、[OpenAI〈Prompt caching〉](https://developers.openai.com/api/docs/guides/prompt-caching)，2027-01-02 查閱。
+接著用的這一段，收費便宜很多。Anthropic 的說明頁寫，從快取讀的部分是原價的 0.1 倍（幾個較新的型號是 0.05 倍）；OpenAI 的說明頁寫，最多可以省 95%。這個單元拿「約一成」當例子。AI 武林對這支影片的整理，也把「重複處理的部分，成本可以降到約十分之一」列為重點。出處：[Anthropic〈Prompt caching〉](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)、[OpenAI〈Prompt caching〉](https://developers.openai.com/api/docs/guides/prompt-caching)，2027-01-02 查閱。
 
 能不能接著用，看三條規則。兩家說明頁都是這個意思，後面的互動與測驗都只用這三條：
 
@@ -191,7 +191,7 @@ AI 武林的整理特別點出一種情況：系統說明裡放了每次都會�
 - **第 1 輪是 0 很正常。** 快取要先存才能讀，第一次還沒有東西可以接。從第 2 輪起，大部分應該都從快取讀，像報告甲。
 - **第 2 輪以後還是 0，就是沒用上。** 可能的原因：開頭每次都有地方在變，像報告乙；兩輪之間隔太久，快取過期了；開頭太短，Anthropic 的說明頁寫，太短的內容不會被存，而且不會出現任何錯誤訊息；或是沒有開。碰到這種數字，可以這樣回 AI：「第 2 輪以後還是 0 成從快取讀，請查是開頭有地方在變、隔太久、開頭太短，還是沒有開，改好再跑三輪給我看。」
 
-之後每個月看帳單時也一樣：只聽到「已經開了快取」還不夠，要看到「有幾成是從快取讀的」這個數字。素材影片最後一段的標題就是「總結與監看快取」，AI 武林的整理也寫到要追蹤快取用上了多少：看得到數字，才知道有沒有省到。
+之後每個月看帳單時也一樣：只聽到「已經開了快取」還不夠，要看到「有幾成是從快取讀的」這個數字。Hugging Face 那支講提示快取的影片，最後一段的標題就是「總結與監看快取」，AI 武林的整理也寫到要追蹤快取用上了多少：看得到數字，才知道有沒有省到。
 
 ## 小測驗
 
@@ -218,4 +218,4 @@ AI 武林的整理特別點出一種情況：系統說明裡放了每次都會�
 </script>
 </ac-quiz>
 
-重點只有一句：**開頭一字不差，才接得上快取。** 請 AI 做會反覆呼叫 AI 的小工具時，交代它把不變的放前面、會變的放後面；交回來，看「幾成從快取讀」這個數字，確認真的省到了。想看原始講解，可以回到素材影片〈[Prompt Caching Explained](https://www.youtube.com/watch?v=SkM4k4SKvCM)〉。
+重點只有一句：**開頭一字不差，才接得上快取。** 請 AI 做會反覆呼叫 AI 的小工具時，交代它把不變的放前面、會變的放後面；交回來，看「幾成從快取讀」這個數字，確認真的省到了。想看原始講解，可以回到 Hugging Face 的影片〈[Prompt Caching Explained](https://www.youtube.com/watch?v=SkM4k4SKvCM)〉。

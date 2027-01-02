@@ -32,7 +32,7 @@ legacy_assets: [legacy.css, legacy.js]
 <ac-legacy>
 <div class="mem">
   <div class="m a"><h4>請求內狀態</h4><p><span class="kbd">ctx.set_state</span>／<span class="kbd">get_state</span></p><p>活在伺服器記憶體、<b>一個請求</b>就沒了：middleware 算好的東西給工具用。</p><p>跨副本：不需要。</p></div>
-  <div class="m b"><h4>Session 狀態</h4><p><span class="kbd">SessionId</span>／<span class="kbd">UserSession</span></p><p>資料在<b>伺服器端的 store</b>，客戶端只拿鑰匙；活到 <span class="kbd">end_session</span> 或 store 的 TTL。</p><p>跨副本：共用 store。</p></div>
+  <div class="m b"><h4>Session 狀態</h4><p><span class="kbd">SessionId</span>／<span class="kbd">UserSession</span></p><p>資料在<b>伺服器端的 store</b>（伺服器端專門存放 session 資料的地方：可以是一台副本自己的記憶體，也可以是所有副本都連得到的共用資料庫），客戶端只拿鑰匙；活到 <span class="kbd">end_session</span>（主動結束這個 session）或 store 的 TTL（存放期限，時間到自動清掉）。</p><p>跨副本：共用 store。</p></div>
   <div class="m c"><h4>請求狀態</h4><p><span class="kbd">InputRequiredResult.request_state</span></p><p><b>真的經過客戶端</b>：伺服器發、客戶端下一回合帶回；預設 10 分鐘。</p><p>跨副本：共用金鑰。</p></div>
 </div>
 </ac-legacy>
@@ -111,7 +111,28 @@ notebook 證明：共用金鑰的副本 C 發的 token，到副本 D 照樣完�
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/fastmcp4-state/fastmcp4-state_ext.py" target="_blank" rel="noopener">到 notebook 的 6️⃣–7️⃣ 節：跨副本、金鑰環、該用哪一種記憶</a>
 
-## 06 · 情境測驗
+## 06 · 訂位跨副本：人數放哪、副本要共用什麼
+
+02 節的訂位工具要走三回合：第 1 回合問人數，第 2 回合拿到人數、再問日期，第 3 回合才用得到人數。上線時開了好幾台副本，同一段訂位的每一回合可能落到不同台。你要決定兩件事：人數放在哪一種記憶，副本之間要共用什麼。這裡說的 store，是伺服器端專門存放 session 資料的地方：可以是某一台副本自己的記憶體，也可以是所有副本都連得到的一個共用資料庫；客戶端手上只有一把對應的鑰匙。
+
+下面先猜一個情況，再自己動手：改人數記在哪、副本數、共不共用 store 和金鑰，再決定每一回合落到哪一台，看第 3 回合拿不拿得到人數、卡在哪一句。
+
+<ac-widget src="./widgets/route.js" title="訂位跨副本：第 3 回合拿不拿得到人數" height="900">
+
+這裡是一個可以操作的試算，需要 JavaScript。它照 01、05 節的規則算（簡化的示意，不是實測），試得出這幾種結果：
+
+- 人數記在請求內狀態：連只開一台都卡在第 3 回合，因為每一回合都是新的請求，上一回合記的已經沒了。
+- 只開一台，或第 2、3 回合剛好落在同一台：session 狀態、請求狀態都照樣訂好，看不出要不要共用。
+- 人數記在 session 狀態、第 3 回合換到別台：副本之間不共用 store 就回「Invalid or unknown session」；共用 store 就訂好，共不共用金鑰沒差。
+- 人數記在請求狀態、第 3 回合換到別台：副本之間不共用金鑰就回「Invalid or expired requestState」；共用金鑰就訂好，共不共用 store 沒差。
+
+所以收 AI 部署好的多台副本時，要看到一段訂位中途換到別台、照樣訂好才算數。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/fastmcp4-state/fastmcp4-state_ext.py" target="_blank" rel="noopener">notebook 末節有原本的三道挑戰與折疊解答</a>
+
+## 07 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

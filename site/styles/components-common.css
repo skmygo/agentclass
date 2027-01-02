@@ -310,3 +310,11 @@ kbd, .ac-kbd {
 .ac-wide-dialog::backdrop { background: rgba(10, 12, 16, .72); }
 .ac-wide-dialog > .ac-run__frame { box-shadow: var(--ac-shadow-2, 0 20px 50px rgba(0, 0, 0, .45)); }
 html.ac-noscroll { overflow: hidden; }
+
+/* 觸控裝置：小按鈕的可點範圍補到 44px；程式行尾的註記不跟著程式一起被選取 */
+@media (pointer: coarse) {
+  .ac-btn--sm, .ac-stepper .ac-btn { min-height: 2.75rem; }
+  .ac-btn--sm.ac-btn--icon { width: 2.75rem; min-width: 2.75rem; }
+  .ac-codeblock > .ac-copy { min-width: 2.75rem; min-height: 2.75rem; }
+}
+.ac-anno { -webkit-user-select: none; user-select: none; }

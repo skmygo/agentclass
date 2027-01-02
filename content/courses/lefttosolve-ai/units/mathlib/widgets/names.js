@@ -25,6 +25,11 @@ const CSS = `
 .nm-dict li code { font-size: .82rem; flex: none; }
 .nm-dict li.is-wait span { color: var(--ac-fg-subtle); }
 .nm-nav { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: space-between; }
+.nm-navnote { margin: -.3rem 0 0; font-size: .9rem; color: var(--ac-fg-muted); }
+.nm-navnote strong { color: var(--ac-fg); }
+/* 手機也好點：分頁鈕、選項、上一個／重來／下一個都至少 44px 高 */
+.nm .ac-choice__btn, .nm .lk-opts .ac-btn, .nm-nav .ac-btn { min-height: 44px; }
+.nm .ac-choice__btn { min-width: 44px; }
 `;
 
 // 零件字典（只收本 widget 用到的）
@@ -81,7 +86,7 @@ const NAMES = [
 ];
 
 export async function mount(el, ctx) {
-  const { h, inlineMd, findStep, choiceGroup } = ctx.lib;
+  const { h, inlineMd, findStep, choiceGroup, escapeHtml } = ctx.lib;
   ctx.css(KIT_CSS);
   ctx.css(CSS);
   const run = await ctx.runs('names');
@@ -94,10 +99,14 @@ export async function mount(el, ctx) {
 
   const sig = NAMES.map((n) => `${n.name}:${n.options.length}`).join('|');
   const store = ctx.persist('v1', {
-    default: { sig, cur: NAMES[0].name, picks: {} },
+    default: { sig, cur: NAMES[0].name, picks: {}, seen: {} },
     validate: (v) => v && v.sig === sig && typeof v.picks === 'object',
   });
-  let st = { ...store.get(), picks: { ...store.get().picks } };
+  // seen：看過答案的名字（按「重來」也不清掉）；重來之後再猜這些名字，標成看過答案之後的重答，不算分
+  let st = { ...store.get(), picks: { ...store.get().picks }, seen: { ...(store.get().seen || {}) } };
+  for (const k of Object.keys(st.picks)) st.seen[k] = st.seen[k] || 'fresh';
+  // st.seen[name]：'fresh'＝這次的作答是第一次猜；'retry'＝看過答案之後重答
+  const counts = (n) => st.picks[n.name] != null && st.seen[n.name] === 'fresh';
   const save = () => store.set(st);
 
   const score = h('div', { class: 'nm-score', 'aria-live': 'polite' });
@@ -108,7 +117,8 @@ export async function mount(el, ctx) {
   const body = h('div', { class: 'nm' });
   const dict = h('div', { class: 'nm-dict' });
   const nav = h('div', { class: 'nm-nav' });
-  el.append(h('div', { class: 'nm' }, h('div', { class: 'nm-top' }, tabs.el, score), body, nav, dict));
+  const navNote = h('p', { class: 'nm-navnote', 'aria-live': 'polite' });
+  el.append(h('div', { class: 'nm' }, h('div', { class: 'nm-top' }, tabs.el, score), body, nav, navNote, dict));
 
   function render() {
     const idx = Math.max(0, NAMES.findIndex((n) => n.name === st.cur));
@@ -121,12 +131,14 @@ export async function mount(el, ctx) {
       let badge = b.querySelector('.ac-choice__badge');
       if (p == null) { badge?.remove(); return; }
       if (!badge) { badge = h('span', { class: 'ac-choice__badge' }); b.append(badge); }
-      badge.textContent = n.options[p]?.ok ? '✓' : '✗';
+      badge.textContent = counts(n) ? (n.options[p]?.ok ? '✓' : '✗') : '重答';
     });
     if (tabs.value !== N.name) tabs.set(N.name);
-    const right = NAMES.filter((n) => st.picks[n.name] != null && n.options[st.picks[n.name]]?.ok).length;
-    const done = NAMES.filter((n) => st.picks[n.name] != null).length;
-    score.innerHTML = `猜過 <strong>${done}</strong>／${NAMES.length}，猜對 <strong>${right}</strong>`;
+    const right = NAMES.filter((n) => counts(n) && n.options[st.picks[n.name]]?.ok).length;
+    const done = NAMES.filter((n) => counts(n)).length;
+    const retries = NAMES.filter((n) => st.picks[n.name] != null && !counts(n)).length;
+    const scoreHtml = `猜過 <strong>${done}</strong>／${NAMES.length}，猜對 <strong>${right}</strong>${retries ? `（另有 ${retries} 個是看過答案之後的重答，不算分）` : ''}`;
+    score.innerHTML = scoreHtml;
 
     // 名字拆成零件：同一個零件同一個顏色
     const colorOf = {};
@@ -138,10 +150,13 @@ export async function mount(el, ctx) {
       nameBox.append(h('span', { class: 'nm-part', style: { '--nm-c': colorOf[p] } }, h('code', {}, p), h('span', {}, WORDS[p] || '')));
     });
     const kids = [nameBox, h('p', { class: 'nm-read', html: inlineMd(`**照零件念：**${N.read}`) })];
+    const wasSeen = picked == null && !!st.seen[N.name];
+    if (wasSeen) kids.push(h('p', { class: 'nm-navnote' }, '你已經看過這個名字的答案：這次再選，會標成看過答案之後的重答，不算分。'));
     kids.push(ask(ctx, {
-      q: N.q, options: N.options, picked,
-      onPick: (i) => { st.picks[N.name] = i; save(); render(); },
-      explain: N.after,
+      q: N.q, options: N.options, picked, retry: picked != null && st.seen[N.name] === 'retry',
+      onPick: (i) => { st.seen[N.name] = st.seen[N.name] ? 'retry' : 'fresh'; st.picks[N.name] = i; save(); render(); },
+      // 解說後面接整體進度，手機上選完就在選項正下方看得到
+      explain: `${N.after}　目前：${scoreHtml.replace(/<\/?strong>/g, '')}。`,
     }));
     if (picked != null) {
       const step = outs[N.name];
@@ -155,9 +170,15 @@ export async function mount(el, ctx) {
     const next = idx < NAMES.length - 1 ? NAMES[idx + 1] : null;
     nav.replaceChildren(
       h('button', { type: 'button', class: 'ac-btn ac-btn--sm', disabled: !prev, onclick: () => { st.cur = prev.name; save(); render(); } }, '← 上一個'),
-      h('button', { type: 'button', class: 'ac-btn ac-btn--sm', onclick: () => { st = { sig, cur: NAMES[0].name, picks: {} }; store.reset(); render(); } }, '重來'),
+      h('button', { type: 'button', class: 'ac-btn ac-btn--sm', onclick: () => {
+        const seen = {}; for (const k of Object.keys(st.seen)) seen[k] = 'retry';
+        st = { sig, cur: NAMES[0].name, picks: {}, seen }; save(); render();
+      } }, '重來'),
       h('button', { type: 'button', class: 'ac-btn ac-btn--sm ac-btn--primary', disabled: !next, onclick: () => { st.cur = next.name; save(); render(); } }, '下一個 →'),
     );
+    // 上一個／重來／下一個正下方：現在在哪一個、猜了沒、整體進度（手機上不必往上捲）
+    const where = picked == null ? '還沒猜，題目在上面' : !counts(N) ? '看過答案之後的重答，不算分' : N.options[picked]?.ok ? '猜對了' : '猜錯了';
+    navNote.innerHTML = `第 <strong>${idx + 1}</strong>／${NAMES.length} 個：${escapeHtml(N.name)}（${where}）。${scoreHtml}`;
 
     // 零件字典：猜過的名字用到的零件才顯示意思
     const seen = new Set(NAMES.filter((n) => st.picks[n.name] != null).flatMap((n) => n.parts));

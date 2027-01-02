@@ -13,7 +13,7 @@ const CASES = [
       ['  · unfold IsLatin; decide +kernel', 'hl'],
       ['  · unfold Orthogonal; decide +kernel', 'hl'],
     ],
-    hint: '三個子目標（L 是拉丁方、M 是拉丁方、L 與 M 正交）都交給 `decide +kernel`：Lean 核心把每一種情況真的算過一遍。',
+    hint: '上面說的三件事（L 是拉丁方、M 是拉丁方、L 與 M 正交）都交給 `decide +kernel`：Lean 核心把每一種情況真的算過一遍。',
     why: '兩道關卡都過：編譯沒有錯誤，用到的公理只有 `propext`，在允許的三個之內。這就是一份合格的證明。',
   },
   {
@@ -74,10 +74,17 @@ const CSS = `
 .vd-code .is-bad { background: var(--ac-danger-soft); box-shadow: inset 3px 0 0 var(--ac-danger); }
 .vd-code .vd-side { color: var(--ac-danger); font-family: var(--ac-font-sans); font-weight: 600; margin-left: 1rem; }
 .vd-file { font-size: .8rem; color: var(--ac-fg-muted); }
+.vd-topic { margin: 0; }
 .vd-hint { margin: 0; font-size: .92rem; color: var(--ac-fg-muted); }
 .vd-ask { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .vd-ask > span { font-weight: 600; margin-right: .25rem; }
-.vd-ask .ac-btn { min-height: 40px; }
+.vd-ask .ac-btn { min-height: 44px; }
+.vd .ac-choice__btn { min-height: 44px; min-width: 44px; }
+.vd-foot .ac-btn { min-height: 44px; }
+.vd-seen { margin: 0; font-size: .88rem; color: var(--ac-fg-muted); }
+.vd-prog { margin: 0; font-size: .9rem; font-weight: 600; }
+.vd-dl { display: flex; flex-wrap: wrap; align-items: center; column-gap: .6rem; }
+.vd-dl a { display: inline-flex; align-items: center; min-height: 44px; }
 .vd-ask .ac-btn[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ac-fg-subtle); }
 .vd-gates { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .5rem; }
 .vd-gate { border-radius: var(--ac-radius-sm); padding: .5rem .65rem; border: 1px solid var(--ac-border); font-size: .9rem; min-width: 0; }
@@ -124,16 +131,24 @@ export async function mount(el, ctx) {
   const results = CASES.map((c) => parse(run.steps[c.step - 1]));
   if (results.some((r) => !r)) throw new Error('實跑紀錄的格式和預期不同');
 
+  // g：每份的猜測；seen：揭曉過答案的；retry：看過答案之後才重答的（不算分）
+  const isObj = (v) => v && typeof v === 'object';
   const store = ctx.persist('guesses', {
-    default: {}, version: 1,
-    validate: (v) => v && typeof v === 'object' && Object.values(v).every((x) => x === 'ACCEPTED' || x === 'REJECTED'),
+    default: { g: {}, seen: {}, retry: {} }, version: 2,
+    validate: (v) => isObj(v) && isObj(v.g) && isObj(v.seen) && isObj(v.retry)
+      && Object.values(v.g).every((x) => x === 'ACCEPTED' || x === 'REJECTED'),
   });
-  let guesses = { ...store.get() };
+  const saved = store.get();
+  let guesses = { ...saved.g };
+  const seen = { ...saved.seen };
+  let retry = { ...saved.retry };
+  const save = () => store.set({ g: guesses, seen, retry });
   let cur = Math.max(0, CASES.findIndex((c) => !guesses[c.id]));
 
   const badge = (c) => {
     const g = guesses[c.id];
     if (!g) return null;
+    if (retry[c.id]) return '重答';
     return g === results[CASES.indexOf(c)].verdict ? '✓' : '✗';
   };
   const pick = choiceGroup(CASES.map((c, i) => ({ id: c.id, label: `第 ${i + 1} 份：${c.short}`, badge: badge(c) })), {
@@ -144,9 +159,14 @@ export async function mount(el, ctx) {
   const sumBox = h('div', { class: 'vd-sumwrap' });
   const summary = note({ tone: 'info' });
   const reset = h('button', { type: 'button', class: 'ac-btn ac-btn--sm' }, '全部重來');
-  reset.addEventListener('click', () => { guesses = {}; store.reset(); cur = 0; refreshPick(); pick.set(CASES[0].id); render(); });
-  el.append(h('div', { class: 'vd' }, pick.el, card, summary, sumBox, h('div', { class: 'vd-foot' },
-    h('span', { class: 'vd-file' }, '四份檔案都在本單元的 ', h('a', { href: ctx.asset('./assets/minicheck.sh') }, 'assets/'), '，可以下載自己跑。'), reset)));
+  // 重來只清掉猜測；看過哪幾份的答案要記著，重答時標成不算數
+  reset.addEventListener('click', () => { guesses = {}; retry = {}; save(); cur = 0; refreshPick(); pick.set(CASES[0].id); render(); });
+  // 每一份檔案各給一個連結（都在本單元的 assets/ 裡）
+  const files = [['迷你檢查器', 'minicheck.sh'], ...CASES.map((c, i) => [`第 ${i + 1} 份`, c.file])];
+  const dl = h('span', { class: 'vd-file vd-dl' }, '四份證明和迷你檢查器都可以下載自己跑：',
+    ...files.map(([who, f], i) => h('span', {}, `${who} `, h('a', { href: ctx.asset(`./assets/${f}`), download: f }, f), i < files.length - 1 ? '、' : '。')));
+  const topic = h('p', { class: 'vd-topic', html: inlineMd('四份證明要證的是同一件事：有兩張 10×10 的數字表 L 和 M，每一張的每一橫列、每一直行，0 到 9 都剛好各出現一次（像數獨的規則，這種表叫**拉丁方**）；而且把 L 和 M 疊在一起，每一格會得到一對數字，100 格的 100 對全部不一樣（這叫兩張表**正交**）。') });
+  el.append(h('div', { class: 'vd' }, topic, pick.el, card, summary, sumBox, h('div', { class: 'vd-foot' }, dl, reset)));
 
   function refreshPick() {
     pick.setItems(CASES.map((c, i) => ({ id: c.id, label: `第 ${i + 1} 份：${c.short}`, badge: badge(c) })));
@@ -191,7 +211,8 @@ export async function mount(el, ctx) {
       ...[['ACCEPTED', '收（ACCEPTED）'], ['REJECTED', '不收（REJECTED）']].map(([v, label]) => h('button', {
         type: 'button', class: 'ac-btn', 'aria-pressed': g ? String(g === v) : null, disabled: !!g,
         onclick: () => {
-          guesses[c.id] = v; store.set(guesses); refreshPick(); render();
+          if (seen[c.id]) retry[c.id] = true;
+          guesses[c.id] = v; seen[c.id] = true; save(); refreshPick(); render();
           card.querySelector('.ac-wnote')?.focus({ preventScroll: true });
         },
       }, label)));
@@ -201,26 +222,46 @@ export async function mount(el, ctx) {
       h('p', { class: 'vd-hint', html: inlineMd(c.hint) }),
       ask,
     ];
+    if (!g && seen[c.id]) parts.push(h('p', { class: 'vd-seen' }, '你已經看過這份的答案：這次再選，會標成看過答案之後的重答，不算數。'));
     if (g) {
       const right = g === r.verdict;
-      const fb = note({ tone: right ? 'ok' : 'bad', html: `${right ? '<strong>猜對了。</strong>' : '<strong>猜錯了。</strong>'}${inlineMd(c.why)}` });
+      const head = retry[c.id]
+        ? `<strong>（看過答案之後的重答，不算數。）</strong>檢查器的判決是 ${r.verdict}。`
+        : right ? '<strong>猜對了。</strong>' : '<strong>猜錯了。</strong>';
+      const fb = note({ tone: retry[c.id] ? 'info' : right ? 'ok' : 'bad', html: `${head}${inlineMd(c.why)}` });
       fb.setAttribute('tabindex', '-1');
-      parts.push(fb, gates(r), outBox(run.steps[c.step - 1]));
+      parts.push(fb, h('p', { class: 'vd-prog', 'aria-live': 'polite' }, progressText()), gates(r), outBox(run.steps[c.step - 1]));
     }
     card.replaceChildren(...parts);
     renderSummary();
   }
 
-  function renderSummary() {
+  function tally() {
     const done = CASES.filter((c) => guesses[c.id]);
-    const right = done.filter((c) => guesses[c.id] === results[CASES.indexOf(c)].verdict).length;
+    const right = done.filter((c) => !retry[c.id] && guesses[c.id] === results[CASES.indexOf(c)].verdict).length;
+    const redo = done.filter((c) => retry[c.id]).length;
+    return { done, right, redo };
+  }
+
+  // 整體進度：放在每份的回饋正下方，手機上不用往下捲就看得到
+  function progressText() {
+    const { done, right, redo } = tally();
+    const redoText = redo ? `（${redo} 份是看過答案之後的重答，不算分）` : '';
+    return done.length < CASES.length
+      ? `目前已揭曉 ${done.length}／${CASES.length} 份，猜對 ${right} 份${redoText}。`
+      : `四份都揭曉了，你猜對 ${right}／4${redoText}。四份的比較在下面的總表。`;
+  }
+
+  function renderSummary() {
+    const { done, right, redo } = tally();
+    const redoText = redo ? `（${redo} 份是看過答案之後的重答，不算分）` : '';
     const rows = CASES.map((c, i) => {
       const g = guesses[c.id];
       const r = results[i];
       if (!g) return h('tr', {}, h('td', {}, `${i + 1}. ${c.short}`), h('td', {}, '—'), h('td', {}, '？'), h('td', {}, '？'), h('td', {}, '？'));
       return h('tr', {},
         h('td', {}, `${i + 1}. ${c.short}`),
-        h('td', {}, g === 'ACCEPTED' ? '收' : '不收'),
+        h('td', {}, `${g === 'ACCEPTED' ? '收' : '不收'}${retry[c.id] ? '（重答）' : ''}`),
         h('td', { class: r.exit === 0 ? 'ok' : 'bad' }, `${r.exit === 0 ? '✓' : '✗'} ${r.exit}`),
         h('td', { class: r.exit !== 0 ? '' : r.extra.length ? 'bad' : 'ok' }, r.exit !== 0 ? '—' : r.extra.length ? '✗' : '✓'),
         h('td', { class: r.verdict === 'ACCEPTED' ? 'ok' : 'bad' }, r.verdict));
@@ -231,10 +272,10 @@ export async function mount(el, ctx) {
       h('tbody', {}, rows)),
       h('p', { class: 'vd-file' }, '關卡 1：Lean 編譯的結束碼（0 才算過）；關卡 2：✓ 表示公理只有三個標準公理；— 表示關卡 1 已經擋下。'));
     if (done.length < CASES.length) {
-      summary.say(`已揭曉 ${done.length}／${CASES.length} 份，猜對 ${right} 份。每份先猜再看真的輸出。`, 'info');
+      summary.say(`已揭曉 ${done.length}／${CASES.length} 份，猜對 ${right} 份${redoText}。每份先猜再看真的輸出。`, 'info');
     } else {
-      summary.say(`<strong>四份都揭曉了，你猜對 ${right}／4。</strong>注意第 2、3 份：Lean 的結束碼都是 0，只看「編譯有沒有過」會被騙；`
-        + '檢查器多看一道「用了哪些公理」，所以 AI 交什麼都騙不過它。第 4 份則是寫法正確、資料錯一格，Lean 核心照樣算出來是假的。', right === 4 ? 'ok' : 'info');
+      summary.say(`<strong>四份都揭曉了，你猜對 ${right}／4${redoText}。</strong>注意第 2、3 份：Lean 的結束碼都是 0，只看「編譯有沒有過」會被騙；`
+        + '檢查器多看一道「用了哪些公理」，所以 AI 交什麼都騙不過它。第 4 份則是寫法正確、資料錯一格，Lean 核心照樣算出來是假的。', right === 4 && !redo ? 'ok' : 'info');
     }
   }
 

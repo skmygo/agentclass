@@ -181,7 +181,23 @@ def predict_proba_onnx(session, in_name, rows):
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/onnx-export/onnx-export_ext.py" target="_blank" rel="noopener">到 notebook 的 5️⃣ 節：MLflow、推論函式與合約錯誤</a>
 
-## 06 · 情境測驗
+## 06 · 三個判斷：倍數小算不算壞、一個節點對不對、推論函式選哪種
+
+把前面幾節放在一起用一次：下面三件各是一件請人做完、交回來給你看的事。三件其實是同一個判斷——交回來的那個數字或測試，碰不碰得到你真正要問的事。倍數大小要看一次送幾列，說不出轉得對不對；節點數和檔案大小說不出答案一不一樣；test set 碰不到線上一次一筆的請求。每一件都改改看輸入，找出結論什麼時候翻過來。
+
+<ac-widget src="./widgets/ox-bench.js" title="驗收台：改改看輸入，看結論什麼時候翻過來" height="900">
+
+（互動載入不了時的文字版。三件交回來的東西都是假設的情況，判準照第 01–05 節的說明。）
+
+- **倍數小算不算壞**：交回來說 LogisticRegression 單筆只快約 18 倍，RandomForest 快了幾百倍，是不是轉壞了？用開頭互動的同一組實測算倍數：RandomForest 一次 1 列約 600 倍、10 列約 123 倍、100 列約 34 倍、500 列約 11 倍；LogisticRegression 1 列約 18 倍、10 列約 19 倍、100 列約 15 倍、500 列約 9 倍。RandomForest 一次送 500 列時，倍數也比 LogisticRegression 單筆還小：固定成本被均攤掉了（第 04 節）。倍數說的是「能省多少」，不是「轉得對不對」；轉得對不對，另外看第 03 節的答案比對。
+- **一個節點對不對**：交回來附上「1 個 TreeEnsembleClassifier 節點、548 KB」。一個節點是正常的（第 02 節），可是節點數、檔案大小、轉換時沒有錯誤訊息，說明的都只是「怎麼存」或「轉換跑完了」；只有同一批資料的答案比對（機率最大差異 1.91e-07、類別一致率 100%）說得出答案一樣。容許值設得比 1.91e-07 還嚴（例如 1e-07）時比對會沒過，但類別一致率照樣 100%：第 03 節說這個量級是 float32 的捨入，不是翻譯出錯。
+- **推論函式選哪種**：甲收到什麼就直接送進模型；乙是第 05 節那個先一律轉 float32、單筆整理成二維的函式。拿 test set（一次 500 列、float32、12 欄）測，兩種都回傳機率，分不出來。改成一次一筆，甲當場報錯「Invalid rank」；改成 float64，甲當場報錯「Unexpected input data type」，乙都照樣回傳機率。改成少一欄，兩種都當場報錯：乙的兩行防呆只管型別和形狀。所以選乙，並請他拿一筆資料、拿 float64 的資料各再測一次。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/onnx-export/onnx-export_ext.py" target="_blank" rel="noopener">到 notebook 末節的三個延伸挑戰（附參考解答）</a>
+
+## 07 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

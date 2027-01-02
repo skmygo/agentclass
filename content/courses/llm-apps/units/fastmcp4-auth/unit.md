@@ -70,7 +70,7 @@ async def remember(fact: str, session: UserSession) -> list[str]:   # 有身分 
 | alice（read write admin） | close\_shop, remember, whoami | ✅ 已打烊 |
 | guest（read） | remember, whoami | 🛑 `Unknown tool: 'close_shop'` |
 
-對沒權限的人來說那個工具**不存在**——模型看不到就不會一直撞 403。多個 scope 是 AND；要改成「明確拒絕並說缺哪個 scope」用伺服器層的 `AuthMiddleware`（4.0 的 `InsufficientScopeError`，挑戰 LEVEL 2）。第 3 課留的伏筆也在這裡兌現：`session: UserSession` 自動注入、不進 schema、不用傳任何鑰匙，alice 記兩件、guest 記一件，各拿各的；沒有身分時 FastMCP **明確報錯**而不是默默開匿名桶。
+對沒權限的人來說那個工具**不存在**——模型看不到就不會一直撞 403。這裡的 scope 是寫在 token 裡的權限標籤（像 read、write、admin），伺服器看這把 token 有哪些標籤，決定它能用哪些工具；一個工具要求好幾個 scope 時，要全部都有才算。想改成明確拒絕、並告訴對方缺哪個權限標籤，要在整台伺服器的門口加一道檢查，所有工具都先過這一關（實驗場裡的挑戰題有一題就是把「隱形」改成這種明確拒絕）。第 3 課留的伏筆也在這裡兌現：`session: UserSession` 自動注入、不進 schema、不用傳任何鑰匙，alice 記兩件、guest 記一件，各拿各的；沒有身分時 FastMCP **明確報錯**而不是默默開匿名桶。
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/fastmcp4-auth/fastmcp4-auth_ext.py" target="_blank" rel="noopener">到 notebook 的 3️⃣–4️⃣ 節：隱形的工具、每人一個桶</a>
 
@@ -129,22 +129,19 @@ Client(url, auth=ClientCredentialsOAuthProvider(client_id=..., client_secret=...
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/fastmcp4-auth/fastmcp4-auth_ext.py" target="_blank" rel="noopener">到 notebook 的 8️⃣ 節：決策表與各家 provider 的寫法</a>
 
-## 06 · 換你動手
+## 06 · 自己調一把 token：什麼時候被擋、擋在哪裡
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>加一把 <span class="kbd">bob-token</span>（只有 <span class="kbd">write</span>），重跑授權表：bob 看得到哪些工具？<span class="kbd">remember</span> 呢？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>把「隱形」改成「明確拒絕」：<span class="kbd">FastMCP(middleware=[AuthMiddleware(auth=require_scopes("read"))])</span> ＋ 一個要 <span class="kbd">read</span> 與 <span class="kbd">write</span> 的工具，用三把 token 比較清單與錯誤訊息。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>用 <span class="kbd">grant_type=refresh_token</span> 換一組新 token：新的能用嗎？<b>舊的</b>還能用嗎？舊 refresh_token 再用一次會怎樣？</p>
-</div>
-</ac-legacy>
+01–03 節講了好幾種會被擋下的 token：沒帶、發給別的 app、已經過期、別組金鑰簽的，還有 scope 不夠。scope 是寫在 token 裡的權限標籤（像 read、write、admin）；伺服器看這把 token 有哪些標籤，決定它能用哪些工具，例如打烊要有 admin。假設你要判斷一把 token 連不連得上茶飲店、叫不叫得動打烊（close_shop），下面由你自己調這把 token 的每一項，看三個地方怎麼變：token 裡寫了什麼、客戶端收到什麼、伺服器 log 寫了什麼。
 
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
+先猜一個，再動手調：從 alice 的 token 開始，一次只把一項調壞，比比看客戶端收到的回應；再把 admin 拿掉，看打烊會怎樣。
+
+<ac-widget src="./widgets/token.js" title="調一把 token：客戶端看到什麼、伺服器 log 寫什麼" height="900">
+
+這裡是一個可以操作的試算，需要 JavaScript。沒有 JavaScript 時的結論：沒帶 token，客戶端收到 401，連工具清單都拿不到。token 發給別的 app、已經過期、或用別組金鑰簽的，這三種壞法在客戶端收到的都是同一句 401 invalid_token，分不出是哪一種；真正原因只寫在伺服器 log，所以查 401 要看伺服器 log。token 本身算數、但少了 admin（只有 read 或 write 都一樣），就不是 401：打烊直接從清單上消失，硬呼叫得到 Unknown tool。打烊要求 admin 和 write 兩個都有時，只有 admin 也一樣看不到它。所以請 AI 把打烊設成只有 admin 能用，要兩邊都試：有 admin 的叫得動，沒有的清單上看不到它。（這是簡化的示意，不是實測。）
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/fastmcp4-auth/fastmcp4-auth_ext.py" target="_blank" rel="noopener">notebook 末節有原本的三道挑戰與折疊解答</a>
 
 ## 07 · 情境測驗
 

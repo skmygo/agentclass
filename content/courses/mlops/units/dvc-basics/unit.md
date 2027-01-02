@@ -296,7 +296,26 @@ with mlflow.start_run():
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/dvc-basics/dvc-basics_ext.py" target="_blank" rel="noopener">到 notebook 的 8️⃣ 節：把 md5 記進 MLflow run</a>
 
-## 09 · 情境測驗
+## 09 · 哪一步會重跑：自己改、自己按 repro
+
+第 04、05 節的規則只有一條：DVC 只比對每個 stage 宣告過的東西，對得上就跳過，對不上才跑。下面是一條 prepare → train → 評估的示意管線：先猜一題，再自己開關 `dvc.yaml` 的宣告、改工作區（你資料夾裡現在的檔案），按 repro，看每一步重跑還是跳過，以及模型和評估結果有沒有跟上。
+
+<ac-widget src="./widgets/repro-sim.js" title="示意管線：改一樣東西，按 repro" height="720">
+
+（互動載入不了時的文字版。這是照第 04、05 節的規則做的簡化示意，不是實測；評估 stage 是假設你請人在 train 後面加的，讀模型檔和測試用的那份資料做評估。）
+
+起點是 prepare 和 train 已經用「資料原版、max_depth 4、新參數舊值」跑過一次，評估 stage 剛加上、還沒跑過。互動裡可以開關兩個宣告（train 宣告了新參數、評估宣告吃模型檔），改三樣工作區（原始資料改一格標籤、max_depth、新參數換值），再按 repro。試得出四種情況：
+
+- **新參數換了值，train 卻被跳過**：train 沒宣告新參數時，換值後 train 寫著「沒變，跳過」，模型還是舊值做的，也沒有錯誤訊息。打開宣告再換一次，train 就重跑。
+- **模型換了，評估卻被跳過**：評估沒宣告吃模型檔時，改 max_depth 後 train 重跑，評估卻被跳過，留下的評估結果是上一個模型的。打開宣告，它會跟著重跑。所以評估 stage 交回來說「有跑到、沒報錯」還不夠：第一次一定會跑，要改一次 max_depth，看它有沒有跟著重跑。
+- **改回以前跑過的 max_depth**：train 直接從 cache 撈回當時的模型，不用再訓練。
+- **改到資料**：prepare 和 train 都重跑；只改參數時 prepare 會跳過。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/dvc-basics/dvc-basics_ext.py" target="_blank" rel="noopener">到 notebook 的 9️⃣ 節與末節的三個挑戰（附折疊解答）</a>
+
+## 10 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

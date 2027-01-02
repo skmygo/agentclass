@@ -131,7 +131,29 @@ wrapper.predict(X, params={"threshold": 0.9})              # 門檻由呼叫端�
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/mlflow-registry/mlflow-registry_ext.py" target="_blank" rel="noopener">到 notebook 的 5️⃣–7️⃣ 節：ChurnWrapper、log_input、切版本拉門檻</a>
 
-## 06 · 情境測驗
+## 06 · 晉升閘門：拉一拉 v3 的分數，看 champion 跟著誰走
+
+把前面幾節放在一起：第 03 節把 champion 從 v1 移到了 v2，第 04 節說晉升不憑感覺，要拿同一份 test 上的 roc_auc 比。roc_auc 是一個 0 到 1 的分數，量模型把「會流失」和「不會流失」的客戶分開的本事，越接近 1 越好；v1 是 0.951、v2 是 0.968，所以 v2 比較好。現在假設又訓了一個 v3，你要替「champion 要不要移到 v3」選一條規則。規則寫得不一樣，平常看不出差別，要到 v3 的分數落在某一段時，線上那一版才會跟著翻過來。
+
+下面先猜一題。猜完會打開一個模擬：你自己拉 v3 的分數、切換三種規則，看 champion 指到哪一版、服務端那一行拿到哪一版、v3 有沒有留下「沒過」的紀錄。
+
+<ac-widget src="./widgets/promote-gate.js" title="晉升閘門：v3 的分數與規則決定 champion 指到哪一版" height="760">
+
+（互動載入不了時的文字版。v1 的 roc_auc 0.951、v2 的 0.968 是第 04 節的實測數字；v3 的分數是假設的，這裡只照規則比大小，是簡化的示意，不是實測。）
+
+champion 現在是 v2。三種規則遇到不同分數的 v3：
+
+- **v3 高過 v2（例如 0.975）**：三種規則都把 champion 移到 v3。服務端那一行一個字沒改，拿到的就換成 v3，線上變好了。規則好不好，這時看不出來。
+- **v3 比 v1 高、但沒高過 v2（例如 0.960）**：「高過目前 champion 才移」擋下它，champion 留在 v2，v3 貼上「沒過」的 tag；「高過 v1 的 0.951 就移」卻放行，線上換成了比 v2 差的 v3；「新版本一律移過去」也放行，而且沒留下比過、沒過的紀錄。
+- **v3 比 v1 還低（例如 0.945）**：前兩種規則都擋下；只有「一律移過去」照樣讓它上線。
+
+結果翻轉的地方在「規則拿 v3 跟誰比」：要比的是線上現在那一版，不是某個固定的舊版本。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/mlflow-registry/mlflow-registry_ext.py" target="_blank" rel="noopener">到 notebook 末節的三個挑戰（附折疊解答）</a>
+
+## 07 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

@@ -200,7 +200,27 @@ defs = dg.Definitions(
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/dagster-assets/dagster-assets_ext.py" target="_blank" rel="noopener">到 notebook 的 7️⃣ 節：Definitions 與撞名</a>
 
-## 08 · 情境測驗
+## 08 · 品質閘門擋不擋得住：自己調資料、底線與 blocking
+
+第 06 節的資產檢查，交回來時看起來都一樣：程式裡有它、正常資料跑完是綠的。它到底擋不擋得住，要看三樣東西一起怎麼配：資料有多少列、檢查的底線定在哪、有沒有設 blocking。
+
+下面請你在幾種配法裡挑一個：先猜一題，再自己換資料、拉底線、開關 blocking，看每一步跑了沒、客戶特徵表用了幾列資料，找出結果翻過來的那幾個地方。
+
+<ac-widget src="./widgets/gate-sim.js" title="品質閘門模擬：換資料、拉底線、開關 blocking" height="900">
+
+（互動載入不了時的文字版。列數照開頭與第 06 節的 notebook 實測；底線和 blocking 是可以調的設定，規則照第 06 節：列數不到底線，檢查就失敗；blocking 的檢查失敗才擋下游。這是簡化的示意，不是實測。）
+
+- **沒有 blocking**：min_amount 拉到 800，清好的訂單只剩 106 列，「至少 400 列」的檢查失敗、紀錄寫著 ERROR，但客戶特徵表照樣用 106 列算出來。嚴重程度寫 ERROR 不等於會擋。
+- **設成 blocking**：同樣 106 列，檢查一失敗，客戶特徵表就沒有執行；清好的訂單自己照樣存下來。
+- **資料正常時**：min_amount 0，清完 478 列，高過底線，有沒有 blocking 結果一模一樣，所以光用正常資料跑一次看不出閘門擋不擋得住。
+- **底線太低**：設了 blocking，但底線沒高過 106，只剩 106 列也算通過，下游照樣用它算；底線定得比 478 還高，正常資料也每次都被擋。
+- 要確認一個檢查真的擋得住：故意讓列數低於底線再跑一次，親眼看到下游沒有執行。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/dagster-assets/dagster-assets_ext.py" target="_blank" rel="noopener">到 notebook 末節的三個挑戰（附折疊解答）</a>
+
+## 09 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

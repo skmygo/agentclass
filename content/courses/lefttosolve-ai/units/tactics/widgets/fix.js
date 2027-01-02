@@ -6,7 +6,7 @@ const CSS = `
 .fx { display: grid; gap: .65rem; }
 .fx-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .8rem; }
 .fx-dots { display: flex; flex-wrap: wrap; gap: .3rem; margin: 0; padding: 0; list-style: none; }
-.fx-dot { min-width: 36px; min-height: 36px; border-radius: 999px; border: 2px solid var(--ac-border-strong); background: var(--ac-bg);
+.fx-dot { min-width: 44px; min-height: 44px; border-radius: 999px; border: 2px solid var(--ac-border-strong); background: var(--ac-bg);
   color: var(--ac-fg-muted); font: 600 .85rem var(--ac-font-sans); cursor: pointer; }
 .fx-dot:focus-visible { outline: none; box-shadow: var(--ac-focus-ring); }
 .fx-dot[aria-current="step"] { border-color: var(--ac-accent); color: var(--ac-accent); box-shadow: 0 0 0 2px var(--ac-accent-soft); }
@@ -19,7 +19,7 @@ const CSS = `
 .fx-lab { font-size: .85rem; color: var(--ac-fg-muted); }
 .fx-tacs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; }
 @container (max-width: 560px) { .fx-tacs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.fx-tac { min-height: 42px; border-radius: var(--ac-radius-sm); border: 2px solid var(--ac-border-strong); background: var(--ac-bg); color: var(--ac-fg);
+.fx-tac { min-height: 44px; border-radius: var(--ac-radius-sm); border: 2px solid var(--ac-border-strong); background: var(--ac-bg); color: var(--ac-fg);
   font: 600 .88rem var(--ac-font-mono); cursor: pointer; display: grid; justify-items: center; gap: .05rem; padding: .25rem .3rem; }
 .fx-tac small { font: .72rem var(--ac-font-sans); color: var(--ac-fg-muted); font-weight: 400; }
 .fx-tac:focus-visible { outline: none; box-shadow: var(--ac-focus-ring); }
@@ -30,6 +30,8 @@ const CSS = `
 .fx-res { display: grid; gap: .4rem; }
 .fx-hint { border-left: 3px solid var(--ac-accent); background: var(--ac-accent-soft); padding: .45rem .65rem; border-radius: 0 var(--ac-radius-sm) var(--ac-radius-sm) 0; font-size: .93rem; }
 .fx-nav { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: space-between; }
+/* 手機上可以點的東西至少 44px 高：上一題／全部重來／下一題、速查表開關 */
+.fx .ac-btn { min-height: 44px; }
 .fx-cheat { border: 1px solid var(--ac-border); border-radius: var(--ac-radius); overflow-x: auto; }
 .fx-cheat[hidden] { display: none; }
 .fx-cheat table { width: 100%; border-collapse: collapse; font-size: .88rem; }

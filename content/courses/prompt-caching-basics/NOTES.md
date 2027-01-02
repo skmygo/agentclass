@@ -20,7 +20,9 @@
 
 - 素材：Hugging Face〈Prompt Caching Explained: Stop Overpaying for AI Agents〉https://www.youtube.com/watch?v=SkM4k4SKvCM （2026-08-10，17 分鐘）；
   AI 武林整理 https://aiwulin.itsmygo.uk/c/6dbcd6a402/ 。影片說明與字幕抓不到（這次環境沒有沙盒），只用 oEmbed 確認的標題／頻道、
-  AI 武林列的章節標題與重點。課文引用素材時都寫成「從章節標題看」「AI 武林的整理寫」。
+  AI 武林列的章節標題與重點。課文引用影片時只說章節標題撐得住的事（例如「開頭談的正是……為什麼跑越久越貴」，對應第一個章節「長時間的 AI 代理為什麼貴」），
+  不對讀者談製作過程（不寫「素材」「從章節標題看」）；引用整理時寫「AI 武林的整理寫」。
+  2027-01-02 願望 w27010208455960c1：依擁有者要求改了〈為什麼會越聊越貴〉那一句，其他段落（第 38、194、221 行附近仍有「素材」字樣）沒動。
 - Anthropic〈Prompt caching〉https://platform.claude.com/docs/en/build-with-claude/prompt-caching ：
   “Cache hits require 100 percent identical prompt segments”；“Changes at each level invalidate that level and all subsequent levels.”；
   預設 5 分鐘、每用一次重新計時，1 小時選項較貴（存入 2 倍）；5 分鐘存入 1.25 倍、讀取 0.1 倍（Opus/Sonnet 5.5、5.6 是 0.05 倍）；
@@ -49,3 +51,5 @@
 - 真的接一個 API 帳號後，用 sbx 錄下同一段對話三輪的快取用量（時間放前 vs 放後），取代示意的報告表。
 - 第二個單元：長時間 AI 代理（例如 Claude Code）的快取與「換模型、改工具說明會讓快取整個失效」。
 - 補一張各家快取時效與倍率的對照（要附查閱日期，會過時）。
+
+- 2027-01-02（w270102094347327e）：單元裡剩下三處用「素材」指影片的地方改成讀者看得懂的說法（第 38 行「AI 武林對這支影片的整理」、第 194 行「Hugging Face 那支講提示快取的影片」、結尾「回到 Hugging Face 的影片」）。之後對讀者提影片時不要用「素材」，直接寫影片名稱或「Hugging Face 那支影片」。

@@ -81,7 +81,21 @@ hits = qdrant.query_points("dishes", query=[0.2, 0.7, 0.9], limit=3).points   # 
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/qdrant-basics/qdrant-basics_ext.py" target="_blank" rel="noopener">到 notebook 的 6️⃣ 節：真 embedding、打你自己的句子</a>
 
-## 04 · 情境測驗
+## 04 · 只看飲料時：先篩再排，和撈前幾名再丟差在哪
+
+02 節說 Qdrant 是**先篩再排**：先把不合條件的拿掉，再在剩下的裡面找最像的；不是先撈最像的前幾名，再把不合條件的丟掉。兩種做法什麼時候拿回一樣的東西、什麼時候差很多？
+
+下面用開頭那張口味圖的八道菜來試。先猜一個答案，再動手調：查詢的甜、酸、辣，要不要只看飲料，撈前幾名。兩種做法並排列出各拿回哪幾筆、分數多少，看你調到哪裡，兩邊的結果會分開。
+
+<ac-widget src="./widgets/filter.js" title="先篩再排 vs 撈前幾名再丟：調查詢，看兩邊各剩幾筆" height="900">
+
+這裡是一個可以調整的對照互動，需要 JavaScript 才能操作。它用開頭口味圖的八道菜、照 Cosine 算分數，把兩種做法並排。查「酸辣」（甜 0.20、酸 0.70、辣 0.90）、不加條件時，兩種做法拿回的一樣，都是酸辣粉 0.995、泰式酸辣湯 0.982、麻辣鍋 0.898。切到「只看飲料」、撈前 3 名：先撈前 3 名再丟掉不是飲料的，一筆都不剩，要撈到前 5 名才出現第一筆飲料（檸檬紅茶），撈到前 7 名丟完才剩 3 筆；先篩再排照樣拿回檸檬紅茶 0.604、蜂蜜檸檬 0.501、珍珠奶茶 0.238。第一名分數比不加條件時低很多，是因為飲料裡沒有真的辣的；分數是相對的，它仍是飲料裡最接近的。驗收「只看飲料、拿回 3 筆」時，拿離飲料很遠的查詢去試：拿回 3 筆、全是飲料，才是先篩再排。這是簡化的示意，不是實測。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/qdrant-basics/qdrant-basics_ext.py" target="_blank" rel="noopener">notebook 末節有原本的三道挑戰與折疊解答</a>
+
+## 05 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

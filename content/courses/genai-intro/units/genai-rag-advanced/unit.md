@@ -204,13 +204,13 @@ reranked = [cands[j] for j in scores.argsort()[::-1]]
 
 </ac-callout>
 
-實驗場 5️⃣ 讓你把所有開關組起來、跟天真版並排比。spike 對 2,050 種組合做了格點搜尋，這份手冊上最好的一組長這樣（怎麼組？那是 LEVEL 3 的挑戰）：
+實驗場 5️⃣ 讓你把所有開關組起來、跟天真版並排比。我們用本課的實驗腳本（第 06 節附連結）把 2,050 種開關組合全部試過一遍，這份手冊上分數最好的一組長這樣（怎麼組？這是一道挑戰題：只用實驗場 5️⃣ 的開關組出一條管線，第一名就對至少 38/41、步驟題 8/8 全進、其他題至少 31/33，而且送進 prompt 的字越少越好。參考解答在實驗場 notebook 第 6 節（標題是「6️⃣ 換你動手」）的「LEVEL 3」）：
 
 <ac-legacy>
 <div class="tw"><table class="cmp">
   <tr><th>管線</th><th>第一名就對</th><th>步驟題全進</th><th>其他題全進</th><th>prompt 長度</th></tr>
   <tr><td>天真版：向量、一句一塊、k=3</td><td class="n">35/41</td><td class="n">1/8</td><td class="n">31/33</td><td class="n">94 字</td></tr>
-  <tr class="best"><td>格點搜尋的最佳組合（LEVEL 3 的答案）</td><td class="n">38/41</td><td class="n">8/8</td><td class="n">32/33</td><td class="n">237 字</td></tr>
+  <tr class="best"><td>全部試過一遍後分數最好的組合（也是實驗場那道挑戰題的答案）</td><td class="n">38/41</td><td class="n">8/8</td><td class="n">32/33</td><td class="n">237 字</td></tr>
 </table></div>
 </ac-legacy>
 
@@ -260,24 +260,30 @@ reranked = [cands[j] for j in scores.argsort()[::-1]]
 - **cross-encoder／rerank**：問題＋文件一起讀、直接打相關度——慢但準，只重排第一階段的前 N 名。
 - **hit@1／recall@k／MRR**：第一名就對嗎／答案有幾成進了前 k 名／第一個對的排第 r 名得 1/r 分——考卷的三把尺。
 
-## 08 · 換你動手
+## 08 · 加不加混合搜尋：自己調調看題目比例
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>在實驗場 2️⃣ 把 top-k 拉到 <span class="kbd">1</span>：「其他題：答案全進 prompt」哪一種切法最高？固定 300 字掉到多少？為什麼切大塊反而讓單點的答案找不準？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>在 3️⃣ 把 BM25 權重從 1 往下拉，找出「型號題還保得住 15/15」的最低權重。這時 41 題第一名就對幾題？跟純向量比贏了嗎？</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>在 5️⃣ 組一條管線：第一名就對 ≥ 38/41、步驟題 8/8 全進、其他題 ≥ 31/33，而且 prompt 平均字數越少越好。你能壓到幾個字？</p>
-</div>
-</ac-legacy>
+第 03 節的考卷上，混合搜尋讓型號題多對、換句話說題少對，總分反而比純向量低；第 05 節又說，換成型號滿天飛的文件，結論可能反過來。要多「滿天飛」才划算？先猜一題，再自己調你的題目裡各型有幾題，看結論什麼時候翻轉。
 
-三題在實驗場最後一格都有折疊解答——先自己拉，再打開對照。
+<ac-widget src="./widgets/mix-lab.js" title="題目比例試算：加不加混合搜尋" height="900">
 
-<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/genai-intro/genai-rag-advanced/lesson.py" target="_blank" rel="noopener">到實驗場 6️⃣ 對解答</a>
+（互動載入失敗時的文字版。這是簡化的示意，不是實測：假設每一型題目答對的比例都跟本課 41 題考卷一樣——型號題純向量 13/15、混合 15/15；換句話說題 9/10、5/10；步驟題和單點題合起來兩邊都是 13/16。）
+
+| 你的題目（型號／換句話說／步驟和單點） | 純向量第一名就對 | 混合第一名就對 | 結論 |
+|---|---|---|---|
+| 15／10／16（本課考卷） | 35 題 | 33 題 | 混合少 2 題，不加 |
+| 20／10／20 | 約 42.6 題 | 約 41.3 題 | 混合少約 1.3 題，不加 |
+| 30／10／20 | 約 51.3 題 | 約 51.3 題 | 一樣多，分數沒變好，不加 |
+| 40／10／20 | 約 59.9 題 | 約 61.3 題 | 混合多約 1.3 題，加 |
+
+型號題每 1 題，混合大約多對 0.13 題；換句話說題每 1 題，混合大約少對 0.4 題。所以型號題要超過換句話說題的 3 倍，混合搜尋才划算；步驟題和單點題有幾題都不影響結論。可以貼給 AI 的交代：
+
+> 我想知道替手冊問答加上混合搜尋（向量＋BM25）值不值得。先出一份考卷，照我們使用者真實問題的比例放型號／故障碼題、換句話說題、步驟題和單點題，每題標好答案在手冊的哪幾句。純向量、加混合搜尋各考一次，分題型列出「第一名就對」的題數，也列出哪幾題變好、哪幾題變差。分數沒有變好，就不要加。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場。
+
+<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/genai-intro/genai-rag-advanced/lesson.py" target="_blank" rel="noopener">到實驗場 6️⃣ 自己跑一次</a>
 
 ## 09 · 情境測驗
 

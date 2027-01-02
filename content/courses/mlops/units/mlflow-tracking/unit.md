@@ -135,7 +135,30 @@ mlflow ui --backend-store-uri sqlite:///mlflow.db --port 5000    # 讀同一個 
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/mlflow-tracking/mlflow-tracking_ext.py" target="_blank" rel="noopener">到 notebook 的 8️⃣ 節：自動標籤、刪除與還原</a>
 
-## 05 · 情境測驗
+## 05 · 挑出候選：換一個數字排，名單就跟著變
+
+開頭表格裡的 run，想挑出幾個當候選，最直接的做法是照分數由高到低排、再訂一個門檻。麻煩在 rf-autolog 有兩個分數：第 02 節說過，autolog 記的是訓練集的 0.992，測試集的 0.966 是自己補記的；其他 run 記的都是測試集 AUC。
+
+先分清這兩份資料：**訓練集**是模型學習時看過的資料；**測試集**是刻意留下來、模型沒看過的資料。在看過的資料上分數高，不代表遇到新資料也一樣好，所以比模型要看測試集的分數。
+
+下面先猜一題，再自己切換 rf-autolog 這一列用哪個數字、拉門檻，看第一名和候選名單什麼時候翻轉。
+
+<ac-widget src="./widgets/run-rank.js" title="換一個數字排：第一名與候選名單" height="640">
+
+（互動載入不了時的文字版。數字是本課開頭表格與第 02 節的實測結果，這裡只照數字排序、比門檻。）
+
+- **拿 rf-autolog 的訓練集分數 0.992 排**：它排第一。但其他列量的都是測試集（模型沒看過的資料），它這一列量的是訓練時看過的資料，不是同一把尺。
+- **換成它的測試集 AUC 0.9656**：第一名變成 depth=16（0.9685），depth=8（0.9674）第二，rf-autolog 掉到第三。模型沒變，只換了拿來比的數字，排名就翻了。
+- **門檻拉到 0.970**：用訓練集分數時，候選名單只剩 rf-autolog 一個；換成測試集 AUC，名單是空的。
+- **只開 autolog、沒補記測試集 AUC（假設的情況）**：rf-autolog 沒有能跟別人並排的數字，排不進來。
+
+所以照分數挑候選之前，先確認每一列都是用同一份測試集算的，門檻拉在哪裡才有意義。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/mlops/mlflow-tracking/mlflow-tracking_ext.py" target="_blank" rel="noopener">到 notebook 末節的三個挑戰（附折疊解答）</a>
+
+## 06 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

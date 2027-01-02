@@ -143,7 +143,28 @@ uvx --from git+https://github.com/github/spec-kit.git specify init my-project
 - **Context Engineering**：**按需組裝最小正確資訊**取代無限上下文迷信——實測同一問題省 69% token，還降低被雜訊帶偏。
 - **Spec-Driven Development**：規格是唯一真相源，AI 對規格實作與驗收——工具如 **Spec Kit／OpenSpec／BMAD**。
 
-## 06 · 情境測驗
+## 06 · 哪些條件會讓做法換站：自己調調看
+
+同一個發票加總小工具，處境一變，該交給 AI 的東西和驗收的地方就跟著變。先猜一題，再用下面的開關改變它的處境，看建議的做法什麼時候換站、可以貼給 AI 的交代怎麼跟著改。
+
+<ac-widget src="./widgets/style-lab.js" title="專案條件調整台" height="900">
+
+（互動載入失敗時的文字版。依第 01、02、04 節的說法排出來，是簡化的示意，不是實測。）
+
+- **只有自己用、改壞了重來就好、算錯一眼看得出來、不碰錢和資料、沒有人接手**：Vibe Coding。交給 AI 一段白話需求，每一輪自己跑一次、對一下總額。
+- **其他不變，只是算錯不容易一眼看出來**：換到 Agentic Engineering。把規則寫進 CLAUDE.md，先把「怎樣才算做完」寫成測試，收貨時要測試結果，再自己試一兩次。
+- **給部門同事用、會碰到錢和別人的資料，但只有你在維護**：也是 Agentic Engineering，理由是改壞的代價變大。
+- **之後有別人要接手一起改，或有合規要求（每個行為都要對得上書面需求）**：換到 Spec-Driven。先把行為寫成規格、附上可以驗證的情境，看過再動工；需求改了先改規格；驗收時對照規格一條一條看。
+
+可以直接貼給 AI 的交代（Spec-Driven 的例子）：「做一個網頁小工具：貼上發票金額清單，算總額和平均，超過 2000 的標紅色。之後會有別人接手一起改。請先把行為寫成規格，每一條要求都附上可以驗證的情境；規格給我看過再動工。之後需求有變，先改規格、再依規格改程式。交回時對照規格，一條一條列出有沒有做到。」
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場。
+
+<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/genai-intro/genai-devstyle/lesson.py" target="_blank" rel="noopener">到實驗場 3️⃣ 的實驗區開工</a>
+
+## 07 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

@@ -91,24 +91,26 @@ models = sorted(m.id for m in client.models.list())   # 8 個模型名
 
 <a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/litellm-basics/litellm-basics_ext.py" target="_blank" rel="noopener">到 notebook 的 6️⃣ 節：12 發並發、輪替分佈圖</a>
 
-## 05 · 換你動手
+## 05 · 一家不通時：同名多來源和指名單一家差在哪
 
-挑戰在 notebook 末節，由淺到深：
+01 節說過，gateway 把同一顆模型在幾個來源的額度掛在同一個名字下，每一發隨機分給其中一個來源，一家限流或出錯就換下一家；要特定能力時，也可以指名只有一個來源的模型。請 AI 寫一支要送一批請求的程式時，你要做的選擇就是這個：model 填有備援的名字，還是指名單一家。
 
-<ac-legacy>
-<div class="ex">
-  <span class="lv">LEVEL 1</span>
-  <p>加一則 <span class="kbd">system</span> 訊息「你只會用文言文回答」，看同一個問題的回答風格怎麼變。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 2</span>
-  <p>把相似度熱圖的四句話換成你自己的（三句同主題、一句離題），先猜熱圖長相再跑；再換成 2048 維的 <span class="kbd">nemotron-3-embed-1b</span> 比較。</p>
-</div><div class="ex">
-  <span class="lv">LEVEL 3</span>
-  <p>對 <span class="kbd">nemotron-3-ultra</span>（550B、三個來源）發 12 發，比較延遲與分佈跟 lightning 的差別；再算各來源的平均秒數——哪家最快、哪家最飄？</p>
-</div>
-</ac-legacy>
+下面是一個在兩種做法裡選一個的練習。先猜一題，再自己選模型名、把每個來源切成「通」或「限流或出錯」，同時送 12 發，看 04 節那張分佈圖變成什麼樣子、有幾發換家、幾發失敗，找出結果翻轉的地方。
 
-卡住了？每一題在 notebook 末節都有折疊解答——先自己做，再打開對照。
+<ac-widget src="./widgets/pool.js" title="一家不通時：切一切來源，看 12 發落在哪裡" height="900">
+
+這裡是一個可以切換的試算，需要 JavaScript 才能操作。它只照 01 節那條規則算（簡化的示意，不是實測）：每一發隨機分到這個名字底下的一個來源，那個來源限流或出錯就換同名的下一個來源，全部不通才算失敗。同時送 12 發，試出來的幾個結果：
+
+- 來源都通：nemotron-3.5-lightning 的 12 發分到 NIM 和 OpenRouter 兩邊，一發都不失敗；gemini-3.5-flash 的 12 發全部由 Google 回，看起來一樣正常。
+- 只有一家不通：nemotron-3.5-lightning 的 NIM 限流時，分到 NIM 的那幾發換到 OpenRouter，12 發照樣全部成功，分佈圖上 NIM 那一欄是 0；nemotron-3-ultra 三個來源裡有兩個不通，也一樣全部成功。
+- 指名單一家、那一家不通：gemini-3.5-flash 的 Google 限流時，沒有別家可換，12 發全部失敗。
+- 同一個名字底下的來源全部不通：不管哪個名字，12 發都失敗。
+
+所以成功與否看不出有沒有換過家，要看分佈圖：一家不通的那段時間，成功的請求全擠到另一家，才證明換家真的有用。
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場：<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/llm-apps/litellm-basics/litellm-basics_ext.py" target="_blank" rel="noopener">notebook 末節有原本的三道挑戰</a>
 
 <ac-callout type="note">
 

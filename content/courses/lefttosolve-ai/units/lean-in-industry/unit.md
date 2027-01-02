@@ -263,18 +263,17 @@ Lean 從研究室走進工程界，時間大致是這樣：
 </script>
 </ac-quiz>
 
-## 動手練習
+## 想在自己電腦上試、想看原始出處
 
-<ac-checklist id="lean-in-industry-hands-on" title="自己看一次">
+想在自己電腦上重跑範例二的 Python 這一邊，可以下載 [eng.py](./assets/eng.py)，請 Claude Code 執行它，它會打這一行指令：
 
-- [ ] 在「權限規則」切到「改版 V2」，先猜再看：Lean 的輸出裡應該有 `case member`，錯誤位置是第 32 行
-- [ ] 在「自己改刪除權限」按「只開放訪客」，先猜 Lean 會指出哪一種情況，再看：應該是 `case guest`；再按「誰都不能刪除」，說得出為什麼 Lean 收下
-- [ ] 在「抽查機」用 eng.py 的範圍跑三輪，記下「全部通過」幾輪；再把範圍改成 n ≤ 10 跑一輪，應該很快就「抓到了」
-- [ ] 下載 [eng.py](./assets/eng.py)，執行 `python3 eng.py`（或請 Claude Code 跑）：應該印出 `有錯的版本，十萬次隨機測試都通過： True`，下一行是 `buggy_index(5, 5) = 5`
-- [ ] 打開 [Cedar 的使用案例頁](https://lean-lang.org/use-cases/cedar/)，找到「No new Cedar version is released unless …」那一句
-- [ ] 打開 [formal-conjectures](https://github.com/google-deepmind/formal-conjectures)：Left to Solve 的題目敘述，就是從這個 DeepMind 公開的專案來的
+```bash
+python3 eng.py
+```
 
-</ac-checklist>
+結果應該和「抽查機」下面的實跑紀錄一樣：先說有錯的版本十萬次隨機測試都通過，下一行直接試 i = n = 5，算出 5，可是長度 5 的陣列最大索引只有 4。
+
+想看原始出處：[Cedar 的使用案例頁](https://lean-lang.org/use-cases/cedar/)裡找得到第一張卡片引的那句「No new Cedar version is released unless …」，也就是小測驗第三題說的上線門檻；[formal-conjectures](https://github.com/google-deepmind/formal-conjectures) 是 DeepMind 公開的專案，Left to Solve 的題目敘述就從這裡來。
 
 ## 小結
 

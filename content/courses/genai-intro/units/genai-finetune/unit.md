@@ -317,7 +317,28 @@ uv run --script spike_genai_finetune.py --eval-base --out r_trl.json</div></li>
 - **峰值 VRAM**：權重＋訓練狀態＋活化值；QLoRA 壓權重、LoRA 壓狀態、Unsloth 壓活化值。
 - **託管微調**：Together／Fireworks／Tinker **按訓練 token 計費**；資料會離開公司。
 
-## 08 · 情境測驗
+## 08 · 換不換工具：自己調調看峰值 VRAM
+
+VRAM 是顯示卡（GPU）自己的記憶體，訓練時模型和資料都要放得進去；峰值 VRAM 是整個訓練過程中最多用掉的那一刻。下面先猜一題，再自己換模型、換資料、拉顯示卡還空著多少 VRAM，看「只換工具」什麼時候會讓結果從裝不下變成裝得下。
+
+<ac-widget src="./widgets/vram-fit.js" title="峰值 VRAM 試算：TRL＋PEFT 對 Unsloth" height="900">
+
+（互動載入失敗時的文字版。數字取自第 05 節表上 QLoRA（4-bit）的實測峰值；「裝不裝得下」是直接拿它和可用量比，是簡化的示意，不是在你的卡上實測。）
+
+- **Qwen3-4B、短訊息、可用 6 GiB**：TRL＋PEFT 3.60、Unsloth 3.40 GiB，兩個都裝得下，Unsloth 只少約 6%。這時挑工具看別的：要最新演算法選 TRL＋PEFT；Unsloth 較省、較快，但版本被釘住。
+- **同上，只把資料換成長對話紀錄**：TRL＋PEFT 8.16、Unsloth 4.34 GiB，只剩 Unsloth 裝得下，少約 47%。資料越長，活化值越大，Unsloth 省的正是這一塊。兩個工具學到的一樣，代價是版本鎖。
+- **Qwen3-4B、長對話紀錄、可用 4 GiB**：兩個都裝不下，換工具也救不了。換小一點的模型、換更大的卡；資料能離開公司的話，也可以改用託管。
+- **Qwen3-1.7B、長對話紀錄、可用 3 GiB**：TRL＋PEFT 4.09、Unsloth 2.49 GiB，又是只有 Unsloth 裝得下。
+
+可以直接貼給 AI 的交代：「我要用 QLoRA 微調 Qwen3-4B，資料是長對話紀錄（每筆約 1,180 tokens），我的卡目前還能用約 6 GiB 的 VRAM。請先在我的卡上跑幾步、量出兩個工具的峰值 VRAM，再決定用哪一個；選 Unsloth 的話，說明版本被釘住會影響什麼。交回來時附上：實測的峰值 VRAM，以及拿訓練時沒看過的訊息，比較微調前後各答對幾題、列出答錯的題目。」
+
+</ac-widget>
+
+想自己動手跑，可以到實驗場。
+
+<a class="golab" href="https://molab.marimo.io/github/skmygo/agentclass/blob/legacy-2026-12-10/content/genai-intro/genai-finetune/lesson.py" target="_blank" rel="noopener">到實驗場 7️⃣ 自己跑一次</a>
+
+## 09 · 情境測驗
 
 離開前試試看：下面的情境都真的會遇到。每題選一個你認為的最佳做法，選了馬上知道對不對。
 

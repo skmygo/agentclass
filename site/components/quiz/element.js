@@ -1,7 +1,7 @@
 // <ac-quiz id="…" src="./quiz.json">：測驗（single／multi／fill／order／match），即時回饋、計分、記住作答。
 import { AcElement, define, h, uid, inlineMd, inlineText, escapeHtml, icons } from '../lib/index.js';
 import {
-  authorHint, blanksOf, clozeSegments, inputModeOf, isCorrect, isPartCorrect, isHeld, heldHint, quizSig, recordCheck, recordRetry, seededOrder, TYPE_LABEL,
+  authorHint, blanksOf, clozeSegments, inputModeOf, isCorrect, isPartCorrect, isHeld, heldHint, optionOrder, quizSig, recordCheck, recordRetry, seededOrder, TYPE_LABEL,
 } from './shared.js';
 import './style.css';
 
@@ -91,14 +91,16 @@ class AcQuiz extends AcElement {
     if (type === 'single' || type === 'multi') {
       qtext.innerHTML = inlineMd(q.q);
       const name = uid('ac-quiz-opt');
-      const inputs = [];
+      const inputs = []; // 照原本的索引放，作答紀錄存的也是原本的索引；畫面上的順序另外排
+      const shown = [];
       body = h('div', { class: 'ac-quiz__opts', role: type === 'single' ? 'radiogroup' : 'group', 'aria-labelledby': qid });
-      (q.options || []).forEach((opt, k) => {
+      optionOrder(q, this.id).forEach((k, pos) => {
         const input = h('input', { type: type === 'single' ? 'radio' : 'checkbox', name, value: String(k), class: 'ac-quiz__input' });
-        inputs.push(input);
+        inputs[k] = input;
+        shown.push(input);
         body.append(h('label', { class: 'ac-quiz__opt' }, input,
-          h('span', { class: 'ac-quiz__letter', 'aria-hidden': 'true' }, LETTERS[k] || String(k + 1)),
-          h('span', { class: 'ac-quiz__opttext', ...md(opt) }),
+          h('span', { class: 'ac-quiz__letter', 'aria-hidden': 'true' }, LETTERS[pos] || String(pos + 1)),
+          h('span', { class: 'ac-quiz__opttext', ...md(q.options[k]) }),
           h('span', { class: 'ac-quiz__mark', 'aria-hidden': 'true' })));
       });
       getV = () => (type === 'single' ? inputs.findIndex((x) => x.checked) : inputs.map((x, k) => (x.checked ? k : -1)).filter((k) => k >= 0));
@@ -119,11 +121,11 @@ class AcQuiz extends AcElement {
         inputs.forEach((x) => x.addEventListener('change', () => check()));
         // 單選是選了就送出。瀏覽器預設的方向鍵會「移到下一個並選取」，鍵盤讀者一按就送出、也選不到中間的選項；
         // 改成方向鍵只移動焦點，按空白鍵才選取
-        inputs.forEach((x, k) => x.addEventListener('keydown', (e) => {
+        shown.forEach((x, k) => x.addEventListener('keydown', (e) => {
           const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
           if (!d || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
           e.preventDefault();
-          inputs[(k + d + inputs.length) % inputs.length].focus();
+          shown[(k + d + shown.length) % shown.length].focus();
         }));
       }
       inputs.forEach((x) => x.addEventListener('change', () => { checkBtn.disabled = type === 'multi' && !getV().length; }));
@@ -348,8 +350,11 @@ class AcQuiz extends AcElement {
 
   answerText(q) {
     const type = q.type || 'single';
-    if (type === 'single') return q.options?.[q.answer] != null ? `${LETTERS[q.answer]}. ${q.options[q.answer]}` : '';
-    if (type === 'multi') return (q.answer || []).map((k) => `${LETTERS[k]}. ${q.options?.[k] ?? ''}`).join('；');
+    const letter = (k) => LETTERS[optionOrder(q, this.id).indexOf(k)] || String(k + 1);
+    if (type === 'single') return q.options?.[q.answer] != null ? `${letter(q.answer)}. ${q.options[q.answer]}` : '';
+    if (type === 'multi') {
+      return (q.answer || []).map((k) => [letter(k), k]).sort().map(([l, k]) => `${l}. ${q.options?.[k] ?? ''}`).join('；');
+    }
     if (type === 'fill') return blanksOf(q).map((a) => a.join(' 或 ')).join('；');
     if (type === 'order') return (q.items || []).map((x, k) => `${k + 1}. ${x}`).join('　');
     if (type === 'match') return (q.pairs || []).map(([l, r]) => `${l} → ${r}`).join('；');

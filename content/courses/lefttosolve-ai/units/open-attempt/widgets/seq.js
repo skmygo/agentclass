@@ -1,9 +1,11 @@
 // A261307 數列步進器：a(1)=1，a(n+1) = |a(n) − gcd(a(n), 7n+6)|。
 // 讀者一步一步算（或直接跳到下一個 a(n)=0），每碰到一個零點就檢查 7n+6 是不是質數，列進「零點清單」。
 // 只算到 n=100000（和沙盒實跑的範圍相同）。掛載時用同一套算法重算前 25 步與 n ≤ 100000 的零點，
-// 和 runs/a261307.json 裡 Python 真的跑出來的輸出逐行比對，結果顯示在最下面。
+// 和 runs/a261307.json 裡 Python 真的跑出來的輸出逐行比對，結果顯示在最下面：讀者猜過之後才出現，
+// 而且只比對到讀者目前算到的 n（不提前露出後面的零點）；算到 n=100000 才顯示完整的一句。
 // 「先猜」：跳到零點之前先選「n>2 的零點，7n+6 會是質數嗎？」；碰到 n>2 的零點後揭曉「目前看到的結果」
-// （這是開放問題，沒有標準答案，所以只說數值和猜測一不一致）。
+// （這是開放問題，沒有標準答案，所以只說數值和猜測一不一致）。揭曉後猜測鎖住；看過零點之後才猜、
+// 或按「重來」後再猜，都標成「看過答案之後的重答，不算數」，不說一致與否。
 // 最下面的比例條（對數）對照：你算到的 n、沙盒的 10⁵、偵察員的約 5·10¹³（2026-12-15 紀錄），以及猜想要的「所有 n」。
 
 const N_MAX = 100000;
@@ -26,7 +28,7 @@ const CSS = `
 .sq-calc mark { background: var(--ac-mark); color: inherit; border-radius: 3px; padding: 0 .15rem; }
 .sq-say { font-size: .92rem; }
 .sq-bar { display: flex; flex-wrap: wrap; gap: .45rem; }
-.sq-bar .ac-btn { min-height: 38px; }
+.sq-bar .ac-btn { min-height: 44px; }
 .sq-hist { width: auto; min-width: min(100%, 22rem); border-collapse: collapse; font: .84rem var(--ac-font-mono); }
 .sq-hist th, .sq-hist td { text-align: right; padding: .2rem .35rem; border-bottom: 1px solid var(--ac-border); white-space: nowrap; }
 .sq-hist th { color: var(--ac-fg-muted); font-weight: 600; font-family: var(--ac-font-sans); }
@@ -44,7 +46,8 @@ const CSS = `
 .sq-guess p { margin: 0; }
 .sq-guess-q { font-weight: 700; }
 .sq-gopts { display: flex; flex-wrap: wrap; gap: .4rem; }
-.sq-gopts .ac-btn { min-height: 36px; }
+.sq-gopts .ac-btn { min-height: 44px; }
+.sq-gstat { font-size: .88rem; color: var(--ac-fg-muted); }
 .sq-gopts .ac-btn[aria-pressed="true"] { border-color: var(--ac-accent); box-shadow: 0 0 0 2px var(--ac-accent-soft); font-weight: 700; }
 .sq-reveal { border-left: 3px solid var(--ac-accent); background: var(--ac-accent-soft); padding: .45rem .65rem; border-radius: 0 var(--ac-radius-sm) var(--ac-radius-sm) 0; font-size: .93rem; }
 .sq-far { display: grid; gap: .4rem; }
@@ -92,13 +95,17 @@ export async function mount(el, ctx) {
   ctx.css(CSS);
 
   const saved = ctx.persist('seq', {
-    default: { n: 1, a: 1, guess: null },
+    default: { n: 1, a: 1, guess: null, late: false, seen: false },
     validate: (v) => v && Number.isInteger(v.n) && Number.isInteger(v.a) && v.n >= 1 && v.n <= N_MAX && v.a >= 0,
-    version: 2,
+    version: 3,
   });
-  let { n, a, guess } = saved.get();
+  // late：這次的猜測是在看過 n>2 的零點之後才選的（不算數）；seen：曾經看過揭曉（按「重來」也不清掉）
+  let { n, a, guess, late, seen } = saved.get();
   if (!GUESSES.some((g) => g.id === guess)) guess = null;
-  const save = () => saved.set({ n, a, guess });
+  late = !!late && !!guess;
+  seen = !!seen;
+  const save = () => saved.set({ n, a, guess, late, seen });
+  let cmp = null;       // 和沙盒實跑比對的結果（讀到紀錄後才有）
   let hist = [];
   let say = '';
 
@@ -116,14 +123,21 @@ export async function mount(el, ctx) {
     h('thead', {}, h('tr', {}, ...['n', 'a(n)', '7n+6', 'gcd', 'a(n+1)'].map((t) => h('th', { scope: 'col' }, t)))),
     tbody);
   const zl = h('ul', { class: 'sq-zlist', 'aria-label': '找到的零點' });
-  const check = h('p', { class: 'sq-check' }, '正在和沙盒實跑的輸出比對…');
+  const check = h('p', { class: 'sq-check' });
+  const bigSeen = () => zerosUpTo(n).some((z) => z.n > 2);
   const gbtns = GUESSES.map((g) => h('button', { type: 'button', class: 'ac-btn ac-btn--sm', 'data-g': g.id,
-    onclick: () => { guess = g.id; save(); render(); } }, g.label));
+    onclick: () => {
+      if (guess && bigSeen()) return;             // 揭曉後鎖住
+      guess = g.id;
+      late = seen || bigSeen();                   // 看過零點／看過揭曉之後才猜：不算數
+      save(); render();
+    } }, g.label));
+  const gstat = h('p', { class: 'sq-gstat' });
   const reveal = h('p', { class: 'sq-reveal', 'aria-live': 'polite' });
   const guessBox = h('div', { class: 'sq-guess' },
     h('p', { class: 'sq-guess-q' }, '先猜：n>2 時碰到 a(n)=0，7n+6 會是質數嗎？'),
     h('div', { class: 'sq-gopts', role: 'group', 'aria-label': '你的猜測' }, ...gbtns),
-    reveal);
+    gstat);
   const farRows = h('div', { class: 'sq-far-rows' });
   const far = h('div', { class: 'sq-far' },
     h('h5', {}, '驗到哪裡了？（長條用對數比例）'), farRows,
@@ -134,6 +148,7 @@ export async function mount(el, ctx) {
     guessBox,
     now,
     h('div', { class: 'sq-bar' }, step1, step10, jump, reset),
+    reveal,
     h('div', { class: 'sq-histwrap' }, table),
     h('div', { class: 'sq-zeros' }, h('h5', {}, `零點清單（n ≤ ${fmt(N_MAX)}）`), zl),
     far,
@@ -208,20 +223,56 @@ export async function mount(el, ctx) {
     jump.textContent = guess ? '跳到下一個 a(n)=0' : '先猜，才能跳到下一個 0';
 
     // 猜測揭曉：這是開放問題，沒有標準答案，只說「目前看到的數值」和猜測一不一致
-    gbtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.g === guess)));
     const big = zs.filter((z) => z.n > 2);
+    const locked = !!guess && big.length > 0;
+    if (locked && !seen) { seen = true; save(); }
+    gbtns.forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.g === guess));
+      b.disabled = locked;
+    });
     const allPrime = big.every((z) => isPrime(z.p));
     const label = GUESSES.find((g) => g.id === guess)?.label;
+    const redo = '（看過答案之後的重答，不算數）';
     let msg = '';
-    if (!guess) msg = '選一個猜測，再按「跳到下一個 a(n)=0」看看。';
-    else if (!big.length) msg = `你猜「${label}」。繼續跳，碰到第一個 n>2 的零點就揭曉。`;
-    else {
-      const seen = `到 n = ${fmt(n)} 為止，n>2 的零點有 ${big.length} 個，7n+6 ${allPrime ? '全都是質數' : '不全是質數'}。`;
+    if (!guess) {
+      msg = big.length
+        ? '畫面上已經出現 n>2 的零點了。現在選的猜測會標成看過答案之後的重答，不算數；想公平地猜，先按「重來」。'
+        : '選一個猜測，再按「跳到下一個 a(n)=0」看看。';
+    } else if (!big.length) {
+      msg = `你猜「${label}」${late ? redo : ''}。繼續跳，碰到第一個 n>2 的零點就揭曉。`;
+    } else {
+      const seenTxt = `到 n = ${fmt(n)} 為止，n>2 的零點有 ${big.length} 個，7n+6 ${allPrime ? '全都是質數' : '不全是質數'}。`;
       const match = (guess === 'always' && allPrime) || (guess === 'sometimes' && !allPrime);
-      msg = `${seen}你猜「${label}」：${match ? '和目前的數值一致。' : '和目前的數值不一樣。'}`
-        + (n >= N_MAX ? '數值上一直都對——但猜想說的是所有 n>2。這是開放問題：還沒有人證明它，所以這裡沒有「標準答案」。' : '');
+      msg = late
+        ? `${seenTxt}你猜「${label}」${redo}。`
+        : `${seenTxt}你猜「${label}」：${match ? '和目前的數值一致。' : '和目前的數值不一樣。'}`;
+      if (n >= N_MAX) msg += '數值上一直都對——但猜想說的是所有 n>2。這是開放問題：還沒有人證明它，所以這裡沒有「標準答案」。';
     }
     reveal.textContent = msg;
+    gstat.textContent = !guess
+      ? '還沒選。選了才能跳到下一個 0。'
+      : locked
+        ? `已鎖住：你猜「${label}」${late ? redo : ''}，答案揭曉了。按「重來」可以從頭算，但之後再猜都是看過答案之後的重答，不算數。`
+        : `你猜「${label}」${late ? redo : ''}。碰到第一個 n>2 的零點之前還可以改。`;
+
+    // 和沙盒實跑比對：猜過之後才顯示，而且只比對到目前算到的 n
+    check.className = 'sq-check';
+    if (!cmp) check.textContent = '';
+    else if (!cmp.ok) { check.className = 'sq-check is-bad'; check.textContent = cmp.msg; }
+    else if (!guess) check.textContent = '先猜、往下算之後，這裡會拿你算到的數和沙盒裡 Python 實跑的輸出逐項比對。';
+    else if (n === 1) check.textContent = '往下算之後，這裡會拿你算到的數和沙盒裡 Python 實跑的輸出逐項比對。';
+    else {
+      check.className = 'sq-check is-ok';
+      if (n >= cmp.upto) {
+        check.textContent = `✓ 和沙盒裡 Python 實跑的結果一致：前 ${cmp.k} 步逐項相同；n ≤ ${fmt(cmp.upto)} 的零點同樣是 ${cmp.zeroNs.map(fmt).join('、')}。`;
+      } else {
+        const c = Math.min(n - 1, cmp.k);
+        const zn = cmp.zeroNs.filter((x) => x <= n);
+        check.textContent = `✓ 到目前為止和沙盒裡 Python 實跑的結果一致：前 ${c} 步逐項相同`
+          + (zn.length ? `；n ≤ ${fmt(n)} 的零點同樣是 ${zn.map(fmt).join('、')}。` : '。');
+      }
+    }
+    check.hidden = !check.textContent;
 
     // 比例條
     const pos = (x) => `${Math.max(1, (Math.log10(Math.max(1, x)) / LOG_MAX) * 90)}%`;
@@ -235,7 +286,11 @@ export async function mount(el, ctx) {
     );
   }
 
-  reset.addEventListener('click', () => { n = 1; a = 1; guess = null; hist = []; say = ''; saved.reset(); render(); gbtns[0].focus(); });
+  reset.addEventListener('click', () => {
+    n = 1; a = 1; guess = null; late = false; hist = []; say = '';
+    saved.reset(); save();                        // seen 保留：重來後再猜算「看過答案之後的重答」
+    render(); gbtns[0].focus();
+  });
   step1.addEventListener('click', () => go('one'));
   step10.addEventListener('click', () => go('ten'));
   jump.addEventListener('click', () => go('jump'));
@@ -245,10 +300,10 @@ export async function mount(el, ctx) {
   // 和沙盒實跑比對：前 25 步與 n ≤ 100000 的零點
   const runs = await ctx.loadRuns([RUN]);
   const run = runs[RUN];
-  if (!run) { check.textContent = '（讀不到沙盒實跑紀錄，略過比對。）'; return; }
+  if (!run) { cmp = { ok: false, msg: '（讀不到沙盒實跑紀錄，略過比對。）' }; render(); return; }
   const t = findStep(run, /terms\s+(\d+)/);
   const z = findStep(run, /zeros\s+(\d+)/);
-  if (!t || !z) { check.textContent = '（實跑紀錄的步驟和預期不同，略過比對。）'; return; }
+  if (!t || !z) { cmp = { ok: false, msg: '（實跑紀錄的步驟和預期不同，略過比對。）' }; render(); return; }
   const k = Number(/terms\s+(\d+)/.exec(t.step.cmd)[1]);
   const upto = Number(/zeros\s+(\d+)/.exec(z.step.cmd)[1]);
   const mine = compute(k, upto);
@@ -262,8 +317,6 @@ export async function mount(el, ctx) {
   const zeroNs = zeroLines.map((l) => Number(/^n=(\d+)/.exec(l)[1]));
   const zerosOk = zeroNs.length === mine.zeros.length && mine.zeros.every((zz, i) => zz.n === zeroNs[i]);
   const ok = termsOk && zerosOk;
-  check.className = `sq-check ${ok ? 'is-ok' : 'is-bad'}`;
-  check.textContent = ok
-    ? `✓ 和沙盒裡 Python 實跑的結果一致：前 ${k} 步逐項相同；n ≤ ${fmt(upto)} 的零點同樣是 ${zeroNs.map(fmt).join('、')}。`
-    : '✗ 和沙盒實跑的結果不一致，請以下方的實跑紀錄為準。';
+  cmp = ok ? { ok, k, upto, zeroNs } : { ok, msg: '✗ 和沙盒實跑的結果不一致，請以下方的實跑紀錄為準。' };
+  render();
 }
