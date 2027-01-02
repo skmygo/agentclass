@@ -62,7 +62,7 @@
 | read-the-news | `check-quotes.js` | 一份示意回覆的四題＋一份「打不開網頁」：在示意網頁上自己搜原句（可改字、拿掉數字），再分成收下並寫日期／照寫找不到／這份先不用 |
 | brief-your-agent | `brief-builder.js` | 四格對應四件事，組出可以複製的交代；全部選完才能複製 |
 
-作答保存在瀏覽器的有 `same-question.js`、`brief-builder.js`、`check-source.js`、`check-quotes.js`（後兩者都是 `ctx.persist('decisions')`，依 widget 分開存；`check-source.js` 是 version 3，`check-quotes.js` 已改成 `ctx.persist('state')` version 2，連同每一題搜到過哪幾行一起存）與 `check-example.js`（`ctx.persist('pair')`，version 1；舊的 `checks` 存檔已不用）、`sort-methods.js`（`ctx.persist('evidence')`，version 1）。
+作答保存在瀏覽器的有 `same-question.js`、`brief-builder.js`、`check-source.js`、`check-quotes.js`（後兩者都是 `ctx.persist('decisions')`，依 widget 分開存；`check-source.js` 是 version 3，`check-quotes.js` 已改成 `ctx.persist('state')` version 2，連同每一題搜到過哪幾行一起存）與 `check-example.js`（`ctx.persist('pair')`，version 1；舊的 `checks` 存檔已不用）、`sort-methods.js`（`ctx.persist('evidence')`，version 2：多了每個方法答錯次數 `miss`，`added` 改成依清單分開存）。
 
 ## 還能加深的方向
 
@@ -178,4 +178,17 @@
 - 正文在互動前加一句：回覆裡哪一題沒有附原句，就請它補上原句再來核對（舊清單的一項；寫成一般做法，不寫成 AI 沒照做）。
 - 2027-01-02 用 390px、淺深色、鍵盤實際跑過：同分／空白與只有標點、24690、24703、還在核對、Summary、Problem（不帶號碼）、第 1187 題、
   先選再搜（…→✓）、選錯兩次、切換分頁再回來、重新整理（接續存檔）、全部重來、全部分對。沒有橫向捲動、沒有錯誤、按鈕都至少 44px。
+
+## 2027-01-02：who-checks 的 sort-methods 互動修正（修正願望）
+
+- 學生回報：結論與回饋照預想的操作順序寫死；分錯第一次就直接給理由；自己加總永遠等於 2,430，沒有一次查了才發現不對。
+- 沒有重做：五個方法、兩種情況切換、分類按鈕、6 張收據與 2,430 都照舊。改的地方：
+  - 分頁正下方加一行狀態（`.ev-now`）：正在看哪個方法、看過哪一種情況還差哪一種、分成哪一類對不對、五個分好幾個，全從狀態算。
+  - 分類前的提示依看過哪一種情況寫（「你看過「假如總數是錯的」了，再切到「假如總數是對的」看一次」）。
+  - 分錯：前兩次錯只給提示（兩種情況逐字比，一樣就是再說一次），第二次換到錯的才給理由；分對一律給理由。
+  - 分數句：0 個時「還沒分任何一個」，全分完有錯時寫出標 ✗ 的個數；組出的話只在裡面真的有分錯的方法時才提醒，並寫出個數。
+  - 第二部分加第二份收據（午餐 135、計程車 280、咖啡 65、書 420、雨傘 199、晚餐 760，加起來 1,859，附的總數故意寫成 1,895）。
+    加完 6 張才揭曉，寫明「我們故意放的不合格示意：總數是我們故意寫錯的，不是哪個 AI 算錯」。底下一行總結兩份各自的比對結果。
+  - 沒有 JavaScript 時的替代內容補上第二份收據；預留高度改成 1400。
+- 用 Playwright 在 390px 跑過：載入、反序切換情況、分錯→分對→再分錯、只切分頁、五個全分錯、全分對、收據反序加完、拿掉一張、兩份都加完、重新載入、全部重來、深色；沒有橫向捲動，按鈕都 ≥ 44px，沒有執行錯誤。
 
