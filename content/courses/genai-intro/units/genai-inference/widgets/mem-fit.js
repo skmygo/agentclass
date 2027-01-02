@@ -10,7 +10,7 @@ const PRECS = [
   { id: 'int8', label: 'int8', w: 7.5 },
   { id: 'int4', label: 'int4', w: 3.7 },
 ];
-// 上下文長度（k token）→ 每人 KV cache（GB）＝ k ÷ 8（128 KB/token）
+// 上下文長度（單位 k）→ 每人 KV cache（GB）＝ k ÷ 8（128 KB/token）
 const CTXS = [8, 16, 32, 64, 128];
 const GPUS = [8, 12, 24];
 const MAX_PEOPLE = 8;
@@ -130,7 +130,7 @@ export function mount(el, ctx) {
   });
   const guessBox = h('div', { class: 'mf-guess' },
     h('p', {}, h('strong', {}, '先猜一下：'),
-      '8B 模型用 int4 版，權重只要 3.7 GB，放在 24 GB 的顯卡上。同時有 2 個人，每人都貼一份約 128k token 的長文件。塞得下嗎？'),
+      '8B 模型用 int4 版，權重只要 3.7 GB，放在 24 GB 的顯卡上。同時有 2 個人，每人都貼一份用滿 128k 上下文的長文件。塞得下嗎？'),
     guessBtns, guessMsg);
 
   // ---- 控制項 ----
@@ -167,7 +167,7 @@ export function mount(el, ctx) {
 
   const ctl = h('div', { class: 'mf-ctl' },
     h('div', { class: 'mf-row' }, h('p', { class: 'mf-lab' }, '8B 模型的精度（括號是權重大小）'), precPick.el),
-    h('div', { class: 'mf-row' }, h('p', { class: 'mf-lab' }, '每人貼的文件有多長（上下文長度，token）'), ctxPick.el),
+    h('div', { class: 'mf-row' }, h('p', { class: 'mf-lab' }, '每人貼的文件有多長（上下文長度）'), ctxPick.el),
     h('div', { class: 'mf-row' }, h('p', { class: 'mf-lab' }, '同時幾個人', pOut),
       h('div', { class: 'mf-slide' }, pMinus, pInput, pPlus)),
     h('div', { class: 'mf-row' }, h('p', { class: 'mf-lab' }, '顯卡記憶體'), gpuPick.el));
@@ -212,7 +212,7 @@ export function mount(el, ctx) {
   // ---- 交代 ----
   const askText = () => {
     const p = PRECS.find((x) => x.id === s.prec).label;
-    return `我要在一張 ${s.gpu} GB 的顯卡上跑 8B 的模型（${p} 版），同時最多 ${s.people} 個人，每人會貼約 ${s.ctx}k token 的文件。\n`
+    return `我要在一張 ${s.gpu} GB 的顯卡上跑 8B 的模型（${p} 版），同時最多 ${s.people} 個人，每人會貼一份用滿 ${s.ctx}k 上下文的長文件。\n`
       + '請分開估權重和 KV cache 各要多少 GB，寫出你用的假設（例如每個 token 的 KV cache 算多大），再告訴我塞不塞得下。\n'
       + '塞不下的話，分別列出換精度、縮短文件長度、減少同時人數各能省多少；\n'
       + `塞得下的話，請實際用最長的文件、${s.people} 個人同時跑一次，把實際用掉多少記憶體給我看。`;
