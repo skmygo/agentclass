@@ -7,6 +7,8 @@
 // - 03 節：JWT 內容不是加密、任何人都能解開看；伺服器用公鑰驗章；三種壞 token（audience 給別的 app、過期、別組金鑰）線路上一模一樣。
 // 伺服器 log 那一欄是白話示意，不是實際的 log 寫法；互動裡有一句話寫明這是簡化的示意，不是實測。
 // 兩題小題的選項每次載入都打亂，三個選項字數相近。
+// 起始狀態是「不帶 token」：「試過」清單的五項一項都不滿足，要讀者自己調出來才打 ✓（例如按「alice 的 token」就是「scope 夠、打烊叫得動」）。
+// 一次只壞一項的壞法試過兩種（對照出現），或在 ③ 第 1 題作答過（它的解說寫著答案），① 的猜測就鎖住；按「重來」才解開。
 
 const FAULT_LOG = {
   sig: '簽章驗不過：不是這家 SSO 的私鑰簽的',
@@ -70,6 +72,10 @@ const CSS = `
 .tk-line[data-tone="bad"] { border-left-color: var(--ac-danger); }
 .tk-line[data-tone="ok"] { border-left-color: var(--ac-ok); }
 .tk-line[data-tone="warn"] { border-left-color: var(--ac-warn); }
+.tk-cmp { font-weight: 700; border-left-color: var(--ac-accent); }
+.tk-cmp[hidden] { display: none; }
+.tk-chip[aria-disabled="true"] { cursor: default; opacity: .7; }
+.tk-chip[aria-disabled="true"][aria-pressed="true"] { opacity: 1; }
 .tk-row { display: flex; flex-wrap: wrap; gap: .3rem .6rem; align-items: center; }
 .tk-lab { font-size: .9rem; color: var(--ac-fg-muted); min-width: 7.5em; }
 .tk-scopes { display: flex; flex-wrap: wrap; gap: .4rem; }
@@ -111,7 +117,7 @@ function shuffle(a) {
 }
 
 const DEFAULT = {
-  send: true, sig: 'sso', aud: 'tea', exp: 'ok',
+  send: false, sig: 'sso', aud: 'tea', exp: 'ok',
   scopes: { read: true, write: true, admin: true }, need: 'admin',
   guess: null, seen: {}, picks: {},
 };
@@ -135,19 +141,25 @@ export function mount(el, ctx) {
     default: DEFAULT,
     validate: (v) => v && typeof v.send === 'boolean' && ['sso', 'other'].includes(v.sig) && ['tea', 'other'].includes(v.aud)
       && ['ok', 'past'].includes(v.exp) && ['admin', 'both'].includes(v.need) && v.scopes && typeof v.scopes === 'object'
-      && v.seen && typeof v.seen === 'object' && v.picks && typeof v.picks === 'object',
-    version: 2,
+      && v.seen && typeof v.seen === 'object' && v.picks && typeof v.picks === 'object'
+      && (v.guess === null || GUESS.some((g) => g.id === v.guess)),
+    version: 3,
   });
   let st = store.get();
   const save = () => store.set(st);
   const orders = Object.fromEntries(QUIZ.map((qz) => [qz.id, shuffle(qz.options)]));
+  // 一次只壞一項試過的壞法；試過兩種，① 的對照就出現（答案揭曉）
+  const badSeen = () => ['aud', 'exp', 'sig'].filter((k) => st.seen[k]);
+  const triedTwo = () => badSeen().length >= 2;
+  const quizSeen = () => Array.isArray(st.picks.log) && st.picks.log.length > 0;
+  const locked = () => triedTwo() || quizSeen();
 
   el.append(h('style', {}, CSS));
 
   // ① 先猜
   const guessBtns = GUESS.map((g) => h('button', {
     type: 'button', class: 'tk-chip', 'data-id': g.id,
-    onclick: () => { st.guess = g.id; save(); render(); },
+    onclick: () => { if (locked()) return; st.guess = g.id; save(); render(); },
   }, g.t));
   const guessMsg = h('p', { class: 'tk-note', 'aria-live': 'polite' });
   const guessBox = h('div', { class: 'tk-box' },
@@ -165,8 +177,12 @@ export function mount(el, ctx) {
     const prev = { out: outcome(r0), log: logText(r0, st) };
     mutate();
     if (snap() === before) { last = { key, same: true }; render(); return; }
+    const n0 = badSeen().length;
     last = { key, before: prev };
     recordSeen();
+    // 這一下讓 ① 的對照出現或改變（試過的壞法變成兩種、三種）：剛動的控制項正下方也放一份
+    const n1 = badSeen().length;
+    last.reveal = n1 >= 2 && n1 > n0;
     save(); render();
   };
   const seg = (items, label, key) => choiceGroup(items, {
@@ -189,9 +205,11 @@ export function mount(el, ctx) {
 
   // 每個控制項正下方一行跟著變的結論
   const lines = {};
+  const cmps = {};
   const item = (key, ...row) => {
     lines[key] = h('p', { class: 'tk-line', 'aria-live': 'polite', 'data-line': key });
-    return h('div', { class: 'tk-item' }, h('div', { class: 'tk-row' }, ...row), lines[key]);
+    cmps[key] = h('p', { class: 'tk-line tk-cmp', 'aria-live': 'polite', 'data-cmp': key, hidden: true });
+    return h('div', { class: 'tk-item' }, h('div', { class: 'tk-row' }, ...row), lines[key], cmps[key]);
   };
 
   const tokenRows = h('div', { class: 'tk-ctl' },
@@ -280,7 +298,7 @@ export function mount(el, ctx) {
             if (solved || picked) return;
             st.picks[qz.id] = [...picks, o.k];
             save();
-            renderQuiz();
+            if (qz.id === 'log') { render(); } else { renderQuiz(); } // 第 1 題的解說寫著 ① 的答案，① 要跟著鎖住
             quizBox.querySelector(`[data-k="${qz.id}-${o.k}"]`)?.focus();
           },
         },
@@ -309,7 +327,11 @@ export function mount(el, ctx) {
     // 控制項的樣子
     tokenRows.classList.toggle('tk-off', !st.send);
     scopeBtns.forEach((b) => b.setAttribute('aria-pressed', String(!!st.scopes[b.dataset.s])));
-    guessBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === st.guess)));
+    const isLocked = locked();
+    guessBtns.forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.id === st.guess));
+      if (isLocked) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+    });
 
     // 每個控制項正下方的結論
     const otherFaults = (k) => r.faults.filter((f) => f !== k).map((f) => `「${FAULT_NAME[f]}」`).join('、');
@@ -415,33 +437,54 @@ export function mount(el, ctx) {
       ['aud', '發給別的 app'], ['exp', '已經過期'], ['sig', '別組金鑰簽的'],
       ['hidden', 'scope 不夠、打烊消失'], ['open', 'scope 夠、打烊叫得動'],
     ];
-    tried.replaceChildren(h('span', { class: 'tk-lab' }, '試過：'),
+    tried.replaceChildren(h('span', { class: 'tk-lab' }, '試過（要自己調出來才算）：'),
       ...marks.map(([k, t]) => h('span', {}, `${st.seen[k] ? '✓' : '○'} ${t}`)));
 
-    // 猜測：只拿讀者真的調出來的壞法對照
-    const badSeen = ['aud', 'exp', 'sig'].filter((k) => st.seen[k]);
+    // 猜測：只拿讀者真的調出來的壞法對照；揭曉後（或在 ③ 第 1 題作答過）猜測鎖住，留下的猜測一定是揭曉前猜的
+    const seenBad = badSeen();
     const g = GUESS.find((x) => x.id === st.guess);
-    if (!g) {
-      guessMsg.textContent = '猜一個再往下調；不猜也可以直接調。';
-    } else if (badSeen.length < 2) {
-      guessMsg.textContent = `你猜「${g.t}」。用 alice 的 token 當起點，一次只把一項調壞（發給哪個 app、過期了沒、誰簽的），至少試兩種，這裡會對照你的猜測。`
-        + (badSeen.length === 1 ? `你已經試過${names(badSeen)}，再試一種。` : '');
+    const lockTail = triedTwo()
+      ? '答案已經揭曉，猜測鎖住了；想從頭再猜，按最下面的「重來」。'
+      : '你已經在 ③ 第 1 題作答過，猜測鎖住了；想從頭再猜，按最下面的「重來」。';
+    let cmpText = '';
+    if (!triedTwo()) {
+      if (!g) {
+        guessMsg.textContent = isLocked
+          ? '你沒有先猜，就在 ③ 第 1 題作答了，猜測鎖住了；想從頭再猜，按最下面的「重來」。下面照樣可以調。'
+          : '猜一個再往下調；不猜也可以直接調。';
+      } else {
+        guessMsg.textContent = `你猜「${g.t}」。用 alice 的 token 當起點，一次只把一項調壞（發給哪個 app、過期了沒、誰簽的），至少試兩種，這裡會對照你的猜測。`
+          + (seenBad.length === 1 ? `你已經試過${names(seenBad)}，再試一種。` : '')
+          + (isLocked ? lockTail : '');
+      }
     } else {
       const rest = ['aud', 'exp', 'sig'].filter((k) => !st.seen[k]);
-      const n = badSeen.length === 3 ? '三' : '兩';
+      const n = seenBad.length === 3 ? '三' : '兩';
       let head;
-      if (st.guess === 'same') {
-        head = rest.length ? `到目前為止跟你猜的一樣：你試過的${n}種（${names(badSeen)}）收到的回應一模一樣。`
+      if (!g) {
+        head = `你沒有先猜，就在下面試出了答案：你試過的${n}種（${names(seenBad)}），客戶端收到的是同一句 401 invalid_token。`;
+      } else if (st.guess === 'same') {
+        head = rest.length ? `到目前為止跟你猜的一樣：你試過的${n}種（${names(seenBad)}）收到的回應一模一樣。`
           : '猜對了：三把收到的回應一模一樣。';
       } else if (st.guess === 'diff') {
-        head = `你猜「${g.t}」；你試過的${n}種（${names(badSeen)}），客戶端收到的卻是同一句 401 invalid_token。`;
+        head = `你猜「${g.t}」；你試過的${n}種（${names(seenBad)}），客戶端收到的卻是同一句 401 invalid_token。`;
       } else {
-        const nonSig = badSeen.filter((k) => k !== 'sig');
+        const nonSig = seenBad.filter((k) => k !== 'sig');
         head = `你猜「${g.t}」；你試的${names(nonSig)}也被擋了，收到的跟${st.seen.sig ? '別組金鑰簽的' : '其他壞法'}是同一句 401 invalid_token。`;
       }
-      guessMsg.textContent = `${head}客戶端分不出是哪一種壞法；真正原因只寫在伺服器 log。所以查 401，要看伺服器 log。`
-        + (rest.length ? `還沒試${names(rest)}，可以再試一次。` : '');
+      const mid = '客戶端分不出是哪一種壞法；真正原因只寫在伺服器 log。';
+      guessMsg.textContent = `${head}${mid}所以查 401，要看伺服器 log。`
+        + (rest.length ? `還沒試${names(rest)}，可以再試一次。` : '') + lockTail;
+      cmpText = (g ? '對照 ① 的猜測：' : '') + head + mid; // 沒猜時 head 已經以「你沒有先猜」開頭
     }
+
+    // 對照出現或改變的那一下：剛動的控制項正下方放同一句；動下一個控制項就收起來
+    const cmpKey = last && last.reveal ? last.key : null;
+    Object.entries(cmps).forEach(([k, node]) => {
+      const show = !!cmpText && k === cmpKey;
+      node.textContent = show ? cmpText : '';
+      node.hidden = !show;
+    });
 
     renderQuiz();
   }

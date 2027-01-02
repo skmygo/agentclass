@@ -279,9 +279,9 @@ export async function mount(el, ctx) {
     left.replaceChildren(
       h('p', { class: 'pm-h' }, '點「刪除」那一欄切換 ✓／✗（讀、寫照上線版）'),
       table('mine'),
+      h('div', { class: 'pm-hints' }, '試試：', hint('管理員和訪客能刪', 'YNY'), hint('誰都不能刪除', 'NNN'), hint('大家都能刪', 'YYY')),
       h('p', { class: 'pm-now', html: inlineMd(now) }),
       h('p', { class: 'pm-rule', html: '<strong>安全規則</strong>：只要某個角色被允許刪除，他一定是管理員。' }),
-      h('div', { class: 'pm-hints' }, '試試：', hint('只開放訪客', 'YNY'), hint('誰都不能刪除', 'NNN'), hint('大家都能刪', 'YYY')),
       h('p', { class: 'pm-legend' }, '8 種組合（依序是管理員、會員、訪客，Y＝可以刪除）：'), tries,
       h('details', { class: 'pm-det' }, h('summary', {}, `看 Lean 程式碼（del-${st.del}.lean 第 10–21 行）`),
         codeBlock(ctx, codeLines, { ln: 10, hl: [11, 13, 15], label: `del-${st.del}.lean` })));

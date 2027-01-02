@@ -5,6 +5,8 @@
 // 請求的說明用白話，括號裡附上 02 節表格裡的名字，讓讀者對得上表格；不放新的名詞、參數。
 // 兩題小題的選項每次載入都打亂，同一題選項字數相近；第一次答錯只給提示，第二次答錯或答對才亮出全部解說。
 // 畫面上的結論、提示、回饋都從目前的狀態算出來；「試過」與「剛才」只在讀者動了控制項、狀態真的改變時才記。
+// 兩種協定都親手調出「3 台、輪流」（答案揭曉），或在 ③ 作答過（對錯就透露答案），① 的猜測就鎖住；按「重來」才解開。
+// 揭曉那一下，剛動的控制項正下方多一句對照，手機上不必往上捲回 ①。
 
 const LETTERS = ['A', 'B', 'C'];
 
@@ -117,6 +119,10 @@ const CSS = `
 .sp-opt.is-wrong { border-color: var(--ac-danger); background: var(--ac-danger-soft); }
 .sp-why { display: block; margin-top: .2rem; font-size: .9rem; }
 .sp-foot { display: flex; justify-content: flex-end; }
+.sp-cmp { font-weight: 700; border-left-color: var(--ac-accent); }
+.sp-cmp[hidden] { display: none; }
+.sp-chip[aria-disabled="true"] { cursor: default; opacity: .75; }
+.sp-chip[aria-disabled="true"][aria-pressed="true"] { opacity: 1; }
 `;
 
 function shuffle(a) {
@@ -175,8 +181,9 @@ export function mount(el, ctx) {
       guess: null, tried: { legacy: false, modern: false }, picks: {} },
     validate: (v) => v && (v.proto === 'legacy' || v.proto === 'modern') && [1, 2, 3].includes(v.n)
       && v.land && okArr(v.land.legacy, 6) && okArr(v.land.modern, 3) && v.picks && typeof v.picks === 'object'
-      && v.tried && typeof v.tried === 'object',
-    version: 2,
+      && v.tried && typeof v.tried === 'object'
+      && (v.guess === null || GUESS.some((g) => g.id === v.guess)),
+    version: 3, // 舊存檔可能留著揭曉後才改的猜測，作廢一次
   });
   let st = store.get();
   const save = () => store.set(st);
@@ -185,24 +192,41 @@ export function mount(el, ctx) {
   el.append(h('style', {}, CSS));
 
   // 讀者每動一次控制項都經過 act()：狀態真的改變了才記「試過」與「剛才」；一載入、按已選著的那一邊都不算。
-  let last = null; // { key, same } 或 { key, before }
+  let last = null; // { key, same } 或 { key, before, reveal }
   const snap = () => JSON.stringify({ proto: st.proto, n: st.n, land: st.land });
+  // 答案揭曉：兩種協定都親手調出過「3 台、輪流」
+  const triedBoth = () => !!(st.tried && st.tried.legacy && st.tried.modern);
+  // 在 ③ 選過任何一個選項
+  const quizSeen = () => Object.values(st.picks || {}).some((a) => Array.isArray(a) && a.length > 0);
+  const locked = () => triedBoth() || quizSeen();
   const act = (key, mutate, { rebuild = false } = {}) => {
     const before = snap();
     const prev = outcome(st.proto, simulate(st.proto, st.n, st.land[st.proto]));
+    const wasBoth = triedBoth();
     mutate();
     if (snap() === before) { last = { key, same: true }; render(); return; }
     last = { key, before: prev };
     if (st.n === 3 && isRR3(st.land[st.proto])) st.tried[st.proto] = true;
+    if (!wasBoth && triedBoth()) last.reveal = true;
     save();
+    // 揭曉時 ① 的文字變長，會把剛按的控制項往下推；重畫後捲回原位置，手機上對照句才會出現在手指旁邊
+    const anchor = last.reveal && el.contains(document.activeElement) ? document.activeElement : null;
+    const top0 = anchor ? anchor.getBoundingClientRect().top : 0;
     if (rebuild) buildRows();
     render();
+    if (anchor && anchor.isConnected) {
+      const dy = anchor.getBoundingClientRect().top - top0;
+      if (Math.abs(dy) > 1) window.scrollBy(0, dy);
+    }
   };
 
   // ① 先猜
   const guessBtns = GUESS.map((g) => h('button', {
     type: 'button', class: 'sp-chip', 'data-id': g.id,
-    onclick: () => { st.guess = g.id; save(); render(); },
+    onclick: () => {
+      if (locked()) { render(); return; } // 揭曉後（或在 ③ 作答過）不能改猜
+      st.guess = g.id; save(); render();
+    },
   }, g.t));
   const guessMsg = h('p', { class: 'sp-note', 'aria-live': 'polite' });
   const guessBox = h('div', { class: 'sp-box' },
@@ -230,12 +254,15 @@ export function mount(el, ctx) {
   // 每個控制項正下方一行跟著變的結論
   const lines = {};
   const lineEl = (key) => (lines[key] = h('p', { class: 'sp-line', 'aria-live': 'polite', 'data-line': key }));
+  // 揭曉那一下才出現的對照句（沒有內容就藏起來）
+  const cmps = {};
+  const cmpEl = (key) => (cmps[key] = h('p', { class: 'sp-line sp-cmp', 'aria-live': 'polite', 'data-cmp': key, hidden: true }));
   const quicks = h('div', { class: 'sp-item' },
     h('div', { class: 'sp-quicks' },
       h('button', { type: 'button', class: 'ac-btn ac-btn--sm sp-quick', onclick: () => setAll('quick', () => 0) }, '全部落在 A'),
       h('button', { type: 'button', class: 'ac-btn ac-btn--sm sp-quick', onclick: () => setAll('quick', (i) => i % st.n) }, '輪流落到每一台'),
       h('button', { type: 'button', class: 'ac-btn ac-btn--sm sp-quick', onclick: () => setAll('random', () => Math.floor(Math.random() * st.n)) }, '隨機分一次')),
-    lineEl('quick'));
+    lineEl('quick'), cmpEl('quick'));
   const rowsEl = h('ol', { class: 'sp-rows', 'aria-label': '每一發請求落到哪一台' });
   const res = h('div', { class: 'sp-res' });
   const srvEl = h('div', { class: 'sp-srv', 'aria-label': '每台副本處理了哪幾發' });
@@ -244,9 +271,9 @@ export function mount(el, ctx) {
     h('p', { class: 'sp-h' }, '② 動手分：選協定和副本數，再決定每一發落到哪一台'),
     h('div', { class: 'sp-ctl' },
       h('div', { class: 'sp-item' },
-        h('div', { class: 'sp-ctl-item' }, h('span', { class: 'sp-lab' }, '協定'), protoPick.el), lineEl('proto')),
+        h('div', { class: 'sp-ctl-item' }, h('span', { class: 'sp-lab' }, '協定'), protoPick.el), lineEl('proto'), cmpEl('proto')),
       h('div', { class: 'sp-item' },
-        h('div', { class: 'sp-ctl-item' }, h('span', { class: 'sp-lab' }, '副本數'), nPick.el), lineEl('n'))),
+        h('div', { class: 'sp-ctl-item' }, h('span', { class: 'sp-lab' }, '副本數'), nPick.el), lineEl('n'), cmpEl('n'))),
     quicks, rowsEl, res, msg, srvEl,
     h('p', { class: 'sp-note' }, '這是簡化的示意，不是實測：請求數，和「舊協定只能回到發 session 的那台、新協定落到哪台都行」，取自 02 節的表格；「有一發卡住，後面的就不發」是為了看清楚而做的簡化。'));
 
@@ -264,6 +291,7 @@ export function mount(el, ctx) {
   // 每一發一列，列上有「落到哪一台」的按鈕組；協定、副本數或整批分法變了才重建
   let rowEls = [];
   function buildRows() {
+    Object.keys(cmps).filter((k) => k.startsWith('row')).forEach((k) => delete cmps[k]);
     const reqs = REQS[st.proto];
     const items = LETTERS.slice(0, st.n).map((L, i) => ({ id: String(i), label: L }));
     rowEls = reqs.map((r, i) => {
@@ -272,12 +300,14 @@ export function mount(el, ctx) {
         onChange: (id) => { if (id == null) return; act(`row${i}`, () => { st.land[st.proto][i] = Number(id); }); },
       });
       const status = h('p', { class: 'sp-rs', 'aria-live': 'polite' });
+      const cmp = h('p', { class: 'sp-rs sp-cmp', 'aria-live': 'polite', hidden: true });
+      cmps[`row${i}`] = cmp;
       const li = h('li', { class: 'sp-row' },
         h('div', { class: 'sp-rt' },
           h('span', {}, `第 ${i + 1} 發：${r.t}`), ' ',
           h('span', { class: 'sp-rn' }, `（${r.n}）`)),
         h('div', { class: 'sp-pick' }, h('span', { class: 'sp-lab', 'aria-hidden': 'true' }, '落到'), pick.el),
-        status);
+        status, cmp);
       return { li, status };
     });
     rowsEl.replaceChildren(...rowEls.map((x) => x.li));
@@ -303,7 +333,7 @@ export function mount(el, ctx) {
             if (revealed || picked) return;
             st.picks[qz.id] = [...picks, o.k];
             save();
-            renderQuiz();
+            render(); // 在 ③ 作答過，① 的猜測要跟著鎖住
             quizBox.querySelector(`[data-k="${qz.id}-${o.k}"]`)?.focus();
           },
         },
@@ -404,18 +434,19 @@ export function mount(el, ctx) {
       msg.textContent = `3 發都落在副本 ${LETTERS[[...sim.used][0]]}，add 拿到 3。${n > 1 ? '把其中一發改到別台看看，結果會不會變。' : '把副本數改成 2 台或 3 台，再把請求分開看看。'}`;
     }
 
-    // 猜測：對照的是題目那種分法（三台、輪流），讀者兩種協定都親手調出過才亮出來
-    guessBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === st.guess)));
-    const tried = st.tried || {};
-    if (!st.guess) {
-      guessMsg.textContent = '猜一個再往下動手分；不猜也可以直接分。';
-    } else if (!(tried.legacy && tried.modern)) {
-      const g = GUESS.find((x) => x.id === st.guess);
-      const todo = ['legacy', 'modern'].filter((p) => !tried[p]).map((p) => (p === 'legacy' ? '舊協定' : '新協定')).join('和');
-      guessMsg.textContent = `你猜「${g.t}」。要對照，請在下面調成 3 台、按「輪流落到每一台」（或自己把每一發依序分到 A、B、C），`
-        + `還沒這樣看過的是：${todo}。兩種都看過，這裡會對照你的猜測。`;
-    } else {
-      const g = GUESS.find((x) => x.id === st.guess);
+    // 猜測：對照的是題目那種分法（三台、輪流），讀者兩種協定都親手調出過才亮出來；
+    // 揭曉後（或在 ③ 作答過）猜測鎖住，留下的猜測一定是揭曉前猜的
+    const isLocked = locked();
+    guessBtns.forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.id === st.guess));
+      if (isLocked) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+    });
+    const g = GUESS.find((x) => x.id === st.guess);
+    const lockTail = triedBoth()
+      ? '答案已經揭曉，猜測鎖住了；想從頭再猜，按最下面的「重來」。'
+      : '你已經在 ③ 作答過，猜測鎖住了；想從頭再猜，按最下面的「重來」。';
+    let cmpText = '';
+    if (triedBoth()) {
       const L = simulate('legacy', 3, rrLand(6, 3));
       const M = simulate('modern', 3, rrLand(3, 3));
       const ans = L.gotResult ? (M.gotResult ? 'both' : 'legacy') : (M.gotResult ? 'modern' : 'none');
@@ -424,9 +455,29 @@ export function mount(el, ctx) {
         ? `舊協定第 ${L.stuck + 1} 發落到副本 ${LETTERS[L.rows[L.stuck].at]}，它沒發過這把 session id，卡住，add ${L.gotResult ? '已經拿到 3' : '沒拿到結果'}`
         : '舊協定 6 發都通，add 拿到 3';
       const newTxt = `新協定 3 發落在${[...M.used].sort().map((k) => `副本 ${LETTERS[k]}`).join('、')}，都處理了，add 拿到 3`;
-      guessMsg.textContent = (st.guess === ans ? `猜對了：${g.t}。` : `你猜「${g.t}」；試出來是「${ansT}」。`)
-        + `三台輪流分的時候，${oldTxt}；${newTxt}。`;
+      const verdict = !g ? `你沒有先猜，就在下面試出了答案：「${ansT}」。`
+        : (st.guess === ans ? `猜對了：${g.t}。` : `你猜「${g.t}」；試出來是「${ansT}」。`);
+      const detail = `三台輪流分的時候，${oldTxt}；${newTxt}。`;
+      guessMsg.textContent = verdict + detail + lockTail;
+      cmpText = (g ? '對照 ① 的猜測：' : '① 的答案：') + verdict + detail;
+    } else if (!g) {
+      guessMsg.textContent = isLocked
+        ? '你沒有先猜，就在 ③ 作答了，猜測鎖住了；想從頭再猜，按最下面的「重來」。下面照樣可以分。'
+        : '猜一個再往下動手分；不猜也可以直接分。';
+    } else {
+      const tried = st.tried || {};
+      const todo = ['legacy', 'modern'].filter((p) => !tried[p]).map((p) => (p === 'legacy' ? '舊協定' : '新協定')).join('和');
+      guessMsg.textContent = `你猜「${g.t}」。要對照，請在下面調成 3 台、按「輪流落到每一台」（或自己把每一發依序分到 A、B、C），`
+        + `還沒這樣看過的是：${todo}。兩種都看過，這裡會對照你的猜測。` + (isLocked ? lockTail : '');
     }
+
+    // 揭曉那一下：剛動的控制項正下方放同一句對照；動下一個控制項就收起來
+    const cmpKey = last && last.reveal ? (last.key === 'random' ? 'quick' : last.key) : null;
+    Object.entries(cmps).forEach(([k, node]) => {
+      const show = cmpText && k === cmpKey;
+      node.textContent = show ? cmpText : '';
+      node.hidden = !show;
+    });
 
     renderQuiz();
   }

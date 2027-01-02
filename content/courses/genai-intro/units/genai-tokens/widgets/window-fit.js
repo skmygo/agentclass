@@ -19,7 +19,7 @@ const HIS_STEPS = [0, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000];
 const zhTok = (chars) => Math.round((chars * 17) / 15);
 const enTok = (chars) => Math.round((chars * 10) / 15);
 
-const DEFAULT = { guess: null, model: '8k', doc: DOC_STEPS.indexOf(8000), lang: 'zh', ans: 0, his: 0, done: {} };
+const DEFAULT = { guess: null, retry: false, model: '8k', doc: DOC_STEPS.indexOf(8000), lang: 'zh', ans: 0, his: 0, done: {} };
 
 const MISSIONS = [
   { id: 'doc', text: '只改文件長度，找到「放得下」和「放不下」的分界' },
@@ -97,6 +97,9 @@ export function mount(el, ctx) {
   });
   let s = { ...DEFAULT, ...store.get(), done: { ...store.get().done } };
   const save = () => store.set({ ...s, done: { ...s.done } });
+  // 猜過一次答案就揭曉了；「全部重來」不清掉這個紀錄，之後再猜只算重來、不算猜對猜錯
+  let seen = ctx.state.get('seen', false) === true || s.guess != null;
+  if (seen) ctx.state.set('seen', true);
 
   function calc(st = s) {
     const chars = DOC_STEPS[st.doc];
@@ -117,7 +120,9 @@ export function mount(el, ctx) {
     const b = h('button', { type: 'button', class: 'ac-btn', 'aria-pressed': 'false', 'data-guess': g.id }, g.label);
     b.addEventListener('click', () => {
       if (s.guess != null) return;
-      s = { ...DEFAULT, done: {}, guess: g.id };
+      s = { ...DEFAULT, done: {}, guess: g.id, retry: seen };
+      seen = true;
+      ctx.state.set('seen', true);
       save();
       syncControls();
       renderAll();
@@ -292,7 +297,17 @@ export function mount(el, ctx) {
       b.disabled = guessed;
       b.setAttribute('aria-pressed', String(b.dataset.guess === s.guess));
     });
-    if (guessed) {
+    const atStart = s.model === DEFAULT.model && s.doc === DEFAULT.doc && s.lang === DEFAULT.lang && s.ans === 0 && s.his === 0;
+    const toolNote = atStart
+      ? '下面的工具現在就是題目的狀態，長條越過了「上限」那條線。'
+      : '你已經調過下面的工具，畫面上的不是題目的設定了（8K、8,000 個中文字、不算回答和對話歷史）；要對照題目，把控制項調回這個設定。';
+    const reason = '第 01 節說中文 15 個字會切成 17 個 token，照這個比例，8,000 個中文字約 9,067 個 token，比 8K（8,000 token）多出約 1,067。';
+    if (guessed && s.retry) {
+      guessMsg.replaceChildren(
+        h('strong', {}, '（看過答案之後的重答，不算數）'),
+        ` 答案是放不下；你這次選的是「${fitsWord(s.guess === 'fit')}」。${reason}${toolNote}`,
+      );
+    } else if (guessed) {
       if (s.guess === 'over') {
         guessMsg.replaceChildren(
           h('strong', {}, '猜對了：放不下。'),
@@ -300,13 +315,14 @@ export function mount(el, ctx) {
         );
       } else {
         guessMsg.replaceChildren(
-          h('strong', {}, '先別急著看答案，想一下這一點：'),
-          ' 第 01 節說中文 15 個字會切成 17 個 token。8,000 個中文字切出來的 token 會比 8,000 多還是少？'
-          + '下面的工具一開始就是題目的狀態，看長條有沒有越過「上限」那條線。',
+          h('strong', {}, '其實放不下。'),
+          ` ${reason}字數沒超過，token 數卻超過了：窗是照 token 數算的。${toolNote}`,
         );
       }
     } else {
-      guessMsg.textContent = '選一個答案，下面會出現試算工具。';
+      guessMsg.textContent = seen
+        ? '你已經看過答案了，這次再選只是重來，不算猜對猜錯；選一個，下面會出現試算工具。'
+        : '選一個答案，下面會出現試算工具。';
     }
 
     docS.paint(); ansS.paint(); hisS.paint();
@@ -337,7 +353,8 @@ export function mount(el, ctx) {
     if (c.total > c.limit && Number(usedTxt) <= 100) usedTxt = (Math.ceil(used * 10) / 10).toFixed(1);
     if (c.total < c.limit && Number(usedTxt) >= 100) usedTxt = (Math.floor(used * 10) / 10).toFixed(1);
     if (c.total === c.limit) usedTxt = '100';
-    sum.replaceChildren('合計 ', h('strong', {}, `約 ${fmt(c.total)} token`), `／上限 ${fmt(c.limit)} token（用掉上限的 ${usedTxt}%）`);
+    const usedPhrase = used < 0.1 ? '不到 0.1%' : `${usedTxt}%`;
+    sum.replaceChildren('合計 ', h('strong', {}, `約 ${fmt(c.total)} token`), `／上限 ${fmt(c.limit)} token（用掉上限的 ${usedPhrase}）`);
 
     // 每個控制項正下方的即時結論
     const status = c.total === c.limit ? '剛好塞滿上限，放得下'

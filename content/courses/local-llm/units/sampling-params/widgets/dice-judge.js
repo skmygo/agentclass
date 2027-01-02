@@ -172,8 +172,11 @@ export function mount(el, ctx) {
     label: 'penalty 設定', variant: 'seg', value: penCur,
     onChange: (id) => { if (id == null) { penPick.set(penCur); return; } penCur = id; autoSet = false; drawPen(); onToolChange(); },
   });
-  // 和都不開比，後段差多少；差不到 0.02 就說幾乎沒變
+  // 和都不開比，後段差多少；差不到 0.02 就說幾乎沒變。
+  // 第 3 題作答（或看答案）之前只列數字，不下「等於沒扣」「低了幾 %」這類結論，免得答案先露出來。
+  let penJudged = () => true;
   const lateEffect = (id) => {
+    if (!penJudged()) return `前段 ${results[id].early.toFixed(3)}、後段 ${results[id].late.toFixed(3)}；都不開的後段是 ${results.none.late.toFixed(3)}`;
     const d = results.none.late - results[id].late;
     if (Math.abs(d) < 0.02) return `後段 ${results[id].late.toFixed(3)}，和都不開的 ${results.none.late.toFixed(3)} 幾乎一樣，寫長之後等於沒扣`;
     if (d > 0) return `後段壓到 ${results[id].late.toFixed(3)}，比都不開的 ${results.none.late.toFixed(3)} 低了 ${Math.round((d / results.none.late) * 100)}%`;
@@ -418,6 +421,7 @@ export function mount(el, ctx) {
       fb.say(parts.join(''), tone);
     }
     drawPointer();
+    drawPen();
 
     const panel = PANELS[q.panel];
     if (toolSlot.firstChild !== panel.el) toolSlot.replaceChildren(panel.el);
@@ -430,6 +434,7 @@ export function mount(el, ctx) {
     reset.disabled = tried === 0;
   }
 
+  penJudged = () => { const st = store.get().qs[2]; return isDone(st, questions[2]); };
   onToolChange = drawPointer;
   draw();
   drawPen();

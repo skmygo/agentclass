@@ -32,7 +32,39 @@ const MISSIONS = [
   { id: 'three', text: '換成三個城市，開關打開跑到底：看每一次呼叫模型送出幾則' },
 ];
 
-const DEFAULT = { guess: null, q: 'taipei', feed: false, seenStuck: false, done: {} };
+// seen：看過答案了（「全部重來」也不清掉）；replay：這次的猜測是看過答案之後的重答。
+// stuckTaipei／endTaipei：問台北時，開關關著、打開各自跑到底過沒有（順序不限）。
+const DEFAULT = { guess: null, replay: false, seen: false, q: 'taipei', feed: false, stuckTaipei: false, endTaipei: false, done: {} };
+
+// 每種跑到底的結果，一句短標籤（控制項下方、翻轉訊息用）
+const LABEL = {
+  stuck: '✗ 卡住',
+  taipei: '✓ 照查到的結果回答',
+  hualien: '✓ 模型知道查不到',
+  photo: '✓ 一輪就結束',
+  three: '✓ 三個結果都在對話裡',
+};
+const Q_SHORT = { taipei: '台北', hualien: '花蓮', photo: '光合作用', three: '三個城市' };
+const Q_DESC = {
+  taipei: '問台北：要查 1 次天氣。',
+  hualien: '問花蓮：資料裡沒有，工具會回「查不到」。',
+  photo: '問光合作用：不用查天氣。',
+  three: '問三個城市：要查 3 次天氣。',
+};
+
+// 這個設定跑到底的結論（從 build 的最後一步算出來）
+function outcome(qid, feed) {
+  const st = build(qid, feed).at(-1);
+  const n = st.calls.length;
+  const last = st.calls[n - 1];
+  let text;
+  if (st.end === 'stuck') text = `跑到底：模型被呼叫 ${n} 次，第 ${n} 次只送出 ${last} 則，卡住（手上沒有${st.city}的天氣）。`;
+  else if (st.end === 'photo') text = `跑到底：模型只被呼叫 ${n} 次、送出 ${last} 則，沒有呼叫工具就回答。`;
+  else if (st.end === 'three') text = `跑到底：模型被呼叫 ${n} 次（送出 ${st.calls.join('、')} 則，累計 ${st.calls.reduce((a, b) => a + b, 0)} 則），三個結果都在對話裡。`;
+  else if (st.end === 'hualien') text = `跑到底：模型被呼叫 ${n} 次，第 ${n} 次送出 ${last} 則，看得到「查不到花蓮的資料」。`;
+  else text = `跑到底：模型被呼叫 ${n} 次，第 ${n} 次送出 ${last} 則，看得到台北的天氣，照著回答。`;
+  return { end: st.end, city: st.city, label: LABEL[st.end], text };
+}
 
 // 依問題與開關，照第 01 節的迴圈骨架產生每一步的畫面
 function build(qid, feed) {
@@ -215,6 +247,10 @@ const CSS = `
 .lr-ask blockquote { margin: 0; padding: .5rem .75rem; border-left: 4px solid var(--ac-border-strong); background: var(--ac-surface); line-height: 1.65; }
 .lr-ask-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .lr-ask-head p { margin: 0; font-weight: 700; }
+.lr-line { margin: 0; font-size: .9rem; line-height: 1.6; }
+.lr-line strong { font-weight: 700; }
+.lr-cap .lr-cap-sum { display: block; margin-top: .3rem; font-weight: 700; }
+.lr .ac-stepper .ac-btn, .lr-ms-head .ac-btn, .lr-ask-head .ac-btn, .lr-ask-head button { min-height: 44px; }
 `;
 
 const ASK = '請幫我的 agent 加一個查天氣的工具。工具跑完的結果，包括查不到，都要塞回對話再呼叫模型。'
@@ -231,6 +267,8 @@ export function mount(el, ctx) {
       && (v.guess === null || v.guess === 'yes' || v.guess === 'no') && v.done && typeof v.done === 'object',
   });
   let s = { ...DEFAULT, ...store.get(), done: { ...store.get().done } };
+  if (s.guess != null) s.seen = true;   // 舊存檔沒有 seen：猜過就算看過答案
+  let lastChange = null;                 // 剛動過的控制項：{ kind: 'q'|'feed', from, to, before, after }
   const save = () => store.set({ ...s, done: { ...s.done } });
   let steps = build(s.q, s.feed);
 
@@ -243,7 +281,8 @@ export function mount(el, ctx) {
     const b = h('button', { type: 'button', class: 'ac-btn', 'aria-pressed': 'false', 'data-guess': g.id }, g.label);
     b.addEventListener('click', () => {
       if (s.guess != null) return;
-      s = { ...DEFAULT, done: {}, guess: g.id };
+      s = { ...DEFAULT, done: {}, guess: g.id, replay: s.seen, seen: true };
+      lastChange = null;
       save();
       syncControls();
       rebuild();
@@ -260,16 +299,27 @@ export function mount(el, ctx) {
   // ---- 控制項 ----
   const qPick = choiceGroup(QS.map((x) => ({ id: x.id, label: x.label })), {
     label: '使用者問的問題', value: s.q, variant: 'pill',
-    onChange: (id) => { if (id && id !== s.q) { s.q = id; save(); rebuild(); renderAll(); } },
+    onChange: (id) => { if (id && id !== s.q) { change('q', id); } },
   });
   const feedBox = h('input', { type: 'checkbox', role: 'switch' });
   const feedState = h('b', {});
-  feedBox.addEventListener('change', () => { s.feed = feedBox.checked; save(); rebuild(); renderAll(); });
+  feedBox.addEventListener('change', () => { if (feedBox.checked !== s.feed) change('feed', feedBox.checked); });
   const feedLabel = h('label', { class: 'lr-switch' }, feedBox,
     h('span', {}, '工具跑完，把結果塞回對話：', feedState));
+  // 每個控制項正下方一行：這一項的狀態＋（剛動過時）這一步的變化＋整體結論
+  const qLine = h('p', { class: 'lr-line', 'aria-live': 'polite' });
+  const feedLine = h('p', { class: 'lr-line', 'aria-live': 'polite' });
   const ctl = h('div', { class: 'lr-row' },
-    h('div', { class: 'lr-row' }, h('p', { class: 'lr-lab' }, '使用者問的問題'), qPick.el),
-    h('div', { class: 'lr-row' }, h('p', { class: 'lr-lab' }, '你的程式怎麼寫'), feedLabel));
+    h('div', { class: 'lr-row' }, h('p', { class: 'lr-lab' }, '使用者問的問題'), qPick.el, qLine),
+    h('div', { class: 'lr-row' }, h('p', { class: 'lr-lab' }, '你的程式怎麼寫'), feedLabel, feedLine));
+
+  function change(kind, to) {
+    const before = outcome(s.q, s.feed);
+    const from = kind === 'q' ? s.q : s.feed;
+    if (kind === 'q') s.q = to; else s.feed = to;
+    lastChange = { kind, from, to, before, after: outcome(s.q, s.feed) };
+    save(); rebuild(); renderAll();
+  }
 
   // ---- 結果 ----
   const cap = h('p', { class: 'lr-cap', 'aria-live': 'polite' });
@@ -301,8 +351,11 @@ export function mount(el, ctx) {
   const msCount = h('p', {});
   const reset = h('button', { type: 'button', class: 'ac-btn ac-btn--sm' }, '全部重來');
   reset.addEventListener('click', () => {
+    const seen = s.seen;
     store.reset();
-    s = { ...DEFAULT, done: {} };
+    s = { ...DEFAULT, done: {}, seen };
+    if (seen) save();
+    lastChange = null;
     flash.hidden = true;
     syncControls();
     rebuild();
@@ -337,16 +390,15 @@ export function mount(el, ctx) {
       + '前面的對話不能刪：裡面有之前查到的結果。';
   }
 
+  // 跑到底時檢查任務；這一步剛完成的任務回傳它的 id
   function checkMission(st) {
-    if (!st.end) return;
-    if (st.end === 'stuck') {
-      if (!s.seenStuck) { s.seenStuck = true; save(); }
-      return;
-    }
+    if (!st.end) return null;
+    if (s.q === 'taipei' && st.end === 'stuck' && !s.stuckTaipei) { s.stuckTaipei = true; save(); }
+    if (st.end === 'taipei' && !s.endTaipei) { s.endTaipei = true; save(); }
     let id = null;
-    if (st.end === 'taipei' && s.seenStuck) id = 'feed';
+    if (s.q === 'taipei' && s.stuckTaipei && s.endTaipei) id = 'feed';
     else if (st.end === 'hualien' || st.end === 'photo' || st.end === 'three') id = st.end;
-    if (!id || s.done[id]) return;
+    if (!id || s.done[id]) return null;
     const text = insight(id, st);
     s.done = { ...s.done, [id]: text };
     save();
@@ -354,6 +406,7 @@ export function mount(el, ctx) {
     flash.hidden = false;
     flash.replaceChildren(h('strong', {}, `做到了（${m.text}）`), h('br'), text);
     renderMissions();
+    return id;
   }
 
   function msgNode(m, fresh) {
@@ -372,7 +425,14 @@ export function mount(el, ctx) {
     const st = steps[i];
     if (!st) return;
     const fresh = new Set(st.fresh || []);
-    cap.replaceChildren(h('strong', {}, st.title), st.text);
+    const newly = checkMission(st);
+    // 播放器正下方：這一步＋整體結論（跑到底了沒、結果是什麼）＋剛完成的任務
+    const o = outcome(s.q, s.feed);
+    const tail = [h('span', { class: 'lr-cap-sum' }, st.end
+      ? `跑到底了：${o.label}。`
+      : `第 ${i + 1}／${steps.length} 步，還沒跑到底；這個設定${o.text.replace('跑到底：', '跑到底會是：')}`)];
+    if (newly) tail.push(h('span', { class: 'lr-cap-sum' }, `試出來了：${MISSIONS.find((x) => x.id === newly).text}（說明在下面的框）`));
+    cap.replaceChildren(h('strong', {}, st.title), st.text, ...tail);
     convList.replaceChildren(...st.conv.map((m) => msgNode(m, fresh.has(m.id))));
     progList.replaceChildren(...(st.prog.length
       ? st.prog.map((m) => msgNode(m, fresh.has(m.id)))
@@ -408,7 +468,6 @@ export function mount(el, ctx) {
       verdict.replaceChildren(h('strong', {}, `✓ 三個結果都在對話裡，每次送出：${st.calls.join('、')} 則`),
         '輪數越多，每次要重送的歷史越長，上下文帳越大。');
     }
-    checkMission(st);
   }
 
   function rebuild() {
@@ -440,15 +499,51 @@ export function mount(el, ctx) {
       b.setAttribute('aria-pressed', String(b.dataset.guess === s.guess));
     });
     if (guessed) {
-      guessMsg.replaceChildren(
-        h('strong', {}, s.guess === 'no' ? '猜對了：沒有。' : '其實沒有。'),
-        ' 模型只看得到對話裡有什麼。下面的執行器就停在這個設定：問台北、結果不塞回對話。按「下一步」一步一步看，再自己換問題、切開關，看結果什麼時候翻轉。',
-      );
+      const picked = guessOpts.find((g) => g.id === s.guess).label;
+      const head = s.replay
+        ? `（看過答案之後的重答，不算數）答案是沒有；你這次選的是「${picked}」。`
+        : (s.guess === 'no' ? '猜對了：沒有。' : '其實沒有。');
+      const where = s.q === 'taipei' && !s.feed
+        ? '下面的執行器現在就是這個設定：問台北、結果不塞回對話。按「下一步」一步一步看，再自己換問題、切開關，看結果什麼時候翻轉。'
+        : `你已經改過下面的執行器，現在是「問${Q_SHORT[s.q]}、結果${s.feed ? '塞回' : '不塞回'}對話」，不是題目的設定；要對照題目，把問題換回台北、開關切到「關」。`;
+      guessMsg.replaceChildren(h('strong', {}, head),
+        ' 模型只看得到對話裡有什麼：工具查到的天氣留在你的程式手上，沒進對話，模型就看不到。', where);
     } else {
-      guessMsg.textContent = '選一個答案，下面會出現執行器。';
+      guessMsg.textContent = s.seen
+        ? '你已經看過答案了，這次再選只是重來，不算猜對猜錯；選一個，下面會出現執行器。'
+        : '選一個答案，下面會出現執行器。';
     }
     feedState.textContent = s.feed ? '開' : '關';
+    renderLines();
     renderMissions();
+  }
+
+  function changeNote() {
+    const c = lastChange;
+    const what = c.kind === 'q'
+      ? `剛把問題從「${Q_SHORT[c.from]}」換成「${Q_SHORT[c.to]}」`
+      : `剛把開關從「${c.from ? '開' : '關'}」切到「${c.to ? '開' : '關'}」`;
+    const bad = (x) => x.end === 'stuck';
+    let res;
+    if (bad(c.before) !== bad(c.after)) res = `結論翻轉了：${c.before.label} → ${c.after.label}。`;
+    else if (c.before.label !== c.after.label) res = `結論從「${c.before.label}」變成「${c.after.label}」，兩個都走完了，不算翻轉。`;
+    else if (c.kind === 'feed' && s.q === 'photo') res = `結論沒變，還是「${c.after.label}」：這題不用查工具，開關不影響。`;
+    else if (c.after.end === 'stuck') res = `結論沒變，還是「${c.after.label}」。${c.before.city === c.after.city ? '' : `這次卡在沒有${c.after.city}的天氣。`}`;
+    else res = `結論沒變，還是「${c.after.label}」。`;
+    return `${what}，${res}執行器回到第 1 步。`;
+  }
+
+  function renderLines() {
+    const o = outcome(s.q, s.feed);
+    const overall = h('strong', {}, `整體：${o.label}。${o.text}`);
+    const line = (el, kind, own) => {
+      const note = lastChange && lastChange.kind === kind ? [' ', changeNote()] : [];
+      el.replaceChildren(own, ...note, ' ', overall.cloneNode(true));
+    };
+    line(qLine, 'q', Q_DESC[s.q]);
+    line(feedLine, 'feed', s.feed
+      ? (s.q === 'photo' ? '開：工具結果會塞回對話（這題不用查工具，用不到）。' : '開：工具結果會塞回對話。')
+      : (s.q === 'photo' ? '關：工具結果不會進對話（這題不用查工具，用不到）。' : '關：工具結果留在你的程式手上，不進對話。'));
   }
 
   syncControls();

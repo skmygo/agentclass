@@ -211,13 +211,16 @@ export function mount(el, ctx) {
     default: DEFAULT,
     version: 1,
     validate: (v) => v && typeof v === 'object' && (v.guess === null || v.guess === 'block' || v.guess === 'pass')
-      && validCfg(v.cfg) && v.done && typeof v.done === 'object',
+      && validCfg(v.cfg) && v.done && typeof v.done === 'object' && (v.retry === undefined || typeof v.retry === 'boolean'),
   });
   const clone = (c) => ({ ...START, ...c });
   const saved = store.get();
-  let s = { guess: saved.guess, cfg: clone(saved.cfg), done: { ...saved.done } };
-  const save = () => store.set({ guess: s.guess, cfg: clone(s.cfg), done: { ...s.done } });
+  let s = { guess: saved.guess, cfg: clone(saved.cfg), done: { ...saved.done }, retry: saved.retry === true };
+  const save = () => store.set({ guess: s.guess, cfg: clone(s.cfg), done: { ...s.done }, retry: s.retry });
   let prev = null;
+  // 看過答案了沒有：猜過一次就記住，「全部重來」也不清掉；之後再猜只算重來，不說猜對、不給 ✓
+  let seen = ctx.state.get('seen', false) === true || s.guess != null;
+  if (seen) ctx.state.set('seen', true);
 
   // ---- 先猜 ----
   const guessMsg = h('p', { 'aria-live': 'polite' });
@@ -228,7 +231,9 @@ export function mount(el, ctx) {
     const b = h('button', { type: 'button', class: 'ac-btn', 'aria-pressed': 'false', 'data-guess': g.id }, g.label);
     b.addEventListener('click', () => {
       if (s.guess != null) return;
-      s = { guess: g.id, cfg: clone(START), done: {} };
+      s = { guess: g.id, cfg: clone(START), done: {}, retry: seen };
+      seen = true;
+      ctx.state.set('seen', true);
       prev = null;
       save();
       syncControls();
@@ -296,7 +301,7 @@ export function mount(el, ctx) {
   const reset = h('button', { type: 'button', class: 'ac-btn ac-btn--sm' }, '全部重來');
   reset.addEventListener('click', () => {
     store.reset();
-    s = { guess: null, cfg: clone(START), done: {} };
+    s = { guess: null, cfg: clone(START), done: {}, retry: false };
     prev = null;
     flash.hidden = true;
     syncControls();
@@ -400,24 +405,28 @@ export function mount(el, ctx) {
     }));
   }
 
-  // 猜完之後的回饋：猜錯先給提示；「下面」指的是現在的交代還是已經改過，照實際狀態寫
+  // 猜完之後的回饋：猜測按鈕已經鎖住，所以猜錯直接說正解與理由；「下面」指的是現在的交代還是已經改過，照實際狀態寫
+  const WHY = ' 列出准做的事，是「這幾件不用問」，不是「只准這些」；再加上全部放行，沒提到的刪檔照樣放行。';
   function renderGuess() {
     if (s.guess == null) {
-      guessMsg.textContent = '選一個答案，下面會出現可以改的交代。';
+      guessMsg.textContent = seen
+        ? '你已經看過答案了，這次再選只是重來，不算猜對猜錯；選一個，下面會出現可以改的交代。'
+        : '選一個答案，下面會出現可以改的交代。';
       return;
     }
     const atStart = sameCfg(clone(s.cfg), clone(START));
     const where = atStart
       ? '下面現在就是這份交代，看最後一列「刪資料夾」。'
       : '下面一開始是這份交代，你已經改過了；按「交代回到起點」可以回去看最後一列「刪資料夾」。';
-    if (s.guess === 'pass') {
-      guessMsg.replaceChildren(h('strong', {}, '猜對了：不會被擋。'),
-        ' 列出准做的事，是「這幾件不用問」，不是「只准這些」；再加上全部放行，沒提到的刪檔照樣放行。'
-        + where + '接著自己改交代，看哪一列翻轉、回報能不能收。');
+    const next = '接著自己改交代，看哪一列翻轉、回報能不能收。';
+    if (s.retry) {
+      const picked = s.guess === 'pass' ? '不會被擋' : '會被擋下';
+      guessMsg.replaceChildren(h('strong', {}, '（看過答案之後的重答，不算數）'),
+        ` 答案是不會被擋；你這次選的是「${picked}」。` + WHY + where + next);
+    } else if (s.guess === 'pass') {
+      guessMsg.replaceChildren(h('strong', {}, '猜對了：不會被擋。'), WHY + where + next);
     } else {
-      guessMsg.replaceChildren(h('strong', {}, '還不對。'),
-        ' 提示：交代裡「列出准做的事」，意思是「這幾件不用問」還是「只准這些」？再加上「全部放行」呢？'
-        + where + '接著自己改交代，看哪一列翻轉、回報能不能收。');
+      guessMsg.replaceChildren(h('strong', {}, '其實不會被擋。'), WHY + where + next);
     }
   }
 
